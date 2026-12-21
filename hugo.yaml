@@ -1,4 +1,4 @@
-baseURL: https://outofmemry.github.io/manydb/
+baseURL: https://manydb.github.io/docs/
 title: manydb
 enableRobotsTXT: true
 enableGitInfo: true
@@ -50,7 +50,7 @@ menu:
         type: search
     - name: GitHub
       weight: 5
-      url: https://github.com/outofmemry/manydb
+      url: https://github.com/manydb/engine
       params:
         icon: github
 
@@ -83,7 +83,7 @@ params:
       tokenize: forward
   editURL:
     enable: true
-    base: https://github.com/outofmemry/manydb/edit/main/docs/content
+    base: https://github.com/manydb/docs/edit/main/content
   highlight:
     copy:
       enable: true

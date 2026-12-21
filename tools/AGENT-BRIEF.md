@@ -6,19 +6,19 @@ practical details.
 
 ## Ground truth
 
-- The code is the source of truth: Go in `internal/` (terminal UI `internal/ui`, web server
+- The code is the source of truth: Go in `engine/internal/` (terminal UI `internal/ui`, web server
   `internal/web`, engine `internal/db`, config `internal/config`, keymap `internal/keymap`, menus
-  `internal/menus`, dialogs `internal/menus/dialogs.go`) and the web app in `web/src`. Read the handlers,
+  `internal/menus`, dialogs `internal/menus/dialogs.go`) and the web app in the `web` repository (`web/src`). Read the handlers,
   the dialog definitions, the help text and the tests for your area before writing a sentence about it.
 - `README.md` and the old plan (copied to the path given in your task) list features and the shortcuts
   taken in code (`// shortcut:` comments). Verify each claim in the code; the plan is a map, not proof.
 - `docs/data/keymap.json` is the resolved keymap (action → key, context, description); `docs/data/menus.json`
   the context menus; `docs/data/meta.json` drivers, safe modes, operators and more. Quote keys from there.
-- `./manydb -keys` and `-help` print the live bindings and flags.
+- `engine/manydb -keys` and `-help` print the live bindings and flags.
 
 ## Environment (already running)
 
-- Binary: `./manydb` in the repo root (built with the web app embedded).
+- Binary: `engine/manydb` (the engine repository cloned next to this one, built with `make web build`).
 - Test databases are up (Docker compose project `manydb-test`). Demo data: database `shop` on Postgres
   (`127.0.0.1:55432`, user/password `manydb`) with `categories`, `products`, `customers`, `orders`,
   `order_items`, `payments`, `reviews`, `audit_log`, `no_pk`, schema `analytics.daily_sales`, views

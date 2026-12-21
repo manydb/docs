@@ -53,7 +53,7 @@ manydb: --version takes no connection or URL argument
 | `-completion shell` | print a completion script for `bash`, `zsh` or `fish` | see below |
 | `-list-connections` | print the saved connection names, one per line (the completion scripts use it) | `manydb -list-connections` |
 | `-version` | print the version | `manydb -version` → `manydb v1.4.0` |
-| `-changelog` | open the release notes in the browser and print their URL (`https://github.com/outofmemry/manydb/releases`); prints `could not open a browser: …` first when that fails | `manydb -changelog` |
+| `-changelog` | open the release notes in the browser and print their URL (`https://github.com/manydb/engine/releases`); prints `could not open a browser: …` first when that fails | `manydb -changelog` |
 | `-bugreport` | print version, OS, terminal, drivers in use and the config with secrets masked; sends nothing | `manydb -bugreport \| pbcopy` |
 | `-check-update` | ask GitHub for the latest release (one request, 5 second limit; the automatic update at start is `[general] auto_update`) | `manydb -check-update` |
 | `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode >> ~/.config/manydb/config.toml` |

@@ -212,4 +212,4 @@ and exits with status 2 after restoring the terminal. `crash.log` holds the time
 
 `manydb -bugreport` prints what an issue needs: version, OS and architecture, Go version, `$TERM`, the drivers your connections use, and your `config.toml` with secrets masked. It works even when the config does not load.
 
-Report problems at [github.com/outofmemry/manydb/issues](https://github.com/outofmemry/manydb/issues) with the `-bugreport` output, the relevant part of `crash.log`, and the steps that lead to the problem. `manydb -check-update` tells you whether a newer release exists (it never checks by itself), and `manydb -changelog` opens the release notes.
+Report problems at [github.com/manydb/engine/issues](https://github.com/manydb/engine/issues) with the `-bugreport` output, the relevant part of `crash.log`, and the steps that lead to the problem. `manydb -check-update` tells you whether a newer release exists (it never checks by itself), and `manydb -changelog` opens the release notes.
