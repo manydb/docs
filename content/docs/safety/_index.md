@@ -13,5 +13,6 @@ the browser that holds its token. Every page covers the terminal and the browser
   {{< card link="destructive-confirmations" title="Destructive confirmations" subtitle="Typed names, unsent changes, restore into a new database, read-only connections, bootstrap statements." >}}
   {{< card link="passcode-lock" title="Passcode lock" subtitle="-set-passcode, lock_after_mins and the lock screen." >}}
   {{< card link="web-security" title="Web security" subtitle="The token, password login, TLS, loopback listening, origin checks, Docker." >}}
+  {{< card link="audit-and-masking" title="Audit log and column masking" subtitle="Log every statement that reaches a server; hide sensitive columns on a connection." >}}
   {{< card link="secrets-and-files" title="Secrets and files" subtitle="Plain-text passwords, password_cmd, encrypted exports, -bugreport, crash log, history." >}}
 {{< /cards >}}

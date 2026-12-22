@@ -17,7 +17,7 @@ manydb uses two folders, following the XDG base directory rules:
 
 An `XDG_*` variable is used only when it holds an absolute path; a relative one is ignored, as the XDG specification says. With no home directory and no absolute `XDG_*` paths, manydb stops with `cannot find your home directory (HOME is unset); set HOME or XDG_CONFIG_HOME/XDG_DATA_HOME to absolute paths`.
 
-The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.local/share/tuidb` to the new names. When a `manydb` folder already exists it wins and the old one is left alone; a move that fails stops startup instead of starting empty.
+The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.local/share/tuidb` (or the `webtuidb` folders of a version in between) to the new names. When a `manydb` folder already exists it wins and the old one is left alone; a move that fails stops startup instead of starting empty.
 
 ## Every file
 
@@ -53,6 +53,11 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
     {{< /filetree/folder >}}
     {{< filetree/file name="crash.log, crash.log.1" >}}
     {{< filetree/file name="ssh.log" >}}
+    {{< filetree/file name="audit.log, audit.log.1" >}}
+    {{< filetree/file name="schedule.log" >}}
+    {{< filetree/folder name="migrations" state="closed" >}}
+      {{< filetree/file name="<connection>/(up and down scripts)" >}}
+    {{< /filetree/folder >}}
   {{< /filetree/folder >}}
 {{< /filetree/container >}}
 
@@ -74,6 +79,8 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 | `migrations/<connection>/` | up and down scripts saved from a [schema diff](../../tools/schema-diff/#migration-files), unless `[general] migrations_dir` names another folder. | both UIs |
 | `crash.log` | panics: time, stack and the last console lines. Rolls over to `crash.log.1` past 2 MB. Nothing is sent anywhere. | both UIs |
 | `ssh.log` | SSH tunnel trace switched on from Open anything ("SSH log"). `--ssh-log FILE` writes to a file you name instead. | terminal UI, `--ssh-log` |
+| `audit.log` | the [audit log](../../safety/audit-and-masking/) when `[security] audit = true`, one JSON line per statement, mode 600. Rolls over to `audit.log.1` at 64 MB. `audit_file` names another file. | both UIs, `--mcp`, `-notebook` |
+| `schedule.log` | one JSON line per run of a [scheduled query](../../automation/schedules-and-notebooks/). | the UI that runs the schedules |
 
 Other files manydb writes:
 
@@ -104,6 +111,7 @@ Some things the web keeps in the browser only (`localStorage` or `sessionStorage
 | `SSH_AUTH_SOCK` | the ssh-agent offered for SSH tunnels |
 | `USER` | the default user of an SSH ProxyJump hop |
 | `VISUAL`, `EDITOR` | the editor the terminal Settings dialog opens with `e` (default `vi`) |
+| `GOOGLE_APPLICATION_CREDENTIALS` | the credentials file of a [BigQuery](../../engines/bigquery/) connection that names none |
 | `PATH` | where `pg_dump`, `mysqldump`, `mongodump`, `redis-cli` and the other backup tools are found, unless the connection names a tool path |
 | `$NAME` in paths | `[theme] file`, `[[source]] path` and `[queries] shared_dirs` expand environment variables and a leading `~/` |
 

@@ -88,7 +88,7 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 
 | Mode | Meaning |
 |---|---|
-| (empty) | the driver's default: PostgreSQL behaves like `prefer`, every other engine connects in plaintext |
+| (empty) | the driver's default: PostgreSQL behaves like `prefer`, SQL Server encrypts the login only, Snowflake and BigQuery always use `https`, every other engine connects in plaintext |
 | `disable` | plaintext |
 | `prefer` | TLS when the server offers it, plaintext otherwise (see the caveat below) |
 | `require` | always TLS; the certificate is not checked |
@@ -109,9 +109,13 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 | Redis | all | **plaintext** |
 | MongoDB | all | **plaintext** |
 | DynamoDB | all; only for a custom `http(s)` endpoint, the AWS endpoint is always TLS | turns a custom endpoint into `https` |
+| SQL Server | all; **CA cert** is used by the `verify-*` modes, which all check the host name too | encrypts the login only |
+| Oracle | all; the `verify-*` modes check against the system's trusted CAs | **plaintext** |
+| Snowflake, BigQuery | all; only for a custom host, the service itself is always `https` | **plaintext** on a custom host |
+| SQLite, DuckDB | none: a local file | – |
 
 {{< callout type="warning" >}}
-ClickHouse, Redis and MongoDB have no opportunistic TLS: on them `ssl_mode = prefer` connects in plaintext, without a warning. Use `require` or a `verify-*` mode when the connection must be encrypted. For ClickHouse, point the port at the server's TLS port (usually 9440).
+ClickHouse, Redis, MongoDB and Oracle have no opportunistic TLS: on them `ssl_mode = prefer` connects in plaintext, without a warning. Use `require` or a `verify-*` mode when the connection must be encrypted. For ClickHouse, point the port at the server's TLS port (usually 9440).
 {{< /callout >}}
 
 URLs can carry the mode in manydb's spelling (`sslmode=`) or the engine's own (`ssl-mode=`, `tls=`, `secure=`, `ssl=`), and `rediss://` means `require`. See [Connection URLs](../connection-urls/#query-options).
