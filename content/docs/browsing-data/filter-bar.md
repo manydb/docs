@@ -106,12 +106,10 @@ The operator list depends on the engine. PostgreSQL has the longest list:
 
 ### Any column
 
-**Any column** applies the operator to every column of the table and joins the results with OR:
+**Any column** applies the operator to every column of the table and joins the results with OR. The negative operators (`<>`, Not contains, NOT IN, NOT BETWEEN) are joined with AND instead, and NULL counts as a match, so "Any column, Not contains, x" shows the rows in which no column contains x:
 `(CAST("id" AS TEXT) ILIKE … OR CAST("status" AS TEXT) ILIKE … OR …)`. `LIKE`-style operators and `=` compare each column
 as text (so `= 42` finds 42 in a text column and `= bob` does not match every zero on MySQL); `<`, `>`
-and the other comparisons compare in each column's own type. Hidden columns are searched too. On
-MongoDB a negative operator (`Not contains`, `<>`, `NOT IN`, `NOT BETWEEN`) must hold for every field
-instead ("no field contains x").
+and the other comparisons compare in each column's own type. Hidden columns are searched too.
 
 ### Raw SQL
 
