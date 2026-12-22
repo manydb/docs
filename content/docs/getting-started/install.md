@@ -13,11 +13,11 @@ Download the archive for your platform (Linux, macOS, Windows; amd64 and arm64) 
 ## Homebrew
 
 ```bash
-brew install outofmemry/tap/manydb          # the latest release
+brew install manydb/tap/manydb          # the latest release
 ```
 
 ```bash
-brew install --HEAD outofmemry/tap/manydb   # or build the dev branch (needs Go and Node, which brew installs)
+brew install --HEAD manydb/tap/manydb   # or build the dev branch (needs Go, which brew installs)
 ```
 
 ## From source
