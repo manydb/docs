@@ -23,17 +23,17 @@ weight: 50
 
 ### Authentication
 
-Send the access token on every request except `POST /api/login`:
+By default the server asks for nothing: any program on the machine can call the API. Started with `--secure`, `--token` or `MANYDB_TOKEN`, it needs the access token on every request except `POST /api/login` and `POST /api/logout`:
 
 ```
 Authorization: Bearer <token>
 ```
 
-The token is the one printed at start (`--token`, `MANYDB_TOKEN`). With `[web] password` set you can instead `POST /api/login` with `{"Password": "…"}`; the answer sets an `HttpOnly` cookie, `manydb_session`, that works in place of the header for 12 hours.
+With `--secure` the token is the one printed at start. With `[web] password` set `POST /api/login` with `{"Password": "…"}`; the answer sets an `HttpOnly` cookie, `manydb_session`, that is valid for 12 hours and works in place of the header. A new login ends the earlier one.
 
 | Status | Meaning |
 |---|---|
-| `401` | `{"error": "unauthorized", "login": false}`: no or wrong token. `login` is true when a password sign-in exists. |
+| `401` | `{"error": "unauthorized", "login": false}`: no or wrong token, or no login. `login` is true when a password sign-in exists. |
 | `403` | `origin not allowed`: the `Origin` header did not match (see [Behind a reverse proxy](../serving/#behind-a-reverse-proxy)), or the request is `Sec-Fetch-Site: cross-site`. A script that sends no `Origin` header is not affected. |
 
 ### Errors
@@ -52,6 +52,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
 | `415` | Wrong `Content-Type`. | |
 | `422` | More input needed. | `passwordRequired` (the connection asks for its password); `params` (the statements have query parameters: send `Vars`). |
+| `423` | A [passcode](../../safety/passcode-lock/) is set and the server is locked: `locked: enter the passcode`. Only `GET /api/meta`, `POST /api/passcode/check` and `POST /api/passcode/lock` answer until the passcode is entered. | `locked`: true |
 | `500` | A server fault; the text names the crash log. | |
 | `507` | The session's temporary disk budget (1 GB for import spools and kept exports) is used up. | |
 
@@ -121,16 +122,18 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | Endpoint | What it does |
 |---|---|
 | `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries in ten minutes lock sign-in for 60 s. |
+| `POST /api/logout` | End the login of this browser and clear its cookie. |
 | `GET /api/meta` | The configuration and keymap the app starts from (above). |
 | `GET /api/connections` | The saved connections, each with `lastConnected`. The `ETag` header is the version of the connection files. |
 | `PUT /api/connections` | Replace the whole list, as the terminal's editor saves it. `If-Match` with the `ETag` makes a stale write fail with `409`. `password_cmd` and `bootstrap` can only be changed by editing the file. |
 | `POST /api/connections/test` | Open a connection from a body (not saved) and ping it with a 10 s limit; returns `serverInfo`. |
 | `POST /api/connections/parse` | Turn a connection URL (`{"URL": …}`) into a connection object. |
 | `POST /api/connections/format` | The reverse: a connection object into a URL (including the password). |
-| `GET /api/connections/export`, `POST /api/connections/export` | Download `connections.wtdb`; optional `Passphrase`, `Passwords` (needs a passphrase), `Group`. The `POST` form keeps the passphrase out of access logs. |
+| `POST /api/connections/export` | Download `connections.wtdb`; optional `Passphrase`, `Passwords` (needs a passphrase), `Group`. There is no `GET` form, so a passphrase never lands in an access log. |
 | `POST /api/connections/import` | Add the connections of an exported file (`Content` text or `ContentBase64`, `Passphrase`). Existing names are skipped; commands and keys in the file are dropped. Answers `added`, `skipped`, `dropped`. |
 | `POST /api/sessions` | Open a session. |
-| `POST /api/passcode/check` | Check the lock-screen passcode (`{"Passcode": …}`) → `{ok}`; after three misses from one address every try waits a second. |
+| `POST /api/passcode/check` | Check the lock-screen passcode (`{"Passcode": …}`) → `{ok}` and, when it is right, unlock the server for every client; after three misses from one address every try waits a second. |
+| `POST /api/passcode/lock` | Lock the server again, for every client. |
 | `POST /api/reveal` | Open a file's folder in the server's file manager; only for a loopback request (else `403`). |
 
 ### Settings, plugins, MCP
@@ -148,6 +151,9 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/mcp/clients` | MCP clients seen in the last ten minutes. |
 | `GET /api/mcp/approvals` | Statements an MCP client is waiting to run. |
 | `POST /api/mcp/approvals/{id}` | Answer one: `{"Approve": true}`. |
+| `GET /api/schedules` | The [scheduled queries](../../automation/schedules-and-notebooks/) with their state and latest runs. `?alerts=1` also hands over the alerts not shown yet, once. |
+| `POST /api/schedules/run`, `POST /api/schedules/test` | Run a schedule now (`Name`); send a test alert to everything its alerts go to. |
+| `GET /api/audit` | The newest [audit log](../../safety/audit-and-masking/) entries, oldest first: `?connection=`, `?filter=` (text in the connection, statement, user or error), `?limit=` (500, at most 5000). `enabled` is false when auditing is off. |
 | `GET /api/assistant/models` | The models the configured AI provider lists. |
 
 ### Session
@@ -180,6 +186,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor`, `Tab` and `ResultID` (the cached copy of an editable result, which grows by the same rows). Reads on in the open cursor, else runs one page of the `SELECT`; when neither is possible the statement runs again and the answer is the new rows, or the whole result (`replace: true`) when an open cursor or the cached copy was lost. `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |
+| `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
 | `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
 | `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
@@ -199,7 +206,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`) or a read-only query (`"query"`) as `csv`, `json`, `sql` or `xlsx`. The file is streamed as an attachment. `Job: true` on a table export runs it in the background instead. |
+| `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`) or a read-only query (`"query"`) as `csv`, `json`, `sql`, `xlsx` or `parquet`. The file is streamed as an attachment. `Job: true` on a table export runs it in the background instead. |
 | `POST /api/sessions/{id}/import/preview` | Parse the first rows of an upload and propose a column mapping. |
 | `POST /api/sessions/{id}/import` | Start an import as a job. JSON with `Content`, or `multipart/form-data` with an `options` part and then the `file` part. |
 | `POST /api/sessions/{id}/search` | Start a search across tables as a job; `…/search/{job}/pause` and `…/search/{job}/resume` hold it between tables. |
@@ -284,7 +291,7 @@ Closing the connection cancels a running statement: abort the HTTP request. The 
 
 ```sh
 BASE=http://127.0.0.1:7788
-TOKEN=...   # the value after #token= in the address manydb printed
+TOKEN=...   # started with --secure or --token: the value after #token= in the printed address. Otherwise leave the header out
 auth="Authorization: Bearer $TOKEN"
 
 # open a session on a saved connection

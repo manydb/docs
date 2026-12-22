@@ -8,15 +8,24 @@ There are five layers of tests (the fifth, browser tests of the web app, is at t
 
 ## The commands
 
+These run in the `engine` repository:
+
 | Command | What it runs | Needs |
 |---|---|---|
 | `make test` | `go vet ./... && go test ./...` | Go. The integration tests are compiled but skip themselves. |
-| `make parity` | The parity subset of the Go tests. See [Parity]({{< relref "parity" >}}). | Go |
-| `make web-test` | `cd web && npx tsc --noEmit -p . && node --test tests/*.test.mjs` | `npm ci` done once in `web/` |
+| `make parity` | The parity subset of the Go tests. See [Parity]({{< relref "parity" >}}). | Go, and the `web` repository cloned next to `engine` (or `MANYDB_WEB_SRC`) |
 | `make up` | Starts the test databases (below) and seeds Redis. | Docker |
 | `make smoke` | `MANYDB_INTEGRATION=1 go test -count=1 ./...`: every test, including the ones against the databases. | `make up` first |
 | `make down` | `docker compose down -v`: stops the databases and deletes their volumes. | Docker |
 | `go test -fuzz=FuzzSplit ./internal/db` | The fuzz tests (below). | Go |
+
+These run in the `web` repository, after `npm ci`:
+
+| Command | What it runs | Needs |
+|---|---|---|
+| `npm run typecheck` | `tsc --noEmit` | Node |
+| `npm test` | the [unit tests](#web-tests-npm-test) | Node 22.18 or newer |
+| `npm run test:e2e` | the [browser tests](#browser-tests-npm-run-teste2e) | Chromium for Playwright, `npm run build` done, and a built `../engine/manydb` |
 
 `make test` takes about a minute on a laptop; `internal/ui` is the slowest package. Run one package with `go test ./internal/db/...`, one test with `-run TestName`.
 
@@ -41,14 +50,14 @@ There are five layers of tests (the fifth, browser tests of the web app, is at t
 
 Details worth knowing:
 
-- `make up` is `docker compose up -d --wait postgres mysql clickhouse redis mongo mariadb cassandra dynamodb cockroach && docker compose run --rm redis-seed`. `--wait` blocks until every health check passes, so Cassandra (the slowest) can take a minute or two on a cold start.
+- `make up` is `docker compose up -d --wait postgres mysql clickhouse redis mongo mariadb cassandra dynamodb cockroach mssql oracle bigquery && docker compose run --rm redis-seed`. `--wait` blocks until every health check passes, so Cassandra (the slowest) can take a minute or two on a cold start.
 - The `initdb.d` seeds for PostgreSQL, MySQL, ClickHouse, MariaDB, CockroachDB and MongoDB run only when the data directory is empty, which is why `make down` uses `-v`: bring them down and up again to get a pristine seed.
 - `redis-seed` pipes `redis.txt` through `redis-cli`; its first line is `FLUSHALL`, so re-running it resets the data set.
 - Cassandra is started with a patched `cassandra.yaml` (password authentication, user-defined functions and materialized views switched on). Its health check doubles as set-up: it logs in as the default superuser and creates the `manydb` role.
 - DynamoDB Local runs `-inMemory -sharedDb`: restarting the container empties it.
 - The Redis seed has keys of every type (strings, a hash, a list, a set, a sorted set, a stream, a JSON string); the SQL seeds define the tables the driver tests assert on.
 
-The databases for the documentation screenshots (the demo "shop" data set) sit on the same containers and are loaded by `docs/tools/seed.sh`; see [Documentation]({{< relref "documentation" >}}).
+The databases for the documentation screenshots (the demo "shop" data set) sit on the same containers and are loaded by `tools/seed.sh` in the docs repository; see [Documentation]({{< relref "documentation" >}}).
 
 ## `make smoke`: the integration tests
 
@@ -120,33 +129,34 @@ go test -fuzz=FuzzIsReadOnly -fuzztime=60s ./internal/db
 - `FuzzSplit` checks, for the PostgreSQL, MySQL, ClickHouse, MongoDB and Redis splitters, that every statement's `Start`/`End` match its text, that statements do not overlap, and that whatever the splitter leaves between statements is never code. A splitter that disagrees with the server about where a string or comment ends could hide a write from the safe-mode classifier, which is why this is fuzzed.
 - `FuzzIsReadOnly` runs the safe-mode classifier on arbitrary text for every dialect and requires that it never panics.
 
-## Web tests: `make web-test`
+## Web tests: `npm test`
 
-`npx tsc --noEmit -p .` type-checks `web/src`, then `node --test tests/*.test.mjs` runs the files in `web/tests/` (one per pure module: `keys`, `pending`, `grid`, `menus`, `completion`, `import`, `tabledef`, and so on). The files are listed with a glob because Node 22 does not accept a bare directory argument to `--test`. They import the `.ts` modules directly, so the Node you run them with has to strip TypeScript types by itself (Node 22.18 or newer, or 23.6 or newer; CI uses Node 22, which resolves to a release past 22.18; `engines` in `web/package.json` says the same). The tests do not need a browser or a running server. Run one file with `node --test tests/pending.test.mjs`, or `npm run test:keys` for the key-notation tests.
+`node --test tests/*.test.mjs` runs the files in `tests/` of the web repository (one per pure module: `keys`, `pending`, `grid`, `menus`, `completion`, `import`, `tabledef`, and so on). The files are listed with a glob because Node 22 does not accept a bare directory argument to `--test`. They import the `.ts` modules directly, so the Node you run them with has to strip TypeScript types by itself (Node 22.18 or newer, or 23.6 or newer; CI uses Node 22, which resolves to a release past 22.18; `engines` in `package.json` says the same). The tests do not need a browser or a running server. Run one file with `node --test tests/pending.test.mjs`, or `npm run test:keys` for the key-notation tests.
 
-## CI: `.github/workflows/ci.yml`
+## CI
 
-One job, `test`, on `ubuntu-latest`, for every push and every pull request. The steps, in order:
+Each code repository has its own `.github/workflows/ci.yml`, with one job on `ubuntu-latest`.
 
-1. `actions/checkout`, `actions/setup-go` (Go version from `go.mod`), `actions/setup-node` (Node 22, npm cache keyed on `web/package-lock.json`).
-2. `make web && test -s internal/web/dist/index.html`: the web app builds (including `tsc`) and the output is not empty.
-3. `make web-test`.
-4. `go vet ./... && test -z "$(gofmt -l .)"`: vet, and every file must be `gofmt`-clean.
-5. `make parity`.
-6. `go test -race ./...`: everything, with the race detector.
-7. `make up`, then `make smoke`: the integration and end-to-end tests against the Compose databases.
-8. `make down`, with `if: always()` so the containers go even when a step failed.
+**engine**, on every push and every pull request:
 
-CI does not run goreleaser, `make docker` or the documentation build; those are run by hand and by the docs workflow.
+1. `make web && test -s internal/web/dist/index.html`: the pinned web app downloads and is not empty.
+2. Check out the web source for the parity tests: on `main` and tags the pinned release, elsewhere the branch of the same name in `manydb/web` when there is one, else its `dev`.
+3. `go vet ./... && test -z "$(gofmt -l .)"`: vet, and every file must be `gofmt`-clean.
+4. `make parity`.
+5. `go test -race ./...`: everything, with the race detector.
+6. `make up`, then `make smoke`: the integration and end-to-end tests against the Compose databases.
+7. `make down`, also when a step failed.
 
-## CI: `.github/workflows/docs.yml`
+**web**, on every pull request and on pushes to `main` and `dev`:
 
-Runs on pushes to `main` that touch `docs/**` or the workflow file, and on demand (`workflow_dispatch`). Two jobs:
+1. `npm ci`, `npm run typecheck`, `npm test`, `npm run build`.
+2. Build the engine: the branch of the same name when there is one, else `dev`.
+3. `make parity` in the engine, against this source.
+4. The browser tests. The Playwright report is uploaded when they fail.
 
-- `build`: checkout with `fetch-depth: 0` (the site shows each page's last-updated date and an edit link from Git history, `enableGitInfo`), Hugo 0.169.0 extended via `peaceiris/actions-hugo`, `actions/configure-pages`, then `hugo -s docs --minify --baseURL "<pages base url>/"`, and uploads `docs/public` as the Pages artifact.
-- `deploy`: `actions/deploy-pages` into the `github-pages` environment.
+So a feature with a half in each repository uses the same branch name in both, and each CI run tests the two halves together.
 
-The workflow has `contents: read`, `pages: write` and `id-token: write` permissions, and a `pages` concurrency group that queues rather than cancels a running deploy. The repository's Pages setting has to use "GitHub Actions" as its source. More in [Documentation]({{< relref "documentation" >}}).
+Neither runs goreleaser or `make docker`. The docs repository has no workflow; build the site by hand before you open a pull request (see [Documentation]({{< relref "documentation" >}})).
 
 ## Engines without a container
 
@@ -155,17 +165,18 @@ The workflow has `contents: read`, `pages: write` and `id-token: write` permissi
 - **Snowflake** has no emulator. Its tests run against a fake SQL API server in the test process, written from Snowflake's documentation: they check the requests manydb sends and how it reads the documented answers, not Snowflake itself.
 - **BigQuery** has both: a fake REST server for the cases an emulator cannot produce (paging, slow jobs, quota errors, credentials) and the emulator above for a real round trip.
 
-## Browser tests: `make web-e2e`
+## Browser tests: `npm run test:e2e`
 
-`web/e2e/` holds Playwright tests that drive the real web app in Chromium. `web/e2e/server.mjs` starts the built `manydb --frontend` with a throwaway configuration (its own config and data folders, so nothing of yours is read or written) and four SQLite connections it seeds itself: plain, masked, alert mode and read-only. The specs cover the connections page, browsing, the SQL editor, staged edits (preview, discard, send with confirmation), safe mode, a read-only connection, masking, the prefix key, Parquet in the export dialog, scheduled queries, the audit log and notebook reports.
+`e2e/` in the web repository holds Playwright tests that drive the real web app in Chromium. The app comes from `dist/`, served by `vite preview` in front of a real engine: `e2e/server.mjs` starts `../engine/manydb --frontend` with a throwaway configuration (its own config and data folders, so nothing of yours is read or written) and four SQLite connections it seeds itself: plain, masked, alert mode and read-only. The specs cover the connections page, browsing, the SQL editor, staged edits (preview, discard, send with confirmation), safe mode, a read-only connection, masking, the prefix key, Parquet in the export dialog, scheduled queries, the audit log and notebook reports.
 
 ```sh
-make web build                          # the app and the binary the tests start
-cd web && npx playwright install chromium   # once
-make web-e2e
+(cd ../engine && go build -o manydb .)   # the engine the tests start
+npx playwright install chromium          # once
+npm run build                            # the app under test
+npm run test:e2e
 ```
 
-`MANYDB_BIN` names another binary and `MANYDB_E2E_PORT` another port (default 7812). CI runs them after the parity step and uploads the Playwright report when they fail.
+`MANYDB_BIN` names another binary and `MANYDB_E2E_PORT` another port (default 7812). CI runs them after the parity step.
 
 ## Latency and load
 

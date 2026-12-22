@@ -4,8 +4,9 @@ description: Where manydb keeps passwords and other secrets, password_cmd and pa
 weight: 50
 ---
 
-manydb is a local program: it keeps its secrets in files under your home directory and sends nothing anywhere
-on its own. This page lists every place a secret can live, how each file is protected, and the options that
+manydb is a local program: it keeps its secrets in files under your home directory and never sends them, your
+data or usage statistics to anyone. The only request it makes on its own is the check for a newer release on
+GitHub at start; `[general] auto_update = false` turns that off. This page lists every place a secret can live, how each file is protected, and the options that
 keep passwords out of files entirely.
 
 ## Passwords in connections.toml

@@ -245,7 +245,7 @@ it uses the old name). After it is sent the tab still points at the old name, so
 `After the rename, reopen the table as orders_v2 from the sidebar`.
 
 **Terminal**: the Structure view has no name field; use **Rename…** from the sidebar menu
-([Table operations](../table-operations/#rename)), which closes the table's tabs.
+([Table operations](../table-operations/)), which closes the table's tabs.
 
 ## The row menu
 

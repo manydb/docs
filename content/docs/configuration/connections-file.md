@@ -46,7 +46,7 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | Field | Type | Meaning |
 |---|---|---|
 | `name` | string, required | The name shown in the list and passed on the command line (`manydb "Acme prod"`). Must be unique in the file. |
-| `driver` | string, required | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`. |
+| `driver` | string, required | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`. |
 | `host` | string | Server host name or IP. |
 | `port` | int | Server port; omitted or `0` = the driver's default (see below). |
 | `user` | string | Login name. |
@@ -59,6 +59,7 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | `safe_mode` | string | `silent`, `alert1`, `alert2`, `safe1`, `safe2`; empty = `[general] default_safe_mode`. See [Safety](../../safety/). |
 | `group` | string | Folder in the connection list; `/` nests (`"Acme/Prod"`). |
 | `read_only` | bool | Refuse every statement that is not read-only on this connection. |
+| `mask` | list | Columns whose values are hidden in everything read over this connection: `column`, `table.column` or `schema.table.column`, with `*` and `?`. See [Column masking](../../safety/audit-and-masking/#column-masking). |
 | `ssl_mode` | string | `disable`, `prefer`, `require`, `verify-ca`, `verify-full`, `verify-identity`. |
 | `ssl_cert`, `ssl_key`, `ssl_ca` | string | Paths of a client certificate, its key, and the CA bundle to verify the server against. |
 | `bootstrap` | list | Statements run right after connecting (for example `SET search_path …`). A failure shows **Bootstrap command failed (the connection is still open)**. |
@@ -94,6 +95,12 @@ The command is run directly, not through a shell, so a shared `connections.toml`
 | `redis` | 6379 | db index (`0`, `3`…) | Anything else is refused: `redis database must be a db index, got "x"`. |
 | `mongodb` | 27017 | database name | Option `authSource` (default `admin`) is the database the user is defined in. |
 | `dynamodb` | none | AWS region (when option `region` is not set) | `host` (and `port`) point at a custom endpoint such as DynamoDB Local; empty = the AWS endpoint of the region. `user` / `password` are the access key id and secret; give both or neither (neither = the default AWS credential chain). Options: `region`, `endpoint` (a full `http(s)://host[:port]`, no credentials in it), `scheme` (`http` or `https` for `host`; default `https` when `ssl_mode` is set and not `disable`, else `http`), `profile` (a shared-config profile), `session_token`. |
+| `sqlite` | none | path of the file | `~/` expands; no host, login or tunnel. |
+| `duckdb` | none | path of the file | Needs the `duckdb` command-line tool, on `PATH` or as `tools = { duckdb = "…" }`. |
+| `mssql` | 1433 | database name | Option `instance` names a named instance; every other option goes to the driver. |
+| `oracle` | 1521 | service name | Option `sid` connects by SID instead. |
+| `snowflake` | none | database name | `host` is the account identifier. Options: `warehouse`, `role`, `schema`, `account`. `ssl_key` is the private key of key-pair login, not a TLS key. |
+| `bigquery` | none | Google Cloud project id | `host` only for an emulator or a private endpoint. Options: `dataset`, `location`, `credentials`. |
 
 ### `iam_auth`
 
@@ -129,7 +136,7 @@ The file is checked every time it is read. Any of these stops the program (or, i
 - `connection "x": ssh port must be 1-65535`
 - `<path>: unknown setting "connection.ssl_mod"`: a misspelled field is an error, never silently dropped. Only keys under `[connection.options]` are free-form.
 
-A connection whose driver this build no longer has (for example an old `sqlite` entry) does not break the file: it is kept and saved as it is, shown as unusable, and the start prints `manydb: connection "x" is unusable: driver "sqlite" is not supported by this build`.
+A connection whose driver this build no longer has (a typo such as `postgress`, or one written by a newer version) does not break the file: it is kept and saved as it is, shown as unusable, and the start prints `manydb: connection "x" is unusable: driver "postgress" is not supported by this build`.
 
 ## Permissions and saving
 

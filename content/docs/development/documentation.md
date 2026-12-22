@@ -1,25 +1,27 @@
 ---
 title: How these docs are built
-description: Hugo and Hextra, the writing conventions, the screenshot tooling and its isolated environment, how to add a page or regenerate a screenshot, the search index and the Pages workflow.
+description: Hugo and Hextra, the writing conventions, the screenshot tooling and its isolated environment, how to add a page or regenerate a screenshot, the search index and publishing.
 weight: 50
 ---
 
-This site lives in `docs/` of the repository: Markdown pages, a few shortcodes, a folder of screenshots and a set of scripts that take the screenshots from the real application. Nothing in it is generated from a mock-up; the key bindings, menus and driver lists are exported from a running server.
+This site is the repository [manydb/docs](https://github.com/manydb/docs): Markdown pages, a few shortcodes, a folder of screenshots and a set of scripts that take the screenshots from the real application. Nothing in it is generated from a mock-up; the key bindings, menus and driver lists are exported from a running server.
+
+The repository used to be the `docs` folder of the engine, and the screenshot tools still write their paths from the folder above it. Clone it as `docs` next to `engine`, and run every command on this page from the folder that holds both. Paths below start there too.
 
 ## The site
 
-- **Generator and theme.** [Hugo](https://gohugo.io) (extended, 0.169.0 is what the workflow pins) with the [Hextra](https://imfing.github.io/hextra/) theme (v0.13.0). Hextra is a Hugo module imported in `docs/hugo.yaml` (`module.imports: github.com/imfing/hextra`) and **vendored** in `docs/_vendor` (with `_vendor/modules.txt`), so a build needs no network and no Go module download. `docs/go.mod` and `go.sum` pin the version.
+- **Generator and theme.** [Hugo](https://gohugo.io) (extended, 0.169.0 or newer) with the [Hextra](https://imfing.github.io/hextra/) theme (v0.13.0). Hextra is a Hugo module imported in `docs/hugo.yaml` (`module.imports: github.com/imfing/hextra`) and **vendored** in `docs/_vendor` (with `_vendor/modules.txt`), so a build needs no network and no Go module download. `docs/go.mod` and `go.sum` pin the version.
 - **Layout.** `docs/content/docs/<section>/<page>.md`, one folder per section (Getting started, Connections, Workspace … Development), each with an `_index.md` that holds the section's intro and a `{{</* cards */>}}` grid. The section order comes from the `weight` in each `_index.md`; the page order inside a section from each page's `weight` (10, 20, 30 …).
-- **Site settings** are in `docs/hugo.yaml`: the base URL (`https://outofmemory.github.io/manydb/`), the navigation bar, dark mode by default with a toggle, wide pages, syntax highlighting (Tokyo Night), copy buttons on code, and `enableGitInfo` (each page shows its last-updated date and an "edit this page" link built from Git history).
+- **Site settings** are in `docs/hugo.yaml`: the base URL (`https://manydb.github.io/docs/`), the navigation bar, dark mode by default with a toggle, wide pages, syntax highlighting (Tokyo Night), copy buttons on code, and `enableGitInfo` (each page shows its last-updated date and an "edit this page" link built from Git history).
 - **Custom parts.** `docs/layouts/shortcodes/` (below), `docs/assets/css/custom.css` (screenshot frames and keycaps) and `docs/static/img/` (screenshots).
 - **Generated data.** `docs/data/keymap.json`, `menus.json` and `meta.json`, written by `docs/tools/export-meta.sh` (below).
 
 ### Build and preview
 
 ```sh
-make docs         # hugo -s docs --minify --quiet      -> docs/public/
-make docs-serve   # hugo server -s docs --disableFastRender
-hugo -s docs --quiet   # a plain build: prints every warning and error
+hugo server -s docs --disableFastRender   # preview while you write
+hugo -s docs --minify                     # build into docs/public/
+hugo -s docs --quiet                      # check: prints only warnings and errors
 ```
 
 `docs/public/` and `docs/resources/_gen/` are git-ignored. After editing a page, run `hugo -s docs --quiet`: a broken `relref` link, an unknown shortcode or a front-matter error is reported with the file name. A page that links to another with `{{</* relref "…" */>}}` fails the build if the target does not exist, so links cannot rot silently.
@@ -72,18 +74,18 @@ Everything is in `docs/tools/`. It runs the real binary against the Docker test 
 | `env/` | The docs config and state (below). |
 | `package.json` | The Playwright dependency of `web-shot.mjs` (`npm install` once in `docs/tools`; `npx playwright install chromium`). |
 
-Prerequisites: Docker databases up (`make up`), a built binary (`make web build`, so the web app is embedded), `tmux` and [`freeze`](https://github.com/charmbracelet/freeze) (`brew install charmbracelet/tap/freeze`) for terminal shots, Node and Playwright for web shots. If Playwright's Chromium is not installed the script falls back to Chrome, Brave or Edge.
+Prerequisites: Docker databases up (`make up` in `engine`), a built binary (`make web build` in `engine`, so the web app is embedded), `tmux` and [`freeze`](https://github.com/charmbracelet/freeze) (`brew install charmbracelet/tap/freeze`) for terminal shots, Node and Playwright for web shots. If Playwright's Chromium is not installed the script falls back to Chrome, Brave or Edge.
 
 ```sh
-make up                                   # test databases
+(cd engine && make up)                    # test databases
 docs/tools/seed.sh                        # demo data (re-runnable)
-make web build                            # ./manydb, the binary the shots use
+(cd engine && make web build)             # engine/manydb, the binary the shots use
 docs/tools/serve.sh &                     # web UI on port 7797
 ```
 
 ### The isolated environment
 
-`env.sh` points `XDG_CONFIG_HOME` at `docs/tools/env/config` and `XDG_DATA_HOME` at `docs/tools/env/data` (or at `$MANYDB_DOCS_DATA` when set, so concurrent callers can use their own copy of the state). It also sets `MANYDB_BIN` (default `./manydb` in the repository root), `MANYDB_WEB_PORT` (7797), `MANYDB_WEB_TOKEN` (`devtoken`) and `MANYDB_WEB_URL`.
+`env.sh` points `XDG_CONFIG_HOME` at `docs/tools/env/config` and `XDG_DATA_HOME` at `docs/tools/env/data` (or at `$MANYDB_DOCS_DATA` when set, so concurrent callers can use their own copy of the state). It also sets `MANYDB_BIN` (default `engine/manydb`), `MANYDB_WEB_PORT` (7797), `MANYDB_WEB_TOKEN` (`devtoken`) and `MANYDB_WEB_URL`.
 
 - `env/config/manydb/config.toml` holds the settings for the shots (`prefix = "C-d"`, defaults otherwise).
 - `env/config/manydb/connections.toml` defines nine connections to the compose databases: "Shop (Postgres)" (blue, `development`), "Shop prod replica" (red, `production`, read-only, safe mode `alert2`), "Shop (MySQL)", "Shop (MariaDB)", "Analytics (ClickHouse)", "Cache (Redis)", "Shop (MongoDB)", "Events (Cassandra)" and "Sessions (DynamoDB local)". These are the names you pass to `-c`.
@@ -148,6 +150,6 @@ Search is FlexSearch, built into the theme (`params.search` in `hugo.yaml`: `typ
 
 ## Publishing
 
-The `docs` workflow (`.github/workflows/docs.yml`) builds the site with Hugo 0.169.0 on every push to `main` that touches `docs/**` and deploys it to GitHub Pages; it can also be started by hand. The jobs, permissions and the full-history checkout that `enableGitInfo` needs are described on [Testing]({{< relref "testing" >}}). The Pages setting of the repository must use GitHub Actions as its source. To check the exact build the workflow does, run `hugo -s docs --minify --baseURL "https://outofmemory.github.io/manydb/"` locally.
+The base URL in `hugo.yaml` is `https://manydb.github.io/docs/`. The repository has no workflow that builds and publishes the site yet, so a merge does not publish anything. Until it has one, the pages can be read [on GitHub](https://github.com/manydb/docs/tree/main/content/docs). A workflow has to check out the full history, because `enableGitInfo` reads the edit links and dates from it.
 
 To update Hextra, use the standard Hugo module commands from `docs/` (`hugo mod get -u github.com/imfing/hextra`, then `hugo mod vendor`) and rebuild.
