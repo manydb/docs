@@ -192,13 +192,13 @@ open("", "customers")
 | Memory | 256 MiB of heap growth (`row-count: stopped, it used more than 256 MiB of memory`) |
 | Effects | 100 per run (`too many effects (at most 100)`) |
 | Text | 1 MiB for the output and for each effect's text |
-| `query()` rows | 1000 in the terminal, `[general] row_limit` in the browser |
+| `query()` rows | 1000; a query that returns more fails with `the query returned more than 1000 rows; add a LIMIT or aggregate in SQL` |
 | `query()` statements | one read-only statement. Refusals: `plugins may only run read-only statements` (terminal), `query(): only a single read-only statement is allowed` (browser), and the side-effect functions of the [MCP read-only check](../mcp-server/#how-execute_read_query-stays-read-only): `nextval is not allowed in a plugin query` |
 
 `query()` runs inside a read-only transaction, like the MCP server's `execute_read_query`, so it works on
 PostgreSQL, MySQL and MariaDB, and refuses engines without one
-(`read-only queries cannot be enforced read-only on this redis connection …`). A null value is `NULL` in the
-terminal and an empty string in the browser.
+(`read-only queries cannot be enforced read-only on this redis connection …`). A null value is `NULL` and
+binary data is `\x…`, as in the grids.
 
 ## Shortcuts and conflicts
 
