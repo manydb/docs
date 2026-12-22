@@ -42,13 +42,17 @@ Values keep their types. `Decimal` keeps its scale as text (`12.50`), `UUID` and
 ClickHouse changes rows with *mutations*, not `UPDATE` and `DELETE`:
 
 - Insert: ``INSERT INTO `events` (`ts`, `kind`, `n`) VALUES (?, ?, ?)``. A column left at DEFAULT is omitted, because `VALUES` has no `DEFAULT` keyword. A row with nothing filled in is refused: `ClickHouse cannot insert a row without values: fill at least one column`.
-- Update: ``ALTER TABLE `events` UPDATE `n` = ? WHERE `ts` = ? AND `kind` = ?``.
-- Delete: ``ALTER TABLE `events` DELETE WHERE …``.
+- Update: ``ALTER TABLE `events` UPDATE `n` = ? WHERE `ts` = ? AND `kind` = ? AND `n` = ?``, matched on every column of the row.
+- Delete: ``ALTER TABLE `events` DELETE WHERE …``, matched the same way.
 
 Every statement runs with `mutations_sync = 1`, so the grid shows the result as soon as the commit returns. Statements run one after another, and the first failure stops the commit. The ones before it stay applied, since ClickHouse has no transactions.
 
+Before anything is sent, manydb counts the rows each update and delete will match. When a row is not there any more with the values you see, nothing is sent and the commit says so. A mutation that fails on the server would stay there, be tried again and fail every later change of the table, so manydb ends it (`KILL MUTATION`). A mutation goes on when nobody waits for it any more: a save that is cancelled or runs into its timeout says that the change will still be applied.
+
+`Array` and `Map` cells take JSON, the way the grid shows them, or ClickHouse's own spelling (`['a', 'b']`).
+
 {{< callout type="warning" >}}
-A ClickHouse primary key is a sorting key, not a uniqueness constraint. An edit or delete matches the row by the key columns, so it changes **every row with the same key values**, not only the one you selected. In the `events` table above, deleting one row deletes every event with the same `ts` and `kind`. Before you commit on a table whose sorting key can repeat, check the statements in **Preview** ({{< key "C-d P" >}}), or edit with a `WHERE` that names a unique column in the SQL editor.
+A ClickHouse primary key is a sorting key, not a uniqueness constraint, so manydb matches a row on **every column value**. Two rows that are the same in every column cannot be told apart: an edit or delete changes both. The key marks, and the note in **Preview** ({{< key "C-d P" >}}), are there to remind you. Show every column before you edit: with one hidden, the row cannot be addressed and the edit is refused.
 {{< /callout >}}
 
 ## Structure
