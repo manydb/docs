@@ -36,8 +36,8 @@ lock_after_mins = 15    # 0 = only when you lock it
 ```
 
 {{< callout type="info" >}}
-In the web the lock hides the page; the access token stays in the browser tab's storage, so it keeps a bystander
-out of the page, not out of the API. The lock, the web token and safe mode are covered in [Safety](../../safety/).
+In the web the lock covers the whole server: every open tab locks, and the API answers nothing until the passcode is
+entered. The lock, the web token and safe mode are covered in [Safety](../../safety/).
 {{< /callout >}}
 
 ## Settings editor

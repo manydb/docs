@@ -1,26 +1,32 @@
 ---
 title: Web security
-description: "How manydb --frontend keeps the browser UI to you: the access token, the optional password login, TLS, loopback-only listening, origin checks, Docker and deep links."
+description: "How manydb --frontend keeps the browser UI to you: loopback-only listening, origin checks, the optional access token and password login, TLS, Docker and deep links."
 weight: 40
 ---
 
 `manydb --frontend` serves the web UI and an HTTP API that can do everything the terminal can, with your
-saved passwords. It is built to be reachable only by you: it listens on the loopback address, every API call
-needs a secret token, and requests from other web sites are refused. This page explains each layer and what
-you must add before you expose it to a network. The terminal UI opens no port, so none of this applies to it.
+saved passwords. By default it listens on the loopback address, so only this machine reaches it, and it refuses
+requests from other web sites. It does **not** ask for a login unless you turn one on. This page explains each
+layer and what you must add before you expose it to a network. The terminal UI opens no port, so none of this
+applies to it.
+
+{{< callout type="warning" >}}
+Without `--secure`, `--token` or a password, every program and every user account on this machine can use your
+saved connections through the server. Turn one of them on when you share the computer.
+{{< /callout >}}
 
 {{< ui web="safety-web-login" >}}With `[web] password` set, the page asks for it first. A wrong password shows "wrong password".{{< /ui >}}
 
 ## The access token
 
-On start the server prints one line:
+`--secure` makes the server ask for a secret token on every API call. On start it prints one line:
 
 ```
 manydb web UI: http://127.0.0.1:7788/#token=3f9c…
 ```
 
-- The token is 32 random hex characters, new on every start, unless you fix it with `--token <value>` or the
-  environment variable `MANYDB_TOKEN` (the flag wins over the variable).
+- The token is 32 random hex characters, new on every start. To fix it, use `--token <value>` or the environment
+  variable `MANYDB_TOKEN` (the flag wins over the variable); either one turns `--secure` on.
 - It sits after `#`, in the URL fragment. Browsers never send the fragment to a server, so it does not reach
   access logs or proxies.
 - When the page loads it moves the token into the tab's `sessionStorage` (key `manydb-token`) and removes it
@@ -47,14 +53,14 @@ manydb web UI: http://127.0.0.1:7788/#token=3f9c…
 ### Deep links
 
 The web UI has shareable addresses for a table (`/s/<session>/t/<schema>/<table>?filter=…`) and a saved query
-(`/s/<session>/q/<path>`). They contain no secret: they work only in a browser tab that already has the token, or
+(`/s/<session>/q/<path>`). They contain no secret: when the server uses a token, they work only in a browser tab that already has it, or
 with the token added as a fragment. A `filter` that does not parse is ignored rather than breaking the page. See
 [Deep links](../../web-ui/deep-links/).
 
 ## Password login
 
-Set a password to put a sign-in page in front of the token, for example when the token would end up in a
-shared terminal or a container log:
+Set a password to put a sign-in page in front of the web UI. Unlike a random token, it never appears in the
+start-up output, so it suits a shared terminal or a container log:
 
 ```toml
 [web]
@@ -69,7 +75,8 @@ edits `web.password`.
   12 hours, `HttpOnly` (scripts cannot read it), `SameSite=Strict` (other sites cannot send it), `Path=/`, and
   `Secure` when TLS is on. Browsers scope cookies by host name, not by port, so other local servers on the same
   host name receive it too; it is useless to them because only this server's memory knows the value.
-- The token keeps working next to the password: the printed `#token=` address signs in without the form.
+- A new sign-in ends the earlier one: one browser is signed in at a time.
+- With `--secure` or `--token` as well, the address with `#token=` signs in without the form.
 - A wrong password answers "wrong password" after a 0.4 second pause.
 - After 5 wrong passwords from one address within 10 minutes, logins from that address are refused for 60
   seconds with "too many failed logins; wait a minute", even with the right password. Behind a reverse proxy
@@ -81,7 +88,7 @@ edits `web.password`.
 - you close the browser tab (the token in `sessionStorage` goes with it; with a password, the cookie remains
   until it expires);
 - 12 hours pass (the login cookie);
-- the server restarts (all login cookies are forgotten, and a random token changes).
+- the server restarts (the login cookie is forgotten, and a random token changes).
 
 Separately, a database session that no browser has used for an hour is closed on the server.
 
@@ -105,35 +112,38 @@ on plain HTTP the token, the login password and your data cross the network unen
 | `localhost:…`, `[::1]:…`, any `127.x.x.x` | loopback, allowed |
 | anything else (`0.0.0.0:7788`, a LAN address) | refused: `refusing to listen on "0.0.0.0:7788": not a loopback address (pass --insecure-listen to override; credentials will cross the network)` |
 
-With `--insecure-listen` a non-loopback address is accepted, but only with authentication you chose yourself:
-without `--token`, `MANYDB_TOKEN`, `[web] password` or `MANYDB_PASSWORD` the start fails with
-`--insecure-listen without authentication: set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server`.
-`MANYDB_INSECURE=1` accepts the random token alone. Without TLS on a non-loopback address the server also prints
+With `--insecure-listen` a non-loopback address is accepted, but only with authentication:
+without `--secure`, `--token`, `MANYDB_TOKEN`, `[web] password` or `MANYDB_PASSWORD` the start fails with
+`--insecure-listen without authentication: pass --secure, or set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server`.
+`MANYDB_INSECURE=1` starts it with no login at all: anyone who can reach the port can use every saved connection.
+Without TLS on a non-loopback address the server also prints
 "WARNING: serving plain HTTP on …; the token, any login password and your data cross the network unencrypted
 (set [web] tls_cert and tls_key)".
 
-`--listen`, `--open`, `--token` and `--insecure-listen` only make sense with `--frontend`; given alone they stop
+`--listen`, `--open`, `--secure`, `--token` and `--insecure-listen` only make sense with `--frontend`; given alone they stop
 with "… only works together with --frontend".
 
 ## Requests from other sites
 
 A page you visit in the same browser could try to call `http://127.0.0.1:7788/api/…`. The server refuses such
-requests before it looks at the token:
+requests before it looks at the token or the login:
 
 - **Origin.** A request that carries an `Origin` header must come from the server itself. On a loopback listener
   the origin must use the same scheme and be the listen address, a loopback host (`localhost`, `127.0.0.1`,
   `::1`) on the listen port, or a loopback origin equal to the `Host` header. The check is made against the
   configured listen address, not only the `Host` header, so a DNS-rebinding attack (an evil name that resolves to
-  127.0.0.1) does not pass. On a non-loopback listener the origin must equal `scheme://Host`.
+  127.0.0.1) does not pass. On a non-loopback listener the origin must be `https://` or the
+  server's own scheme, followed by the `Host` header, so a proxy that ends TLS works when it passes `Host` on.
 - **Sec-Fetch-Site.** A request the browser marks `cross-site` is refused.
 - **Content type.** Request bodies must be `application/json`; a form post from another site gets "Content-Type
   must be application/json" (HTTP 415).
 
 A refused origin gets HTTP 403 "origin not allowed (set MANYDB_DEV_ORIGIN=http://host:port to allow a dev front
-end)". A missing or wrong token gets HTTP 401 "unauthorized". API answers are sent with `Cache-Control: no-store`.
+end)". Without a token or a password, a loopback server also answers only requests sent to a loopback name
+(`localhost`, `127.0.0.1`, `[::1]`). A missing or wrong token, or no login, gets HTTP 401 "unauthorized". API answers are sent with `Cache-Control: no-store`.
 
 `MANYDB_DEV_ORIGIN` (comma-separated origins, such as `http://localhost:5173`) allows a front end served from
-another port during development; the token is still required, and the server prints a warning while it is set.
+another port during development; a token or login that is set is still required, and the server prints a warning while it is set.
 See [Development](../../web-ui/development/).
 
 ## Docker
@@ -154,11 +164,12 @@ front of it, or mount a certificate and set `tls_cert` / `tls_key`, before you p
 
 | Setting | Where | Meaning |
 |---|---|---|
-| `password` | `[web]` in `config.toml`, or `MANYDB_PASSWORD` | sign-in page in front of the token |
+| `password` | `[web]` in `config.toml`, or `MANYDB_PASSWORD` | sign-in page |
 | `tls_cert`, `tls_key` | `[web]` | serve HTTPS |
-| `--token`, `MANYDB_TOKEN` | flag / environment | fixed token instead of a random one |
+| `--secure` | flag | ask for an access token, random at every start |
+| `--token`, `MANYDB_TOKEN` | flag / environment | ask for this token instead of a random one |
 | `--listen` | flag | address, default `127.0.0.1:7788` |
-| `--insecure-listen`, `MANYDB_INSECURE=1` | flag / environment | allow a non-loopback address; accept it without a password or fixed token |
+| `--insecure-listen`, `MANYDB_INSECURE=1` | flag / environment | allow a non-loopback address; accept it with no login at all |
 | `MANYDB_DEV_ORIGIN` | environment | extra allowed origins for development |
 
 `config.toml` is set to mode `0600` when it holds `[web] password`. See [Serving the web UI](../../web-ui/serving/)
@@ -168,6 +179,6 @@ and the [configuration reference](../../configuration/).
 
 - Safe mode is checked again on the server for every write, so a script calling the API meets the same
   confirmations and password prompts as the page (see [Safe mode](../safe-mode/)).
-- Anyone who has the token has full access. Treat the printed line like a password: do not paste it into chats or
+- Anyone who has the token has full access. With `--secure`, treat the printed line like a password: do not paste it into chats or
   tickets, and prefer `[web] password` when the start-up output is logged.
-- The passcode lock is a screen lock in the browser, not an API lock; see [Passcode lock](../passcode-lock/).
+- With a passcode set, the server refuses API calls while it is locked; see [Passcode lock](../passcode-lock/).

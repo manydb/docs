@@ -104,7 +104,7 @@ write, which means you are asked once more, never once less.
 {{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB" >}}
 
 {{< tab >}}
-PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore) and ClickHouse:
+PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore), ClickHouse, SQLite, DuckDB, SQL Server, Oracle, Snowflake and BigQuery:
 
 | Statement | Read-only? |
 |---|---|

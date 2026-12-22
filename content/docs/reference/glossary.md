@@ -57,5 +57,5 @@ The terms used across manydb and this documentation, with the page that explains
 | **Plugin** | A TOML command or JavaScript file in the plugins folder, run on the current object or result; its action is `plugin:<name>`. |
 | **Bootstrap** | Statements a connection runs right after connecting (`bootstrap` in `connections.toml`). |
 | **Front end** | One of the two UIs: the terminal UI, or the web UI served by `manydb --frontend`. |
-| **Token** | The secret the web UI uses to call the server, printed once as `#token=…` in the address. |
+| **Token** | The secret the web UI uses to call a server started with `--secure`, `--token` or `MANYDB_TOKEN`; with `--secure` it is printed once as `#token=…` in the address. Without them there is no token. |
 | **Data folder / config folder** | `~/.local/share/manydb` and `~/.config/manydb`. See [Files](../files/). |

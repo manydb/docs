@@ -4,7 +4,7 @@ description: Everything manydb writes under ~/.config/manydb and ~/.local/share/
 weight: 60
 ---
 
-manydb keeps what you configure in the config folder and what it remembers in the data folder. Both UIs use the same files, so a terminal UI and a web server can run side by side on one machine. Nothing is sent anywhere.
+manydb keeps what you configure in the config folder and what it remembers in the data folder. Both UIs use the same files, so a terminal UI and a web server can run side by side on one machine. None of it is sent anywhere.
 
 {{< filetree/container >}}
   {{< filetree/folder name="~/.config/manydb" >}}
@@ -49,7 +49,7 @@ manydb keeps what you configure in the config folder and what it remembers in th
 | Config | `~/.config/manydb` | `$XDG_CONFIG_HOME/manydb` |
 | Data | `~/.local/share/manydb` | `$XDG_DATA_HOME/manydb` |
 
-The XDG variables count only when they are absolute paths. `--config` moves only `config.toml`; everything else stays in these folders. Folders manydb creates get mode `0700`, files `0600`. On the first start after the rename from tuidb, `~/.config/tuidb` and `~/.local/share/tuidb` are moved here (see [The config file](../config-file/#migration-from-tuidb)).
+The XDG variables count only when they are absolute paths. `--config` moves only `config.toml`; everything else stays in these folders. Folders manydb creates get mode `0700`, files `0600`. On the first start after the rename from tuidb, `~/.config/tuidb` and `~/.local/share/tuidb` are moved here (see [The config file](../config-file/#migration-from-webtuidb-and-tuidb)).
 
 ## Config folder
 

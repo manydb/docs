@@ -31,7 +31,7 @@ Each line shows the name and, beside it, what it is.
 
 The terminal's feature list: New SQL editor, Open connection, New session, Switch session, Open database, Safe
 mode, Key bindings, Reload, Process list, Disconnect, User management, ER diagram, Metrics board, Backup,
-Restore, AI assistant, MCP activity, Run a plugin, Publish this notebook to a shared folder, Shared folders: pull and push, Cancel running queries, Close other tabs, Close tabs to the
+Restore, AI assistant, MCP activity, Run a plugin, Scheduled queries, Audit log, Save a notebook report, Publish this notebook to a shared folder, Shared folders: pull and push, Cancel running queries, Close other tabs, Close tabs to the
 right, Close all tabs, Pin connection to this tab, Schema diff, Data diff, Fake data, Connection details, Item
 overview, Rename tab, Clear console, Open a SQL file, Open a recent file, Settings, Close other connections,
 Background jobs, Lock, Zen: hide panels, Move tab left, Move tab right, **New… (table, view, function, schema,
@@ -39,10 +39,11 @@ database, group)** (the sidebar's + menu), **Tab menu** (the menu of the active 
 **Enable SSH log** / **Disable SSH log**.
 
 Several of these have no key binding and are only reachable here (or from a menu): Pin connection to this tab,
-Schema diff, Data diff, Fake data, MCP activity, Publish this notebook to a shared folder, Shared folders: pull and
-push, Item overview, Clear console, New…, Tab menu, Open docs and
-the SSH log. The web lists Pin connection to this tab, Schema diff, Data diff, Fake data, MCP activity, Publish
-this notebook to a shared folder, Shared folders: pull and push, Clear console, Item overview, Open docs and Enable SSH log as features.
+Schema diff, Data diff, Fake data, MCP activity, Scheduled queries, Audit log, Save a notebook report, Publish
+this notebook to a shared folder, Shared folders: pull and push, Item overview, Clear console, New…, Tab menu, Open docs and
+the SSH log. The web lists Pin connection to this tab, Schema diff, Data diff, Fake data, MCP activity,
+Scheduled queries, Audit log, Save a notebook report, Publish this notebook to a shared folder, Shared folders:
+pull and push, Clear console, Item overview, Open docs and Enable SSH log as features.
 
 ## Matching
 
