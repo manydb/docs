@@ -28,7 +28,7 @@ All targets are in the `Makefile` at the repository root.
 | `make build` | `go build -o manydb .`. Does not touch Node. |
 | `make web build` | The usual full build: the web app first, then the binary with the app embedded. |
 | `go install .` | Installs into `$GOBIN`. Run it from a checkout, after `make web` if you want the web UI. |
-| `make release` | `goreleaser release --snapshot --clean`: the cross-platform archives in `dist/`, nothing published. |
+| `make release` | `goreleaser release --snapshot --clean --skip=sign`: the cross-platform archives in `dist/`, nothing published. |
 | `make docker` | `docker build -t manydb --build-arg VERSION=$(git describe --tags --always --dirty) .` |
 
 {{< callout type="warning" >}}
@@ -68,6 +68,19 @@ The man page is embedded the same way: `main.go` has `//go:embed man/manydb.1`, 
 `-check-update` asks `api.github.com/repos/outofmemory/manydb/releases/latest` once, with a five second timeout, and says whether the tag is newer. It compares dotted numbers (`v1.2.3`, `1.2`); a version such as `dev` or a hash is not comparable, so it never reports an update for those.
 
 At start, the terminal UI, `--frontend` and `--mcp` run the same check in the background (`update.go`) while `[general] auto_update` is on, the default. When the release is newer it downloads `manydb_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows), checks it against the release's `checksums.txt`, and renames the new binary over the running one, so the next start uses it. A development build, a binary under Homebrew, Nix or Snap, and a folder manydb cannot write are left alone; the last two only get a notice.
+
+## Release signing
+
+A checksum shows that a download is the release's file; a signature shows who made the release. `internal/relsign/release_keys.pub` lists the public keys a build trusts. When it lists one, goreleaser signs `checksums.txt` into `checksums.txt.sig` with the `RELEASE_SIGNING_KEY` secret, and the updater refuses a release whose signature is missing or wrong. While it lists none, releases are unsigned and only the checksum is checked.
+
+To set it up, or to add a second key before retiring the first:
+
+```bash
+go run ./scripts/relsign keygen ~/manydb-release.key       # adds the public key to release_keys.pub
+gh secret set RELEASE_SIGNING_KEY -R manydb/engine < ~/manydb-release.key
+```
+
+Commit `release_keys.pub` and keep an offline copy of the private key. An installed copy trusts only the keys it was built with, so if every one of them is lost, those copies can no longer update themselves.
 
 ## Release archives
 
