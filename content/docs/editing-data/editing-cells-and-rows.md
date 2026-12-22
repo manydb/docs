@@ -22,6 +22,7 @@ Typing over a cell replaces its value. Boolean and enum columns offer their valu
 | Add a row | {{< key "C-d i" >}} | the **+** button or `C-d i` |
 | Duplicate / delete | the row menu ({{< key "m" >}} or right-click) | the row's ⋯ menu or right-click |
 | Select a range | {{< key "V" >}} style selection with the arrow keys; shift-drag with the mouse | shift-click, drag |
+| Duplicate, delete or Set Value on several rows | select a range first | select a range first; the buttons say how many rows they cover |
 | Paste rows from the clipboard | {{< key "v" >}} (`paste_rows`) | `C-d v` |
 | Paste into the selected cells | {{< key "V" >}} (`paste_cells`) | `C-d V` |
 

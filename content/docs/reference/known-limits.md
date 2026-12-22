@@ -12,7 +12,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 |---|---|---|
 | `C-[`, `C-i` and `C-d` cannot be bound | A terminal sends `C-[` as Esc and `C-i` as Tab, and `C-d` is the prefix. The table views therefore use {{< key "C-d (" >}}, {{< key "C-d )" >}}, {{< key "C-d M-i" >}} and {{< key "C-d M-d" >}} instead of TablePlus's Cmd+[, Cmd+], Cmd+i, Cmd+d. | Rebind them under `[keys]` if you prefer other keys. |
 | Ctrl+h/j/k/l move between panes | These four work without the prefix (`focus_left` … `focus_right`), so they take the editor's Ctrl+h and Ctrl+k. | Rebind the focus actions, for example `focus_left = "M-h"`: overriding an action drops all its default keys. See [Troubleshooting](../troubleshooting/#ctrlhjkl-do-nothing-inside-tmux). |
-| Mouse support is partial in the terminal | A left click selects only in the sidebar list and a table's data grid; tabs, query results and split panes ignore it. A right click opens the tab, grid cell, result, filter bar and console menus. Dialogs ignore the mouse. | Use the keys; every mouse action has one. |
+| Mouse in dialogs and lists | In the terminal, dialogs and the connection list ignore clicks (the wheel scrolls them). | Use the keys; every mouse action has one. |
 | One cursor in the terminal editor | `select_next_occurrence` ({{< key "C-d D" >}}) moves the selection to the next match instead of adding a second caret, as the web does. | Use find and replace ({{< key "C-d M-f" >}}) for several occurrences. |
 | Vim keys: `:wq` on a new buffer | `:wq` on a never-saved buffer opens Save As and leaves the tab open. | Run `:q` after saving. |
 | Vim keys and soft wrap | With soft wrap on, a click on a wrapped row lands on the first part of that line. | Turn wrap off ({{< key "C-d M-g" >}}) for precise clicks. |
@@ -32,13 +32,12 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Overwrite check for saved queries | The terminal asks "Overwrite saved query *name*?" when a query of that name exists in the folder, but checks by listing the folder first, so a query another process saves in between is overwritten without asking. | |
 | Split down | In the web, the second editor's text is not saved with the tab, and a run sends the focused editor's text. In the terminal, closing a tab compares only the focused editor with its file. | Save the second editor's text to a saved query or file. |
 | Rectangular selection (web) | Columns count characters, so tabs and wide characters shift the rectangle. | Avoid block selection over tabs. |
-| Autocomplete aliases | In `FROM a x, b y` only the first table's alias resolves. | Use `JOIN` syntax. |
 | Parameters inside `$tag$` strings | A `:name` inside a PostgreSQL dollar-quoted string can be mistaken for a parameter, or a real one missed. | Turn `[editor] query_params` off for such scripts. `editor.params_in_strings` is accepted but not used by either UI yet. |
-| MySQL `DELIMITER` | Routine bodies that contain `;` are split at each `;` by the editor (no `DELIMITER` support when editing a definition). An import keeps `DELIMITER` within one chunk of the file only. | Run such routines with the mysql client, or keep the body free of `;`. |
+| MySQL routine bodies without `BEGIN` | A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` whose body is a bare `IF` or loop, with no `BEGIN … END` around it, is cut at its first `;`. | Wrap the body in `BEGIN … END`, or use `DELIMITER`. |
 | The formatter knows tokens, not grammar | Beautify handles clauses, CASE blocks, ON CONFLICT and FOR UPDATE; more complex constructs come out flat. | Format those by hand. |
 | MongoDB shell scripts | `toArray()` / `forEach()` on a cursor stop after 50,000 documents. In shell one-liners, a `/` after `)` or `}` is read as division, not a regular expression. | Add a `limit()`, or wrap the regex in `RegExp(...)`. |
 | Opening a file from the connection list | The terminal shows it in a read-only viewer, because the welcome screen has no tabs. | Connect, then open the file ({{< key "C-d O" >}}) to edit or run it. |
-| AI assistant | The reply appears all at once (not streamed). ACP custom agents and Copilot / Codex sign-in are not available. | |
+| AI assistant | ACP custom agents and Copilot / Codex sign-in are not available. | |
 
 ## Results and paging
 
@@ -47,7 +46,6 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Load more re-runs the statement | Load more ({{< key "C-d M-m" >}}) runs the statement again from row 1 with a larger limit, so a slow query is slow again each time. Only read-only statements are re-run ("load more only re-runs read-only statements"). | Add a `LIMIT` / `WHERE` that returns what you need. |
 | Paging uses a subquery | Each page re-runs the statement wrapped in a subquery (no server cursor). Statements whose ordering a subquery would lose are not paged. | |
 | Web: a grown result is read-only | After Load more, a web result can no longer be edited. | Re-run the statement with a larger limit ({{< key "C-d L" >}}). |
-| Web result editing | Delete, duplicate and set value act on the selected row only, and undo has no redo. | Edit several rows in the table's data tab, or in the terminal. |
 | Editable results are recognised strictly | A result is editable only for a plain `SELECT` on one table with its primary key; any `(`, `JOIN` or `WITH` anywhere in the statement, even inside a string, makes it read-only. An alias that renames a column to another column's name is not detected. | Open the table instead ({{< key "C-d (" >}}). |
 | Web results stream in batches | The server fetches a statement's rows, then sends them in batches. | |
 | Geometry in the web | The web decodes Point, LineString, Polygon, the Multi* types and GeometryCollection (WKB and EWKB, Z and M) to WKT; curve and surface types (CircularString, TIN, …) stay as hex in the grid and in quick look. | Select `ST_AsText(column)` in a query. |

@@ -11,6 +11,7 @@ Engine notes:
 - **PostgreSQL** uses `CREATE OR REPLACE` for views and functions and `CREATE OR REPLACE TRIGGER` where the server supports it. A materialized view offers *Refresh* from its menu.
 - **MySQL and MariaDB** cannot replace a routine in place, so the generated tab creates the new routine under a temporary name, drops the old one, recreates it under the original name and drops the temporary one, all in one run, with `DELIMITER` handling in the splitter. If the first `CREATE` is rejected the old routine is untouched.
 - **ClickHouse** views and materialized views open as their `CREATE` statement.
+- In the browser, the **Triggers** section of a table's Structure page has **Edit** beside each trigger and **New trigger**; both open the script in a query tab.
 - The terminal also has a grid editor for a table's triggers (event, timing, function) that writes the same statements.
 
 Sequences and custom types are listed in the sidebar with their current value or definition; `[sidebar] show_sequences` and `show_types` control whether they appear.

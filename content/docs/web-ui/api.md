@@ -164,7 +164,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/schemas` | The schemas and the current one. |
 | `POST /api/sessions/{id}/schema` | Switch the current schema (`Name`). |
 | `GET /api/sessions/{id}/objects` | The objects of a schema (`?schema=`): tables, views, functions, sequences and so on. |
-| `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl` or `script` (with `?script=`). |
+| `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
 | `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. |
@@ -223,6 +223,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/chats`, `POST …/chats` | List (`?q=` searches) and start assistant conversations. |
 | `GET`, `PUT`, `DELETE /api/sessions/{id}/chats/{cid}` | Read, save or delete one. |
 | `POST /api/sessions/{id}/assistant` | Send the conversation (`Messages`, optional `Model`, `Provider`) to the configured AI provider. |
+| `POST /api/sessions/{id}/assistant/stream` | The same as an event stream (below). |
 
 ### Saved queries, history and shared state
 
@@ -250,7 +251,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 ## Event streams
 
-Two endpoints answer with `text/event-stream` (Server-Sent Events). Both are plain HTTP responses, but `EventSource` cannot send an `Authorization` header, so a script reads the body itself (`curl -N`, or `fetch` and a reader). A failure before the stream starts is the usual JSON error.
+Three endpoints answer with `text/event-stream` (Server-Sent Events). They are plain HTTP responses, but `EventSource` cannot send an `Authorization` header, so a script reads the body itself (`curl -N`, or `fetch` and a reader). A failure before the stream starts is the usual JSON error.
 
 **`POST /api/sessions/{id}/exec/stream`** takes the same body as `/exec`, runs the same gate, and sends, per statement `i`:
 
@@ -264,6 +265,8 @@ Two endpoints answer with `text/event-stream` (Server-Sent Events). Both are pla
 The rows of a statement are fetched whole and then sent in batches, so the stream shows structure early but is not a database cursor.
 
 **`GET /api/sessions/{id}/jobs/{jid}/events`** follows a job: `progress` (counters and hits, when they change), `line` (a new line of backup or restore output) and a final `done` (`{error, download}`). The server samples the job every 150 ms. `GET …/jobs/{jid}` gives the same state when you would rather poll.
+
+**`POST /api/sessions/{id}/assistant/stream`** takes the same body as `/assistant` and sends `text` events (`{text}`: what arrived since the last one) and a final `done` (`{reply, blocks, error}`). `reply` is the text to keep; it replaces the pieces when the model declines part-way. With an `error` it is what arrived before the error. Abort the request to stop the answer.
 
 ## Cancelling
 

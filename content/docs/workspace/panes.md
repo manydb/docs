@@ -45,7 +45,7 @@ group, whose active tab stays active. With no split: `there is one pane: nothing
 to close`). {{< key "C-d M-w" >}} was already taken by Close other tabs, hence `M-q`.
 
 {{< callout type="info" >}}
-In the terminal, mouse clicks in the main area are ignored while it is split; use the keys. The split is not kept
+In the terminal, a click in a pane focuses it and acts on what is under the pointer. The split is not kept
 when you switch database (all tabs close), and it is not restored on the next connect. In the web the split is
 part of what a page reload restores. On a phone-sized window the two panes stack vertically.
 {{< /callout >}}
