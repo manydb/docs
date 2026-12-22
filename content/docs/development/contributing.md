@@ -77,7 +77,7 @@ What a reviewer looks at, beyond CI:
 1. **Parity.** Did the other front end get the same action, setting, menu entry or dialog? `make parity` catches a missing pair, not a difference in behaviour: drive both.
 2. **Data loss and gating.** Does a destructive path confirm, show the SQL, and go through the safe-mode gate and the read-only check? Does the web path re-check on the server?
 3. **Engines.** Does the code assume PostgreSQL? Capability flags and the `Dialect` should carry the differences. Is there an integration test, or a reason there is not?
-4. **Transactions.** Is a batch atomic where the engine allows (`Capabilities.Transactions`), and does the failure message say when part of it may have run (`partial`)?
+4. **Transactions.** Is a batch atomic where the engine allows (`Capabilities.Transactions`), and does the failure message say when part of it may have run (`partial`)? Does the driver mark a COMMIT without an answer (`db.CommitError`), so that nobody is told "nothing was saved"?
 5. **The two splitters and classifiers.** A change to `db.Split` or `scan` must keep the fuzz targets green, because a mistake there is a way to hide a write from safe mode.
 6. **State and files.** Anything the terminal and the web both write goes through `config.LockFile`. Config and connection files are written with mode 0600.
 7. **Documentation.** The page, the screenshot, the `Details and limits` entry.

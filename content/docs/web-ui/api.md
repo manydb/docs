@@ -57,7 +57,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 
 | Status | Used for | Extra fields |
 |---|---|---|
-| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL, or a tab's own connection on MySQL). `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
+| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
 | `403` | The connection is read only and the statement writes. | |
 | `404` | No such session, job or endpoint. | |
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
