@@ -40,7 +40,8 @@ Errors you may meet:
 - `pick a schema or a connection to compare with`: terminal, same schema on the same connection (or no schemas and
   no other connection).
 - `Shop (MariaDB) is not the same SQL dialect as Shop (Postgres)`: the other connection speaks another dialect.
-- `pick two different schemas to compare` and `schema "x" does not exist`: web.
+- `pick two different schemas to compare`: web.
+- `schema "x" does not exist`: a mistyped schema is refused, because it would look like a schema without tables.
 - `timed out after 10 minutes reading the schemas`: terminal, reading both sides took longer than 10 minutes.
 
 ## What is compared
