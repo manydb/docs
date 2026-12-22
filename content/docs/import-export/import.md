@@ -86,11 +86,15 @@ The preview applies the same transformations as the import (NULL as, empty is NU
 
   There is no fuzzy matching in either UI: names match exactly, ignoring case. Both list the file columns that no table column is named after ("Skipped, customers has no column of that name: foo, bar"), so a file for another table is noticed before it loads.
 
+On MongoDB and DynamoDB a field the table does not show yet is a new field, not a column to skip: every field of the file starts on its own name (names are case-sensitive there) and is imported as it is, and **skip** leaves one out. A field that first appears after the 100 previewed rows is imported under its own name too. The browser has no **Match columns by** there.
+
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
 Skipped columns are not sent at all, so the table's default applies to the columns nobody maps.
 
 ## Creating the table
+
+MongoDB creates a collection with its first document: in the terminal, type the new name in the **Table** field; in the browser, tick **Create the table** and give the name. A name that is taken is refused there. DynamoDB does not offer it, because a table needs its key: create the table first.
 
 With **Create the table** ticked the new table gets one column per file column, all nullable and of type `TEXT`, and the mapping offers the file's own column names. A repeated header name gets a numeric suffix (`name`, `name_2`), and **skip** leaves a column out of the new table. Change the types afterwards in the [structure editor](../../structure/structure-editor/), or send typed columns through the API (`column_types`, see [API](#api)).
 
