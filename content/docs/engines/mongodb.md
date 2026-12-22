@@ -18,7 +18,7 @@ MongoDB (`driver = "mongodb"`) uses the official Go driver. In manydb a **collec
 | `options.authSource` | `admin` | The database the user is defined in. It is the only option the driver reads. |
 | `ssl_mode`, `ssl_ca`, `ssl_cert`, `ssl_key` | plain text | `require` encrypts without checking the certificate, `verify-ca` checks the chain, `verify-full` or `verify-identity` the host name too. |
 | `bootstrap` | — | Shell statements run once after connecting. |
-| `read_only` | off | Checked by the web UI only; see the [capability matrix](../capabilities/#safety-and-transport). |
+| `read_only` | off | Checked by manydb, not by the server; see the [capability matrix](../capabilities/#safety-and-transport). |
 
 The pool holds eight connections and server selection times out after 10 seconds. A URL may carry `?authSource=admin&tls=true` (`ssl=true` works too).
 

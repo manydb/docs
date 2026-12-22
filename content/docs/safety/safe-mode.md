@@ -259,9 +259,8 @@ See the [configuration reference](../../configuration/) for the rest of both fil
 - The prompt is per batch, not per statement. A cancelled prompt sends nothing; there is no partial send.
 - The web server repeats the check on every write request and answers 409 until the confirmation or the right
   password arrives, so a script talking to the API meets the same rule as the page.
-- The level is checked before the statement reaches the driver. On a `read_only` connection the terminal can
-  therefore ask "send to the server?" for a write that the connection then refuses; the browser refuses
-  such a write before asking. See [read-only connections](../destructive-confirmations/#read-only-connections).
+- The level is checked before the statement reaches the driver. On a `read_only` connection both UIs
+  refuse a write before asking. See [read-only connections](../destructive-confirmations/#read-only-connections).
 - The password check compares exactly what was used to connect. When `password_cmd` returns a new value
   later (a rotated secret), the session keeps the one it connected with.
 - The classifier is a keyword pre-filter, not a parser (marked as a known shortcut in the code). Treat Alert

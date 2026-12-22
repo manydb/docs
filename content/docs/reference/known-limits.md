@@ -138,7 +138,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
-| Read-only detection is not a parser | Safe Mode 2, Alert Mode 2 and read-only checks classify statements by keywords. A disguised write could be taken for a read. | Use `read_only = true` on the connection: it is enforced by the database session. |
+| Read-only detection is not a parser | Safe Mode 2, Alert Mode 2 and read-only checks classify statements by keywords. A disguised write could be taken for a read. | Use `read_only = true` on PostgreSQL and MySQL, where the server enforces it; elsewhere use a database login that cannot write. |
 | MCP read-only queries | `execute_read_query` runs inside a database-enforced read-only transaction where the engine supports one; elsewhere only the keyword check guards it, and it is refused outside PostgreSQL, MySQL and MariaDB unless such a transaction exists. Redaction does not recognise backslash escapes or `$tag$` strings. | Give MCP tokens the `read-only` scope. |
 | MCP approvals | If the request ends before you answer an approval sheet in the terminal, the sheet stays until you dismiss it and the answer is dropped. MCP clients cannot be disconnected one by one. | Remove the token from `[[mcp.token]]` and restart. |
 
