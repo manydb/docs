@@ -82,8 +82,9 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 ## SQL editor
 
 - `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`.
-- Scripts may change the statement terminator with `DELIMITER $$` lines, so routine bodies can contain `;`. The `DELIMITER` lines themselves are not sent.
-- Editing a function or procedure opens its definition in an editor tab, wrapped in `DELIMITER $$`. Running it creates the new body under the temporary name `<name>__manydb_new`, and drops the old routine only once that worked. MySQL cannot rename routines, so the routine keeps the temporary name until you change it back to the original name in the tab and run it again.
+- A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` with a `BEGIN … END` body runs as one statement, `;` inside the body included. Scripts may also change the statement terminator with `DELIMITER $$` lines, in the editor and in imported files. The `DELIMITER` lines themselves are not sent.
+- Editing a function or procedure opens its definition in an editor tab, wrapped in `DELIMITER $$`, in the terminal and in the browser. **Run all** creates the new body under the temporary name `<name>__manydb_new`, so a body the server rejects changes nothing, then drops the old routine, creates the same body under the original name and drops the temporary one.
+- Editing a trigger opens a script that drops the trigger and creates it again. MySQL cannot take the drop back: if the server rejects the new body, the trigger is gone until a corrected version runs.
 - **Pin connection to this tab** keeps one connection for the tab, so `START TRANSACTION`, `SET @x` and temporary tables carry over. If that connection drops, the next statement fails with `the pinned connection was lost (its transaction is gone); close and pin again` instead of quietly running outside your transaction. While a tab is pinned, a structure change is refused (`structure changes are DDL, which MySQL commits implicitly together with your open transaction: release the pin first`). Grid commits on the pin run inside your transaction without a `BEGIN` of their own.
 - {{< key "C-d X" >}} runs `EXPLAIN FORMAT=JSON` and shows the plan as a tree.
 

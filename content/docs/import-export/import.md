@@ -135,7 +135,7 @@ With the **sql** format the file is run as it is, statement by statement, on the
 {{< callout type="info" >}}
 The browser preview always splits as PostgreSQL, because the real dialect is only applied when the import runs. A MySQL `DELIMITER $$` block can therefore look like one long statement in the preview and still import correctly.
 
-A MySQL `DELIMITER` set in one 1 MiB chunk of a very large file is forgotten when the next chunk starts; keep routine definitions in smaller files.
+A MySQL `DELIMITER` stays in effect until the next `DELIMITER` line, in a file of any size.
 {{< /callout >}}
 
 ## Limits

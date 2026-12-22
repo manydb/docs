@@ -40,17 +40,20 @@ Type the question at the bottom and send it:
 | --- | --- | --- |
 | Send | {{< key "Enter" >}} | {{< key "C-Enter" >}} (Ctrl or Cmd + Enter) or **Send** |
 | Stop the answer | {{< key "Esc" >}} in the tab, or {{< key "C-d ." >}} (`cancel_query`) | **Stop** (the Send button while it waits) |
-| Waiting | `⠋ thinking…` and an `Esc Stop` label on the rule above the input | `Thinking…` |
+| Waiting | `⠋ thinking…`, then `⠋ answering…` under the text so far, and an `Esc Stop` label on the rule above the input | `Thinking…`, then `Answering…` |
 | Scroll the chat | {{< key "Up" >}} / {{< key "Down" >}} one line, {{< key "PgUp" >}} / {{< key "PgDn" >}} ten | the mouse or the scroll bar |
 
 While an answer is on its way you cannot send another question, start a new chat, clear it or open the history:
 the terminal says `the assistant is still answering (Esc stops it)`. In the browser **New chat**, **Clear chat**
 and opening a saved chat stop the request in flight instead.
 
-Answers arrive in one piece: the reply is not streamed, so a long answer shows nothing until it is complete.
-The terminal gives up after 5 minutes; the browser after `[general] query_timeout_secs` (300 by default).
-Stopping keeps your question: the terminal puts it back in the input with `assistant: stopped`, the browser
-shows `Stopped.` under it.
+The answer shows as the model writes it. Scroll up to read from the start while the rest arrives; the view then
+stays where you put it. A server that cannot stream still works: its answer appears in one piece. Both UIs give up
+after 5 minutes.
+
+Stopping keeps the text that has arrived: it becomes the answer, is saved with the chat and goes along with your next
+question. The same happens when the connection drops half-way, with the error shown. When nothing has arrived yet, the
+terminal puts your question back in the input with `assistant: stopped`, and the browser shows `Stopped.` under it.
 
 ### @table: sending a table definition
 
@@ -180,11 +183,12 @@ Each question sends the whole chat so far, so the model sees the earlier questio
 2. Every message of the chat, in order, as `user` and `assistant` turns. Empty messages are left out.
 3. The model name. For Anthropic also `max_tokens = 16000`; the system prompt goes in the `system` field. For an
    OpenAI-compatible endpoint the system prompt is the first message (`role: system`), and the request is
-   `POST <base_url>/chat/completions` with `Authorization: Bearer <key>` when there is a key.
+   `POST <base_url>/chat/completions` with `Authorization: Bearer <key>` when there is a key. Both ask for a streamed
+   answer (`stream: true`); an OpenAI-compatible server that refuses that is asked again without it.
 
 Nothing else leaves the machine: no rows, no connection details, no other schema. Pasting data into a question
 sends that data. When the model declines (Anthropic stop reason `refusal`) its explanation is shown as the
-answer, or `The model declined to answer.`.
+answer (in place of any text already shown), or `The model declined to answer.`.
 
 ## Settings
 

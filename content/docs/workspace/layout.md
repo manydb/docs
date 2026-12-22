@@ -184,18 +184,19 @@ dragging to select text with your terminal as usual.
 | Wheel | Three presses of ↑ or ↓ in the focused pane or dialog (a horizontal wheel moves one column). It scrolls what has the keys, not what is under the pointer. |
 | Click in the sidebar | Selects the row and focuses the sidebar; a click on the row that is already selected opens it. |
 | Click on a tab in the tab bar | Shows that tab. |
-| Click in a data grid | Moves the cursor to the cell. |
+| Click on a result tab | Shows that statement's result. |
+| Click in a data grid or a query result | Moves the cursor to the cell. |
+| Click in a split pane | Focuses the pane, then does what the click does there. |
 | Click a column header | Sorts by that column, ascending; a second click sorts descending and a third removes the sort. |
 | Drag a header edge | Resizes the column; the width is saved for that table. |
 | Drag a pane edge | Resizes the sidebar, the row-detail pane or the console; a double click resets it (see [Size](#size)). |
 | Double-click a cell | Same as {{< key "Enter" >}}: edit the cell, or quick look on a read-only grid. |
-| Click in a SQL editor | Places the cursor (with a split editor, also focuses the editor you clicked). Click the results to focus them. |
+| Click in a SQL editor | Places the cursor (with a split editor, also focuses the editor you clicked). |
 | Click in the console or the row-detail pane | Focuses it (and in the console selects the line). The row-detail pane takes the focus only when the tab has rows to show. |
 | Right click | Opens the menu for what is under the pointer: an object in the sidebar, the console, a tab in the tab bar, a column header (column menu), the filter bar, a grid cell (cell menu) or a query result (result menu). |
 
 Clicks do nothing while a dialog is open and on the connection list (the wheel still scrolls, since it is sent
-as arrow keys). Clicks and right clicks in the main area are ignored while the pane is split
-(see [Panes](../panes/)); in the tab bar only the first pane's tabs answer a click. Two clicks count as a double
+as arrow keys). Two clicks count as a double
 click when they land on the same cell within 450 ms. The web UI is a normal web page: every control is clickable, and right click opens
 the same menus.
 
