@@ -20,11 +20,11 @@ The terminal status line counts pending changes; the web shows the changeset tra
 
 When the database refuses a change, the message says what became of the rest: nothing was saved (the changes go in one transaction, and all of them stay staged), or a part may have been saved (engines without transactions). Correct the cell the error names and send again.
 
-When the connection breaks or the time runs out after the commit was sent, nobody knows whether the server saved it. The message then says so, and the changes stay staged. Reload the table and look before you send them again: a new row that did arrive would be added twice.
+When the connection breaks or the time runs out after the commit was sent, nobody knows whether the server saved it. The message then says so, and the changes stay staged. The browser reads the table again and shows the staged changes next to what is there now; in the terminal, reload the table. Compare before you send them again: a new row that did arrive would be added twice.
 
 ## What survives
 
-Marks stay attached to their rows by primary key, so sorting, paging, filtering, hiding columns or switching the schema does not lose them. Closing the tab, disconnecting or switching the database asks first when marks are pending. One commit runs at a time per tab; while it is in flight the grid is read-only.
+Marks stay attached to their rows by primary key, so sorting, paging, filtering, hiding columns or switching the schema does not lose them. Closing the tab, disconnecting or switching the database asks first when marks are pending. Reconnecting keeps them; in the browser the ones in a query result or a table structure are lost, and the question before it says how many. One commit runs at a time per tab; while it is in flight the grid is read-only.
 
 ## Tables without a primary key
 

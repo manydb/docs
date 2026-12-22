@@ -78,7 +78,7 @@ changes nothing.
 | Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
-| Reconnect | — | "Reconnect to *name*? Unsent changes in open tabs are lost." |
+| Reconnect | — | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
 | Reload a table, change its filter or page | "Discard pending changes?" / "Reload and discard pending changes?" | — |
 | Run a query again over edited results | "Discard pending result edits?" | — |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |
