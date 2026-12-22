@@ -15,13 +15,13 @@ only work while it has the keys.
 
 | Action | Keys | Terminal | Web |
 |---|---|---|---|
-| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-d C-h" >}} | From the row-detail pane back to the grid; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
-| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-d C-l" >}} | From the sidebar to the tab; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
-| `focus_down` | {{< key "C-d M-j" >}}, {{< key "C-d C-j" >}} | From a SQL editor to its results (when there are results and they are shown); from anywhere else to the console (when it is shown). | The nearest area below. |
-| `focus_up` | {{< key "C-d M-k" >}}, {{< key "C-d C-k" >}} | From the console back to where you were; from results to the editor. | The nearest area above. |
+| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-h" >}} | From the row-detail pane back to the grid; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
+| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-l" >}} | From the sidebar to the tab; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
+| `focus_down` | {{< key "C-d M-j" >}}, {{< key "C-j" >}} | From a SQL editor to its results (when there are results and they are shown); from anywhere else to the console (when it is shown). | The nearest area below. |
+| `focus_up` | {{< key "C-d M-k" >}}, {{< key "C-k" >}} | From the console back to where you were; from results to the editor. | The nearest area above. |
 | `next_pane`, `prev_pane` | {{< key "C-d M-]" >}}, {{< key "C-d M-[" >}} | In a SQL editor split down: the other editor. Otherwise, with the main pane split: the other pane. | The same. |
 
-`focus_left`, `focus_right` and `focus_up` also take the keys out of the console. {{< key "Esc" >}} leaves the
+The second key of each row works without the prefix. `focus_left`, `focus_right` and `focus_up` also take the keys out of the console. {{< key "Esc" >}} leaves the
 row-detail pane (back to the grid) and the console (after clearing a console search). In the web, clicking an
 area gives it the keys; the shortcuts look for the nearest area marked as a pane in that direction, so they
 work the same whatever is open.

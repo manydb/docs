@@ -83,7 +83,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `data_diff` | (Open anything) | Open anything | Compare the rows of two tables | Both | [Tools](../../tools/) |
 | `delete_item` | {{< key "C-d Delete" >}} | sidebar | Delete item | Both | [Structure](../../structure/) |
 | `delete_rows` | {{< key "C-d Delete" >}} | grid | Delete rows | Both | [Editing data](../../editing-data/) |
-| `delete_rows` | {{< key "C-d Delete" >}} | results | Delete rows (editable result) | Both. The web acts on the selected row only (no multi-select in results). | [SQL editor](../../sql-editor/) |
+| `delete_rows` | {{< key "C-d Delete" >}} | results | Delete rows (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `delete_rows` | {{< key "C-d Delete" >}} | structure | Delete column / index | Both | [Structure](../../structure/) |
 | `diagram` | {{< key "C-d d" >}} | global | ER diagram | Both | [Tools](../../tools/) |
 | `discard` | {{< key "C-d Backspace" >}} | global | Discard changes | Both | [Editing data](../../editing-data/) |
@@ -93,7 +93,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `drop_schema` | (menu only) | menu: sidebar object | Drop a schema (the name typed twice, CASCADE asked separately) | Both | [Structure](../../structure/) |
 | `duplicate` | (menu only) | menu: connection | Copy the saved connection under a new name | Both | [Connections](../../connections/) |
 | `duplicate_rows` | {{< key "C-d D" >}} | grid | Duplicate rows | Both | [Editing data](../../editing-data/) |
-| `duplicate_rows` | {{< key "C-d D" >}} | results | Duplicate rows (editable result) | Both. The web acts on the selected row only. | [SQL editor](../../sql-editor/) |
+| `duplicate_rows` | {{< key "C-d D" >}} | results | Duplicate rows (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `edit` | (menu only) | menu: connection | Edit the saved connection | Both | [Connections](../../connections/) |
 | `edit_definition` | (menu only) | menu: sidebar object | Open the view, materialized view, function or procedure definition in an editor tab | Both | [Structure](../../structure/) |
 | `errors_only` | (menu only) | menu: console | Show only failed statements in the console | Both | [Workspace](../../workspace/) |
@@ -220,7 +220,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `set_color` | (menu only) | menu: sidebar object | Give a table, view or materialized view a colour in the sidebar and the ER diagram | Both | [Workspace](../../workspace/) |
 | `set_limit` | {{< key "C-d L" >}} | editor | Set row limit | Both | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | grid | Set value (NULL/DEFAULT/...) | Both | [Editing data](../../editing-data/) |
-| `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. The web acts on the selected row only. | [SQL editor](../../sql-editor/) |
+| `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | structure | Set value / toggle | Both | [Structure](../../structure/) |
 | `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; most changes apply after a restart. | [Configuration](../../configuration/) |
 | `show_all_columns` | {{< key "C-d +" >}} | grid | Show all columns | Both | [Browsing data](../../browsing-data/) |
