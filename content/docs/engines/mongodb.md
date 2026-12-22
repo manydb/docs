@@ -91,6 +91,9 @@ The editor evaluates MongoDB shell JavaScript in an embedded JavaScript engine (
 - On a collection: `find`, `findOne`, `aggregate`, `countDocuments` (also `count`), `estimatedDocumentCount`, `distinct`, `insertOne`, `insertMany` (also `insert`), `updateOne`, `updateMany`, `replaceOne`, `deleteOne`, `deleteMany` (also `remove`), `createIndex`, `dropIndex`, `getIndexes`, `drop`, `renameCollection`.
 - On a cursor: `sort`, `limit`, `skip`, `project`/`projection`, `pretty`, `toArray`, `forEach`, `map`, `hasNext`, `next`, `itcount`, `count`.
 - `use db`, `show dbs`, `show databases`, `show collections` and `show tables`, as in `mongosh`.
+- `updateOne` and `updateMany` need update operators (`$set`, …) or a pipeline, and `replaceOne` refuses them, as in `mongosh`.
+- `Long("…")`, `Int32()`, `Double()` and `Decimal128("…")` work as well as `NumberLong`, `NumberInt` and `NumberDecimal`. An int64 beyond 2^53 reaches a script as `{"$numberLong": "…"}`, so it is not rounded; smaller ones are plain numbers.
+- A `;` inside brackets or a function body does not end the statement. Each statement runs on its own: a variable set in one is not there in the next.
 - `print()` output is shown. A raw command document, `{"listCollections": 1}`, is sent as `runCommand`, and the cursor's further batches are read up to the row limit and then closed on the server.
 
 Completion offers these methods after `db.<collection>.` and after a closing `)`: `find`, `findOne`, `aggregate`, `count`, `insertOne`, `insertMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`, `sort`, `limit`, `skip` and `project`. Write results read like `insertedId: …`, `inserted 3 documents`, `matched 1, modified 1` or `deleted 2`.
