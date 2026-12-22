@@ -89,7 +89,9 @@ Statements normally run on any free connection of the pool. That is fine for a `
   [Open anything](../../workspace/open-anything/) in the terminal, the **Pin** button in the browser. Do it
   again to release the connection.
 
-In the terminal, edits you save in the results of such a tab run on its connection and join the open transaction. On
+Edits you save in the results of such a tab run on its connection and join the open transaction, so `ROLLBACK` takes them
+back. This also holds for a result you read before `BEGIN`. Edits in a table tab are not part of it: they are committed on
+their own, and wait when the transaction has the row locked. On
 SQLite and SQL Server a save that fails takes only itself back. Some SQL Server errors, such as a failed conversion,
 end the whole transaction; the message then says that it is lost.
 
