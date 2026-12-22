@@ -106,7 +106,7 @@ A `serial` column copied into another table (schema diff, the table designer) is
 - Each statement runs on a pooled connection (at most eight), so `BEGIN` and `SET` do not carry over to the next run. **Pin connection to this tab** (tab menu) lends one connection to the tab: `BEGIN`, `SET` and temporary tables carry over and `ROLLBACK` works. The status shows when a transaction is open. A pinned statement is never cancelled midway, because that would abort the transaction. A plain `SELECT` is stopped at the row limit on the server instead; any other statement's rows are read to the end.
 - After a connection ran your SQL, it is reset with `DISCARD ALL` and the bootstrap statements before reuse, so a `SET ROLE` or temporary table never leaks into the next statement.
 - A pooled connection the server dropped while idle (restart, idle timeout) is retried once, but only when nothing reached the server or the server terminated it at once. A statement an administrator killed is never run again.
-- {{< key "C-d X" >}} explains the current statement with `EXPLAIN (FORMAT JSON, ANALYZE false)` and shows the plan as a tree with cost and rows.
+- {{< key "C-d X" >}} explains the current statement with `EXPLAIN (FORMAT JSON, VERBOSE, ANALYZE false)` and shows the plan as a tree with cost and rows, with [index suggestions](../../sql-editor/explain/#index-suggestions) below it.
 
 ## Safe mode
 
