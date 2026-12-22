@@ -221,7 +221,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 |---|---|
 | `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`) or a read-only query (`"query"`) as `csv`, `json`, `sql`, `xlsx` or `parquet`. The file is streamed as an attachment. A query takes `Loaded`, the number of rows shown (without it the row limit applies), and `ResultID`, the result to write instead of running the statement again. `Job: true` on a table export runs it in the background instead. |
 | `POST /api/sessions/{id}/import/preview` | Parse the first rows of an upload and propose a column mapping. |
-| `POST /api/sessions/{id}/import` | Start an import as a job. JSON with `Content`, or `multipart/form-data` with an `options` part and then the `file` part. |
+| `POST /api/sessions/{id}/import` | Start an import as a job. JSON with `Content`, or `multipart/form-data` with an `options` part and then the `file` part. An upload may take as long as it needs; one that sends nothing for two minutes is dropped. |
 | `POST /api/sessions/{id}/search` | Start a search across tables as a job; `…/search/{job}/pause` and `…/search/{job}/resume` hold it between tables. |
 | `GET /api/sessions/{id}/backup/options` | The flags the backup (`?restore=1` for restore) dialog may offer for this engine. |
 | `POST /api/sessions/{id}/backup`, `POST …/restore` | Run the engine's dump or restore tool as a job (`Run: false` only shows the command line). Files live in the data folder's `backups/`. |

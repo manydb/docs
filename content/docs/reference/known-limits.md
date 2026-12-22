@@ -100,6 +100,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Backups through a tunnel | Backup and restore are refused for a connection with an SSH tunnel or a SOCKS proxy: the database's tools connect on their own and would miss it. | Run them on a machine that reaches the database directly. |
 | MariaDB backup with TLS | MariaDB's tools cannot check a certificate without the host name, so `verify-ca` checks both. With `require` they go on without encryption if the server has TLS turned off. | Use `verify-full` to be sure. |
 | ClickHouse backups | Backup and restore run server-side to a disk named `backups` in the server's configuration; File is a name on that disk, not a local path. | Configure the `backups` disk on the server. |
+| Stopping the server during an import (Windows) | The uploaded file stays in the temp folder as `manydb-import-…`; elsewhere it is removed however the server ends. | Delete it. |
 | Web backups | Output past 5,000 lines is dropped from the job view; a file pattern without an extension gets `.sql` (or `.sql.gz`) whatever the format; a failed restore into a new database leaves that database in place and says so. | Drop the database yourself if you do not want it. |
 | Cancelling on Windows | Only the direct child process is stopped, not the processes it started. | |
 | Migration file numbers | The next number is read from the folder when you save. If another program adds a file with the same number and another name in that instant, both stay. No file is replaced. | Rename one pair. |
