@@ -153,7 +153,7 @@ The MCP server that lets an AI client query your saved connections. Not in the s
 | `listen` | string | `""` | `host:port` | Listen address; empty = `127.0.0.1:<port>`. Set it to serve to other machines. | both |
 | `tls_cert` | string | `""` | path | HTTPS certificate for the MCP listener; set together with `tls_key`. | both |
 | `tls_key` | string | `""` | path | HTTPS private key. | both |
-| `approval_for_unsafe` | bool | `true` | | A statement that is not read-only waits for your approval in the UI; without a UI to ask, it is refused. | both |
+| `approval_for_unsafe` | bool | `true` | | A statement that may write waits for your approval in the UI; without a UI to ask, it is refused. | both |
 
 ### `[[mcp.token]]`
 

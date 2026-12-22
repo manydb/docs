@@ -139,6 +139,12 @@ Where the server does not enforce it, `read_only` relies on manydb's statement c
 slips, not against a crafted statement. Use a database account without write permission when that matters.
 {{< /callout >}}
 
+Some functions change something even in the server's read-only mode, because they use a connection of their own, write
+files on the server or change the mode itself. manydb refuses these by name on a `read_only` connection: `dblink*`,
+`set_config`, `pg_file_*` and the writing `lo_*` functions on PostgreSQL and its relatives, `sys_exec` and `sys_eval` on
+MySQL and MariaDB, `OPENQUERY` and `OPENROWSET` on SQL Server. A function of your own that does the same is not recognised:
+use a database role that cannot write when that matters.
+
 Elsewhere `read_only` also:
 
 - turns off editing of table data and query results in the browser;

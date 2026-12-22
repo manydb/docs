@@ -129,7 +129,7 @@ Open connections belong to the server process, not to a client: one client's `op
 | `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE`, and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
 | Read-only statement | `execute_read_query` | `not a read-only statement; use execute_query` |
 | Side-effect functions | `execute_read_query`, `run_board` | `nextval is not allowed in a read-only query; use execute_query` (below) |
-| Approval | `execute_query`, each statement that is not read-only, when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |
+| Approval | `execute_query`, each statement that [may write](#what-may-write-means), when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |
 
 The first word is found after spaces and comments (`--`, `/* */`, and `#` on MySQL, MariaDB and ClickHouse). A
 MySQL executable comment `/*!50000 DROP TABLE x */` is read as the statement inside it.
@@ -144,7 +144,7 @@ Three layers, all of which must pass:
    identifiers unquoted, so `SELECT 'copy(this)'` passes while `SELECT "dblink_exec"(…)` does not. Refused:
    - every dialect: `dblink*` (`dblink_exec`, `dblink_connect` …), `lo_*`, `pg_terminate_backend`, `pg_cancel_backend`,
      `pg_read_file`, `pg_read_binary_file`, `pg_ls_dir`, `pg_switch_wal`, `pg_create_restore_point`, `pg_reload_conf`,
-     `pg_rotate_logfile`, `pg_advisory_*`, `query_to_xml*`, `cursor_to_xml*`, `setval`, `nextval`, `copy(…)`, a
+     `pg_rotate_logfile`, `pg_promote`, `pg_notify`, `pg_logical_emit_message`, `pg_file_*`, `set_config`, `pg_advisory_*`, `query_to_xml*`, `cursor_to_xml*`, `setval`, `nextval`, `copy(…)`, a
      statement starting with `COPY`, and a Postgres `U&"…"` identifier (`a unicode-escaped identifier`);
    - MySQL and MariaDB: `LOAD_FILE`, `GET_LOCK`, `RELEASE_LOCK`, `RELEASE_ALL_LOCKS`, `SLEEP`, `BENCHMARK`,
      `SYS_EXEC`, `SYS_EVAL`, `INTO OUTFILE`, `INTO DUMPFILE`, `LOAD DATA`;
@@ -182,8 +182,8 @@ connection's [safe mode](../../safety/safe-mode/); the token scope, the approval
 
 ## The approval sheet
 
-With `approval_for_unsafe = true` (the default), an HTTP client's `execute_query` stops at each statement that is
-not read-only and waits for you in the UI that runs the server, before any statement of the call runs.
+With `approval_for_unsafe = true` (the default), an HTTP client's `execute_query` stops at each statement that may
+write and waits for you in the UI that runs the server, before anything of the call is written.
 
 {{< ui tui="automation-mcp-approval" web="automation-mcp-approval" >}}A client asks to run an UPDATE. Terminal: token `agent` on "Shop (MySQL)"; browser: token `claude-code` on "Shop (Postgres)". Both were denied.{{< /ui >}}
 
@@ -199,6 +199,27 @@ not read-only and waits for you in the UI that runs the server, before any state
 
 Denying returns `denied by the user: "<first 60 characters>"` to the client and runs nothing of that call. A
 statement you approve runs as sent. In a multi-statement call each unsafe statement gets its own sheet.
+
+### What "may write" means
+
+A `SELECT` can change data through a function it calls, so the keywords of a statement are not enough. A sheet
+opens for:
+
+- every statement that is not read-only by its keywords, `BEGIN` and `COMMIT` included;
+- a statement that uses one of the side-effect functions above, or on SQL Server `OPENQUERY`, `OPENROWSET` and
+  `NEXT VALUE FOR`, on SQLite `load_extension`, on Oracle `NEXTVAL`, `UTL_*` and some `DBMS_*` packages, on Snowflake
+  `NEXTVAL` and `SYSTEM$*`;
+- on PostgreSQL and its relatives except Vertica, a statement that calls a function declared `VOLATILE` (the default
+  for a function without a declaration), or one that cannot be looked up. Built-in functions that change nothing, such as
+  `random()`, are not asked;
+- on PostgreSQL, MySQL and MariaDB, a call that looks read-only but writes all the same, through a view for example. Such a
+  call runs in a read-only transaction first; when the server refuses it, you are asked about each statement, and the call
+  runs again from the start once you approve;
+- on the same engines, every other statement of a call that writes, plain `SELECT`s too.
+
+Not found, so not asked: a function that reaches outside the database although it is declared `STABLE` or `IMMUTABLE`,
+or that is hidden in a view; and on the other engines, any function that is not in the lists. Give the connection a
+database role without write access when that matters.
 
 ## MCP activity and clients
 
@@ -230,7 +251,7 @@ and restart.
 | `port` | `51003` | the port on 127.0.0.1 when `listen` is empty |
 | `listen` | — | `host:port` to listen on instead |
 | `tls_cert`, `tls_key` | — | PEM files; set both for HTTPS |
-| `approval_for_unsafe` | `true` | ask before each non-read-only statement (HTTP), refuse it (stdio) |
+| `approval_for_unsafe` | `true` | ask before each statement that may write (HTTP), refuse it (stdio) |
 | `[[mcp.token]] name` | — | the label in the log and on the sheet; must be unique |
 | `value` | — | the bearer secret |
 | `scope` | — | `read-only`, `read-write` or `full` (required) |

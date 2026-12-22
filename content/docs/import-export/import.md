@@ -149,7 +149,8 @@ With the **sql** format the file is run as it is, statement by statement, on the
 
 - The file is read in 1 MiB chunks and split into statements the same way the SQL editor splits them for the connection's dialect: semicolons inside quotes, comments and PostgreSQL dollar quotes do not split, and MySQL `DELIMITER` lines switch the terminator (the `DELIMITER` lines themselves are dropped).
 - Statements are sent in batches of 500. Each batch is one transaction where the engine has them, but the file as a whole is **not** one transaction: a failure leaves the earlier batches applied. The counts in the progress and the final message are statements, not rows.
-- On **MySQL / MariaDB** the whole file runs on one connection of its own, which is closed at the end. What the dump sets (`SET foreign_key_checks = 0`, `USE`) holds for all of it and never reaches your tabs. Each batch is committed, also after `SET autocommit = 0`.
+- On **PostgreSQL**, **MySQL / MariaDB**, **SQL Server** and **SQLite** the whole file runs on one connection. What the dump sets (`SET search_path`, `SET foreign_key_checks = 0`, `USE`, `PRAGMA foreign_keys = OFF`) holds for all of it and never reaches your tabs.
+- On these engines a `BEGIN` … `COMMIT` in the file, which `sqlite3 .dump` writes, counts instead of the batches, however long it is. A `ROLLBACK` in the file, an error before the `COMMIT`, or a file that ends without one undoes everything since the `BEGIN`; the message says how many statements before it stay. The count leaves out what was rolled back. On MySQL a structure change commits the open transaction, as it always does there.
 - On-conflict modes do not apply to SQL dumps.
 - PostgreSQL `COPY … FROM stdin` blocks, which `pg_dump` writes by default, cannot be run this way and stop the import with an error (`COPY … FROM stdin waits for data that cannot be sent this way`); dump with `--inserts`, or use [Restore](../backup-restore/) with `psql`.
 
