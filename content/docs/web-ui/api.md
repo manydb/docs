@@ -181,7 +181,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of one read-only `SELECT` (`supported: false` when the statement writes, is not SQL or needs a confirmation). |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
-| `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes. |
+| `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
 | `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; an idle pin is dropped after ten minutes and a transaction in it rolls back. |
 | `POST /api/sessions/{id}/plan` | Plan edits to a cached result (`ResultID`, `Updates`, `Deletes`, `Inserts`); stores the SQL and returns a `planId`, the statements and the `gate`. |
