@@ -1,0 +1,6 @@
+{{- /* The key names of data/keymap.json (ctrl+d, alt+enter) in the notation of the docs and the app: C-d, M-Enter. */ -}}
+{{- $k := replace (replace . "ctrl+" "C-") "alt+" "M-" -}}
+{{- range $n, $s := dict "enter" "Enter" "delete" "Delete" "backspace" "Backspace" "space" "Space" "left" "Left" "right" "Right" "up" "Up" "down" "Down" -}}
+{{- $k = replaceRE (printf `\b%s$` $n) $s $k -}}
+{{- end -}}
+{{- return $k -}}

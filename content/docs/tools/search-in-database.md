@@ -22,7 +22,7 @@ but not where it is stored.
 {{< callout type="info" >}}
 In the SQL editor {{< key "C-d /" >}} is `toggle_comment` (an editor binding wins over a global one with the same
 key), so it comments the line instead of opening the search. Move the focus to the sidebar first
-({{< key "C-h" >}} or {{< key "C-d M-h" >}}) first. In the browser, click outside the editor or open the
+({{< key "C-h" >}} or {{< key "C-d M-h" >}}). In the browser, click outside the editor or open the
 search from Open Anything.
 {{< /callout >}}
 
