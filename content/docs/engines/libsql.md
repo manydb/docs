@@ -10,7 +10,7 @@ libSQL is SQLite behind a server; Turso is libSQL as a hosted service. manydb ta
 [[connection]]
 name = "local sqld"
 driver = "libsql"
-host = "127.0.0.1"        # port 8080 unless you set one
+host = "127.0.0.1"        # port 8080 on this machine, 443 elsewhere, unless you set one
 
 [[connection]]
 name = "shop on Turso"
@@ -22,7 +22,7 @@ password_cmd = "turso db tokens create shop"
 As a URL: `libsql://127.0.0.1:8080`, `turso://:TOKEN@shop-myorg.turso.io`. The URL that `turso db show` prints (`libsql://shop-myorg.turso.io`) is recognised as Turso, and an `authToken=` in a URL goes to the password.
 
 - **Password** is the token. A libSQL server that asks for none needs none; Turso always does.
-- `turso` uses `https`. `libsql` uses plain HTTP unless **SSL mode** or an `https://` in the host asks for TLS.
+- `turso` uses `https`. So does `libsql`, on port 443, because the token travels with every request. Only a server on this machine (`localhost`, `127.0.0.1`), **SSL mode** `disable` (`?tls=0` in a URL) or an `http://` in the host means plain HTTP, on port 8080.
 
 ## What works
 

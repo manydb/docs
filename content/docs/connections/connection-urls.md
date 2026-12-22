@@ -41,7 +41,7 @@ In the web form, the **Connection URL** field stays in step with the fields. Whe
 | `oracle://` | `oracle`; the path is the service name |
 | `snowflake://` | `snowflake`; the host is the account identifier: `snowflake://USER@myorg-myaccount/ANALYTICS?warehouse=COMPUTE_WH` |
 | `bigquery://` | `bigquery`; the path is the project: `bigquery:///my-project?dataset=analytics` |
-| `libsql://` | `libsql`, or `turso` for a `.turso.io` host: `libsql://127.0.0.1:8080?authToken=TOKEN` |
+| `libsql://` | `libsql`, or `turso` for a `.turso.io` host: `libsql://127.0.0.1:8080?authToken=TOKEN`. It means `https`, except for a server on this machine or with `?tls=0` |
 | `turso://` | `turso`: `turso://:TOKEN@shop-myorg.turso.io` |
 | `d1://` | `d1`; the host is the account id, the path the database: `d1://:TOKEN@ACCOUNT_ID/shop` |
 | `athena://` | `athena`; the path is the database: `athena:///weblogs?region=eu-west-1&workgroup=primary` |

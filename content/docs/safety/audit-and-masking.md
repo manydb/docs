@@ -45,6 +45,7 @@ A masked value reads as `••••••` in the grid, in query results, in e
 
 - In the result of a free statement the table is often not knowable, so a column is masked **by its name alone**, whatever table a rule names. Hiding too much is the safe side.
 - Masks follow a column through the statement: under an alias (`SELECT email AS e`), in an expression or a function (`substr(email, 1, 3)`, `max(email)`), and out of a subquery, a `WITH`, a `UNION` or `RETURNING`.
+- In a document (MongoDB, DynamoDB, Elasticsearch) a rule also hides the fields inside an object or a list, in the grid as well as in the Json and Tree views. A cell with a hidden value inside cannot be saved or copied to a new row until every placeholder is replaced.
 - A row identified only by a masked value cannot be edited (its `WHERE` would compare with the placeholder), and the placeholder itself is never written back. A masked column can still be given a new value.
 - The process list hides statement text on a connection with masks: a running statement can carry the values.
 - A mask entry that could never match (four parts, a broken pattern) is an error when the connection is loaded.

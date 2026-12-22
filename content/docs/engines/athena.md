@@ -32,7 +32,7 @@ As a URL: `athena:///weblogs?region=eu-west-1&workgroup=primary`.
 ## What works
 
 - Databases, tables and views, columns and partition keys, the table's DDL.
-- Browsing with filters, sorting and paging. A filter value is written as a literal of the column's type.
+- Browsing with filters, sorting and paging. A filter value is written as a literal of the column's type. Sort by a column that tells the rows apart before you page: Athena has no keys, and without an order the rows of a page can change from one query to the next.
 - The SQL editor, including `CREATE TABLE AS`, `INSERT INTO` and other DDL. The message under a result says how much data the query read.
 - Cancel stops the query at Athena.
 - **Explain** shows the plan as text.

@@ -88,7 +88,7 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 
 | Mode | Meaning |
 |---|---|
-| (empty) | the driver's default: PostgreSQL behaves like `prefer`, SQL Server encrypts the login only, Snowflake, BigQuery, Turso, Cloudflare D1 and Athena always use `https`, every other engine connects in plaintext |
+| (empty) | the driver's default: PostgreSQL behaves like `prefer`, SQL Server encrypts the login only, Snowflake, BigQuery, Turso, Cloudflare D1 and Athena always use `https`, libSQL does for a server on another machine, every other engine connects in plaintext |
 | `disable` | plaintext |
 | `prefer` | TLS when the server offers it, plaintext otherwise (see the caveat below) |
 | `require` | always TLS; the certificate is not checked |
@@ -96,7 +96,7 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 | `verify-full` | TLS; chain and host name are checked |
 | `verify-identity` | MySQL's name for `verify-full` |
 
-**CA cert** (`ssl_ca`) replaces the system's trusted CAs with the PEM file you give (`ssl_ca …: no certificates found` if it holds none). **Client cert** and **Client key** (`ssl_cert`, `ssl_key`) send a client certificate. The three fields appear in the form once a mode other than `disable` is picked; TLS 1.2 is the minimum.
+**CA cert** (`ssl_ca`) replaces the system's trusted CAs with the PEM file you give (`ssl_ca …: no certificates found` if it holds none). **Client cert** and **Client key** (`ssl_cert`, `ssl_key`) send a client certificate. The three fields appear in the form once a mode other than `disable` is picked. The engines that talk HTTP also use them with an empty mode when the host starts with `https://`; TLS 1.2 is the minimum.
 
 ### Per engine
 
@@ -112,7 +112,8 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 | SQL Server | all; **CA cert** is used by the `verify-*` modes, which all check the host name too | encrypts the login only |
 | Oracle | all; the `verify-*` modes check against the system's trusted CAs | **plaintext** |
 | Snowflake, BigQuery | all; only for a custom host, the service itself is always `https` | **plaintext** on a custom host |
-| libSQL, Elasticsearch, InfluxDB | all; `https://` in the host turns TLS on too | **plaintext** |
+| Elasticsearch, InfluxDB | all; `https://` in the host turns TLS on too, with the certificate checked. An `http://` with `require` or a `verify-*` mode is refused | **plaintext** |
+| libSQL | the same | `https`, plaintext for a server on this machine |
 | Turso, Cloudflare D1, Athena | the service itself is always `https` | `https` |
 | SQLite, DuckDB | none: a local file | – |
 

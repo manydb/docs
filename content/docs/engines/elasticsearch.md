@@ -33,7 +33,7 @@ An index is a table; an alias or a data stream is a view. Each document is a row
 
 ## Editing
 
-An edit sends only the fields you changed. manydb adds the version it read (`if_seq_no` and `if_primary_term`), so a document that someone else changed in the meantime is not overwritten: the commit stops and says so. Clear a field with `DEFAULT` to remove it from the document; `NULL` stores a null.
+An edit sends only the fields you changed. manydb adds the version of the row you edited (`if_seq_no` and `if_primary_term`), so a document that someone else changed since that row was loaded is not overwritten: the commit stops and says so, also when the document is gone. The same table read again in another tab or by an export does not change that. An undo or a data comparison reads the versions when it is planned. Clear a field with `DEFAULT` to remove it from the document; `NULL` stores a null.
 
 There are no transactions. When one change of a commit fails, the error says how many were already applied.
 
@@ -60,5 +60,5 @@ A request is a method and a path on one line, with a JSON body below it. The pat
 - Aliases and data streams are read only in the grid. Edit the index behind them.
 - Fields that are not in the mapping are not columns; you see them in the Json view.
 - A text that is itself a JSON list, such as `[1,2]`, is stored as a list. Use a raw request to store it as text.
-- On a connection with masked columns, aggregations are left out of the answer and requests that could show a masked value under another name are refused.
+- On a connection with masked columns a raw search shows its documents only, without aggregations, suggestions or highlights, and other answers that could show a masked value under another name are refused. For an alias, a data stream or a pattern a rule counts by its column name alone, whatever table it names.
 - Mappings and indices are changed with raw requests. There is no structure editor, bulk update, schema diff, explain, process list, user management or backup.

@@ -93,7 +93,7 @@ Settings that have no field are kept as they are when you edit in either form: `
 | `oracle` | 1521 | the service name | option `sid=XE` to connect by SID. See [Oracle](../../engines/oracle/) |
 | `snowflake` | none | the database | Host is the account identifier; the password is an access token, or **Client key** a private key; options `warehouse`, `role`, `schema`. See [Snowflake](../../engines/snowflake/) |
 | `bigquery` | none | the project id | Host stays empty; options `dataset`, `location`, `credentials`. See [BigQuery](../../engines/bigquery/) |
-| `libsql` | 8080 | not used | Password is the auth token, if the server wants one. See [libSQL and Turso](../../engines/libsql/) |
+| `libsql` | 8080 on this machine, else 443 (`https`) | not used | Password is the auth token, if the server wants one. See [libSQL and Turso](../../engines/libsql/) |
 | `turso` | none | not used | Host is `name-org.turso.io`, Password the database token. See [libSQL and Turso](../../engines/libsql/) |
 | `d1` | none | the database's name or id | Host is the account id, Password an API token. See [Cloudflare D1](../../engines/d1/) |
 | `athena` | none | the Glue database | Host stays empty; User and Password are an AWS access key, or empty for the default chain; options `region`, `workgroup`, `output_location`, `catalog`. See [Athena](../../engines/athena/) |
