@@ -57,9 +57,9 @@ When you paste a link over the address of a browser tab that already shows that 
 
 ## How the token is carried
 
-Every API call needs the access token. A link without it can show nothing, so the app keeps the token in the tab and moves it only through places that never reach a server log:
+Without `--secure`, `--token` or a password there is no token, and a link opens in any browser on the machine. When the server uses an [access token](../serving/#the-access-token), every API call needs it: a link without it can show nothing, so the app keeps the token in the tab and moves it only through places that never reach a server log:
 
-1. **The fragment.** The address printed at start ends with `#token=…`. On load the app copies the token into this browser tab's `sessionStorage` and rewrites the address without the fragment (the path and the `?filter=` stay).
+1. **The fragment.** With `--secure` the address printed at start ends with `#token=…`. On load the app copies the token into this browser tab's `sessionStorage` and rewrites the address without the fragment (the path and the `?filter=` stay).
 2. **The hand-off.** When the app opens a new browser tab itself (**Open workspace in a new browser tab**), it writes the token to `localStorage` under `manydb-handoff` with a timestamp, opens the tab, and the new tab takes the entry out (and deletes it) if it is younger than 15 seconds and the tab has no token yet. The token is never in the new tab's address. If the browser blocks storage, the token is appended as `#token=` instead.
 3. **Your hands.** In a browser tab that already runs the app, paste a deep link over the address: the tab's `sessionStorage` survives the navigation, so the link signs in. In any other tab, add the token yourself: `…/t/public/orders#token=<token>`.
 

@@ -145,7 +145,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `kill` | (menu only) | menu: process | Kill the marked server processes, after a confirmation | Both | [Tools](../../tools/) |
 | `last_row` | {{< key "C-d Down" >}} | grid | Last row | Both | [Browsing data](../../browsing-data/) |
 | `load_more` | {{< key "C-d M-m" >}} | results | Load more rows | Both. The result stays editable. | [SQL editor](../../sql-editor/) |
-| `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web the access token stays in the tab while locked: it keeps a bystander out of the page, not out of the API. | [Safety](../../safety/) |
+| `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web it locks the whole server, every open tab included. | [Safety](../../safety/) |
 | `lower_case` | {{< key "C-d u" >}} | editor | Selection to lower case | Both | [SQL editor](../../sql-editor/) |
 | `mark` | {{< key "C-d Space" >}} | sidebar | Mark / unmark item (multi-select) | Both | [Workspace](../../workspace/) |
 | `mcp_log` | (Open anything) | Open anything | Show what MCP clients ran (MCP activity) | Both | [AI and automation](../../automation/) |

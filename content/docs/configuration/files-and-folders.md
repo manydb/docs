@@ -4,7 +4,7 @@ description: Everything manydb writes under ~/.config/manydb and ~/.local/share/
 weight: 60
 ---
 
-manydb keeps what you configure in the config folder and what it remembers in the data folder. Both UIs use the same files, so a terminal UI and a web server can run side by side on one machine. Nothing is sent anywhere.
+manydb keeps what you configure in the config folder and what it remembers in the data folder. Both UIs use the same files, so a terminal UI and a web server can run side by side on one machine. None of it is sent anywhere.
 
 {{< filetree/container >}}
   {{< filetree/folder name="~/.config/manydb" >}}
