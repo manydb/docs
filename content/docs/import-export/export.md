@@ -1,10 +1,10 @@
 ---
 title: Export data
-description: Write a table, a filtered table, a page, a query result or several tables to CSV, JSON, SQL INSERTs or Excel, with gzip and file-name patterns, in the terminal and in the browser.
+description: Write a table, a filtered table, a page, a query result or several tables to CSV, JSON, SQL INSERTs, Excel or Parquet, with gzip and file-name patterns, in the terminal and in the browser.
 weight: 20
 ---
 
-Export writes rows to a file: a whole table (with the filters you applied), the page you are looking at, a query result, every result tab, or several tables at once. The formats are CSV, JSON, SQL `INSERT` statements and Excel (`.xlsx`); CSV, JSON and SQL can be gzipped. The terminal writes the file on this machine; the browser downloads it.
+Export writes rows to a file: a whole table (with the filters you applied), the page you are looking at, a query result, every result tab, or several tables at once. The formats are CSV, JSON, SQL `INSERT` statements, Excel (`.xlsx`) and [Parquet](#parquet); CSV, JSON and SQL can be gzipped. The terminal writes the file on this machine; the browser downloads it.
 
 {{< ui tui="io-export-sql" web="io-export-sql" >}}The export dialog on `orders` with the SQL format, **Include structure** and **Drop table first** ticked.{{< /ui >}}
 
@@ -17,12 +17,12 @@ Export writes rows to a file: a whole table (with the filters you applied), the 
 | Query result | the result menu: **Export…** | the result menu: **Export…**; **Export all tabs** in the result toolbar |
 | Sidebar | right-click or {{< key "m" >}} on an object: **Export…**, **Export several tables…** | right-click an object: **Export…**, **Export several tables…** |
 | Filter bar | {{< key "M-e" >}} (`filter_export`, no prefix) or the bar menu: **Export filtered rows** | the same {{< key "M-e" >}}, or the **Export filtered rows** button |
-| Marked tables | mark tables in the sidebar with {{< key "Space" >}} (`mark`), then {{< key "C-d E" >}} with the sidebar focused | the same |
+| Marked tables | mark tables in the sidebar with {{< key "C-d Space" >}} (`mark`), then {{< key "C-d E" >}} with the sidebar focused | the same |
 
 What gets exported depends on where you are:
 
 - **Sidebar focused** (or no tab open): the marked tables, one file each; with nothing marked, the highlighted object.
-- **A table's data tab**: that table, with the filters you applied and the columns you have not hidden.
+- **A table's data tab**: that table, with the filters you applied. The browser leaves out the columns you hid; the terminal asks (**Include hidden columns**).
 - **A query tab with a result**: that result. With nothing to export the terminal says "open a table or run a query first"; the browser says "Run a query first, then export its result".
 
 ## What you can do
@@ -33,7 +33,7 @@ The dialog is titled **Export *table*** (or **Export result**). Fields that do n
 
 | Field | Shown for | What it does |
 |---|---|---|
-| **Format** | always | `csv`, `json`, `sql` or `xlsx`. |
+| **Format** | always | `csv`, `json`, `sql`, `xlsx` or `parquet`. |
 | **Header row** | csv | Write the column names first. Starts from `[export] header` (on by default). |
 | **NULL written as** | csv | The text written for NULL. Starts from `[csv] null_as` (empty: a NULL is an empty cell). |
 | **Line breaks** | csv | `LF` or `CRLF`. Starts from `[csv] line_break`. |
@@ -42,6 +42,7 @@ The dialog is titled **Export *table*** (or **Export result**). Fields that do n
 | **Include structure** | sql, a table | Write the table's `CREATE TABLE` (its DDL) before the rows. |
 | **Drop table first** | sql, a table | Write `DROP TABLE IF EXISTS` first. |
 | **Current page only** | a table | Only the rows loaded in the grid, instead of the whole table. |
+| **Include hidden columns** | a table | On by default: columns you hid in the grid are still written. Turn it off to leave them out. |
 | **Pick several tables (all schemas, one file each)** | a table, engines with schemas | Opens the table checklist instead, see [Several tables](#several-tables). |
 | **All result tabs (one file each: name-1, name-2...)** | a query with more than one result tab | Writes every result tab with rows to its own file. |
 | **File** | always | Where to write. Starts with the [file-name pattern](#file-names) plus the extension, relative to the folder you started `manydb` in. The default name follows the format and gzip until you edit it. |
@@ -58,13 +59,13 @@ The **File** field may itself hold a pattern: `{connection}`, `{database}`, `{ta
 
 | Control | Shown for | What it does |
 |---|---|---|
-| **Format** | always | **CSV**, **JSON**, **SQL INSERTs**, **Excel (xlsx)**. |
+| **Format** | always | **CSV**, **JSON**, **SQL INSERTs**, **Excel (xlsx)**, **Parquet**. |
 | **Rows** | a table | **Whole table (filters applied)** or **Current page only**. |
 | warning | CSV | The same delimiter / decimal warning as the terminal. |
 | **Header row** | CSV | On by default. |
 | **NULL as** | CSV | Empty: the `[csv] null_as` setting (the placeholder shows it). |
 | **Line breaks** | CSV | **As in the settings**, **LF (Unix)**, **CRLF (Windows)**. |
-| **Compress with gzip** | not Excel | Same as **Gzip**. |
+| **Compress with gzip** | not Excel or Parquet | Same as **Gzip**. |
 | **Include the table structure (CREATE TABLE)**, **Drop the table first** | SQL, a table | Same as in the terminal. |
 | **File name** | always | The name the download gets. Empty: the `[export] filename` pattern (shown as the placeholder) plus the extension. Tokens are expanded here too. {{< key "Enter" >}} in this field exports. |
 
@@ -76,11 +77,11 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 
 | Scope | Terminal | Web |
 |---|---|---|
-| Whole table | Every row matching the applied filters, read 1,000 rows at a time ordered by the primary key (by every column when there is none). The grid's sort is not used. | The same, as a background job on the server. |
+| Whole table | Every row matching the applied filters, read 1,000 rows at a time in the order of the primary key (of every column when there is none). The grid's sort is not used. | The same, as a background job on the server. |
 | Current page | The rows loaded in the grid as they are on screen, including pending edits you have not committed; rows marked for deletion are left out. | The page is read again from the database with the grid's filters, sort, page size and offset, so pending edits are **not** in the file. |
 | Filtered rows ({{< key "M-e" >}}) | The filters that were last applied; edits in the bar that you have not applied are ignored. With no filter it is the whole table. | The filters as they stand in the bar, applied or not, over the whole table (not just the page). |
 | Query result | The rows the result tab holds (up to the row limit it ran with). | The statement is **run again** on the server and its rows are exported, up to the tab's row limit. Only one read-only statement can be exported: "only a single read-only statement can be exported", and "the statement returned no rows" for one that returns none. |
-| Columns | The columns not hidden in the grid. For a result, all of them. | The same. |
+| Columns | All of them, unless you turn **Include hidden columns** off. For a result, all of them. | The columns not hidden in the grid. For a result, all of them. |
 
 ### Query results
 
@@ -141,11 +142,11 @@ Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Serv
 
 ### Excel (xlsx)
 
-One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. Whole numbers of more than 15 digits are written as text, because Excel would round them. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Excel files are built in memory and written when the last row is in, so a very large table takes memory; the other formats are written as the rows arrive.
+One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. Whole numbers of more than 15 digits are written as text, because Excel would round them. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
 
 ## File names
 
-The default name comes from `[export] filename`, default `{table}-{date}`, and the extension of the format (`csv`, `csv.gz`, `json`, `json.gz`, `sql`, `sql.gz`, `xlsx`) is added unless the pattern already ends with it.
+The default name comes from `[export] filename`, default `{table}-{date}`, and the extension of the format (`csv`, `csv.gz`, `json`, `json.gz`, `sql`, `sql.gz`, `xlsx`, `parquet`) is added unless the pattern already ends with it.
 
 | Token | Value |
 |---|---|
@@ -167,7 +168,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 
 - An export only reads; it does not pass the [safe mode](../../safety/safe-mode/) gate and works on `read_only` connections.
 - The terminal runs one background job (export, import, backup, search) at a time per workspace: "another export, import or search is still running (cancel it first)". Cancel it with {{< key "C-d M-x" >}} (`cancel_queries`) or {{< key "s" >}} in the jobs centre. The browser runs up to four per connection: "4 background jobs are already running on this session; wait or stop one".
-- Paging uses `LIMIT`/`OFFSET`. Rows inserted or deleted in the table while a long export runs can be skipped or written twice.
+- A table whose primary key is one integer column is read by key, so rows inserted or deleted while a long export runs do not shift the pages. Any other table is paged with `LIMIT`/`OFFSET`: there, rows can be skipped or written twice when the table changes during the export.
 - The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows, and the dialog says so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
 
 ### Copy as versus export

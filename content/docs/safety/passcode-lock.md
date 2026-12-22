@@ -101,10 +101,12 @@ Rebind the `lock` action under `[keys]`; see the [configuration reference](../..
 
 - The lock protects the screen, not the data on disk: `connections.toml`, history and saved queries are files
   anyone with your account can read.
-- In the browser the access token stays in the tab's session storage while it is locked (marked as a known
-  shortcut in the code). The lock keeps a bystander out of the page, not out of the API: someone who can run
-  scripts in that browser profile could still call the API. A server-side session lock is the planned upgrade.
-- Each browser tab locks on its own. Locking one tab does not lock the terminal UI or other tabs, and the idle
-  timer of each tab counts only activity in that tab.
+- In the web the lock is on the server. While it is locked, every API call except the lock screen's own is refused
+  with HTTP 423, even with a valid token or login.
+- There is one lock per web server. Locking, reloading or leaving one tab idle locks every tab and script that uses
+  that server, and the right passcode in one tab opens the API for all of them. Other tabs show their lock screen at
+  their next request and ask for the passcode themselves.
+- The terminal UI is a separate program with its own lock. The idle timer of a browser tab counts only activity in
+  that tab, so an idle tab can lock one you are working in.
 - The web server's login page (`[web] password`) is a separate check with its own lockout; see
   [Web security](../web-security/#password-login).

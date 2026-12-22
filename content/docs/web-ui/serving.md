@@ -1,23 +1,27 @@
 ---
 title: Serving the web UI
-description: Start the browser front end, choose where it listens, protect it with a token, a password or TLS, run it in Docker or behind a reverse proxy, and know what it shares with the terminal.
+description: Start the browser front end, choose where it listens, protect it with an access token, a password or TLS, run it in Docker or behind a reverse proxy, and know what it shares with the terminal.
 weight: 10
 ---
 
 `manydb --frontend` serves the browser app and a local HTTP API from the same binary and the same engine as the terminal UI. It is opt-in: without `--frontend` manydb starts the terminal UI and never opens a port.
 
 {{< ui tui="web-ui-serving-start" web="web-ui-start-page" >}}
-The terminal prints one line with the address and the access token; the browser opens on the connection list.
+The terminal prints one line with the address; the browser opens on the connection list. (Here the server was started with a token.)
 {{< /ui >}}
 
 ## Start it
 
 ```sh
 manydb --frontend --open
-# manydb web UI: http://127.0.0.1:7788/#token=3f2a9c0e5b7d41e8a6c1d09b2e4f7a33
+# manydb web UI: http://127.0.0.1:7788/
 ```
 
-Open the printed address in a browser, or pass `--open` and manydb opens it for you (`open` on macOS, `xdg-open` on Linux, the default handler on Windows). The part after `#token=` is the access token. The browser keeps it for this browser tab and removes it from the address bar, so the page you bookmark has no secret in it.
+Open the printed address in a browser, or pass `--open` and manydb opens it for you (`open` on macOS, `xdg-open` on Linux, the default handler on Windows).
+
+{{< callout type="warning" >}}
+**By default there is no login.** The server listens on this machine only and refuses requests from other web sites, but every program and every user account on this machine can open the address and use your saved connections. On a computer you share, start it with `--secure` (an [access token](#the-access-token)) or set a [password](#sign-in-page-web-password).
+{{< /callout >}}
 
 The terminal UI and `--frontend` are separate modes. You cannot combine `--frontend` with another mode flag (`--mcp`, `--keys`, `--version`, `--man` and so on) and it takes no connection name or URL argument. Stop the server with {{< key "C-c" >}}: open sessions are closed first, and the server waits up to three seconds for requests in flight.
 
@@ -29,11 +33,12 @@ The terminal UI and `--frontend` are separate modes. You cannot combine `--front
 | `--listen addr` | `127.0.0.1:7788` | Address and port to listen on. A loopback address (`127.0.0.1`, `[::1]`, `localhost`) is always accepted. Any other address is refused unless you also pass `--insecure-listen`. |
 | `--insecure-listen` | off | Allow a non-loopback `--listen` address, for example `0.0.0.0:7788`. Credentials and data then cross the network, so read [Reaching it from another machine](#reaching-it-from-another-machine). |
 | `--open` | off | Open the printed address in your default browser. |
-| `--token t` | random | The API token. Without it manydb makes 16 random bytes (32 hex characters) and prints them once. |
+| `--secure` | off | Ask for an access token. manydb makes a random one (32 hex characters) at every start and prints it once, in the address. |
+| `--token t` | none | Ask for this token instead of a random one. Turns `--secure` on. |
 | `--config path` | `~/.config/manydb/config.toml` | The config file. The server also reads `connections.toml` from the same folder. |
 | `--ssh-log file` | none | Write an SSH tunnel debug log. The browser cannot switch this on later, so you set it when the server starts. |
 
-`--listen`, `--open`, `--token` and `--insecure-listen` without `--frontend` are an error: `--listen only works together with --frontend`.
+`--listen`, `--open`, `--secure`, `--token` and `--insecure-listen` without `--frontend` are an error: `--listen only works together with --frontend`.
 
 If a port is taken, the server stops with the operating system's message (`bind: address already in use`). Pick another port with `--listen 127.0.0.1:7790`.
 
@@ -41,16 +46,23 @@ If a port is taken, the server stops with the operating system's message (`bind:
 
 | Variable | Same as | Notes |
 |---|---|---|
-| `MANYDB_TOKEN` | `--token` | Used when `--token` is empty. Prefer it to the flag on a shared machine: a flag shows in the process list. |
+| `MANYDB_TOKEN` | `--token` | Used when `--token` is empty; turns `--secure` on too. Prefer it to the flag on a shared machine: a flag shows in the process list. |
 | `MANYDB_PASSWORD` | `[web] password` | Overrides the config value. Turns on the sign-in page, see [Sign-in page](#sign-in-page-web-password). |
-| `MANYDB_INSECURE` | none | Set to `1` to accept `--insecure-listen` with no token and no password. |
+| `MANYDB_INSECURE` | none | Set to `1` to accept `--insecure-listen` with no token and no password: anyone who can reach the port can use every saved connection. |
 | `MANYDB_DEV_ORIGIN` | none | Origins that may call the API besides the server's own (comma separated). For a front end served from another port, or a reverse proxy; see [Behind a reverse proxy](#behind-a-reverse-proxy). The server prints a warning at start when it is set. |
 
 ## The access token
 
-Every request to the API (`/api/...`) needs the token in an `Authorization: Bearer` header. The web app sends it for you. The token is how the page proves it came from the address manydb printed, and it is what keeps another web page in your browser from calling a server that listens on `localhost`.
+With `--secure`, `--token` or `MANYDB_TOKEN`, every request to the API (`/api/...`) needs the token in an `Authorization: Bearer` header. The web app sends it for you.
 
-- The printed address carries the token in the URL **fragment** (after `#`). A browser never sends the fragment to a server, so it does not appear in any access log, proxy log or `Referer` header.
+```sh
+manydb --frontend --secure
+# manydb web UI: http://127.0.0.1:7788/#token=3f2a9c0e5b7d41e8a6c1d09b2e4f7a33
+```
+
+The part after `#token=` is the access token. The browser keeps it for this browser tab and removes it from the address bar, so the page you bookmark has no secret in it.
+
+- The address carries the token in the URL **fragment** (after `#`). A browser never sends the fragment to a server, so it does not appear in any access log, proxy log or `Referer` header.
 - The app copies the token into `sessionStorage` (key `manydb-token`) and replaces the address with the same page minus the fragment. A new browser tab starts with empty `sessionStorage`; the app hands the token over to tabs it opens itself, see [Deep links](../deep-links/#how-the-token-is-carried).
 - A link copied from another tab has no token. Opening it in a fresh browser shows a short page saying the link needs the access token. Open the address manydb printed, then open the link again in the same browser.
 
@@ -58,18 +70,18 @@ Every request to the API (`/api/...`) needs the token in an `Authorization: Bear
 A link opened without a token: nothing else loads.
 {{< /ui >}}
 
-The token is compared in constant time. The token is not a user account: everyone who has it has the same access to every saved connection.
+The token is compared in constant time. It is not a user account: everyone who has it has the same access to every saved connection.
 
 ## Sign-in page (`[web] password`)
 
-For a server other people open in their own browsers, you can give them a password instead of the token. Set it in `config.toml` or with `MANYDB_PASSWORD`:
+For a server other people open in their own browsers, you can set a password. Set it in `config.toml` or with `MANYDB_PASSWORD`:
 
 ```toml
 [web]
 password = "choose-a-long-one"
 ```
 
-With a password set, a browser that has no token sees a sign-in page. The server answers `POST /api/login` with an `HttpOnly`, `SameSite=Strict` cookie (`manydb_session`) that works in place of the token for 12 hours; the cookie is marked `Secure` when you serve TLS. The token printed at start keeps working too, so the address you were given still signs you straight in.
+With a password set, the browser shows a sign-in page. The server answers `POST /api/login` with an `HttpOnly`, `SameSite=Strict` cookie (`manydb_session`) that is valid for 12 hours; the cookie is marked `Secure` when you serve TLS. A new sign-in ends the earlier one, so one browser is signed in at a time. When you also use `--secure` or `--token`, the address with the token signs you in without the page.
 
 {{< ui web="web-ui-login" >}}
 The sign-in page.
@@ -98,14 +110,14 @@ manydb: refusing to listen on "0.0.0.0:7788": not a loopback address (pass --ins
 With `--insecure-listen` the server listens on that address, but it will not start without some form of authentication:
 
 ```
-manydb: --insecure-listen without authentication: set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server
+manydb: --insecure-listen without authentication: pass --secure, or set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server
 ```
 
-Pick one of the three, or `MANYDB_INSECURE=1` if you really want an open server. Over plain HTTP the server warns that the token, the password and your data cross the network unencrypted. Use one of these instead of plain HTTP on a network you do not control:
+Pass `--secure` for a random token, or set a token or a password of your own. `MANYDB_INSECURE=1` starts the server with no login at all: anyone who can reach the port can use every saved connection. Over plain HTTP the server warns that the token, the password and your data cross the network unencrypted. Use one of these instead of plain HTTP on a network you do not control:
 
 1. **TLS in manydb.** Set both `[web] tls_cert` and `[web] tls_key`. The server then serves HTTPS, prints an `https://` address and marks the sign-in cookie `Secure`. Setting only one of the two is an error at start. The browser's settings editor shows these two as read-only because they name files on the server.
 2. **TLS in a reverse proxy** in front of a server that stays on loopback, see below.
-3. **An SSH tunnel:** `ssh -L 7788:127.0.0.1:7788 server`, then open `http://127.0.0.1:7788/#token=…` locally.
+3. **An SSH tunnel:** `ssh -L 7788:127.0.0.1:7788 server`, then open `http://127.0.0.1:7788/` locally (with the `#token=…` part when the server prints one).
 
 ```toml
 [web]
@@ -115,15 +127,15 @@ tls_key  = "/etc/manydb/privkey.pem"
 
 ## Behind a reverse proxy
 
-The API refuses a request whose `Origin` header does not match the server. A browser sends `Origin` on every request that changes something, so a proxy that serves the app under another address works only when the server knows that address. This is what stops a page on another site from using your token-less browser session against a server on your laptop (a DNS rebinding or cross-site request), and it is why the check is against the address the server was configured with, not against the `Host` header the client sent.
+The API refuses a request whose `Origin` header does not match the server. A browser sends `Origin` on every request that changes something, so a proxy that serves the app under another address works only when the server knows that address. This is what stops a page on another site from using the server on your laptop (a DNS rebinding or cross-site request), and it is why the check is against the address the server was configured with, not against the `Host` header the client sent.
 
 The rules, in the order the server applies them:
 
 | Listening on | An `Origin` is accepted when |
 |---|---|
 | a loopback address (the default) | it is in `MANYDB_DEV_ORIGIN`; or its scheme is the server's (`http`, or `https` when you set TLS) and it is the listen address itself, a loopback host (`localhost`, `127.0.0.1`, `[::1]`) on the listen port, or equal to the `Host` header of a loopback request. |
-| any other address (`--insecure-listen`, Docker) | it is exactly `scheme://Host`, where `scheme` is `https` only if manydb itself serves TLS, and `Host` is the header of that request. `MANYDB_DEV_ORIGIN` is not consulted. |
-| any | a request with no `Origin` header (curl, scripts) always passes this check; it still needs the token. |
+| any other address (`--insecure-listen`, Docker) | it is `https://` or the server's own scheme, followed by the `Host` header of that request. `MANYDB_DEV_ORIGIN` is not consulted. |
+| any | a request with no `Origin` header (curl, scripts) always passes this check; it still needs the token or the login when one is set. |
 
 Requests the browser marks `Sec-Fetch-Site: cross-site` are always refused. A refused request is a `403` with `origin not allowed (set MANYDB_DEV_ORIGIN=http://host:port to allow a dev front end)`.
 
@@ -149,7 +161,7 @@ location / {
 `MANYDB_DEV_ORIGIN` trusts the origins you list with the same power as the server's own page. List only addresses you control. Behind a proxy, also add the proxy's own sign-in (or keep `[web] password` set): the proxy and the token are both open doors if either is left unprotected.
 {{< /callout >}}
 
-With the server on a non-loopback address behind a TLS-ending proxy the two schemes differ (`https` from the browser, `http` at the server), so every write is refused. Either keep the server on loopback as above, or give the server a certificate and let the proxy talk HTTPS to it.
+A server on a non-loopback address (another machine, a container) works behind a TLS-ending proxy without `MANYDB_DEV_ORIGIN`, as long as the proxy passes the `Host` header on (`proxy_set_header Host $host;`). A proxy that rewrites `Host` gets every write refused.
 
 Event streams (`/api/sessions/{id}/exec/stream` and job events) send `X-Accel-Buffering: no`. A proxy that buffers them still works: the app falls back to polling a job every 500 ms, and a query result simply arrives at the end.
 
@@ -176,7 +188,7 @@ The two programs take a file lock when they read and write the same file, so sav
 
 | Storage | Keys | Holds |
 |---|---|---|
-| `sessionStorage` (one browser tab) | `manydb-token`, `manydb-open`, `manydb-tabs-<session>`, `manydb-reopened`, `manydb-ask-db` | The access token, which workspaces this browser tab has open, each workspace's tabs and unsent editor text, and two one-shot flags. A reload comes back to the same tabs; closing the browser tab forgets them. |
+| `sessionStorage` (one browser tab) | `manydb-token`, `manydb-open`, `manydb-tabs-<session>`, `manydb-reopened`, `manydb-ask-db` | The access token (when there is one), which workspaces this browser tab has open, each workspace's tabs and unsent editor text, and two one-shot flags. A reload comes back to the same tabs; closing the browser tab forgets them. |
 | `localStorage` (the browser) | `manydb-last`, `manydb-recent-files`, `manydb-handoff` | The workspaces to reopen next time, the names of `.sql` files you picked, and the 15-second token hand-off to a tab the app opens. |
 | `localStorage` | `manydb-er:*`, `manydb-er-colors:*`, `manydb-er-view`, `manydb-board:*`, `manydb-objcolors:*`, `manydb-folds:*` | ER diagram box positions and colours, the board panel arrangement, sidebar item colours, and fold markers by statement. |
 | `localStorage` | `manydb-editor-h`, `manydb-wrap`, `manydb-vim`, `manydb-invisibles`, `manydb-mongo-syntax`, `manydb-ai-model` | Editor height, word wrap, Vim keys, invisible characters, the Mongo syntax toggle and the last assistant model. |
@@ -195,7 +207,7 @@ Connecting from the browser opens a **session**: a server-side connection pool w
 
 ## Docker
 
-The repository's `Dockerfile` builds the web app and the binary into a distroless image that runs `manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`. Because it listens on all addresses over plain HTTP, the container **refuses to start** unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (or you accept an open server with `MANYDB_INSECURE=1`).
+The `Dockerfile` in the engine repository puts the web app and the binary into a distroless image that runs `manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`. Because it listens on all addresses over plain HTTP, the container **refuses to start** unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (or you accept an open server with `MANYDB_INSECURE=1`).
 
 ```sh
 docker build -t manydb .
@@ -210,12 +222,12 @@ docker run --rm -p 127.0.0.1:7788:7788 \
 | Part | Why |
 |---|---|
 | `-p 127.0.0.1:7788:7788` | Publish on the host's loopback only. Without `127.0.0.1:` Docker publishes on every host address. Put TLS in front before you publish further. |
-| `-e MANYDB_PASSWORD=…` | The sign-in password. `MANYDB_TOKEN` works too; the container still prints a random token at start. |
+| `-e MANYDB_PASSWORD=…` | The sign-in password. `MANYDB_TOKEN` works too and asks for that token instead. |
 | `--user "$(id -u)"` | The image runs as the `nonroot` user by default and could not read or `chmod` files in your bind-mounted folders, which `manydb` keeps at mode `0600`. Running as your own user fixes that. |
 | the first `-v` | Your `config.toml` and `connections.toml`, so the container sees your connections. |
 | the second `-v` | History, saved queries and `state.json`. Without it they live in the container and vanish with it. |
 
-The address the container prints (`http://0.0.0.0:7788/#token=…`) is the listen address; open `http://127.0.0.1:7788/` and sign in with the password, or replace `0.0.0.0` with `127.0.0.1` in the printed address to use the token. The container reaches databases on the host as `host.docker.internal` (Docker Desktop) or the host's address, not `127.0.0.1`: edit the saved connection's host accordingly. `make docker` builds the image and sets the version from `git describe`.
+The address the container prints (`http://0.0.0.0:7788/`) is the listen address; open `http://127.0.0.1:7788/` and sign in with the password. With `MANYDB_TOKEN`, open `http://127.0.0.1:7788/#token=<your token>`. The container reaches databases on the host as `host.docker.internal` (Docker Desktop) or the host's address, not `127.0.0.1`: edit the saved connection's host accordingly. `make docker` builds the image and sets the version from `git describe`.
 
 ## Reference: ports and files the server touches
 

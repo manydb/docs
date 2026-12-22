@@ -4,7 +4,7 @@ description: Create, rename and drop schemas and databases, switch the active sc
 weight: 50
 ---
 
-**Switch schema** with {{< key "s" >}} in the sidebar (the picker lists the schemas of the current database); **open another database** of the same connection with {{< key "C-d k" >}} (`open_database`), which opens a new workspace so tabs of the two databases stay apart.
+**Switch schema** with {{< key "s" >}} in the sidebar (the picker lists the schemas of the current database); **open another database** of the same connection with {{< key "C-d k" >}} (`open_database`), which switches this workspace to it and closes all its tabs. The terminal asks first when a tab has unsent changes; the browser asks whenever a tab is open. To keep the tabs of both databases, open a second session first ({{< key "C-d n" >}}, `new_session`) and switch database there.
 
 **Create** a schema with {{< key "C-d M-n" >}} (`new_schema`) in the sidebar or from the **+** menu; create a database from the same menu, with encoding and collation fields on engines that take them. **Rename** and **drop** are in the database picker's menu and the sidebar menu. Dropping a schema asks whether to cascade (the browser asks the same question instead of always cascading); dropping a database requires typing its name, and {{< key "Enter" >}} never confirms it. Every statement is previewed and goes through safe mode.
 

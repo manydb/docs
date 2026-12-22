@@ -87,6 +87,12 @@ Settings that have no field are kept as they are when you edit in either form: `
 | `dynamodb` | none | the AWS region | see below |
 | `redis` | 6379 | the database number (`0`, `1` …) | anything but a number is refused: `redis database must be a db index`. User is optional (Redis ACL); an empty host means `127.0.0.1` |
 | `mongodb` | 27017 | the database | empty opens `test`. With a user set, `authSource` (default `admin`) names the authentication database. The client always connects directly to the one host, so `directConnection` is not needed; replica-set seed lists and `mongodb+srv://` are not supported |
+| `sqlite` | none | the path of the file | the form hides the host, login, SSL and SSH fields. See [SQLite](../../engines/sqlite/) |
+| `duckdb` | none | the path of the file | the same; needs the `duckdb` command-line tool. See [DuckDB](../../engines/duckdb/) |
+| `mssql` | 1433 | the database | option `instance=SQLEXPRESS` for a named instance. See [SQL Server](../../engines/sqlserver/) |
+| `oracle` | 1521 | the service name | option `sid=XE` to connect by SID. See [Oracle](../../engines/oracle/) |
+| `snowflake` | none | the database | Host is the account identifier; the password is an access token, or **Client key** a private key; options `warehouse`, `role`, `schema`. See [Snowflake](../../engines/snowflake/) |
+| `bigquery` | none | the project id | Host stays empty; options `dataset`, `location`, `credentials`. See [BigQuery](../../engines/bigquery/) |
 
 **DynamoDB** reuses the fields:
 
@@ -135,7 +141,8 @@ An export without passwords keeps the `ask` marker, so the imported connection s
 
 | Driver | When the statements run |
 |---|---|
-| PostgreSQL family, MySQL family | on every new physical connection in the pool |
+| PostgreSQL family, MySQL family, SQL Server, Oracle | on every new physical connection in the pool |
+| SQLite, DuckDB, Snowflake, BigQuery | once, after connecting. On DuckDB, Snowflake and BigQuery a `SET` does not last: every call is a session of its own |
 | Redis | on every new connection, as Redis commands |
 | ClickHouse | `SET name = value` becomes a client setting for every connection; any other statement runs once |
 | Cassandra | `USE keyspace` picks the keyspace and `CONSISTENCY level` the default consistency; any other statement runs once |
@@ -183,7 +190,7 @@ Both UIs refuse to start when `connections.toml` (or a file in a connection sour
 | a bad encoding or SSH port | `encoding "utf 8" must be a plain charset name`, `ssh port must be 1-65535` |
 | invalid TOML | the parser's message with the file name |
 
-A connection whose driver this build does not have (an old `sqlite` entry, or a typo such as `postgress`) does not stop the start: it is kept and saved as it is, a line `manydb: connection "a" is unusable: driver "sqlite" is not supported by this build` is printed, and connecting to it fails.
+A connection whose driver this build does not have (a typo such as `postgress`, or an entry written by a newer version) does not stop the start: it is kept and saved as it is, a line `manydb: connection "a" is unusable: driver "postgress" is not supported by this build` is printed, and connecting to it fails.
 
 `connections.toml` holds passwords, so manydb only reads it with owner-only permissions: a file readable by others is changed to mode 0600 on load. If that fails (not your file, a read-only mount), the start is refused with `… is readable by other users and could not be fixed`, unless other users cannot read it anyway or its folder cannot be written; then it prints `warning: could not chmod … to 600 (…); continuing` and goes on. Files in connection source folders are never chmod-ed. Every save writes a new file with mode 0600 and renames it over the old one, so a crash leaves the old or the new file, never half of one. A save is refused if the file on disk no longer parses (`… changed on disk and is not valid TOML, refusing to overwrite it`).
 

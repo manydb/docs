@@ -15,6 +15,6 @@ A table tab shows rows in a ledger-style grid: row numbers on the left, the prim
   {{< card link="row-detail" title="Row detail" subtitle="One record as a form, quick values, several rows at once." >}}
   {{< card link="columns" title="Columns" subtitle="Choose visible columns, hide and show, widths, copy a column." >}}
   {{< card link="foreign-keys" title="Foreign keys" subtitle="Follow a key to the row it points to and come back." >}}
-  {{< card link="copy-as" title="Copy as" subtitle="Cells, rows and columns as CSV, TSV, JSON, SQL and more; the CSV settings; the clipboard over SSH." >}}
+  {{< card link="copy-as" title="Copy as" subtitle="Cells, rows and columns as CSV, JSON, HTML, Markdown, SQL and more; the CSV settings; the clipboard over SSH." >}}
   {{< card link="document-views" title="Document views" subtitle="Json and Tree views for MongoDB, Redis and DynamoDB; Redis key types; Cassandra." >}}
 {{< /cards >}}

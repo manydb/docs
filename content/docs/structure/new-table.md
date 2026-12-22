@@ -125,9 +125,9 @@ Both UIs list the same entries (`menus.SidebarNew`):
 | New view… | the engine has views | a query tab with a `CREATE VIEW` template |
 | New materialized view… | the engine has materialized views | a query tab with a `CREATE MATERIALIZED VIEW` template |
 | New function / procedure… | the engine has functions | a query tab with a `CREATE FUNCTION` template |
-| New schema… | the engine has schemas | see [Schemas and databases](../schemas-and-databases/#create-a-schema) |
-| New database… | always | see [Schemas and databases](../schemas-and-databases/#create-a-database) |
+| New schema… | the engine has schemas | see [Schemas and databases](../schemas-and-databases/) |
+| New database… | always | see [Schemas and databases](../schemas-and-databases/) |
 | New item group… | always | a custom sidebar group made from the marked items (see [Workspace](../../workspace/)) |
 
 The view, materialized view and function entries open a template you finish and run; see
-[Views, functions and triggers](../views-functions-triggers/#create-a-view-or-function).
+[Views, functions and triggers](../views-functions-triggers/).
