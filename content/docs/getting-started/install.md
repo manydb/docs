@@ -60,7 +60,7 @@ Completions cover the flags and your saved connection names (`-list-connections`
 | Path | Holds |
 |---|---|
 | `~/.config/manydb/config.toml` | settings and key bindings |
-| `~/.config/manydb/connections.toml` | saved connections (mode 0600; passwords are plain text unless you use `password_cmd`) |
+| `~/.config/manydb/connections.toml` | saved connections (mode 0600; passwords are plain text unless you use the keychain or `password_cmd`) |
 | `~/.local/share/manydb/` | query history, saved queries, UI state, boards, chats, crash log |
 
 `$XDG_CONFIG_HOME` and `$XDG_DATA_HOME` are honoured. The first run moves an old `webtuidb` (or `tuidb`) folder to the new name, so connections, history and state carry over from the earlier release.

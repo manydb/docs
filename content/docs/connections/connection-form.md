@@ -45,6 +45,7 @@ The terminal groups the fields under **Server**, **Workspace**, **Transport** an
 | **Port** | `port` | 1-65535; empty means the driver's default (table below) |
 | **User** | `user` | the database login |
 | **Password** | `password` | stored in plain text in `connections.toml` (mode 0600). `ask` means prompt on every connect (below); the web has an **Ask every time** checkbox for it |
+| **Keychain** | `keychain` | keep the database and SSH passwords in the system keychain instead of the file; see [Secrets and files](../../safety/secrets-and-files/#the-system-keychain) |
 | **Password cmd** / **Password command** | `password_cmd` | a program whose output is the password (below) |
 | **Database** | `database` | the database to open; empty is the server's default. Its meaning changes per driver (table below) |
 | **Tag** | `tag` | `local`, `testing`, `development`, `staging`, `production`, or a `[[tag]]` of yours. See [Tags, colours and groups](../tags-colours-groups/) |

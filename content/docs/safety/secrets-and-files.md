@@ -10,7 +10,8 @@ keep passwords out of files entirely.
 
 ## Passwords in connections.toml
 
-A connection's `password` is stored in `connections.toml` in plain text. The file is protected by its
+Unless you turn on [the keychain](#the-system-keychain), a connection's `password` is stored in
+`connections.toml` in plain text. The file is protected by its
 permissions, not by encryption:
 
 - manydb writes it atomically (a temporary file renamed into place) with mode `0600`, readable only by you.
@@ -27,6 +28,30 @@ token, or a `[security] passcode` hash (a short passcode's hash can be guessed o
 manydb stops with "… holds secrets and is readable by other users; chmod 600 it".
 
 ## Keeping the password out of the file
+
+### The system keychain
+
+Turn on **Keychain** in the connection form and manydb stores the database and SSH passwords in the operating
+system's secret store: macOS Keychain, Windows Credential Manager, or the Secret Service on Linux (GNOME Keyring,
+KWallet). `connections.toml` keeps only the entry's name:
+
+```toml
+[[connection]]
+name = "Shop prod replica"
+keychain = "Shop prod replica 0fad59ffbf50"
+```
+
+- To move a saved password, edit the connection, turn **Keychain** on and save. In `connections.toml` by hand, set
+  `keychain = "new"` next to `password`; it moves the next time a connection is saved from a form.
+- An empty password field on such a connection means "unchanged". Type a new password to replace the stored one.
+- Turning it off asks for the password again (or `ask`), because it would otherwise be lost.
+- Deleting the connection deletes the entry. Renaming it changes nothing. A duplicate uses the same entry until its
+  password is changed.
+- With `--frontend` the keychain is the one of the computer running manydb, not of the browser. A server or container
+  often has none: saving then fails, nothing is written, and `password_cmd` is the alternative.
+- `keychain` is ignored in a `[[source]]` file and dropped from an import, so a shared file cannot send one of your
+  passwords to its own host. An export with **Include passwords** reads the passwords from the keychain.
+- `password_cmd` wins over the keychain when both are set.
 
 ### password_cmd
 
@@ -95,6 +120,7 @@ removed from every imported connection:
 | `bootstrap` | runs statements on connect |
 | `tools` | dump/restore tool paths run programs |
 | `ssh.key`, `ssh.password` | point at or carry key material |
+| `keychain` | names an entry in this machine's keychain |
 
 The terminal reports "imported N connections; left out for safety: *name*: password_cmd, …"; the web lists them
 under "Dropped from the file, they could run programs or read keys on this machine:". Add them back by hand if
@@ -160,7 +186,7 @@ sheet.
 
 | Setting | File | Meaning |
 |---|---|---|
-| `password`, `password_cmd` | `connections.toml` | literal password (or `"ask"`), or a command that prints it |
+| `password`, `password_cmd`, `keychain` | `connections.toml` | literal password (or `"ask"`), a command that prints it, or the keychain entry that holds it |
 | `[general] log_original_values` | `config.toml` | log the original values of changed rows in history (default `false`) |
 | `[security] passcode` | `config.toml` | see [Passcode lock](../passcode-lock/) |
 | `[web] password` | `config.toml` | see [Web security](../web-security/) |
