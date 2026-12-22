@@ -33,7 +33,7 @@ the workspace is at least 14 lines tall. Its title counts the statements (`Conso
 | Bootstrap statements of the connection | yes | yes |
 | Kills from the process list | `KILL <id>` | `kill process <id>` |
 | PostgreSQL notices | each `NOTICE`, `WARNING`, `INFO`, `LOG` or `DEBUG` line as a comment, `-- NOTICE: …` | (shown in the result's Message view) |
-| A pinned query tab that sat idle too long | — | `-- a pinned query tab idle for … was closed; anything it had open (BEGIN, temp tables) was rolled back` |
+| A pinned query tab that sat idle too long | — | `-- a pinned query tab idle for … was closed; anything it had open (BEGIN, temp tables) was rolled back`. When a transaction was open, the next run in that tab is refused once and says so. |
 
 Every line starts with the time (`15:04:05`). The SQL is shown on one line (runs of spaces and line breaks
 collapse to one space) with syntax highlighting. A statement larger than 64 KB is logged as `<N KB statement>`.
