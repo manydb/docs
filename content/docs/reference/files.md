@@ -98,9 +98,9 @@ Some things the web keeps in the browser only (`localStorage` or `sessionStorage
 | `XDG_CONFIG_HOME` | base of the config folder (absolute paths only) |
 | `XDG_DATA_HOME` | base of the data folder (absolute paths only) |
 | `HOME` | used for `~` and the default folders |
-| `MANYDB_TOKEN` | with `--frontend`: the API token when `--token` is not given |
+| `MANYDB_TOKEN` | with `--frontend`: the access token when `--token` is not given (turns `--secure` on) |
 | `MANYDB_PASSWORD` | with `--frontend`: a login password, overriding `[web] password` |
-| `MANYDB_INSECURE` | `1` lets `--insecure-listen` start without a token or password (an open server) |
+| `MANYDB_INSECURE` | `1` lets `--insecure-listen` start with no login at all: anyone who can reach the port can use every saved connection |
 | `MANYDB_DEV_ORIGIN` | comma-separated origins, such as `http://localhost:5173`, allowed to call the API besides the server's own (a front end served from another port) |
 | `MANYDB_COLORS` | `16` forces the 16-colour palette in the terminal; any other value (`truecolor`, `256`) forbids it |
 | `COLORTERM`, `TERM` | colour detection: without `COLORTERM`, a `TERM` that names no rich terminal (`256`, `direct`, `truecolor`, `kitty`, `ghostty`, `wezterm`, `alacritty`) gets the 16-colour palette |

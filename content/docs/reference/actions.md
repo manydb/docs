@@ -84,7 +84,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `data_diff` | (Open anything) | Open anything | Compare the rows of two tables | Both | [Tools](../../tools/) |
 | `delete_item` | {{< key "C-d Delete" >}} | sidebar | Delete item | Both | [Structure](../../structure/) |
 | `delete_rows` | {{< key "C-d Delete" >}} | grid | Delete rows | Both | [Editing data](../../editing-data/) |
-| `delete_rows` | {{< key "C-d Delete" >}} | results | Delete rows (editable result) | Both. The web acts on the selected row only (no multi-select in results). | [SQL editor](../../sql-editor/) |
+| `delete_rows` | {{< key "C-d Delete" >}} | results | Delete rows (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `delete_rows` | {{< key "C-d Delete" >}} | structure | Delete column / index | Both | [Structure](../../structure/) |
 | `diagram` | {{< key "C-d d" >}} | global | ER diagram | Both | [Tools](../../tools/) |
 | `discard` | {{< key "C-d Backspace" >}} | global | Discard changes | Both | [Editing data](../../editing-data/) |
@@ -94,7 +94,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `drop_schema` | (menu only) | menu: sidebar object | Drop a schema (the name typed twice, CASCADE asked separately) | Both | [Structure](../../structure/) |
 | `duplicate` | (menu only) | menu: connection | Copy the saved connection under a new name | Both | [Connections](../../connections/) |
 | `duplicate_rows` | {{< key "C-d D" >}} | grid | Duplicate rows | Both | [Editing data](../../editing-data/) |
-| `duplicate_rows` | {{< key "C-d D" >}} | results | Duplicate rows (editable result) | Both. The web acts on the selected row only. | [SQL editor](../../sql-editor/) |
+| `duplicate_rows` | {{< key "C-d D" >}} | results | Duplicate rows (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `edit` | (menu only) | menu: connection | Edit the saved connection | Both | [Connections](../../connections/) |
 | `edit_definition` | (menu only) | menu: sidebar object | Open the view, materialized view, function or procedure definition in an editor tab | Both | [Structure](../../structure/) |
 | `errors_only` | (menu only) | menu: console | Show only failed statements in the console | Both | [Workspace](../../workspace/) |
@@ -146,7 +146,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `kill` | (menu only) | menu: process | Kill the marked server processes, after a confirmation | Both | [Tools](../../tools/) |
 | `last_row` | {{< key "C-d Down" >}} | grid | Last row | Both | [Browsing data](../../browsing-data/) |
 | `load_more` | {{< key "C-d M-m" >}} | results | Load more rows | Both. The result stays editable. | [SQL editor](../../sql-editor/) |
-| `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web the access token stays in the tab while locked: it keeps a bystander out of the page, not out of the API. | [Safety](../../safety/) |
+| `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web it locks the whole server, every open tab included. | [Safety](../../safety/) |
 | `lower_case` | {{< key "C-d u" >}} | editor | Selection to lower case | Both | [SQL editor](../../sql-editor/) |
 | `mark` | {{< key "C-d Space" >}} | sidebar | Mark / unmark item (multi-select) | Both | [Workspace](../../workspace/) |
 | `mcp_log` | (Open anything) | Open anything | Show what MCP clients ran (MCP activity) | Both | [AI and automation](../../automation/) |
@@ -224,7 +224,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `set_color` | (menu only) | menu: sidebar object | Give a table, view or materialized view a colour in the sidebar and the ER diagram | Both | [Workspace](../../workspace/) |
 | `set_limit` | {{< key "C-d L" >}} | editor | Set row limit | Both | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | grid | Set value (NULL/DEFAULT/...) | Both | [Editing data](../../editing-data/) |
-| `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. The web acts on the selected row only. | [SQL editor](../../sql-editor/) |
+| `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | structure | Set value / toggle | Both | [Structure](../../structure/) |
 | `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; most changes apply after a restart. | [Configuration](../../configuration/) |
 | `shared_folders` | (Open anything) | Open anything | Pull and push the shared query folders | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
