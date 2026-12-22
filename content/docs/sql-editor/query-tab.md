@@ -109,7 +109,7 @@ is rolled back.
 | Save as a [saved query](../saved-queries/) | {{< key "C-d a" >}} (`add_to_queries`) | **Save query**, or {{< key "C-d a" >}} |
 | Save as a file | {{< key "C-d W" >}} (`save_sql_as`) | {{< key "C-d W" >}} |
 
-After you save a query in the terminal, later edits in that tab are written to it as you type
+After you save a query, or open a saved one, later edits in that tab are written to it as you type
 (`auto_save_queries`).
 
 `auto_save_tabs` decides which tabs come back the next time you connect: the `first` one, `all` of them,
