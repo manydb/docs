@@ -165,6 +165,10 @@ A server on a non-loopback address (another machine, a container) works behind a
 
 Event streams (`/api/sessions/{id}/exec/stream` and job events) send `X-Accel-Buffering: no`. A proxy that buffers them still works: the app falls back to polling a job every 500 ms, and a query result simply arrives at the end.
 
+The app's own files are sent gzip-compressed and with cache headers: the script and style sheet carry a hash of their content in the name and are kept by the browser for a year, the page itself is checked on every load. API answers of 1 KB or more are compressed for a browser on another machine. A proxy on the same machine looks like a local browser, so add `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` to have manydb compress them, or let the proxy do it.
+
+What is compressed this way includes pages of rows, query results and search hits. The size of a compressed answer depends on its content, so someone who can watch the encrypted traffic and can also write rows that are shown next to a value they are after may learn about that value from the sizes of many answers. manydb has no setting to turn this off: behind a proxy, let the proxy clear the request header that asks for it (`proxy_set_header Accept-Encoding "";`) and not compress the answers itself; for a browser that reaches manydb on another machine without a proxy it cannot be turned off.
+
 ## What the web UI shares with the terminal UI
 
 Both front ends use the same files, so you can open a connection in the terminal and in the browser at the same time and see the same things.

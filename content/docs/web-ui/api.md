@@ -19,6 +19,7 @@ weight: 50
 | Field names | Request bodies use the Go field names (`Name`, `Ref`, `Filters`, `Limit`). Go's decoder ignores case, so `name` and `Name` both work. Responses are a mix: session info and results use camelCase (`resultId`, `durationMs`); database objects keep the Go names (`Schema`, `Name`, `Kind`). Cells are strings; SQL `NULL` is JSON `null`. |
 | Success | `200` with the JSON result, or `{"ok": true}` when there is nothing to return. |
 | Caching | Every response has `Cache-Control: no-store`. |
+| Compression | A JSON answer of 1 KB or more is sent with `Content-Encoding: gzip` to a client that sends `Accept-Encoding: gzip` from another machine or through a proxy (`X-Forwarded-For`, `Forwarded` or `Via`). A client on the same machine gets it as it is, and so do event streams and downloads. There is no setting for this: a client that does not send `gzip` in `Accept-Encoding` gets every answer as it is (see [Behind a reverse proxy](../serving/#behind-a-reverse-proxy) for when you may want that). |
 | Unknown paths | `404 {"error": "no such endpoint"}`. |
 
 ### Authentication
