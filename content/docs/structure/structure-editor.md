@@ -267,7 +267,8 @@ When you preview or commit, the edited grid becomes a whole-table definition (co
 primary key, indexes, foreign keys). The engine's planner compares it with the table as it is and writes the
 statements. In the web the draft is posted to `POST /api/sessions/{id}/structure/plan` as `{old, new}`; the server
 re-reads the table from the catalog instead of trusting the browser's copy of "old", then plans with the same code
-the terminal calls.
+the terminal calls. When a column, an index or a foreign key was added, removed or given another type since the page
+loaded the table, the server refuses the plan and names the difference: press **Reload** and make the change again.
 
 Before planning, both UIs check the draft:
 
