@@ -34,7 +34,7 @@ In the web form, {{< key "Esc" >}}, the backdrop, ✕ and **Cancel** all ask **D
 
 ## Fields
 
-The terminal groups the fields under **Server**, **Workspace**, **Transport** and **After connecting**; the web lists them in one column. Fields that do not apply are hidden: the TLS certificate fields until an SSL mode other than `disable` is picked, the SSH fields until the tunnel is switched on, **AWS IAM auth** for drivers other than PostgreSQL, MySQL and MariaDB.
+The terminal groups the fields under **Server**, **Workspace**, **Transport** and **After connecting**; the web lists them in one column. Fields that do not apply are hidden: the TLS certificate fields until an SSL mode other than `disable` is picked, the SSH fields until the tunnel is switched on, **AWS IAM auth** for drivers other than PostgreSQL, MySQL and MariaDB, and **User**, **Port** or **Database** for an engine that has no use for it (a Turso database has neither a user nor a port).
 
 | Field (terminal / web) | TOML key | What it does |
 |---|---|---|
