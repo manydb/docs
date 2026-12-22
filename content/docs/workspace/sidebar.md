@@ -50,7 +50,8 @@ On Redis the sidebar lists keys instead, as a tree split on `:` under **Keys (N)
 folder `shop` › `orders`. Each folder shows how many keys it holds. A chain of folders with a single child is
 merged into one row (`user:1:name` alone shows as one folder, not three). A key that is also a prefix of other
 keys is a folder you can open as a key too: {{< key "Enter" >}} opens it, {{< key "h" >}} / {{< key "l" >}}
-fold and unfold it. A search lists matching keys flat.
+fold and unfold it. In the browser {{< key "Tab" >}} reaches the rows, the arrow keys move between them, and
+{{< key "Enter" >}} opens a key or folds a folder. A search lists matching keys flat.
 
 {{< ui tui="workspace-sidebar-redis" web="workspace-sidebar-redis" >}}The "Cache (Redis)" connection: keys grouped into folders by `:`.{{< /ui >}}
 

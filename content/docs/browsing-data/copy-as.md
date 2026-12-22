@@ -11,7 +11,7 @@ weight: 100
 | Copy rows as… (results pane) | {{< key "C-d M-c" >}} | `copy_rows_as` |
 | Copy a whole column | {{< key "C-d M-y" >}} | `copy_column` |
 
-The *as…* picker offers the formats both UIs implement: **Plain Text** (tab-separated, which spreadsheets paste into cells), **JSON** (an array of objects), **HTML** (a table), **Markdown Table**, **CSV**, **CSV with Header** and **INSERT Statement** (for the current dialect). CSV follows the `[csv]` settings (`delimiter`, `quote`, `line_break`, `decimal`, `null_as`, `quote_mode`), and a delimiter or decimal mark that would be ambiguous for a spreadsheet is pointed out once.
+The *as…* picker offers the formats both UIs implement: **Plain Text** (tab-separated, which spreadsheets paste into cells; the browser puts a value with a tab or a line break in double quotes, as spreadsheets do), **JSON** (an array of objects), **HTML** (a table), **Markdown Table**, **CSV**, **CSV with Header** and **INSERT Statement** (for the current dialect). CSV follows the `[csv]` settings (`delimiter`, `quote`, `line_break`, `decimal`, `null_as`, `quote_mode`), and a delimiter or decimal mark that would be ambiguous for a spreadsheet is pointed out once.
 
 Values that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) are neutralised with a leading `'` on copy and stripped again when pasted back into manydb, so a round trip is lossless; negative decimals stay numbers. SQL output quotes identifiers and literals for the engine, which is why the same copy on MySQL and PostgreSQL differs.
 

@@ -63,17 +63,19 @@ terminal it goes below whatever **Folder** says). A name cannot be empty (`a sav
 and neither a name nor a keyword can contain a line break. Two names that make the same file name are
 refused: `a different saved query "a b" already uses the file name a_b.sql`.
 
-The browser cannot set keywords; add them in the terminal or in the file. Replacing an existing query
-from the browser writes it without keywords.
+The browser cannot set keywords; add them in the terminal or in the file. Saving a tab back to its own
+query keeps them; replacing another query from the browser writes it without keywords.
 
 ### Editing a saved query
 
-Opening a saved query in the terminal ties the tab to the file: with `[editor] auto_save_queries = true`
-(the default) every change is written back as you type, keeping the name and keywords. When you save the
+Opening a saved query ties the tab to the file, in both UIs: with `[editor] auto_save_queries = true`
+(the default) every change is written back as you type (in the browser, one second after you stop typing),
+keeping the name and keywords. A shared query is read-only: its tab has its name, and nothing is written back. When you save the
 whole buffer with {{< key "C-d a" >}}, that tab keeps auto-saving to the new query too.
 
-In the browser a tab opened from the drawer is not tied to the file. Once you save the tab with
-**Save query** (or `:w` in Vim mode), it is, and auto-save writes it one second after you stop typing.
+In the browser the tab has the query's name, and **Save query** offers it (`:w` in Vim mode writes to it
+without asking). When the file was renamed, moved or deleted in the meantime, a message says so once and
+the tab no longer writes to it. A tab that `auto_save_tabs` brings back on a new connection has the text only.
 
 ## The list
 
