@@ -54,6 +54,7 @@ described in [Document views](../document-views/).
 | Sorted column | name in the accent colour with `▲` / `▼` (numbered `▲1 ▼2` for several keys) | the same marks after the name |
 | Long values | cut at the column width | cut with `…`; hover a cell to see up to 200 characters |
 | Line breaks in a value | shown on one line | shown on one line |
+| Characters that turn the text direction around | shown as `<U+202E>` | shown as `<U+202E>` |
 
 Hovering a header in the browser shows the column's name, type, whether it is nullable, its default and
 its key (`id`, `integer, not null, default nextval(...), primary key`) plus "Click to sort, shift-click
@@ -82,7 +83,7 @@ to `false` to see the raw bytes. Quick look draws the shape on a map in the brow
 The terminal names the grid read-only in its hints (`↵ quick look` instead of `↵ edit`) and the browser
 shows a **read only** chip in the toolbar when the rows cannot be edited: a view, a materialized view, a
 read-only connection, a table whose primary key column is hidden, or (in the browser) a table without a
-primary key. Editing is covered in [Editing data](../../editing-data/).
+primary key. When a hidden key column is the reason, an editing key names the column to show. Editing is covered in [Editing data](../../editing-data/).
 
 ## Moving around
 

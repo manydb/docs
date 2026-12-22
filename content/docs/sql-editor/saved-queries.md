@@ -189,7 +189,7 @@ Use a shared folder for a team's queries kept in a git repository or a synced dr
 | --- | --- | --- | --- |
 | A saved query | its menu: **Publish to a shared folder…** | the same | the folder you type (its own by default) |
 | A notebook (the editor's text) | {{< key "C-d p" >}} **Publish this notebook to a shared folder** | **Open anything**, the same entry | `notebooks/` by default |
-| A metrics board | {{< key "p" >}} in the board list | **Publish…** in the Metrics toolbar | `boards/` |
+| A metrics board | {{< key "p" >}} in the board list | **⋯ → Publish…** in the Metrics toolbar | `boards/` |
 
 Publishing writes a copy: your own file stays as it is, and a later change to it is shared by publishing again.
 A file that is already there is replaced only after you say so. The folder must exist (manydb does not create

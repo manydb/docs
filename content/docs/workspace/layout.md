@@ -29,7 +29,7 @@ that shows key hints on its bottom edge, so one set of hints is on screen at a t
 The dot before the connection name is green while the connection is fine, turns into a yellow spinner while
 a query, a load or a commit is running, and turns red when the keep-alive ping fails. A failed ping also
 says `lost connection to <name> (...): press C-d R to reconnect`; the next good ping says
-`<name> is reachable again`.
+`<name> is reachable again`. The web shows **no answer** beside the red dot.
 
 `reconnect` ({{< key "C-d R" >}}) asks **Reconnect Shop (Postgres)?** (*The connection is reopened; tabs stay,
 unsent edits are kept.*) and reopens the connection on the database that is open now. The web does the same from
