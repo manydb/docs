@@ -141,7 +141,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/connections/parse` | Turn a connection URL (`{"URL": …}`) into a connection object. |
 | `POST /api/connections/format` | The reverse: a connection object into a URL (including the password). |
 | `POST /api/connections/export` | Download `connections.wtdb`; optional `Passphrase`, `Passwords` (needs a passphrase), `Group`. There is no `GET` form, so a passphrase never lands in an access log. |
-| `POST /api/connections/import` | Add the connections of an exported file (`Content` text or `ContentBase64`, `Passphrase`). Existing names are skipped; commands and keys in the file are dropped. Answers `added`, `skipped`, `dropped`. |
+| `POST /api/connections/import` | Add the connections of an exported file (`Content` text or `ContentBase64`, `Passphrase`). A connection whose name is taken is added as `<name> (imported)`; commands and keys in the file are dropped. Answers `added` (the names as saved), `renamed` (`old → new`), `dropped`. |
 | `POST /api/sessions` | Open a session. |
 | `POST /api/passcode/check` | Check the lock-screen passcode (`{"Passcode": …}`) → `{ok}` and, when it is right, unlock the server for every client; after three misses from one address every try waits a second. |
 | `POST /api/passcode/lock` | Lock the server again, for every client. |
@@ -194,6 +194,8 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
+| `POST /api/sessions/{id}/builder/tables` | What the query builder shows about its tables: `query` (the model, whose `tables` have `schema`, `name`, `alias`, `join` and `on`) and, to add one, `add` (`Schema`, `Name`, `Kind`). Returns the `query`, the `columns` and the suggested `joins` per alias, and the `kinds`, `aggregates` and `operators` of the engine. |
+| `POST /api/sessions/{id}/builder/sql` | The `SELECT` of a builder `query`: `sql`, `warnings` (a cross join), and `error` with what is still missing. Nothing runs. |
 | `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement, and the `database` and `schema` the session is on afterwards; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor`, `Tab` and `ResultID` (the cached copy of an editable result, which grows by the same rows). Reads on in the open cursor, else runs one page of the `SELECT`; when neither is possible the statement runs again and the answer is the new rows, or the whole result (`replace: true`) when an open cursor or the cached copy was lost. `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |

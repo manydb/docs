@@ -42,6 +42,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | MongoDB shell scripts | `toArray()` / `forEach()` on a cursor stop after 50,000 documents. In shell one-liners, a `/` after `)` or `}` is read as division, not a regular expression. | Add a `limit()`, or wrap the regex in `RegExp(...)`. |
 | Opening a file from the connection list | The terminal shows it in a read-only viewer, because the welcome screen has no tabs. | Connect, then open the file ({{< key "C-d O" >}}) to edit or run it. |
 | AI assistant | ACP custom agents and Copilot / Codex sign-in are not available. | |
+| Query builder | It writes one `SELECT` without subqueries, `UNION`, window functions or expressions; its table list is the schema in the sidebar; changes made in the editor do not go back; its tabs are not opened again after a reconnect. | Open the query in the editor and go on there. |
 
 ## Results and paging
 
@@ -122,10 +123,10 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | libSQL and Turso transactions | `BEGIN` in the editor is refused, because the server drops an idle connection after a few seconds. Commits from the grid are atomic. | Send the statements together from the grid, or use the `turso` shell. |
 | Large integers on Cloudflare D1 | D1 rounds integers beyond 9007199254740991. manydb reads them again as text; where it cannot, the cell ends in `(rounded by D1)`. | `CAST(col AS TEXT)` in the query. |
 | Athena costs | Browsing is a billed query, an export runs one per 100,000 rows, and a table is not counted by itself. | Filter on a partition key; use `UNLOAD` for large exports. |
-| Elasticsearch lists in a cell | A text that is itself a JSON list, such as `[1,2]`, is stored as a list. Aliases and data streams are read only, and aggregations are hidden when columns are masked. | Write it with a raw request; edit the index behind the alias. |
+| Elasticsearch lists in a cell | A text that is itself a JSON list, such as `[1,2]`, is stored as a list. Aliases and data streams are read only, and with masked columns aggregations and queries inside a raw `/_sql` or `/_query` request are not shown. | Write it with a raw request; edit the index behind the alias. |
 | InfluxQL counts | With more than one field, points are counted by reading them, up to 100,000. Past that you get a message, not a number. | `SELECT COUNT(field)` for one field. |
 | InfluxQL sorting and retention | Only `time` can be sorted, and measurements come from the default retention policy. | Name the policy in the editor: `"one_year"."weather"`. |
-| Bootstrap statements | ClickHouse turns `SET k = v` bootstrap statements into client settings and runs any other statement once, on one connection. Cassandra runs bootstrap once on connect (`USE ks`, `CONSISTENCY level`). The web runs bootstrap statements one after another on the pool. | Keep bootstrap to `SET` / `USE`. |
+| Bootstrap statements | ClickHouse turns `SET k = v` bootstrap statements into client settings, takes the database from `USE db` and runs any other statement once, on one connection. Cassandra runs bootstrap once on connect (`USE ks`, `CONSISTENCY level`). No engine reports how long a bootstrap statement took: the console lists it without a duration. | Keep bootstrap to `SET` / `USE`. |
 | A URL's `ssh_key` | A pasted URL's `ssh_key` is kept as given. | Check the path after importing a URL. |
 | The MCP server sees startup connections | Connections added after `manydb --frontend` started are not visible to its MCP server. | Restart the server. |
 
@@ -168,6 +169,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Read-only detection is not a parser | Safe Mode 2, Alert Mode 2 and read-only checks classify statements by keywords. A disguised write could be taken for a read. | Use `read_only = true` on PostgreSQL and MySQL, where the server enforces it; elsewhere use a database login that cannot write. |
 | MCP read-only queries | `execute_read_query` runs inside a database-enforced read-only transaction where the engine supports one; elsewhere only the keyword check guards it, and it is refused outside PostgreSQL, MySQL and MariaDB unless such a transaction exists. Redaction does not recognise backslash escapes or `$tag$` strings. | Give MCP tokens the `read-only` scope. |
 | MCP approvals | If the request ends before you answer an approval sheet in the terminal, the sheet stays until you dismiss it and the answer is dropped. MCP clients cannot be disconnected one by one. | Remove the token from `[[mcp.token]]` and restart. |
+| Masks and renamed columns | A masked column is followed through aliases, expressions, subqueries, `WITH`, `UNION` and `RETURNING`, but not when a whole row becomes one value (`row_to_json(u)`) or a `WITH t(a, b)` renames its columns. InfluxQL does not list tag values or series on such a connection. | Revoke the column in the database. |
 
 ## Crashes
 

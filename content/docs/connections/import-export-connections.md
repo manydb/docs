@@ -28,18 +28,15 @@ Without **Include passwords** the database and SSH passwords are left out. `pass
 
 The encryption is AES-256-GCM with a key derived from the passphrase by scrypt. There is no way to recover a file whose passphrase is lost.
 
-The browser leaves out connections that come from a [connection source](../tags-colours-groups/#connection-sources): they live in their own files. The terminal includes them.
+Connections that come from a [connection source](../tags-colours-groups/#connection-sources) are left out: they live in their own files. The terminal says how many after the export, the browser in the dialog before it.
 
 ## Import
 
 Choose the file and give the passphrase if it has one. A plain TOML file works as well, so you can import any file in the `connections.toml` format.
 
-| | Terminal | Web |
-|---|---|---|
-| A name that exists already | the new one is added as `<name> (imported)` | the connection is skipped |
-| Afterwards | `imported 3 connections` in the status line, with what was left out | a summary: added, skipped, dropped |
+An import never overwrites a connection. When a name is taken, also by a connection from a source, the new one is added as `<name> (imported)`. Afterwards both UIs list the renamed connections and [what was left out](#what-import-leaves-out).
 
-{{< ui web="connections-import-result" >}}The browser skips connections whose names exist.{{< /ui >}}
+{{< ui web="connections-import-result" >}}The three names in the file existed already, so the new connections were renamed.{{< /ui >}}
 
 Every connection is checked before anything is saved. One bad entry stops the whole import and nothing changes.
 

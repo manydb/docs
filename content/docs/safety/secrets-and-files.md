@@ -109,8 +109,8 @@ What an export contains:
   be exported under a passphrase" (web). Without it, stored passwords, `options.password` and `ssh.password` are
   blanked. `password = "ask"` is kept, so the importer is still asked. `password_cmd` is kept: it is a command,
   not a secret.
-- The web never exports connections that come from a `[[source]]` folder ("Connections from a connection source
-  are not exported: they live in their own files.").
+- Connections that come from a `[[source]]` folder are left out, because they live in their own files. Both UIs say
+  how many.
 
 What an import drops: a shared file must not run programs or read key files on your machine, so these fields are
 removed from every imported connection:
@@ -123,10 +123,9 @@ removed from every imported connection:
 | `ssh.key`, `ssh.password` | point at or carry key material |
 | `keychain` | names an entry in this machine's keychain |
 
-The terminal reports "imported N connections; left out for safety: *name*: password_cmd, …"; the web lists them
-under "Dropped from the file, they could run programs or read keys on this machine:". Add them back by hand if
-you trust the source. A name that already exists becomes "*name* (imported)" in the terminal and is skipped in the
-web.
+The terminal lists them under "Left out for safety:", the web under "Dropped from the file, they could run programs
+or read keys on this machine:". Add them back by hand if you trust the source. A name that already exists becomes
+"*name* (imported)"; nothing is overwritten.
 
 Import errors: "this file is encrypted: a passphrase is needed", "wrong passphrase or corrupt file", "encrypted
 file is truncated". In the terminal they keep the form open.

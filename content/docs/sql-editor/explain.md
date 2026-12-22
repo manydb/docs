@@ -101,8 +101,11 @@ Elasticsearch's, so on Cassandra and DynamoDB it is there but answers with that 
 
 ## Details and limits
 
-- Explain plans one statement. The browser refuses a selection holding several with
-  `explain needs exactly one statement`, and `no statement at the cursor` when the cursor is on nothing.
+- Explain takes the statement itself: text that starts with `ANALYZE`, `EXPLAIN` or options in brackets is refused
+  (`explain takes one plain statement, without ANALYZE or options in front…`), since the server would run it.
+- Explain plans one statement. Both UIs refuse a selection holding several with
+  `explain needs exactly one statement`; with nothing under the cursor the browser says `no statement at the
+  cursor`, the terminal `nothing to explain`.
 - It only plans, so safe mode never asks, even for an `UPDATE` or `DELETE`.
 - An error from the server (a typo, a missing table) is shown instead of the tree; a plan the parser
   cannot read says `explain: not a PostgreSQL JSON plan` (or MySQL), and an empty answer

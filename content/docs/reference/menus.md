@@ -78,10 +78,11 @@ The menu on a table, view, materialized view, function, procedure, sequence or t
 | 21 | Mark / unmark | `mark` | always | Both |
 | 22 | Add to group… | `group_add` | always | Both |
 | 23 | Remove from group | `group_remove` | only when the item is in a custom group (one entry per group) | Both |
-| 24 | Diagram | `diagram` | only on tables, views and materialized views | Both |
-| 25 | Set colour… | `set_color` | only on tables, views and materialized views | Both |
-| 26 | New schema… | `new_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
-| 27 | Drop schema… | `drop_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
+| 24 | Build a query… | `query_builder` | only on tables, views and materialized views; only when the engine's SQL has joins | Both |
+| 25 | Diagram | `diagram` | only on tables, views and materialized views | Both |
+| 26 | Set colour… | `set_color` | only on tables, views and materialized views | Both |
+| 27 | New schema… | `new_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
+| 28 | Drop schema… | `drop_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
 
 ### By object kind
 
@@ -89,9 +90,9 @@ What the menu holds for each kind of object, in order. A name in brackets after 
 
 | Object | Entries |
 |---|---|
-| Tables | Open, Open in new tab, New table…, Open structure, Triggers… *(Triggers)*, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Copy script: TRUNCATE, Copy script: SELECT top 100, Export…, Export several tables…, Import into this table…, Clone…, Rename…, Truncate…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, Diagram, Set colour…, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
-| Views | Open, Open in new tab, New table…, Open structure, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Export several tables…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, Diagram, Set colour…, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
-| Materialized views | Open, Open in new tab, New table…, Open structure, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Export several tables…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, Diagram, Set colour…, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
+| Tables | Open, Open in new tab, New table…, Open structure, Triggers… *(Triggers)*, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Copy script: TRUNCATE, Copy script: SELECT top 100, Export…, Export several tables…, Import into this table…, Clone…, Rename…, Truncate…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, Build a query… *(QueryBuilder)*, Diagram, Set colour…, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
+| Views | Open, Open in new tab, New table…, Open structure, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Export several tables…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, Build a query… *(QueryBuilder)*, Diagram, Set colour…, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
+| Materialized views | Open, Open in new tab, New table…, Open structure, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Export several tables…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, Build a query… *(QueryBuilder)*, Diagram, Set colour…, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
 | Functions | Open, Open in new tab, New table…, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
 | Procedures | Open, Open in new tab, New table…, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
 | Sequences | Open, Open in new tab, New table…, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |

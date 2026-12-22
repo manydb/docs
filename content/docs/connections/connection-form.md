@@ -149,8 +149,8 @@ An export without passwords keeps the `ask` marker, so the imported connection s
 |---|---|
 | PostgreSQL family, MySQL family, SQL Server, Oracle | on every new physical connection in the pool |
 | SQLite, DuckDB, Snowflake, BigQuery | once, after connecting. On DuckDB, Snowflake and BigQuery a `SET` does not last: every call is a session of its own |
-| Redis | on every new connection, as Redis commands |
-| ClickHouse | `SET name = value` becomes a client setting for every connection; any other statement runs once |
+| Redis | on every new connection, as Redis commands. `SELECT n` picks the database of the session |
+| ClickHouse | `SET name = value` becomes a client setting for every connection and `USE database` picks the database; any other statement runs once |
 | Cassandra | `USE keyspace` picks the keyspace and `CONSISTENCY level` the default consistency; any other statement runs once |
 | MongoDB, DynamoDB, Elasticsearch, InfluxDB | once, after connecting, as editor commands |
 | libSQL, Turso, Cloudflare D1, Athena | once, after connecting; a setting does not last, every request is a session of its own |

@@ -62,7 +62,7 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | `mask` | list | Columns whose values are hidden in everything read over this connection: `column`, `table.column` or `schema.table.column`, with `*` and `?`. See [Column masking](../../safety/audit-and-masking/#column-masking). |
 | `ssl_mode` | string | `disable`, `prefer`, `require`, `verify-ca`, `verify-full`, `verify-identity`. |
 | `ssl_cert`, `ssl_key`, `ssl_ca` | string | Paths of a client certificate, its key, and the CA bundle to verify the server against. |
-| `bootstrap` | list | Statements run right after connecting (for example `SET search_path …`). A failure shows **Bootstrap command failed (the connection is still open)**. |
+| `bootstrap` | list | Statements run right after connecting (for example `SET search_path …`). A failing statement refuses the connection: `bootstrap (<statement>): <error>`. |
 | `encoding` | string | Client encoding: MySQL / MariaDB `charset`. PostgreSQL connections accept only UTF-8 (`encoding "latin1" is not supported by PostgreSQL connections (only UTF-8; leave it empty)`). Letters, digits, `-` and `_` only. |
 | `socks_proxy` | string | `host:port` of a SOCKS5 proxy for the database connection. |
 | `iam_auth` | bool | Use an AWS RDS IAM token instead of the password (PostgreSQL, MySQL, MariaDB). See below. |
