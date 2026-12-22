@@ -12,7 +12,7 @@ connection to open. Flags take one or two dashes (`-keys` and `--keys` are the s
 usage: manydb [flags] [connection-name | URL]
        manydb --frontend [--listen addr] [--open]
 
-  URL: postgresql:// mysql:// mariadb:// redshift:// greenplum:// vertica:// singlestore:// cockroachdb:// clickhouse:// cassandra:// dynamodb:// redis:// mongodb:// sqlite:// duckdb:// sqlserver:// oracle:// snowflake:// bigquery://
+  URL: postgresql:// mysql:// mariadb:// redshift:// greenplum:// vertica:// singlestore:// cockroachdb:// clickhouse:// cassandra:// dynamodb:// redis:// mongodb:// sqlite:// duckdb:// sqlserver:// oracle:// snowflake:// bigquery:// libsql:// turso:// d1:// athena:// elasticsearch:// opensearch:// influxdb://
 ```
 
 `manydb -help` prints this with the flag list and exits.

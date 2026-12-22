@@ -101,10 +101,10 @@ The classifier reads each statement with the lexical rules of its engine, so tha
 hide a write from it, and answers "read-only" only when it is sure. Anything it cannot decide counts as a
 write, which means you are asked once more, never once less.
 
-{{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB" >}}
+{{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB,Elasticsearch,InfluxDB" >}}
 
 {{< tab >}}
-PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore), ClickHouse, SQLite, DuckDB, SQL Server, Oracle, Snowflake and BigQuery:
+PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore), ClickHouse, SQLite, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena and InfluxDB 3:
 
 | Statement | Read-only? |
 |---|---|
@@ -188,6 +188,21 @@ ask first. CQL strings have no backslash escapes, and `//` starts a comment.
 DynamoDB (PartiQL): only `SELECT` is read-only, and only when it is a single statement (trailing `;` are
 allowed). `INSERT`, `UPDATE`, `DELETE`, `EXISTS` (it only exists inside transactions) and the driver's
 `CREATE`/`ALTER`/`DROP`/`TRUNCATE TABLE` are writes.
+{{< /tab >}}
+
+{{< tab >}}
+Elasticsearch: SQL is read like the SQL engines. Of the raw requests, these are read-only:
+
+- `HEAD`, and `GET` except to `_refresh`, `_flush`, `_forcemerge`, `_cache` and `_upgrade`;
+- `POST` to the endpoints that only search or query, such as `_search`, `_count`, `_mget`, `_sql` and `_query`, on their own or
+  after an index name. `POST /orders/_doc/_search` stores a document, so it is a write.
+
+Every other request is a write, and so is a path with an escape, `//` or `..` in it.
+{{< /tab >}}
+
+{{< tab >}}
+InfluxQL: `SELECT` without `INTO`, `SHOW` and `EXPLAIN` are read-only. `INSERT` with line protocol, `DROP`, `DELETE`,
+`CREATE`, `ALTER`, `GRANT`, `REVOKE` and `KILL QUERY` are writes.
 {{< /tab >}}
 
 {{< /tabs >}}

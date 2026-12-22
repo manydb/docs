@@ -1,0 +1,64 @@
+---
+title: Elasticsearch
+description: Browse and edit Elasticsearch and OpenSearch indices with manydb, in the grid, as JSON or as a tree, and run SQL or raw requests.
+weight: 110
+---
+
+The `elasticsearch` driver works with Elasticsearch 7.10 and later, and with OpenSearch. It uses the HTTP API.
+
+```toml
+[[connection]]
+name = "search"
+driver = "elasticsearch"
+host = "search.example.com"   # port 9200 unless you set one
+user = "elastic"
+password = "ask"
+ssl_mode = "verify-full"
+```
+
+As a URL: `elasticsearch://elastic:PASSWORD@search.example.com:9200?sslmode=verify-full`. `opensearch://` means the same driver.
+
+- With a **User**, manydb signs in with user and password.
+- Without a user, the password is an **API key**: either the encoded form or `id:api_key`.
+- `ssl_mode` empty means plain HTTP. A host written as `https://…` turns TLS on.
+
+## Indices as tables
+
+An index is a table; an alias or a data stream is a view. Each document is a row: `_id` is the key, the top-level fields of the mapping are the columns, and an object or a list sits in its cell as JSON. Hidden indices are left out.
+
+- {{< key "C-d J" >}} and {{< key "C-d T" >}} show the page as documents, in the [Json and Tree views](../../browsing-data/document-views/).
+- Paging reads one point in time, so it can go past 10,000 documents and does not skip or repeat any.
+- `text` fields are filtered by phrase, or exactly through their `keyword` sub-field. They can be sorted only when they have one.
+- A **Raw** filter takes the query string syntax: `status:paid AND total:>100`.
+
+## Editing
+
+An edit sends only the fields you changed. manydb adds the version it read (`if_seq_no` and `if_primary_term`), so a document that someone else changed in the meantime is not overwritten: the commit stops and says so. Clear a field with `DEFAULT` to remove it from the document; `NULL` stores a null.
+
+There are no transactions. When one change of a commit fails, the error says how many were already applied.
+
+## The editor
+
+SQL and raw requests both work:
+
+```
+SELECT name, total FROM orders WHERE total > 100 ORDER BY total DESC;
+
+GET /orders/_mapping
+
+POST /orders/_search
+{"query": {"match": {"note": "urgent"}}, "size": 5}
+```
+
+A request is a method and a path on one line, with a JSON body below it. The path starts with a slash. `POST /_query` runs ES|QL and shows its result as a table.
+
+[Safe mode](../../safety/safe-mode/) and `read_only` treat SQL as SQL. Of the requests, `GET`, `HEAD` and `POST` to the search and query endpoints are reads. Everything else is a write.
+
+## Details and limits
+
+- **OpenSearch and API keys with restricted rights are tested against a recorded protocol**; Elasticsearch 8 is tested against a real server.
+- Aliases and data streams are read only in the grid. Edit the index behind them.
+- Fields that are not in the mapping are not columns; you see them in the Json view.
+- A text that is itself a JSON list, such as `[1,2]`, is stored as a list. Use a raw request to store it as text.
+- On a connection with masked columns, aggregations are left out of the answer and requests that could show a masked value under another name are refused.
+- Mappings and indices are changed with raw requests. There is no structure editor, bulk update, schema diff, explain, process list, user management or backup.

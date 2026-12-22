@@ -130,7 +130,7 @@ data-changing statements are refused". What stands behind that check depends on 
 | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica | the server (every connection starts with `default_transaction_read_only = on`) and the driver |
 | MySQL, MariaDB, SingleStore | the server (every connection runs `SET SESSION TRANSACTION READ ONLY` first) and the driver |
 | SQLite, DuckDB | the file is opened read-only, and the driver checks |
-| SQL Server, Oracle, Snowflake, BigQuery | the driver |
+| SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB | the driver |
 | ClickHouse, Cassandra, DynamoDB, Redis, MongoDB | the session every front end opens the connection through |
 
 {{< callout type="warning" >}}

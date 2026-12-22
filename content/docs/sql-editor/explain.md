@@ -83,8 +83,10 @@ partitions, and MariaDB and the other engines.
 | Redshift, Vertica, SingleStore | `EXPLAIN …` | the plain-text plan, one step per line |
 | SQLite | `EXPLAIN QUERY PLAN …` | the plan tree, one step per row |
 | DuckDB | `EXPLAIN (FORMAT JSON) …` | the plan tree |
+| libSQL, Turso, Cloudflare D1 | `EXPLAIN QUERY PLAN …` | the plan tree, one step per row |
+| Athena, InfluxDB | `EXPLAIN …` | the plain-text plan |
 | Snowflake | `EXPLAIN USING TEXT …` | the plain-text plan |
-| SQL Server, Oracle, BigQuery, Cassandra, DynamoDB, Redis, MongoDB | none | not available |
+| SQL Server, Oracle, BigQuery, Cassandra, DynamoDB, Redis, MongoDB, Elasticsearch | none | not available |
 
 For a plain-text plan each line becomes a step and its leading spaces (two per level) give the depth;
 there are no separate `cost` and `rows` columns, the numbers stay in the line's own text.
@@ -93,8 +95,8 @@ there are no separate `cost` and `rows` columns, the numbers stay in the line's 
 
 {{< callout type="info" >}}
 On an engine without EXPLAIN the terminal says `explain is not available for redis` and the browser
-`EXPLAIN is not supported by cassandra`. The browser shows the **Explain** button on every SQL editor, so
-on Cassandra and DynamoDB it is there but answers with that message.
+`EXPLAIN is not supported by cassandra`. The browser shows the **Explain** button on every SQL editor except
+Elasticsearch's, so on Cassandra and DynamoDB it is there but answers with that message.
 {{< /callout >}}
 
 ## Details and limits

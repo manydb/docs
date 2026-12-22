@@ -22,5 +22,5 @@ The statement is shown before anything is sent, and it goes through safe mode li
 The `INSERT` statements are shown first. They go through the normal commit path, so safe mode and `read_only` apply and the rows land in the history.
 
 {{< callout type="info" >}}
-Bulk update is for engines with a SQL dialect. On Redis, MongoDB and DynamoDB it stops with a message and sends nothing. Cassandra accepts the statement only when the filters name the full primary key.
+Bulk update is for engines with a SQL dialect. On Redis, MongoDB, DynamoDB and Elasticsearch, and on Athena and InfluxDB, whose rows are read only, it stops with a message and sends nothing. Cassandra accepts the statement only when the filters name the full primary key.
 {{< /callout >}}

@@ -88,7 +88,7 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 
 | Mode | Meaning |
 |---|---|
-| (empty) | the driver's default: PostgreSQL behaves like `prefer`, SQL Server encrypts the login only, Snowflake and BigQuery always use `https`, every other engine connects in plaintext |
+| (empty) | the driver's default: PostgreSQL behaves like `prefer`, SQL Server encrypts the login only, Snowflake, BigQuery, Turso, Cloudflare D1 and Athena always use `https`, every other engine connects in plaintext |
 | `disable` | plaintext |
 | `prefer` | TLS when the server offers it, plaintext otherwise (see the caveat below) |
 | `require` | always TLS; the certificate is not checked |
@@ -112,6 +112,8 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 | SQL Server | all; **CA cert** is used by the `verify-*` modes, which all check the host name too | encrypts the login only |
 | Oracle | all; the `verify-*` modes check against the system's trusted CAs | **plaintext** |
 | Snowflake, BigQuery | all; only for a custom host, the service itself is always `https` | **plaintext** on a custom host |
+| libSQL, Elasticsearch, InfluxDB | all; `https://` in the host turns TLS on too | **plaintext** |
+| Turso, Cloudflare D1, Athena | the service itself is always `https` | `https` |
 | SQLite, DuckDB | none: a local file | – |
 
 {{< callout type="warning" >}}

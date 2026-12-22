@@ -46,7 +46,7 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | Field | Type | Meaning |
 |---|---|---|
 | `name` | string, required | The name shown in the list and passed on the command line (`manydb "Acme prod"`). Must be unique in the file. |
-| `driver` | string, required | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`. |
+| `driver` | string, required | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, `libsql`, `turso`, `d1`, `athena`, `elasticsearch`, `influxdb`. |
 | `host` | string | Server host name or IP. |
 | `port` | int | Server port; omitted or `0` = the driver's default (see below). |
 | `user` | string | Login name. |
@@ -101,6 +101,12 @@ The command is run directly, not through a shell, so a shared `connections.toml`
 | `oracle` | 1521 | service name | Option `sid` connects by SID instead. |
 | `snowflake` | none | database name | `host` is the account identifier. Options: `warehouse`, `role`, `schema`, `account`. `ssl_key` is the private key of key-pair login, not a TLS key. |
 | `bigquery` | none | Google Cloud project id | `host` only for an emulator or a private endpoint. Options: `dataset`, `location`, `credentials`. |
+| `libsql` | 8080 | not used | `password` is the auth token, if the server wants one. |
+| `turso` | none | not used | `host` is `name-org.turso.io`, `password` the database token. |
+| `d1` | none | database name or id | `host` is the Cloudflare account id, `password` an API token. Option: `endpoint`. |
+| `athena` | none | Glue database (default `default`) | `user` / `password` are an AWS access key and secret (`secret:session-token` for temporary ones); neither = the default AWS credential chain. Options: `region`, `workgroup`, `output_location`, `catalog`, `profile`. |
+| `elasticsearch` | 9200 | not used | Also OpenSearch. `password` without a `user` is an API key. |
+| `influxdb` | 8086 | database name | `password` without a `user` is a token. Option: `version` (`1`, `2`, `3`; found out by itself when left out). |
 
 ### `iam_auth`
 

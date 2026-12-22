@@ -46,11 +46,15 @@ These run in the `web` repository, after `npm ci`:
 | `mssql` | `mcr.microsoft.com/mssql/server:2022-latest` | 51433 | `sa` / `Manydb_1234`; each test creates and drops its own database | none: the tests seed themselves |
 | `oracle` | `gvenzl/oracle-free:23-slim` | 51521 | `manydb` / `manydb`, service `FREEPDB1` | none: the tests seed themselves |
 | `bigquery` | `ghcr.io/goccy/bigquery-emulator:latest` | 59050 | none (an emulator), project `manydb`, dataset `main` | none |
+| `libsql` | `ghcr.io/tursodatabase/libsql-server:latest` | 58080 | none | none: the tests seed themselves |
+| `elasticsearch` | `docker.elastic.co/elasticsearch/elasticsearch:8.15.0` | 59200 | `elastic` / `manydb`, plain HTTP | none: the tests seed themselves |
+| `influxdb` | `influxdb:1.8` | 58086 | `manydb` / `manydb`, database `manydb` | none: the tests seed themselves |
+| `influxdb3` | `influxdb:3-core` | 58181 | none; kept in memory | none: the tests seed themselves |
 | `dynamodb` | `amazon/dynamodb-local:latest` | 58000 | any key pair (DynamoDB Local does not check); the tests use `manydb` / `manydb`, region `us-east-1` | `testdata/seed/dynamodb.json`, created by the DynamoDB tests |
 
 Details worth knowing:
 
-- `make up` is `docker compose up -d --wait postgres mysql clickhouse redis mongo mariadb cassandra dynamodb cockroach mssql oracle bigquery && docker compose run --rm redis-seed`. `--wait` blocks until every health check passes, so Cassandra (the slowest) can take a minute or two on a cold start.
+- `make up` is `docker compose up -d --wait postgres mysql clickhouse redis mongo mariadb cassandra dynamodb cockroach mssql oracle bigquery libsql elasticsearch influxdb influxdb3 && docker compose run --rm redis-seed`. `--wait` blocks until every health check passes, so Cassandra (the slowest) can take a minute or two on a cold start.
 - The `initdb.d` seeds for PostgreSQL, MySQL, ClickHouse, MariaDB, CockroachDB and MongoDB run only when the data directory is empty, which is why `make down` uses `-v`: bring them down and up again to get a pristine seed.
 - `redis-seed` pipes `redis.txt` through `redis-cli`; its first line is `FLUSHALL`, so re-running it resets the data set.
 - Cassandra is started with a patched `cassandra.yaml` (password authentication, user-defined functions and materialized views switched on). Its health check doubles as set-up: it logs in as the default superuser and creates the `manydb` role.
@@ -77,6 +81,10 @@ Setting `MANYDB_INTEGRATION=1` un-skips every test that talks to a real server. 
 | `MANYDB_TEST_URL_MSSQL` | `sqlserver://sa:Manydb_1234@127.0.0.1:51433/master` |
 | `MANYDB_TEST_URL_ORACLE` | `oracle://manydb:manydb@127.0.0.1:51521/FREEPDB1` |
 | `MANYDB_TEST_URL_BIGQUERY` | `bigquery://127.0.0.1:59050/manydb?dataset=main` |
+| `MANYDB_TEST_URL_LIBSQL` | `libsql://127.0.0.1:58080` |
+| `MANYDB_TEST_URL_ELASTICSEARCH` | `elasticsearch://elastic:manydb@127.0.0.1:59200` |
+| `MANYDB_TEST_URL_INFLUXDB` | `influxdb://manydb:manydb@127.0.0.1:58086/manydb` |
+| `MANYDB_TEST_URL_INFLUXDB3` | `influxdb://127.0.0.1:58181/manydb` |
 | `MANYDB_TEST_POSTGRES` | `postgres://manydb:manydb@127.0.0.1:55432/manydb` (the web server round trip only) |
 | `MANYDB_TEST_CURSOR_URLS` | none: a comma-separated list of PostgreSQL, MySQL, MariaDB and SQL Server URLs for the open-result tests in `internal/db/all` (SQL Server: a database with `READ_COMMITTED_SNAPSHOT` on). Use `127.0.0.1`: the tests open `localhost` as the other program |
 
@@ -163,6 +171,7 @@ Neither runs goreleaser or `make docker`. The docs repository has no workflow; b
 - **SQLite** needs nothing: its tests always run, against files in a temporary folder.
 - **DuckDB** tests run when the `duckdb` command-line tool is on the PATH and skip themselves otherwise.
 - **Snowflake** has no emulator. Its tests run against a fake SQL API server in the test process, written from Snowflake's documentation: they check the requests manydb sends and how it reads the documented answers, not Snowflake itself.
+- **Turso**, **Cloudflare D1** and **Athena** have no free local server. Their tests run against a fake server that answers in the documented shapes (paging, errors, an expired token, a cancelled query, large integers). The same holds for **InfluxDB 2.x** and **OpenSearch**.
 - **BigQuery** has both: a fake REST server for the cases an emulator cannot produce (paging, slow jobs, quota errors, credentials) and the emulator above for a real round trip.
 
 ## Browser tests: `npm run test:e2e`
