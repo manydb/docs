@@ -44,7 +44,7 @@ The contract between a front end and a database. `Session` is an open connection
 
 Everything lives under `config.DataDir()` (`~/.local/share/manydb`):
 
-- `History`: one JSONL file per connection under `history/`, newest 5000 entries, statements cut at 64 KB, trimmed once a file passes 16 MB. Each entry records the database, the SQL, the duration, `Source` (`editor` or `gui`) and, with `[general] log_original_values`, the CSV pre-image of an edit.
+- `History`: one JSONL file per connection under `history/`, newest 5000 entries, statements cut at 64 KB, trimmed once a file passes 16 MB. Each entry records the database, the SQL, the duration, `Source` (`editor` or `gui`) and, with `[general] log_original_values`, the changed rows of a commit (`internal/commitlog`, at most 512 KB).
 - `Queries`: saved queries as `.sql` files in folders, with a header comment for the name and keywords; `[queries] shared_dirs` adds read-only folders.
 - `State` (`state.json`): per-table column widths, hidden columns, filters and sort; pins and recent items; the last session's workspaces; row limits; folds; open tabs to restore; backup dialog options; recent files; connection sort; item groups; last-connected times; diagram colours.
 - `Chats`: assistant conversations, one file per chat per connection.
@@ -174,7 +174,7 @@ ss.record(sql, "gui", duration, original)  ──► store.History (JSONL) and t
 column cache cleared, the result snapshot dropped, the grid reloads
 ```
 
-Two details matter. The server only ever runs statements it planned itself: `apply` takes a `planId`, never SQL from the client, so the safe-mode gate and the read-only check cannot be bypassed from the browser; ad-hoc SQL goes through `exec`, which has the same gate. And `Preimage` records the old values (one pre-image per commit, on the first statement's history entry) when `[general] log_original_values` is on.
+Two details matter. The server only ever runs statements it planned itself: `apply` takes a `planId`, never SQL from the client, so the safe-mode gate and the read-only check cannot be bypassed from the browser; ad-hoc SQL goes through `exec`, which has the same gate. And `commitlog` records the changed rows (one record per commit, on the first statement's history entry) when `[general] log_original_values` is on: `Before` reads them by key right before `Apply`, `After` reads what the commit left, both through the guarded session so masked columns stay out, and `Undo` turns a record back into changes that go through the same plan and gate.
 
 ## Request flow: a commit in the terminal
 

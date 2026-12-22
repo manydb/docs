@@ -186,6 +186,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; an idle pin is dropped after ten minutes and a transaction in it rolls back. |
 | `POST /api/sessions/{id}/plan` | Plan edits to a cached result (`ResultID`, `Updates`, `Deletes`, `Inserts`); stores the SQL and returns a `planId`, the statements and the `gate`. |
 | `POST /api/sessions/{id}/plan/admin` | Plan an administrative operation (drop, truncate, rename, create database and so on) for one or several objects. |
+| `POST /api/sessions/{id}/plan/undo` | Plan the reverse of a commit in the history (`{historyId}`). The answer is a plan like the others plus `warnings`, one line for each row that is no longer as the commit left it. |
 | `POST /api/sessions/{id}/plan/table` | Plan one structure edit of a table (add a foreign key, move a column). |
 | `POST /api/sessions/{id}/structure/plan` | Plan a whole table definition change (`Old` null creates). |
 | `POST /api/sessions/{id}/apply` | Run a stored plan (`PlanID`, plus `Confirmed` or `Password` for the gate). Only SQL the server planned can run here. |
@@ -236,7 +237,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `DELETE /api/queries/{path…}` | Delete a saved query file (only a `.sql` file). |
 | `POST /api/queries/rename` | Move or rename (`From`, `To`); an existing target is `409`; shared queries are read only. |
 | `GET /api/queries/export`, `POST /api/queries/import-file` | Download all queries; import a `.sql` file as a saved query. |
-| `GET /api/history`, `DELETE /api/history` | A connection's history (`?conn=&q=&limit=`); delete one entry (`?id=`) or all (`?all=1`). |
+| `GET /api/history`, `DELETE /api/history` | A connection's history (`?conn=&q=&limit=`); delete one entry (`?id=`) or all (`?all=1`). The list leaves out `orig`, the logged rows of a commit; the export has them. |
 | `GET /api/history/export`, `POST /api/history/import` | Download as CSV or JSON; import. |
 | `GET /api/state/table`, `PUT /api/state/table` | A table's saved filters, sort, hidden columns and widths (`?conn=&db=&table=`). |
 | `GET /api/state/shortcuts`, `POST /api/state/pin`, `POST /api/state/touch` | Pinned and recent items of a connection; toggle a pin; record a use. |

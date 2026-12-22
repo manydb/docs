@@ -261,6 +261,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `truncate` | {{< key "C-d M-Delete" >}} | sidebar | Truncate table | Both | [Structure](../../structure/) |
 | `uglify` | {{< key "C-d I" >}} | editor | Uglify SQL | Both | [SQL editor](../../sql-editor/) |
 | `undo` | {{< key "C-d z" >}} | global | Undo | Both | [Editing data](../../editing-data/) |
+| `undo_commit` | (menu only) | menu: history entry | Preview and send the statements that reverse a committed change | Both | [SQL editor](../../sql-editor/) |
 | `upper_case` | {{< key "C-d U" >}} | editor | Selection to upper case | Both | [SQL editor](../../sql-editor/) |
 | `use_selection_find` | {{< key "C-d M-e" >}} | editor | Use selection for find | Both | [SQL editor](../../sql-editor/) |
 | `users` | {{< key "C-d u" >}} | global | User management | Both | [Tools](../../tools/) |

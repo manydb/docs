@@ -56,7 +56,8 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
-| The commit log keeps keys only | The pre-image logged for a change holds the row's key values (every original value on a table without a primary key), not the whole row. | |
+| Undoing a commit | It needs `[general] log_original_values = true` at the time of the commit. Refused for tables without a primary key, inserted rows whose key the server generated, masked columns the commit changed (or any masked column of a deleted row), commits over 500 rows or 512 KB, commits sent inside a transaction you opened, and engines without transactions or SQL tables (ClickHouse, Cassandra, MongoDB, Redis, DynamoDB). A deleted row with an always-generated identity key is refused on Oracle too. | Write the reverse by hand; the history has the statements. |
+| Rows for undo are read next to the commit | The rows are read just before and just after the commit, not in its transaction, so a write by someone else in that moment can be logged as part of yours. | Check the preview of the undo. |
 | Set value with a file (web, not PostgreSQL) | A file that is not valid UTF-8 is sent as `\x<hex>` text, which other engines store as text. | Load binary data in the terminal or with the engine's client. |
 | Advanced expressions are token-checked | An expression in Set value is checked token by token, not parsed. | |
 | Web cell editor | Tab always moves to the next cell, so a literal tab cannot be typed. | Paste the tab character. |

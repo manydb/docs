@@ -314,8 +314,8 @@ folder (click a folder to fold it, drag a query onto a folder to move it) and ha
 showing the time for today and the date otherwise). {{< key "Enter" >}} opens one in a new SQL editor.
 {{< key "S" >}} is **Save history as** (*Format* `csv` or `json`, *File* default `history.csv`) and {{< key "i" >}}
 imports a csv or json history file as a background job that reports `imported N new entries (M in the file)`.
-The menu has Insert into editor, Run in a new tab, Add to saved queries… (*Name*, *Keywords*, *Folder*), Copy and
-Clear all… (`Clear all history of <connection>?`). The web drawer has a search box and **Save As…**, **Import…**,
+The menu has Insert into editor, Run in a new tab, Add to saved queries… (*Name*, *Keywords*, *Folder*), Copy,
+Undo this commit… (see [History](../../sql-editor/history/#undo-a-commit)) and Clear all… (`Clear all history of <connection>?`). The web drawer has a search box and **Save As…**, **Import…**,
 **Clear**, and **Run**, **⋯** and **Delete** on each entry.
 
 Saved queries and history are covered in depth in [Saved queries](../../sql-editor/saved-queries/) and
