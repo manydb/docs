@@ -162,7 +162,8 @@ That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB and Vertica. Use `ex
 {{< /callout >}}
 
 `execute_query` runs on the connection directly, without the read-only transaction. It does not use the
-connection's [safe mode](../../safety/safe-mode/); the token scope and the approval sheet are its guards.
+connection's [safe mode](../../safety/safe-mode/); the token scope, the approval sheet and the connection's
+`read_only` setting are its guards: a write on a `read_only` connection is refused whatever the token allows.
 
 ## The approval sheet
 

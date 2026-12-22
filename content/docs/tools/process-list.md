@@ -37,7 +37,7 @@ Redshift, Vertica, Cassandra and DynamoDB have no process list: the terminal say
 `The process list is not supported by redshift.`
 
 {{< callout type="info" >}}
-On PostgreSQL and MySQL a connection marked **read only** refuses to kill (`connection is read_only`), even though
+A connection marked **read only** refuses to kill, even though
 listing works.
 {{< /callout >}}
 

@@ -77,7 +77,7 @@ Six more engines were added after this matrix was drawn up and have a page each,
 | Commit is atomic | ✓ (one transaction) | ✓ (unless the batch has DDL) | – (one statement at a time) | logged batch for up to 100 DML statements | ✓ (ExecuteTransaction, up to 100) | ✓ (MULTI/EXEC under WATCH) | – (one statement at a time) |
 | Pinned editor session (`BEGIN` carries over) | ✓ | ✓ | – | – | – | – | – |
 | `read_only` enforced by the server | ✓ | ✓ | – | – | – | – | – |
-| `read_only` checked by manydb | both UIs | both UIs | web | web | web | web | web |
+| `read_only` checked by manydb | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Safe mode classifier | SQL | SQL (`/*! */` is code) | SQL | CQL allow-list | PartiQL: only `SELECT` | command allow-list | shell-method allow-list |
 | `ssl_mode = prefer` | TLS if offered | TLS if offered, else plain | plain | TLS, no fallback | `https` custom endpoint | plain | plain |
 | `verify-identity` | error | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -87,7 +87,7 @@ Six more engines were added after this matrix was drawn up and have a page each,
 The profile drivers inherit the transport column of their base driver. Vertica has no transactions, so its commits run statement by statement.
 
 {{< callout type="warning" >}}
-`read_only = true` is enforced in three layers. PostgreSQL and MySQL-family servers refuse writes themselves. The drivers refuse non-read-only statements before sending them. The web server checks every batch for all engines. On ClickHouse, Cassandra, DynamoDB, Redis and MongoDB only the web check exists: the terminal UI sends such writes (it still asks first if safe mode says so). Do not rely on `read_only` alone for those engines in the terminal; use a database login that cannot write.
+`read_only = true` is enforced in three layers. PostgreSQL and MySQL-family servers refuse writes themselves. The drivers refuse non-read-only statements before sending them; on ClickHouse, Cassandra, DynamoDB, Redis and MongoDB the session the terminal, the browser and MCP share does it instead. Both UIs also check every batch before asking for a confirmation. On those five engines the check is manydb's classifier alone, so use a database login that cannot write when a crafted statement is a concern.
 {{< /callout >}}
 
 ## How the UIs use capabilities

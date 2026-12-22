@@ -119,20 +119,22 @@ offered:
 must never write". The terminal shows **READ-ONLY** in the status bar and **RO** next to the name in the
 connection list; the web shows a red **read only** chip in the top bar.
 
-{{< ui tui="safety-read-only-refused" web="safety-read-only-refused" >}}An `UPDATE` on the read-only production replica. The terminal asked the Alert Mode 2 question first, then the driver refused; the browser refuses before asking.{{< /ui >}}
+{{< ui tui="safety-read-only-refused" web="safety-read-only-refused" >}}An `UPDATE` on the read-only production replica. Both refuse it.{{< /ui >}}
 
-How it is enforced depends on the engine and the UI:
+The terminal, the browser, notebooks and MCP clients all refuse a write with "this connection is read-only;
+data-changing statements are refused". What stands behind that check depends on the engine:
 
-| Engine | Terminal | Web |
-|---|---|---|
-| PostgreSQL, Redshift, Greenplum, Vertica | the server: every connection starts with `default_transaction_read_only = on`, and the driver refuses statements the classifier calls writes ("connection is read_only") | the same, plus the web check below |
-| MySQL, MariaDB, SingleStore | the server: every connection runs `SET SESSION TRANSACTION READ ONLY` first, plus the same driver check | the same, plus the web check below |
-| ClickHouse, Cassandra, DynamoDB, Redis, MongoDB | **not enforced**: the statement goes through safe mode and is sent | the classifier: any statement it does not call read-only is refused with "this connection is read-only; data-changing statements are refused" (HTTP 403) |
+| Engine | Enforced by |
+|---|---|
+| PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica | the server (every connection starts with `default_transaction_read_only = on`) and the driver |
+| MySQL, MariaDB, SingleStore | the server (every connection runs `SET SESSION TRANSACTION READ ONLY` first) and the driver |
+| SQLite, DuckDB | the file is opened read-only, and the driver checks |
+| SQL Server, Oracle, Snowflake, BigQuery | the driver |
+| ClickHouse, Cassandra, DynamoDB, Redis, MongoDB | the session every front end opens the connection through |
 
 {{< callout type="warning" >}}
-In the terminal, `read_only` on a ClickHouse, Cassandra, DynamoDB, Redis or MongoDB connection is a label only:
-writes from the SQL editor, table edits and structure changes are sent. Use a database account without write
-permission, or the browser, or set `safe_mode = "alert1"` or `"safe1"` so that every statement asks first.
+Where the server does not enforce it, `read_only` relies on manydb's statement classifier. It protects against
+slips, not against a crafted statement. Use a database account without write permission when that matters.
 {{< /callout >}}
 
 Elsewhere `read_only` also:
@@ -143,7 +145,7 @@ Elsewhere `read_only` also:
 - is reported to MCP clients for the connection.
 
 The classifier is the one described under [what counts as read-only](../safe-mode/#what-counts-as-read-only):
-on the web it refuses anything it is not sure about, so a read-only connection may refuse an odd but harmless
+it refuses anything it is not sure about, so a read-only connection may refuse an odd but harmless
 statement.
 
 ## Bootstrap statements
@@ -158,6 +160,7 @@ connect, without safe mode and without a prompt. They are meant for session sett
   "Bootstrap command failed (the connection is still open)" with each failed statement and its error, and the
   web shows the same title in a dialog with **OK**.
 - On a `read_only` PostgreSQL or MySQL connection the server refuses a bootstrap statement that writes.
+  On ClickHouse, Cassandra, DynamoDB, Redis and MongoDB bootstrap statements are not checked against `read_only`.
 - Importing connections from a file drops `bootstrap` (see [Secrets and files](../secrets-and-files/#exporting-and-importing-connections)).
 
 ## Details and limits

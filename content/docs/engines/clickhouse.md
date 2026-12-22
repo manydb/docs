@@ -17,7 +17,7 @@ ClickHouse (`driver = "clickhouse"`) connects over the native protocol with clic
 | `database` | the user's default database | Switch with {{< key "C-d k" >}} or `USE db` in the editor. |
 | `ssl_mode`, `ssl_ca`, `ssl_cert`, `ssl_key` | plain TCP | See below. `ssl_cert` and `ssl_key` must be set together. |
 | `bootstrap` | — | `SET name = value` lines become client settings sent with every query on every pooled connection. Any other statement runs once, on one connection, right after connecting. |
-| `encoding`, `options`, `read_only` | — | `encoding` and `options` are not used. `read_only` is enforced by the web UI only; see the [capability matrix](../capabilities/#safety-and-transport). |
+| `encoding`, `options`, `read_only` | — | `encoding` and `options` are not used. `read_only` is checked by manydb, not by the server; see the [capability matrix](../capabilities/#safety-and-transport). |
 
 The pool keeps at most eight connections open (two idle). A URL may say `clickhouse://user:password@host:9000/db?secure=true`, where `secure=true` means `ssl_mode = require`.
 
