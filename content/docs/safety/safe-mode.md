@@ -218,7 +218,8 @@ What safe mode does not cover:
   side-effecting functions and runs it inside a read-only transaction that is rolled back (or on a
   `read_only` PostgreSQL/MySQL connection). Without either, the query is refused.
 - **MCP clients** do not see safe mode at all. They are limited by their token's scope and, with
-  `[mcp] approval_for_unsafe = true`, every statement that is not read-only waits for the approval sheet:
+  `[mcp] approval_for_unsafe = true`, every statement that
+  [may write](../../automation/mcp-server/#what-may-write-means) waits for the approval sheet:
   "MCP wants to run a statement" in the terminal and "MCP client wants to run a statement" in the browser,
   naming the token and the connection. **Deny** has the focus and keys and clicks are ignored for the first
   700 ms, so a keystroke meant for the editor cannot approve a write. The web server gives up after 5
