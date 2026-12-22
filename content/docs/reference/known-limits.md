@@ -22,7 +22,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
-| Statements run on a pooled connection | Without a pinned connection, each statement can run on a different server connection, so `BEGIN`, `SET` and temporary tables do not carry over to the next run. | "Pin connection to this tab" in {{< key "C-d p" >}} (`pin_connection`). |
+| Statements run on a pooled connection | Without a pinned connection, each statement can run on a different server connection, so `SET` and temporary tables do not carry over to the next run (`BEGIN` keeps a connection until `COMMIT`). | Run them together with the statements that need them, or "Pin connection to this tab" in {{< key "C-d p" >}} (`pin_connection`). |
 | A pinned connection stays on its server | After a reconnect or a database switch, a pinned tab keeps using the old server connection and database. | Unpin the tab and pin again. |
 | Wide (CJK) text in the editor | The terminal editor scrolls by character count, and CJK characters take two cells, so on long lines of wide text the cursor can scroll out of view. One-line fields (filters, forms) measure by cell and are not affected. | Turn on line wrap ({{< key "C-d M-g" >}}), or edit long CJK lines in the web. |
 | A line taller than the pane | With wrap on, the terminal editor scrolls by whole lines: a single line taller than the pane keeps its end off screen. | Turn wrap off ({{< key "C-d M-g" >}}) to reach it. |
@@ -68,6 +68,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Set value with a file (web, not PostgreSQL) | A file that is not valid UTF-8 is sent as `\x<hex>` text, which other engines store as text. | Load binary data in the terminal or with the engine's client. |
 | Advanced expressions are token-checked | An expression in Set value is checked token by token, not parsed. | |
 | Web cell editor | Tab always moves to the next cell, so a literal tab cannot be typed. | Paste the tab character. |
+| A save whose row is gone | On PostgreSQL, CockroachDB, MySQL, MariaDB, SQL Server and SQLite the save fails (`no row matches the key`) and is rolled back. The other engines report it as saved. A table with a `BEFORE` or `INSTEAD OF` trigger or a rewrite rule, SQL Server with `SET NOCOUNT ON`, and a second delete in the same save are not checked, because no changed row can be normal there. | Reload the table to see what is there. |
 | MySQL batches on a pinned connection | A pinned MySQL connection runs a batch without its own transaction (a `BEGIN` would commit yours), so a failure midway leaves the earlier statements applied or in your open transaction. A pinned MySQL query is drained, not cancelled, when stopped. | |
 | MySQL DDL commits implicitly | A failed multi-statement structure change can be partly applied; each statement's result is reported. | Review the preview before committing. |
 | Cassandra | Two inserts of the same key in one save tie on the timestamp; zero values (0, the zero UUID) inside a UDT map cannot be told apart from NULL. | |
