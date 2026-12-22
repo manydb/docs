@@ -153,6 +153,7 @@ With the **sql** format the file is run as it is, statement by statement, on the
 - On these engines a `BEGIN` … `COMMIT` in the file, which `sqlite3 .dump` writes, counts instead of the batches, however long it is. A `ROLLBACK` in the file, an error before the `COMMIT`, or a file that ends without one undoes everything since the `BEGIN`; the message says how many statements before it stay. The count leaves out what was rolled back. On MySQL a structure change commits the open transaction, as it always does there.
 - On-conflict modes do not apply to SQL dumps.
 - PostgreSQL `COPY … FROM stdin` blocks, which `pg_dump` writes by default, cannot be run this way and stop the import with an error (`COPY … FROM stdin waits for data that cannot be sent this way`); dump with `--inserts`, or use [Restore](../backup-restore/) with `psql`.
+- The `\restrict` and `\unrestrict` lines that `pg_dump` writes are skipped. Any other command of the `psql` program, such as `\connect`, stops the import with an error that names it: take it out of the file, or use [Restore](../backup-restore/).
 
 {{< callout type="info" >}}
 The browser preview always splits as PostgreSQL, because the real dialect is only applied when the import runs. A MySQL `DELIMITER $$` block can therefore look like one long statement in the preview and still import correctly.
