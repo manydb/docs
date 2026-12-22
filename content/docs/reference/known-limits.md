@@ -125,7 +125,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 |---|---|---|
 | Browser storage | The access token (`sessionStorage`), the last workspaces, sidebar item colours, ER diagram positions and colours and the metrics board layout live in this browser (`localStorage`). Another browser or port starts without them; private mode keeps the token only until reload. | With `--secure`, reopen the printed `#token=` address. |
 | The lock screen | The passcode locks the whole web server, not one tab: locking or reloading one tab locks every other tab too, and entering the passcode in one opens the API for all of them. | Enter the passcode in the tab you use. |
-| Login lockout | Five wrong passwords within ten minutes lock logins for 60 seconds, for everyone, including you. | Wait a minute. |
+| Login lockout | Five wrong passwords within ten minutes lock logins from that address for 60 seconds. Behind a reverse proxy all visitors share the address of the proxy, so there it is everyone. | Wait a minute. |
 | Settings | Settings that name a path on the server cannot be changed from the browser, and most changes apply when the server restarts. | Edit `config.toml` and restart. |
 | Theme colours | The web uses a small copy of each palette's colours, not the terminal's full tables. | |
 | Column widths | The web assumes an 8-pixel terminal cell when it saves column widths, so widths round-trip with the terminal approximately. | |

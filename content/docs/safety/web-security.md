@@ -78,9 +78,9 @@ edits `web.password`.
 - A new sign-in ends the earlier one: one browser is signed in at a time.
 - With `--secure` or `--token` as well, the address with `#token=` signs in without the form.
 - A wrong password answers "wrong password" after a 0.4 second pause.
-- After 5 wrong passwords within 10 minutes, every login is refused for 60 seconds with "too many failed logins;
-  wait a minute". The counter is shared by all clients (marked as a known shortcut in the code), so someone who
-  can reach the port can also keep you out for a minute at a time.
+- After 5 wrong passwords from one address within 10 minutes, logins from that address are refused for 60
+  seconds with "too many failed logins; wait a minute", even with the right password. Behind a reverse proxy
+  all visitors have the address of the proxy, so there it applies to everyone.
 - Without a password set, `POST /api/login` answers "login is not enabled ([web] password is not set)".
 
 **Log out** (on the Connections page, and in the connection switcher of a workspace) closes this tab's database sessions, expires the login cookie and forgets the token. It is shown only when there is something to sign out of: a `[web] password`, or a token (`--secure`, `--token`, `MANYDB_TOKEN`). Otherwise a session ends when:
