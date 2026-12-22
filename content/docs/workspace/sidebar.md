@@ -147,6 +147,7 @@ from the same place.
 | Mark / unmark | every object | Multi-select, see below. |
 | Add to group… | every object | Puts it in a custom group. |
 | Remove from group | items in a group | Takes it out of the group (when it is in several: the terminal asks which, the web lists one entry per group). |
+| Build a query… | tables, views, materialized views, on engines whose SQL has joins | Opens the [query builder](../../sql-editor/query-builder/) with it. |
 | Diagram | tables, views, materialized views | Opens the ER diagram focused on it ([Tools](../../tools/)). |
 | Set colour… | tables, views, materialized views | Gives the item a colour. |
 | New schema… / Drop schema… | engines with schemas | See [Schemas](#schemas). |

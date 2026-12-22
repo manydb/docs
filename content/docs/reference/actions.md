@@ -195,6 +195,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `preview` | {{< key "C-d P" >}} | global | Preview changes as SQL | Both | [Editing data](../../editing-data/) |
 | `process_list` | {{< key "C-d ." >}} | global | Process list | Both | [Tools](../../tools/) |
 | `publish_notebook` | (Open anything) | Open anything | Copy the notebook (the SQL) to a shared folder | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
+| `query_builder` | {{< key "C-d Q" >}} | global | Query builder; from a table's menu with that table | Both | [Query builder](../../sql-editor/query-builder/) |
 | `quick_filter` | {{< key "C-d x" >}} | grid | Quick filter on this cell | Both. The terminal asks for the mode (=, <>, Contains, Has prefix, IN, IS NULL, IS NOT NULL); the web applies = (IS NULL for a NULL cell) at once. | [Browsing data](../../browsing-data/) |
 | `quick_look` | {{< key "C-d Enter" >}} | grid | Quick look | Both | [Browsing data](../../browsing-data/) |
 | `quit` | {{< key "C-d q" >}} | global | Quit | Both | [Workspace](../../workspace/) |

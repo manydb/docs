@@ -332,6 +332,10 @@
    "action": "copy"
   },
   {
+   "label": "Undo this commit\u2026",
+   "action": "undo_commit"
+  },
+  {
    "label": "Clear all\u2026",
    "action": "clear_all"
   }
@@ -475,6 +479,11 @@
    "when": "group"
   },
   {
+   "label": "Build a query\u2026",
+   "action": "query_builder",
+   "when": "tableish;cap:QueryBuilder"
+  },
+  {
    "label": "Diagram",
    "action": "diagram",
    "when": "tableish"
@@ -515,6 +524,10 @@
   {
    "label": "Move to folder\u2026",
    "action": "move"
+  },
+  {
+   "label": "Publish to a shared folder\u2026",
+   "action": "publish"
   },
   {
    "label": "Reveal in file manager",
