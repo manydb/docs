@@ -49,7 +49,7 @@ In the terminal, `l` or Right opens a folder, `h` or Left closes it, Space toggl
 | `stream` | `id`, `fields` | `XRANGE` | `fields` is the entry as JSON. Read-only. |
 | `ReJSON-RL` (RedisJSON) | `value` | `JSON.GET` | Read-only. |
 
-Other types (`vectorset`, module types) fail with `unsupported redis type "x"`. A key that has gone says `key "x" does not exist`. Values that are not valid UTF-8 are kept as bytes and show as `\x` and their hex digits; editing one in that form writes bytes again. A key whose name is not valid UTF-8 is listed quoted, as in a command (`"k\xff"`). The Json and Tree views ({{< key "C-d J" >}}, {{< key "C-d T" >}}) show each row as a document.
+Other types (`vectorset`, module types) fail with `unsupported redis type "x"`. A key that has gone says `key "x" does not exist`. Values that are not valid UTF-8 are kept as bytes and show as `\x` and their hex digits; editing one in that form writes bytes again. A key whose name is not valid UTF-8, or starts with a double quote, is listed quoted, as in a command (`"k\xff"`). The Json and Tree views ({{< key "C-d J" >}}, {{< key "C-d T" >}}) show each row as a document.
 
 ## Paging, filtering and counting
 
