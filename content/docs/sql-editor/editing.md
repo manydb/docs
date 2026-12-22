@@ -15,8 +15,11 @@ The list opens while you type. {{< key "C-d C-Space" >}} (`complete`) opens it b
 | Key | Does |
 | --- | --- |
 | {{< key "Down" >}} {{< key "Up" >}} | move in the list |
-| {{< key "Enter" >}} or {{< key "Tab" >}} | accept (`complete_key` can limit it to one of the two) |
+| {{< key "Tab" >}} | accept the first entry, or the one picked with the arrows |
+| {{< key "Enter" >}} | accept the entry picked with the arrows, or the first one when you opened the list by hand. Otherwise it breaks the line and leaves the word as you typed it |
 | {{< key "Esc" >}} | close the list |
+
+With `complete_key = "enter"` or `"tab"` only that key accepts, and it always takes the highlighted entry.
 
 It offers, best match first and at most 50 at a time:
 
