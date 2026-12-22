@@ -20,6 +20,8 @@ From `CLAUDE.md`:
 
 ## `make parity`
 
+Run it in the `engine` repository. The web side is read from the `web` repository cloned next to it, or from the folder in `MANYDB_WEB_SRC`. On this page `web/` means that repository.
+
 ```sh
 make parity
 # go test ./internal/menus/... ./internal/config/... -run 'Parity|TestHolds' && go test ./internal/web ./internal/ui -run Parity
