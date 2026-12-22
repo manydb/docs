@@ -23,14 +23,18 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 - Schemas (users), tables, views, materialized views, procedures, functions and sequences; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
 - Browsing with `OFFSET ... FETCH` paging, filters, row estimates from the statistics.
 - Editing rows in one transaction; the structure editor (add, rename, drop and `MODIFY` columns, primary key, indexes, foreign keys, rename table).
-- PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
+- PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` or a query that starts with `WITH FUNCTION` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
 
 ## Details and limits
 
 - Needs 12c or later (row limiting and the identity columns of the catalog).
 - Names are case-sensitive once quoted, and manydb quotes them: a table created as `orders` is `ORDERS`.
-- Dates and timestamps are read and written as ISO text (`NLS_DATE_FORMAT` and friends are set on every connection), so a typed `2026-01-31 12:00:00` is stored as that.
+- Dates and timestamps are read and written as ISO text (`NLS_DATE_FORMAT` and friends are set on every connection), so a typed `2026-01-31 12:00:00` is stored as that. A `TIMESTAMP WITH TIME ZONE` is shown with its offset, a `WITH LOCAL TIME ZONE` in the session's time zone, the one a typed value is read in.
+- `XMLTYPE` columns are read as text when you browse a table. In the SQL editor the driver cannot read a row whose `XMLTYPE` is NULL: select the column as `XMLSERIALIZE(CONTENT col AS CLOB)`.
 - DDL commits whatever came before it, so a batch holding DDL is applied statement by statement and the error says what stayed applied.
+- Every statement commits by itself, as on the other engines. For a transaction pin the connection to the tab: a `BEGIN`, `COMMIT` or `ROLLBACK` that stands alone opens or ends one there, and any other text is sent as it is written. Without a pinned connection `SELECT ... FOR UPDATE` gives its locks back with the result.
+- A cancelled statement that the server does not answer within five seconds (one that waits for a lock, behind a proxy or a forwarded port) ends with its connection, and the server takes it back. Inside a transaction that you opened manydb waits for the statement instead, because closing the connection would lose the earlier changes: closing the tab ends both.
+- A routine that does not compile is stored all the same: the message lists the compilation errors.
 - There is no `INSERT ... DEFAULT VALUES`: a new row needs at least one value. An empty string is NULL, as always in Oracle.
 - No plan view, process list or user management yet; a schema is a user (`CREATE USER`), so there is no create/drop schema.
 - A whole number is shown as a number; a `NUMBER` with decimals or too many digits for 64 bits is shown as exact text.
