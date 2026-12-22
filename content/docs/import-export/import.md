@@ -4,7 +4,7 @@ description: Load a CSV, TSV, JSON or SQL dump file into a table, with a preview
 weight: 10
 ---
 
-The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL and MySQL / MariaDB a CSV or JSON file goes in as one transaction: every row or none.
+The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite and SQL Server a CSV or JSON file goes in as one transaction: every row or none.
 
 {{< ui tui="io-import-dialog" web="io-import-dialog" >}}The import wizard opened on `docs_io_suppliers`. The terminal asks for a file path first; the browser uploads the file and shows the preview and the column mapping in the same dialog.{{< /ui >}}
 
@@ -98,7 +98,7 @@ With **Create the table** ticked the new table gets one column per file column, 
 In the browser, **Create the table** creates a table with the name of the table the dialog was opened on, because the dialog has no field for a new name. Opened from the sidebar or a table tab, that table already exists, so the import stops with "relation … already exists" (PostgreSQL) or "Table … already exists" (MySQL) and nothing is imported. Create a new table from a file in the terminal for now, or create an empty table first and import into it.
 {{< /callout >}}
 
-On PostgreSQL the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL and MariaDB commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
+On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL and MariaDB commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
 
 ### How values fit the column
 
@@ -117,7 +117,7 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 {{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batches." and a toast says "Processed 8 rows".{{< /ui >}}
 
 - Rows are sent in batches of 500. Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
-- On **PostgreSQL** and **MySQL / MariaDB** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT`: a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
+- On **PostgreSQL**, **MySQL / MariaDB**, **SQLite** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
 - On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)".
 - The count says *processed*, not *inserted*: the database reports no per-row count back, so with an upsert that skips rows the number can be higher than what really changed.
 - When it is done, the terminal reloads every open tab of that table (and the sidebar when a table was created); the browser refreshes the grid or the sidebar.
