@@ -227,6 +227,8 @@ Counting every row of a large table is slow, so the total may come from the plan
 - In the browser, a table without filters keeps the estimate (shown `≈`) until you press
   **Count exactly**. With filters, the count is exact unless the table's estimate is above
   `estimate_count_over`, in which case the filtered count is estimated too.
+- An engine without an estimate (InfluxDB) shows no total until you count: **Count exactly** in the browser,
+  {{< key "C-d #" >}} in the terminal, whose footer says `of ?`.
 - With filters, the terminal always counts exactly.
 - {{< key "C-d #" >}} (`count_exact`) runs a real `COUNT(*)` in either UI. When the count is already
   exact the terminal says `the count is already exact: 1200`; while counting it says `counting rows…`.
