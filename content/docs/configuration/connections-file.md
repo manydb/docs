@@ -135,14 +135,13 @@ The file is checked every time it is read. Any of these stops the program (or, i
 
 - `connection needs a name`
 - `<path>: duplicate connection name "x"`
-- `connection "x": unknown driver "y" (want postgres|mysql|…)`
 - `connection "x": safe_mode: …`
 - `connection "x": unknown ssl_mode "y" (want disable|prefer|require|verify-ca|verify-full|verify-identity)`
 - `connection "x": encoding "y" must be a plain charset name`
 - `connection "x": ssh port must be 1-65535`
 - `<path>: unknown setting "connection.ssl_mod"`: a misspelled field is an error, never silently dropped. Only keys under `[connection.options]` are free-form.
 
-A connection whose driver this build no longer has (a typo such as `postgress`, or one written by a newer version) does not break the file: it is kept and saved as it is, shown as unusable, and the start prints `manydb: connection "x" is unusable: driver "postgress" is not supported by this build`.
+A connection whose driver this build no longer has (a typo such as `postgress`, or one written by a newer version) does not break the file: it is kept and saved as it is, shown as unusable, and the start prints `manydb: connection "x" is unusable: driver "postgress" is not supported by this build`. Opening it gives the same reason. You can delete it, and change the other connections around it, in both UIs; a change to the entry itself, or a copy of it, is refused with `connection "x": unknown driver "postgress" (want postgres|mysql|…)` until its driver is one this build has.
 
 ## Permissions and saving
 
@@ -152,7 +151,7 @@ Passwords in this file are stored in plain text. Prefer `keychain`, `password_cm
 
 - The file is only read with owner-only permissions: if group or others can read it, manydb changes it to `0600`. If that fails (not the owner, read-only mount), it continues with a warning only when nobody else could read or replace the file anyway; otherwise it stops with `<path> is readable by other users and could not be fixed`.
 - Saving writes a temporary file in the same folder with mode `0600`, flushes it to disk and renames it over the old one, so a crash leaves either the old file or the new one. The folder is created with mode `0700`.
-- A save takes a lock on `connections.toml.lock`, so a terminal UI and a web server saving at the same moment do not overwrite each other. What another process added, changed or deleted since this one last read the file is kept, setting by setting; where both changed the same setting, the later save wins, and ones this process deleted stay deleted. A new connection whose name another process just used is refused. A `connections.toml` or `config.toml` that is a link stays one: the file it points to is written. If the file on disk was changed into invalid TOML, the save is refused: `<path> changed on disk and is not valid TOML, refusing to overwrite it`.
+- A save takes a lock on `connections.toml.lock`, so a terminal UI and a web server saving at the same moment do not overwrite each other. What another process added, changed or deleted since this one last read the file is kept, setting by setting; where both changed the same setting, the later save wins, and ones this process deleted stay deleted. A new connection whose name another process just used is refused. A `connections.toml` or `config.toml` that is a link stays one: the file it points to is written. If the file on disk was changed into invalid TOML, the save is refused: `<path> changed on disk and is not valid TOML, refusing to overwrite it`. The same goes for a setting this version does not know, which the save would drop: `<path> changed on disk and has the unknown setting "…", refusing to overwrite it`.
 - Saving re-encodes the file: comments are not kept.
 
 ## Reload on change
