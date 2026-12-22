@@ -120,7 +120,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries in ten minutes lock sign-in for 60 s. |
+| `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries from one address in ten minutes lock sign-in from there for 60 s. |
 | `GET /api/meta` | The configuration and keymap the app starts from (above). |
 | `GET /api/connections` | The saved connections, each with `lastConnected`. The `ETag` header is the version of the connection files. |
 | `PUT /api/connections` | Replace the whole list, as the terminal's editor saves it. `If-Match` with the `ETag` makes a stale write fail with `409`. `password_cmd` and `bootstrap` can only be changed by editing the file. |
