@@ -22,13 +22,15 @@ brew install --HEAD manydb/tap/manydb   # or build the dev branch (needs Go, whi
 
 ## From source
 
-You need Go (the version in `go.mod`) and, for the web UI, Node 20 or newer.
+You need Go (the version in `go.mod`). Node is not needed: the web app is downloaded as a finished build.
 
 ```bash
+git clone https://github.com/manydb/engine
+cd engine
 make web build
 ```
 
-`make web` builds the browser app into `internal/web/dist`, and `build` runs `go build -o manydb .`, which embeds it. A plain `go build` or `go install .` from a clone works too, but without `make web` first the binary serves the API only and has no browser app. `go install manydb@latest` does not work: the module is named `manydb`, which the Go tool refuses as a remote path.
+`make web` downloads the browser app pinned in `web.lock`, checks its checksum and puts it into `internal/web/dist`, and `build` runs `go build -o manydb .`, which embeds it. A plain `go build` or `go install .` from a clone works too, but without `make web` first the binary serves the API only and has no browser app. `go install manydb@latest` does not work: the module is named `manydb`, which the Go tool refuses as a remote path.
 
 ## Docker
 

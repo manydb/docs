@@ -4,7 +4,7 @@ description: Open one value in a viewer with raw, tree, pretty, minified and hex
 weight: 60
 ---
 
-{{< key "Enter" >}} on a cell opens quick look (`quick_look`): the full value in a scrollable pane instead of the truncated grid cell. In the browser the eye icon or Enter does the same.
+Quick look (`quick_look`) shows the full value of a cell in a scrollable pane instead of the truncated grid cell. It is in the cell menu of both UIs. In the terminal {{< key "Enter" >}} opens it on a cell you cannot edit; in the browser Ctrl+click or middle-click a cell.
 
 Modes along the top of the viewer:
 

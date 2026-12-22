@@ -15,7 +15,7 @@ the menu of an object.
 | | Terminal | Web |
 |---|---|---|
 | Show / hide | {{< key "C-d 0" >}} (`toggle_sidebar`) | {{< key "C-d 0" >}}; on a phone the **Objects** button |
-| Give it the keys | {{< key "C-d M-h" >}} or {{< key "C-d C-h" >}} (`focus_left`) | the same keys, or click in it |
+| Give it the keys | {{< key "C-d M-h" >}} or {{< key "C-h" >}} (`focus_left`) | the same keys, or click in it |
 | Search by name | {{< key "/" >}} while it has the keys, or {{< key "C-d F" >}} (`sidebar_search`) from it | {{< key "C-d F" >}} focuses the **Filter objects** box |
 | Item menu | {{< key "m" >}}, or right click | right click, the **⋯** button on the row, {{< key "Shift+F10" >}} or the menu key |
 | Create menu | {{< key "+" >}} | the **+** button |

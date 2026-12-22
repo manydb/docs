@@ -4,7 +4,7 @@ description: Set a cell, or every selected cell, to NULL, EMPTY, DEFAULT, a lite
 weight: 30
 ---
 
-Set Value is the one dialog for values you cannot type into a cell. Open it from the cell's menu ({{< key "m" >}} or right-click), or with {{< key "M-Enter" >}} in an editable result.
+Set Value is the one dialog for values you cannot type into a cell. Open it from the cell's menu ({{< key "m" >}} or right-click), or with {{< key "C-d M-Enter" >}} (`set_value`) in a table tab or an editable result.
 
 {{< ui tui="editing-set-value" >}}The Set Value dialog.{{< /ui >}}
 

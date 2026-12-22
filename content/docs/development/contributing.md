@@ -8,18 +8,26 @@ The repository has no `CONTRIBUTING` file and no pull request or issue templates
 
 ## Before you open a pull request
 
-CI runs on every push and pull request and has to pass (the steps are on [Testing]({{< relref "testing" >}})). Run the same things locally:
+CI runs on every push and pull request and has to pass (the steps are on [Testing]({{< relref "testing" >}})). Run the same things locally, in `engine`:
 
 ```sh
 make test          # go vet + go test
 make parity        # terminal and web agree
-make web-test      # only if you touched web/ (also type-checks it)
 gofmt -l .         # must print nothing
 go test -race ./...
 make up && make smoke   # if you touched a driver, the planner, or anything the UIs do to a database
 ```
 
-A change comes with a test. Pure logic gets a unit test next to it; a behaviour of the terminal UI gets a test through the fake-session `harness` in `internal/ui`; a web endpoint gets one through `newEnv` in `internal/web`; web logic that is a pure module gets a `web/tests/*.test.mjs`. A bug fix starts with the test that fails.
+and, for a change to the web app, in `web`:
+
+```sh
+npm run typecheck && npm test && npm run build
+npm run test:e2e   # browser tests, against ../engine/manydb
+```
+
+A change that needs both repositories is two pull requests from branches with the same name; CI pairs them.
+
+A change comes with a test. Pure logic gets a unit test next to it; a behaviour of the terminal UI gets a test through the fake-session `harness` in `internal/ui`; a web endpoint gets one through `newEnv` in `internal/web`; web logic that is a pure module gets a `tests/*.test.mjs` in the web repository. A bug fix starts with the test that fails.
 
 ## The rules of the codebase
 
@@ -60,7 +68,7 @@ The pattern is: `shortcut:`, what the code does instead, and, when there is one,
 - Put it on the line or block that has the limit, in the language of the user's problem, not the implementation's.
 - A deliberate limit is not a TODO and not a bug: if the behaviour is wrong for users, fix it; if it is a choice, mark it.
 - Every `shortcut:` that a user can run into is also stated on the feature's documentation page under "Details and limits".
-- There are over a hundred of them: `grep -rn "shortcut:" internal web/src main.go`. The repository enables the `ponytail` Claude Code plugin (`.claude/settings.json`), whose `/ponytail-debt` command lists them as a ledger.
+- There are over a hundred of them: `grep -rn "shortcut:" internal main.go` in the engine, and `src` in the web repository. The repository enables the `ponytail` Claude Code plugin (`.claude/settings.json`), whose `/ponytail-debt` command lists them as a ledger.
 
 ## Review notes
 
@@ -80,7 +88,7 @@ A new engine is a package under `internal/db/<engine>` that implements `db.Sessi
 
 ## Reporting a bug
 
-Open an issue at [github.com/outofmemory/manydb](https://github.com/outofmemory/manydb). Run
+Open an issue at [github.com/manydb/engine](https://github.com/manydb/engine/issues). Run
 
 ```sh
 manydb -bugreport
@@ -91,6 +99,6 @@ and paste the output. It prints the version, the operating system and architectu
 - the front end (terminal or web, and the browser), the engine and its server version (for example "PostgreSQL 16.2"; `-bugreport` lists the drivers, not server versions);
 - the steps, starting from a connection and a table;
 - what you expected and what happened, with the exact message;
-- for a crash, the end of `~/.local/share/manydb/crash.log` (the panic, the stack and the last console lines; it is local and nothing is sent anywhere).
+- for a crash, the end of `~/.local/share/manydb/crash.log` (the panic, the stack and the last console lines; it stays on your machine until you send it).
 
 `manydb -changelog` opens the release notes and `manydb -check-update` says whether a newer release exists, which is worth doing first.

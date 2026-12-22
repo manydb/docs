@@ -72,7 +72,7 @@ flags, indexes and foreign keys.
 A table's triggers are listed at the bottom of the web page (name, then timing and event, for example
 `orders_audit  AFTER INSERT OR UPDATE OF status`). The terminal lists them at the end of the DDL view, as comments
 followed by the trigger body. Editing triggers is covered in
-[Views, functions and triggers](../views-functions-triggers/#triggers).
+[Views, functions and triggers](../views-functions-triggers/).
 
 ## The Index view
 
@@ -125,7 +125,7 @@ without the trigger comments (triggers have their own section on the Structure p
 | {{< key "e" >}} | On a view or materialized view: open its definition as runnable SQL in a query tab (see [Views, functions and triggers](../views-functions-triggers/)). On a table it says `tables are changed in the Structure view; e edits views`. |
 
 In the web, select the text and copy it, or use **Copy script: CREATE** from the sidebar menu (see
-[Table operations](../table-operations/#copy-scripts)).
+[Table operations](../table-operations/)).
 
 ## Copy the structure
 

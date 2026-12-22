@@ -81,7 +81,10 @@ partitions, and MariaDB and the other engines.
 | MySQL, MariaDB | `EXPLAIN FORMAT=JSON …` | one line per JSON object: `table orders (ALL)` with the access type, or the block name (`query_block`, `nested_loop`, `ordering_operation`…), cost and rows |
 | ClickHouse | `EXPLAIN …` | the plain-text plan, one step per line |
 | Redshift, Vertica, SingleStore | `EXPLAIN …` | the plain-text plan, one step per line |
-| Cassandra, DynamoDB, Redis, MongoDB | none | not available |
+| SQLite | `EXPLAIN QUERY PLAN …` | the plan tree, one step per row |
+| DuckDB | `EXPLAIN (FORMAT JSON) …` | the plan tree |
+| Snowflake | `EXPLAIN USING TEXT …` | the plain-text plan |
+| SQL Server, Oracle, BigQuery, Cassandra, DynamoDB, Redis, MongoDB | none | not available |
 
 For a plain-text plan each line becomes a step and its leading spaces (two per level) give the depth;
 there are no separate `cost` and `rows` columns, the numbers stay in the line's own text.
