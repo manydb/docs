@@ -179,7 +179,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
 | `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection, `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
-| `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of one read-only `SELECT` without re-running it (`supported: false` when the statement cannot be paged). |
+| `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of one read-only `SELECT` (`supported: false` when the statement writes, is not SQL or needs a confirmation). |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
 | `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes. |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
