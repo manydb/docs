@@ -110,7 +110,8 @@ System schemas (`information_schema`, `pg_*`, `mysql`, `performance_schema`, `sy
 
 - Delimiter, quote and quoting follow `[csv] delimiter`, `[csv] quote` and `[csv] quote_mode`: `needed` (default) quotes only fields that hold the delimiter, the quote, a CR or a LF; `always` quotes every non-empty field (an empty field stays empty).
 - NULL is written as **NULL written as** / **NULL as**, or `[csv] null_as`, or an empty cell. An empty cell reads back as NULL with **Empty is NULL** in the [import wizard](../import/).
-- `[csv] decimal` replaces the decimal point of floating-point values (not of `numeric` / `decimal` columns, which arrive as text).
+- `[csv] decimal` replaces the decimal point of numbers: floating-point, `numeric` and `decimal` columns. Text that looks like a number and `money` values with a currency sign stay as they are.
+- A query that returns two columns of one name (a join) keeps both, each with its own values and the same header.
 - A row with one empty column is written as `""`, so it is not a blank line that an import would skip.
 - Binary values are written as hex.
 
@@ -129,15 +130,19 @@ An array with one object per row, one row per line:
 ]
 ```
 
-NULL is `null`, booleans and integers stay JSON values, `NaN` and infinities become `null`, other values (dates, decimals, UUIDs) are strings. A `json` / `jsonb` column is written as nested JSON, not as a string. The [import wizard](../import/) reads this format back.
+NULL is `null`, booleans and integers stay JSON values, `NaN` and infinities become `null`, other values (dates, decimals, UUIDs) are strings. A `json` / `jsonb` column is written as nested JSON, not as a string. When a query returns two columns of one name, the second key gets a number: `id`, `id_2`. The [import wizard](../import/) reads this format back.
 
 ### SQL INSERTs
 
-One `INSERT INTO "schema"."table" (columns) VALUES (…);` per row, quoted for the connection's dialect. With **Drop table first** the file starts with `DROP TABLE IF EXISTS`, then with **Include structure** the table's DDL, as the [structure view](../../structure/structure-view/) shows it. On PostgreSQL a whole-table export ends with a `SELECT setval(pg_get_serial_sequence(…))` for each `serial` / identity column, so inserting after a reload does not collide with the copied ids (as `pg_dump` does). Binary values are hex literals, `NaN` / `Infinity` are quoted, and timestamps are written with their offset.
+One `INSERT INTO "schema"."table" (columns) VALUES (…);` per row, quoted for the connection's dialect. With **Drop table first** the file starts with `DROP TABLE IF EXISTS`, then with **Include structure** the table's DDL, as the [structure view](../../structure/structure-view/) shows it. On PostgreSQL a whole-table export ends with a `SELECT setval(pg_get_serial_sequence(…))` for each `serial` / identity column, so inserting after a reload does not collide with the copied ids (as `pg_dump` does).
+
+Values are written the way the engine reads them back: binary data as a binary literal (`'\x00ff'` on PostgreSQL, `X'00ff'` on MySQL and SQLite, `0x00ff` on SQL Server, `HEXTORAW('00ff')` on Oracle), dates and times as `2024-01-02` and `2024-01-02 03:04:05` on MySQL, SQLite and ClickHouse and in ISO form with their offset elsewhere, `NaN` / `Infinity` in quotes. A repeated column name gets a number, as in JSON.
+
+Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Server `rowversion`) are left out, since an `INSERT` cannot set them. The values of an identity column that is always generated are kept: the statements say `OVERRIDING SYSTEM VALUE` on PostgreSQL and turn `IDENTITY_INSERT` on and off around each row on SQL Server.
 
 ### Excel (xlsx)
 
-One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
+One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. Whole numbers of more than 15 digits are written as text, because Excel would round them. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
 
 ## File names
 
@@ -178,7 +183,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 | `[export] header` | `true` | the terminal's **Header row** default, and the header for API calls that do not say. The browser's checkbox always starts ticked. |
 | `[csv] delimiter`, `quote`, `quote_mode` | `,`, `"`, `needed` | CSV layout |
 | `[csv] line_break` | `\n` | CSV line break |
-| `[csv] decimal` | `.` | decimal separator of floating-point values |
+| `[csv] decimal` | `.` | decimal separator of floating-point, `numeric` and `decimal` values |
 | `[csv] null_as` | empty | text written for NULL |
 | `[sidebar] load_system_schemas` | `false` | list system schemas in the several-tables picker |
 
