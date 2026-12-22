@@ -58,8 +58,10 @@ can keep two drafts against the same session. The new editor takes the focus; {{
 
 {{< ui tui="workspace-split-down" web="workspace-split-down" >}}One SQL tab with two editors stacked.{{< /ui >}}
 
-Pressing `split_down` again closes the editor that does not have the focus. The terminal asks first when that
-editor has text (`Close the other editor pane?` *Its text is dropped.*); the web closes it at once.
+Pressing `split_down` again closes the editor that does not have the focus in the terminal, and the lower editor in
+the web. Both ask first when that editor has text (`Close the other editor pane?` or `Close the lower editor?` *Its text
+is dropped.*). In the web **Save query** and **Save SQL as** use the editor with the cursor; saving from the lower one
+does not change the query the tab writes to.
 
 {{< callout type="warning" >}}
 The second editor is not saved with the tab: its text is not restored by `auto_save_tabs` or by a page reload,
