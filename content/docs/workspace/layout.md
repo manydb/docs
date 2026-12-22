@@ -91,7 +91,7 @@ last line says `… N more: C-d ? lists them all`. {{< key "Esc" >}} cancels; pr
 {{< callout type="info" >}}
 {{< key "C-c" >}} on its own does not quit (it is passed to the pane, outside the editor the status line says
 `Quit with C-d q`). Quit is {{< key "C-d q" >}}; it asks first when a commit is running, a `.sql` file
-has unsaved changes, a tab holds an open transaction, or a tab has pending edits.
+has unsaved changes, a tab holds an open transaction, or a tab has pending edits. One question lists everything that would be lost.
 {{< /callout >}}
 
 ### The empty workspace

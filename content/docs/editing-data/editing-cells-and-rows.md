@@ -26,6 +26,6 @@ Typing over a cell replaces its value. Boolean and enum columns offer their valu
 | Paste rows from the clipboard | {{< key "v" >}} (`paste_rows`) | `C-d v` |
 | Paste into the selected cells | {{< key "V" >}} (`paste_cells`) | `C-d V` |
 
-Pasted text is read as CSV or TSV with the `[csv]` settings, and values that were neutralised on copy (a leading `'` before `=`, `+`, `-`, `@`) are stripped again so a copy-and-paste round trip is lossless. A new row shows the column defaults in place; a column you leave untouched is sent as `DEFAULT`.
+Text copied from a grid in the same terminal program pastes back cell for cell, with its commas, line breaks and empty values. Other text is split at tabs, and every line is a row. Without a tab, Paste rows in the terminal reads it as CSV with the `[csv]` settings, and Paste into cells puts one line in one cell. Values that were neutralised on copy (a leading `'` before `=`, `+`, `-`, `@`) are stripped again so a copy-and-paste round trip is lossless. A new row shows the column defaults in place; a column you leave untouched is sent as `DEFAULT`.
 
 The row detail pane ([Row detail](../../browsing-data/row-detail/)) edits one record as a form and can apply the same value to several selected rows.

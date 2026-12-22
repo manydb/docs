@@ -140,7 +140,7 @@ from the same place.
 | Export several tables… | tables, views, materialized views | A checklist of the tables of every schema, this one ticked; each ticked table goes to its own file. |
 | Import into this table… | tables | The import wizard on this table. |
 | Clone… | tables | Terminal form **Clone orders**: *New name* (default `orders_clone`) and *Duplicate content* (on, off on Cassandra, which cannot copy rows). Web: asks the name, then `Copy the rows too, or only the structure?`. |
-| Rename… | tables | Asks the new name. In the terminal, open tabs of the table close. |
+| Rename… | tables | Asks the new name. In the terminal, open tabs of the table close; it asks first when one has pending edits. |
 | Truncate… | tables | See [Delete and truncate](#delete-and-truncate). |
 | Delete… | every object | See [Delete and truncate](#delete-and-truncate). |
 | Pin / unpin | every object | Adds it to or removes it from **★ Pinned**. |
