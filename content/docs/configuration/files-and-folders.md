@@ -49,7 +49,7 @@ manydb keeps what you configure in the config folder and what it remembers in th
 | Config | `~/.config/manydb` | `$XDG_CONFIG_HOME/manydb` |
 | Data | `~/.local/share/manydb` | `$XDG_DATA_HOME/manydb` |
 
-The XDG variables count only when they are absolute paths. `--config` moves only `config.toml`; everything else stays in these folders. Folders manydb creates get mode `0700`, files `0600`. On the first start after the rename from tuidb, `~/.config/tuidb` and `~/.local/share/tuidb` are moved here (see [The config file](../config-file/#migration-from-tuidb)).
+The XDG variables count only when they are absolute paths. `--config` moves only `config.toml`; everything else stays in these folders. Folders manydb creates get mode `0700`, files `0600`. On the first start after the rename from tuidb, `~/.config/tuidb` and `~/.local/share/tuidb` are moved here (see [The config file](../config-file/#migration-from-webtuidb-and-tuidb)).
 
 ## Config folder
 

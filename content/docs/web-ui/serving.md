@@ -207,7 +207,7 @@ Connecting from the browser opens a **session**: a server-side connection pool w
 
 ## Docker
 
-The repository's `Dockerfile` builds the web app and the binary into a distroless image that runs `manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`. Because it listens on all addresses over plain HTTP, the container **refuses to start** unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (or you accept an open server with `MANYDB_INSECURE=1`).
+The `Dockerfile` in the engine repository puts the web app and the binary into a distroless image that runs `manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`. Because it listens on all addresses over plain HTTP, the container **refuses to start** unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (or you accept an open server with `MANYDB_INSECURE=1`).
 
 ```sh
 docker build -t manydb .
