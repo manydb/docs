@@ -72,12 +72,13 @@ manydb: --version takes no connection or URL argument
 | `-ssh-log path` | — | append an SSH tunnel debug log to the file (created 0600) | `manydb -ssh-log /tmp/ssh.log "Shop prod replica"` |
 | `-listen addr` | `127.0.0.1:7788` | with `--frontend`: the address to serve on | `manydb --frontend --listen 127.0.0.1:8080` |
 | `-open` | off | with `--frontend`: open the browser | `manydb --frontend --open` |
-| `-token value` | random (or `MANYDB_TOKEN`) | with `--frontend`: the API token | `manydb --frontend --token devtoken` |
+| `-secure` | off | with `--frontend`: ask for an access token, random at every start and printed in the address | `manydb --frontend --secure` |
+| `-token value` | none (or `MANYDB_TOKEN`) | with `--frontend`: ask for this access token instead of a random one | `manydb --frontend --token devtoken` |
 | `-insecure-listen` | off | with `--frontend`: allow a non-loopback `--listen` address | `MANYDB_PASSWORD=… manydb --frontend --insecure-listen --listen 0.0.0.0:7788` |
 
-`-listen`, `-open`, `-token` and `-insecure-listen` without `--frontend` fail:
+`-listen`, `-open`, `-secure`, `-token` and `-insecure-listen` without `--frontend` fail:
 `--listen only works together with --frontend`. `--insecure-listen` with no token, no password and no
-`MANYDB_INSECURE=1` fails: `--insecure-listen without authentication: set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server`.
+`MANYDB_INSECURE=1` fails: `--insecure-listen without authentication: pass --secure, or set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server`.
 See [Serving the web UI](../../web-ui/serving/) for the server's own rules.
 
 ### Messages of the one-shot commands
@@ -167,7 +168,7 @@ manydb -completion fish > ~/.config/fish/completions/manydb.fish
 | `XDG_CONFIG_HOME` | config directory `$XDG_CONFIG_HOME/manydb` (`config.toml`, `connections.toml`, `plugins/`, `themes/`); default `~/.config`. Only an absolute path counts |
 | `XDG_DATA_HOME` | data directory `$XDG_DATA_HOME/manydb` (history, saved queries, chats, boards, `state.json`); default `~/.local/share` |
 | `HOME` | the defaults above; when it is unset and no absolute XDG path is set, manydb stops: `cannot find your home directory (HOME is unset); set HOME or XDG_CONFIG_HOME/XDG_DATA_HOME to absolute paths` |
-| `MANYDB_TOKEN` | with `--frontend`: the API token when `--token` is not given |
+| `MANYDB_TOKEN` | with `--frontend`: the access token when `--token` is not given (turns `--secure` on) |
 | `MANYDB_PASSWORD` | with `--frontend`: the login password, over `[web] password` |
 | `MANYDB_INSECURE` | `1` lets `--insecure-listen` run with no authentication |
 | `MANYDB_DEV_ORIGIN` | comma separated origins (`http://localhost:5173`) the web API accepts besides its own, for front-end development |
