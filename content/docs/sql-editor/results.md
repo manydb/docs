@@ -226,7 +226,7 @@ Without an open result the statement runs again:
 
 | | Terminal | Web |
 | --- | --- | --- |
-| How | with twice the limit (1000, then 2000, 4000…), and the result is swapped in place | as a page when it can be one: the statement runs inside a subquery, `SELECT * FROM (<statement>) AS "manydb_page" LIMIT n OFFSET m`, and the rows are appended. Otherwise it runs again from the start with a higher limit, and the result is swapped in place |
+| How | with twice the limit (1000, then 2000, 4000…), and the result is swapped in place | as a page when it can be one: the statement runs inside a subquery, `SELECT * FROM (<statement>) AS "manydb_page" LIMIT n OFFSET m`, and the rows are appended. Otherwise (a top-level `ORDER BY`, say) it runs again from the start with a higher limit and the rows after the ones you have are appended |
 | Which statements | read-only ones | read-only ones; a subquery page needs a single plain `SELECT` or `WITH` without `LIMIT`, `OFFSET`, `FETCH`, `INTO`, `FOR`, `LOCK` or a top-level `ORDER BY` |
 
 An editable result stays editable, and its pending edits, marks and undo steps stay with their rows. When the
@@ -238,8 +238,8 @@ minute), so rows that changed in between may differ`.
 
 The tab keeps its title, pin, chart and find state. Messages you may meet: `this result is complete` /
 `Nothing more to load` (it was not cut), `a query is already running; cancel it first`,
-`load more only re-runs read-only statements`, and in the browser "This statement needs confirmation, so
-it cannot be re-run to load more" when safe mode would have to ask.
+`load more only re-runs read-only statements`, and in the browser `this statement needs confirmation, so
+it cannot be re-run to load more` when safe mode would have to ask.
 
 {{< callout type="info" >}}
 On an engine that keeps no results open, a slow query is slow once per Load more, and rows that changed in
