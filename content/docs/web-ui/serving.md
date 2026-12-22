@@ -87,7 +87,7 @@ With a password set, the browser shows a sign-in page. The server answers `POST 
 The sign-in page.
 {{< /ui >}}
 
-Wrong passwords are slowed and counted. Every wrong attempt waits 0.4 seconds before the answer; the fifth wrong attempt within ten minutes, from anyone, locks sign-in for 60 seconds (`too many failed logins; wait a minute`). The counter is global, not per address, so a stranger who can reach the page can also lock you out for a minute. Keep the server off the open internet.
+Wrong passwords are slowed and counted. Every wrong attempt waits 0.4 seconds before the answer; the fifth wrong attempt within ten minutes locks sign-in from that address for 60 seconds (`too many failed logins; wait a minute`). The counter is per client address, so a stranger does not lock you out. Behind a reverse proxy all visitors have the address of the proxy and share one counter. Keep the server off the open internet.
 
 {{< ui web="web-ui-login-wrong" >}}
 A wrong password: the page says `wrong password` under the field.
