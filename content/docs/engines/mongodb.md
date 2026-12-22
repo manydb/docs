@@ -63,7 +63,7 @@ Edits become shell statements, which the commit runs through the same evaluator 
 - Update: `db.customers.updateOne({"_id": …}, {"$set": {"country": "CA"}})`. A cell set to DEFAULT goes into `$unset` instead.
 - Delete: `db.customers.deleteOne({"_id": …})`.
 
-Values are converted to the field's sampled type, so a number stays a number and `_id` keeps its BSON type (`{"$numberLong": "1"}` in the preview). A collection whose name is not a plain identifier, or clashes with a `db` method, is written `db.getCollection("name")`.
+Before planning an update or a delete, manydb reads the documents by `_id`, so the statement carries the stored `_id` (`1` and `"1"` are different documents) and a changed value keeps the type it has in that document: an int64 stays an int64, a string of digits stays a string, binary data keeps its subtype. Only a field the document does not have yet takes the sampled type. A document that is gone is refused (`customers has no document with _id 7 any more: reload the table`). A UUID shows and is typed as `00112233-4455-6677-8899-aabbccddeeff`. A field whose name has a dot or starts with `$` is written with `$setField` (MongoDB 5.0 or later). A collection whose name is not a plain identifier, or clashes with a `db` method, is written `db.getCollection("name")`.
 
 {{< ui tui="engines-mongodb-preview" web="engines-mongodb-preview" >}}One edited field becomes an `updateOne` with `$set`. The web dialog adds that MongoDB applies statements one at a time.{{< /ui >}}
 
