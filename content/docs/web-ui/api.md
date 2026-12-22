@@ -121,7 +121,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries in ten minutes lock sign-in for 60 s. |
+| `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries from one address in ten minutes lock sign-in from there for 60 s. |
 | `POST /api/logout` | End the login of this browser and clear its cookie. |
 | `GET /api/meta` | The configuration and keymap the app starts from (above). |
 | `GET /api/connections` | The saved connections, each with `lastConnected`. The `ETag` header is the version of the connection files. |
