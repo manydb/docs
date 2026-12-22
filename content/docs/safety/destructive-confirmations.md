@@ -155,11 +155,9 @@ A connection's `bootstrap` list (in `connections.toml`, or **Bootstrap** in the 
 connect, without safe mode and without a prompt. They are meant for session settings such as
 `SET search_path TO app` or `SET statement_timeout = '30s'`.
 
-- PostgreSQL and MySQL run them on every new physical connection of the pool, so they survive reconnects. A
-  failing statement fails that connection ("bootstrap (*statement*): *error*").
-- The other engines run them once after connecting. A failure does not close the connection; the terminal shows
-  "Bootstrap command failed (the connection is still open)" with each failed statement and its error, and the
-  web shows the same title in a dialog with **OK**.
+- Some engines run them on every new physical connection of the pool, others once after connecting: see
+  [Bootstrap SQL](../../connections/connection-form/#bootstrap-sql).
+- A failing statement refuses the connection, in both UIs: `bootstrap (<statement>): <error>`.
 - On a `read_only` PostgreSQL or MySQL connection the server refuses a bootstrap statement that writes.
   On ClickHouse, Cassandra, DynamoDB, Redis and MongoDB bootstrap statements are not checked against `read_only`.
 - Importing connections from a file drops `bootstrap` (see [Secrets and files](../secrets-and-files/#exporting-and-importing-connections)).

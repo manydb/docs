@@ -78,11 +78,11 @@ Every context menu is built from lists in `internal/menus/menus.go`; the termina
 
 A menu item that only one UI can do carries `UI: "web"` or `UI: "tui"` and a `Why`; the other UI shows it greyed with the reason (`Add to metrics board…` is terminal-only, `Copy link` and `Open workspace in a new browser tab` are web-only, the jobs centre's `Open folder` and `Download` are one each).
 
-The welcome screen is covered by the `welcome` menu above and by `TestParityBootstrapFailureReported` in `internal/web`: when a connection's bootstrap commands fail, the terminal shows a "Bootstrap command failed" dialog and the web returns the failures from `POST /api/sessions` as `bootstrapErrors`.
+The welcome screen is covered by the `welcome` menu above and by `TestParityBootstrapRunsOnce` in `internal/web`: the driver runs a connection's bootstrap statements while it opens the connection, neither UI runs them again, and a failing one refuses the connection in both.
 
 ### 5. Dialogs: 31 pairs
 
-`internal/menus/dialogs.go` lists `menus.Dialogs`, one `{Name, TUI, Web}` entry per dialog, 31 today: Set Value, quick filter modes, page settings, count exactly, clone, truncate options, delete with the typed name, the safe-mode gate and level picker, the "server is taking too long" prompt, bootstrap failure, import, export, backup, restore, users, process list, search in database, variables, find and replace, settings, keymap editor, jobs centre, passcode lock, assistant chat history, foreign key form, new database with engine options, new table, column header menu, Open Anything and the key bindings help.
+`internal/menus/dialogs.go` lists `menus.Dialogs`, one `{Name, TUI, Web}` entry per dialog, 32 today: Set Value, quick filter modes, page settings, count exactly, clone, truncate options, delete with the typed name, the safe-mode gate and level picker, the "server is taking too long" prompt, import, export, backup, restore, users, process list, search in database, variables, find and replace, settings, keymap editor, jobs centre, passcode lock, assistant chat history, foreign key form, new database with engine options, new table, column header menu, Open Anything, shared folders, publishing to one, and the key bindings help.
 
 `TestParityDialogs` (in `internal/menus`) reads every non-test `.go` file under `internal/ui` and every `.ts` and `.tsx` file under `web/src`, and requires that the `TUI` symbol (a function, type or method name, or a distinctive title string) occurs in the first and the `Web` symbol (a component name or title string) in the second. A name listed twice, or an entry with an empty side, is an error: if a UI lacks a dialog, the gap is named in the report instead of leaving the field blank.
 

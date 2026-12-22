@@ -137,7 +137,7 @@ is percent-encoded, so "Shop (Postgres)" is `Shop%20%28Postgres%29.jsonl`. Every
 | `db` | the database it ran in |
 | `sql` | the statement; one over 64 KiB is cut and ends with `-- (truncated)` |
 | `dur` | how long it took, in nanoseconds |
-| `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; written even when one fails), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
+| `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; `dur` is 0), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
 | `orig` | with `log_original_values` on, the changed rows of the commit (below) |
 | `commit` | an id shared by the statements of a commit whose rows were logged |
 
