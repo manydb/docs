@@ -285,7 +285,7 @@ The rows of a statement are fetched whole and then sent in batches, so the strea
 
 ## Cancelling
 
-Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, then opens the process list on PostgreSQL and MySQL to show what is still running on the server.
+Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, then opens the process list on PostgreSQL and MySQL when the server is still running something.
 
 ## Example: list the tables
 
