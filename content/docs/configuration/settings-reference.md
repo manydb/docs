@@ -42,7 +42,7 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `autocomplete` | bool | `true` | | Offer completions while typing. | both |
 | `uppercase_keywords` | bool | `true` | | Uppercase SQL keywords you type. | both |
 | `close_braces` | bool | `true` | | Insert the closing bracket or quote automatically. | both |
-| `complete_key` | enum | `"enter_or_tab"` | `enter_or_tab`, `enter`, `tab` | Key that accepts a completion. | both |
+| `complete_key` | enum | `"enter_or_tab"` | `enter_or_tab`, `enter`, `tab` | Key that accepts a completion. With `enter_or_tab`, Enter accepts only an entry picked with the arrows. | both |
 | `indent` | enum | `"spaces"` | `spaces`, `tabs` | Indent with spaces or tabs. | both |
 | `indent_width` | int | `4` | | Spaces per indent level. | both |
 | `result_mode` | enum | `"tabs"` | `tabs`, `append` | Run results open in tabs, or are appended below the previous ones. | both |
