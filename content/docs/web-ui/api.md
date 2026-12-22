@@ -206,7 +206,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`) or a read-only query (`"query"`) as `csv`, `json`, `sql`, `xlsx` or `parquet`. The file is streamed as an attachment. `Job: true` on a table export runs it in the background instead. |
+| `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`) or a read-only query (`"query"`) as `csv`, `json`, `sql`, `xlsx` or `parquet`. The file is streamed as an attachment. A query takes `Loaded`, the number of rows shown (without it the row limit applies), and `ResultID`, the result to write instead of running the statement again. `Job: true` on a table export runs it in the background instead. |
 | `POST /api/sessions/{id}/import/preview` | Parse the first rows of an upload and propose a column mapping. |
 | `POST /api/sessions/{id}/import` | Start an import as a job. JSON with `Content`, or `multipart/form-data` with an `options` part and then the `file` part. |
 | `POST /api/sessions/{id}/search` | Start a search across tables as a job; `…/search/{job}/pause` and `…/search/{job}/resume` hold it between tables. |

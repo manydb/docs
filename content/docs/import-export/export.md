@@ -80,7 +80,7 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 | Whole table | Every row matching the applied filters, read 1,000 rows at a time in the order of the primary key (of every column when there is none). The grid's sort is not used. | The same, as a background job on the server. |
 | Current page | The rows loaded in the grid as they are on screen, including pending edits you have not committed; rows marked for deletion are left out. | The page is read again from the database with the grid's filters, sort, page size and offset, so pending edits are **not** in the file. |
 | Filtered rows ({{< key "M-e" >}}) | The filters that were last applied; edits in the bar that you have not applied are ignored. With no filter it is the whole table. | The filters as they stand in the bar, applied or not, over the whole table (not just the page). |
-| Query result | The rows the result tab holds (up to the row limit it ran with). | The statement is **run again** on the server and its rows are exported, up to the tab's row limit. Only one read-only statement can be exported: "only a single read-only statement can be exported", and "the statement returned no rows" for one that returns none. |
+| Query result | The rows the result tab holds (up to the row limit it ran with). | As many rows as the result tab shows, **Load more** included. An editable result is written from the rows the server holds; for any other the statement is **run again**. Then only one read-only statement can be exported: "only a single read-only statement can be exported", and "the statement returned no rows" for one that returns none. |
 | Columns | All of them, unless you turn **Include hidden columns** off. For a result, all of them. | The columns not hidden in the grid. For a result, all of them. |
 
 ### Query results
@@ -88,7 +88,7 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 {{< ui tui="io-export-result" web="io-export-result" >}}Exporting a query result. The table-only fields (structure, drop, page) are not offered; the default name is `result-<date>`.{{< /ui >}}
 
 - **All result tabs** (terminal): one file per result tab with rows, numbered before the extension: `report.csv` becomes `report-1.csv`, `report-2.csv`… (`.csv.gz`, `.json.gz` and `.sql.gz` count as one extension). The status line says "exported *n* files next to *path*".
-- **Export all tabs** (web): one CSV download per result tab without an error, named `result-1.csv`, `result-2.csv`… after the tab's position, each statement run again. No options; the toast says "Exported *n* result tabs".
+- **Export all tabs** (web): one CSV download per result tab without an error, named `result-1.csv`, `result-2.csv`… after the tab's position, with the same rows as the export of one result. No options; the toast says "Exported *n* result tabs".
 - A SQL export of a result writes `INSERT INTO result (…)`, because a result has no table name; edit the name before running the file.
 
 ### The Message view
