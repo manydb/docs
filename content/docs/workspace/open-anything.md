@@ -71,7 +71,7 @@ end)`. The web shows the first 60 matches.
 
 ## Open docs and the SSH log
 
-**Open docs** opens the project's README in your browser. The terminal runs `open` on macOS, `rundll32` on
+**Open docs** opens [the documentation on GitHub](https://github.com/manydb/docs/tree/main/content/docs) in your browser. The terminal runs `open` on macOS, `rundll32` on
 Windows and `xdg-open` elsewhere; when that fails the status line shows the URL instead.
 
 **Enable SSH log** (terminal) starts writing a trace of every new SSH tunnel to `ssh.log` in the data folder

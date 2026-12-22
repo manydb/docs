@@ -81,13 +81,13 @@ For a server other people open in their own browsers, you can set a password. Se
 password = "choose-a-long-one"
 ```
 
-With a password set, the browser shows a sign-in page. The server answers `POST /api/login` with an `HttpOnly`, `SameSite=Strict` cookie (`manydb_session`) that is valid for 12 hours; the cookie is marked `Secure` when you serve TLS. A new sign-in ends the earlier one, so one browser is signed in at a time. When you also use `--secure` or `--token`, the address with the token signs you in without the page.
+With a password set, the browser shows a sign-in page. The server answers `POST /api/login` with an `HttpOnly`, `SameSite=Strict` cookie (`manydb_session`) that is valid for 12 hours; the cookie is marked `Secure` when you serve TLS. A new sign-in ends the earlier one, so one browser is signed in at a time. When a sign-in ends while a workspace is open, the page asks for the password again and then goes on where it was, with its tabs, SQL and unsent changes. When you also use `--secure` or `--token`, the address with the token signs you in without the page.
 
 {{< ui web="web-ui-login" >}}
 The sign-in page.
 {{< /ui >}}
 
-Wrong passwords are slowed and counted. Every wrong attempt waits 0.4 seconds before the answer; the fifth wrong attempt within ten minutes, from anyone, locks sign-in for 60 seconds (`too many failed logins; wait a minute`). The counter is global, not per address, so a stranger who can reach the page can also lock you out for a minute. Keep the server off the open internet.
+Wrong passwords are slowed and counted. Every wrong attempt waits 0.4 seconds before the answer; the fifth wrong attempt within ten minutes locks sign-in from that address for 60 seconds (`too many failed logins; wait a minute`). The counter is per client address, so a stranger does not lock you out. Behind a reverse proxy all visitors have the address of the proxy and share one counter. Keep the server off the open internet.
 
 {{< ui web="web-ui-login-wrong" >}}
 A wrong password: the page says `wrong password` under the field.
@@ -200,7 +200,7 @@ A different browser, or the same address on a different port, starts empty for a
 Connecting from the browser opens a **session**: a server-side connection pool with its own safe mode level, caches and background jobs. The browser refers to it by an id in the address (`/s/<id>`).
 
 - Each browser tab keeps its own list of open sessions, so two browser tabs can have different workspaces open, or the same connection twice.
-- Opening a workspace in a second browser tab (tab menu, **Open workspace in a new browser tab**) shows the same session in both. They share one pool and one set of caches; each tab has its own open table and editor tabs.
+- Opening a workspace in a second browser tab (tab menu, **Open workspace in a new browser tab**) shows the same session in both. They share one pool and one set of caches; each tab has its own open table and editor tabs. They also share the current database: when one tab switches it, a request of the other is refused, and that tab says where the workspace is now and asks before it closes the tables of the old database.
 - Disconnecting closes the session on the server. Closing the browser tab does not: the server keeps it for an hour of no requests and then closes it (a running job keeps it alive). A session also stops if the server restarts, and the page then says "This session has ended".
 - At most 32 sessions are open per server. The 33rd connect fails with `too many open sessions (32); disconnect one first`.
 - With `[general] keep_alive` (the default) every session pings its database every 30 seconds.

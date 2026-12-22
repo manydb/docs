@@ -18,7 +18,8 @@ It opens on a connection of its own, so it works while your workspace is busy wi
 | From Open Anything | {{< key "C-d p" >}} → **Process list** | {{< key "C-d p" >}} → **process list** |
 
 {{< key "C-d ." >}} has two jobs: while a query or a background job of this workspace runs, it cancels it
-(`cancel_query`); otherwise it opens the process list. To see the process list *while* something runs, use Open
+(`cancel_query`); otherwise it opens the process list. After a cancel on PostgreSQL or MySQL the list opens too, but only when
+the server is still running something. To see the process list *while* something runs, use Open
 Anything.
 
 ## Which engines have it

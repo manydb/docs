@@ -36,6 +36,17 @@ With `--secure` the token is the one printed at start. With `[web] password` set
 | `401` | `{"error": "unauthorized", "login": false}`: no or wrong token, or no login. `login` is true when a password sign-in exists. |
 | `403` | `origin not allowed`: the `Origin` header did not match (see [Behind a reverse proxy](../serving/#behind-a-reverse-proxy)), or the request is `Sec-Fetch-Site: cross-site`. A script that sends no `Origin` header is not affected. |
 
+### Naming the database
+
+A session has one current database, and another client of the same session can switch it. A request on a session can say which one it means:
+
+| Header | Meaning |
+|---|---|
+| `X-Manydb-Database` | The database, percent-encoded. |
+| `X-Manydb-Schema` | The current schema, percent-encoded. |
+
+When the session is on another one, nothing runs and the answer is `409` with `moved` (`database` or `schema`), `database` and `schema`: where the session is now. A request without the headers is not checked. The browser app sends them.
+
 ### Errors
 
 An error is a JSON object with a message, and sometimes extra fields the client acts on:
@@ -121,7 +132,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries in ten minutes lock sign-in for 60 s. |
+| `POST /api/login` | Trade the `[web] password` for the session cookie. `404` when no password is set; five wrong tries from one address in ten minutes lock sign-in from there for 60 s. |
 | `POST /api/logout` | End the login of this browser and clear its cookie. |
 | `GET /api/meta` | The configuration and keymap the app starts from (above). |
 | `GET /api/connections` | The saved connections, each with `lastConnected`. The `ETag` header is the version of the connection files. |
@@ -166,7 +177,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/color` | Set the connection's colour (`Color`, `#rgb` or `#rrggbb`, empty for none); saved to `connections.toml`. |
 | `POST /api/sessions/{id}/ping` | Check the connection is alive (10 s limit). |
 | `GET /api/sessions/{id}/databases` | The databases and the current one. |
-| `POST /api/sessions/{id}/database` | Switch database (`Name`); clears the session's caches. |
+| `POST /api/sessions/{id}/database` | Switch database (`Name`); clears the session's caches. `409` while an import, a restore or a write of the browser app is still running on the current one. |
 | `GET /api/sessions/{id}/schemas` | The schemas and the current one. |
 | `POST /api/sessions/{id}/schema` | Switch the current schema (`Name`). |
 | `GET /api/sessions/{id}/objects` | The objects of a schema (`?schema=`): tables, views, functions, sequences and so on. |
@@ -183,7 +194,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
-| `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement; more than 100 statements return one summary. |
+| `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement, and the `database` and `schema` the session is on afterwards; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor`, `Tab` and `ResultID` (the cached copy of an editable result, which grows by the same rows). Reads on in the open cursor, else runs one page of the `SELECT`; when neither is possible the statement runs again and the answer is the new rows, or the whole result (`replace: true`) when an open cursor or the cached copy was lost. `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |
 | `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
@@ -191,7 +202,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
 | `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
-| `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; an idle pin is dropped after ten minutes and a transaction in it rolls back. |
+| `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; a pin with no statement running is dropped after ten idle minutes and a transaction in it rolls back. The next `exec` with that `Pin` then answers `400` once with `transactionLost: true`, `inTx: false` and `pinned`, and runs nothing. |
 | `POST /api/sessions/{id}/plan` | Plan edits to a cached result (`ResultID`, `Updates`, `Deletes`, `Inserts`); stores the SQL and returns a `planId`, the statements and the `gate`. |
 | `POST /api/sessions/{id}/plan/admin` | Plan an administrative operation (drop, truncate, rename, create database and so on) for one or several objects. |
 | `POST /api/sessions/{id}/plan/undo` | Plan the reverse of a commit in the history (`{historyId}`). The answer is a plan like the others plus `warnings`, one line for each row that is no longer as the commit left it. |
@@ -285,7 +296,7 @@ The rows of a statement are fetched whole and then sent in batches, so the strea
 
 ## Cancelling
 
-Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, then opens the process list on PostgreSQL and MySQL to show what is still running on the server.
+Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, then opens the process list on PostgreSQL and MySQL when the server is still running something.
 
 ## Example: list the tables
 

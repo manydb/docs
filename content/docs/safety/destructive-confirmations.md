@@ -74,14 +74,15 @@ changes nothing.
 | Close a query tab with an open transaction | "This tab has an open transaction. Close it and roll back?" (**Roll back and close**) | the same text and button |
 | Close a modified SQL file tab | "Save changes to *file*?" with Save / Don't save / Cancel | — |
 | Close several tabs | "Close N tabs with unsaved changes?" | the same "Discard pending changes…" question |
-| Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed."; destructive (only `y`) when a tab has unsent changes | asks only when a tab has unsent changes or an open transaction, with the two questions above |
+| Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed.", and names an open transaction and pending edits that go with them; destructive (only `y`) when a tab has unsent changes | asks only when a tab has unsent changes or an open transaction, with the two questions above |
+| Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | — | "Reconnect to *name*? Unsent changes in open tabs are lost." |
 | Reload a table, change its filter or page | "Discard pending changes?" / "Reload and discard pending changes?" | — |
 | Run a query again over edited results | "Discard pending result edits?" | — |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |
-| Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "*tab* has an open transaction. Quit and roll back?" | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |
+| Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "*tab* has an open transaction. Quit and roll back?"; the lines below name everything that is lost | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |
 
 ## Restore into a new database
 
