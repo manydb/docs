@@ -70,7 +70,7 @@ Unknown keys are allowed in two places only: under `[keys]` (every name is check
 
 The `settings` action opens a form over `config.toml` in both UIs. It covers the sections `[general]`, `[editor]`, `[table]`, `[csv]`, `[sidebar]`, `[theme]`, `[export]`, `[web]`, `[queries]` and `[security]`, plus a keymap editor for `[keys]`. The list of fields comes from one place in the engine (`config.Schema`), so both UIs offer the same keys, the same types, the same allowed values and the same one-line help.
 
-Not in the form: `[ai]`, `[ai.providers.<name>]`, `[mcp]`, `[[tag]]`, `[[source]]`, `[theme.colors]`, `[web] password` and `[security] passcode`. Edit those in the file (`manydb -set-passcode` prints the passcode line).
+Not in the form: `[ai]`, `[ai.providers.<name>]`, `[mcp]`, `[[schedule]]`, `[[alert_target]]`, `[[tag]]`, `[[source]]`, `[theme.colors]`, `[web] password` and `[security] passcode`. Edit those in the file (`manydb -set-passcode` prints the passcode line).
 
 ### How to open it
 

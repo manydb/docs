@@ -124,6 +124,13 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Console "Errors only" | Matches lines the server marked as failed, or whose text says error, failed or exception. | |
 | Job progress | The jobs drawer samples a running job every 150 ms, so very short steps can be skipped in its output. | The final result is always shown. |
 
+## Alerts
+
+| Limit | What you notice | Workaround |
+|---|---|---|
+| Mail login | Only the PLAIN login (over TLS) is supported, not LOGIN or OAuth, so Microsoft 365 and accounts that need OAuth refuse it. | Use an app password, a relay, or a webhook. |
+| A failed alert is not sent later | After three tries in a few seconds the alert is given up, even while the condition still holds; the failure is shown under the schedule. | Fix the target and use **Send test**. |
+
 ## Clipboard
 
 | Limit | What you notice | Workaround |

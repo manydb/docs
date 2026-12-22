@@ -215,6 +215,31 @@ name = "qa"
 color = "#bb9af7"
 ```
 
+## `[[schedule]]` and `[[alert_target]]`
+
+Read-only queries on a timer, and where their alerts go. Not in the settings editor. See [Scheduled queries](../../automation/schedules-and-notebooks/).
+
+| `[[schedule]]` key | Type | Meaning |
+|---|---|---|
+| `name` | string | required, unique |
+| `connection`, `query` | string | the saved connection and the query to run on it |
+| `every` | string | the interval: `30s`, `5m`, `1h`; at least `10s` |
+| `alert` | string | the condition, for example `> 0`; empty = no alert |
+| `targets` | list | names of the `[[alert_target]]`s the alert is sent to |
+| `notify` | string | a shell command run when the alert starts |
+
+| `[[alert_target]]` key | Type | Meaning |
+|---|---|---|
+| `name` | string | required, unique |
+| `type` | string | `slack`, `webhook` or `email` |
+| `keychain` | bool | the secret is in the system keychain (`manydb -set-alert-secret NAME`) |
+| `url`, `url_cmd` | string | slack, webhook: the URL, or a command that prints it |
+| `smtp` | string | email: `host:port` |
+| `tls` | string | email: `starttls` (default), `tls`, or `none` for a server on this machine |
+| `user` | string | email: the login; empty = none |
+| `password`, `password_cmd` | string | email: the password, or a command that prints it |
+| `from`, `to` | string, list | email: the addresses |
+
 ## `[[source]]`
 
 Extra folders of connection files. Not in the settings editor.

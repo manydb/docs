@@ -27,7 +27,7 @@ One Go module, `manydb`, with a single `main` package at the root. Both front en
 ## The root package
 
 - `main.go`: parses flags (`-config`, `-keys`, `--frontend`, `--mcp`, `-bugreport`, …), checks that at most one mode flag is given (`checkModes`), loads the config and connections, builds the keymap, and then starts one of: the Bubble Tea program (`ui.NewApp`), the web server (`web.Run`), the MCP server on stdio (`mcp.New(...).ServeStdio`) or one of the print-and-exit modes. `-version`, `-man`, `-bugreport`, `-check-update` and the theme and passcode commands run before the config is loaded, so they work even when it is broken. `defer crashlog.Recover` turns a panic into a crash log.
-- `commands.go`: the helpers behind the small flags: `-bugreport` (with secret masking), `-check-update`, `-changelog`, `-set-passcode`, `-theme-install`, `-theme-update`.
+- `commands.go`: the helpers behind the small flags: `-bugreport` (with secret masking), `-check-update`, `-changelog`, `-set-passcode`, `-set-alert-secret`, `-theme-install`, `-theme-update`.
 
 ## `internal/db`: the engine contract
 
