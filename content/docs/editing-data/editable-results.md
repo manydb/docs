@@ -10,4 +10,6 @@ When a result is editable the same keys apply as in a table tab: edit a cell, {{
 
 Delete, duplicate and Set Value act on every selected row, and undo ({{< key "C-d z" >}}) and redo ({{< key "C-d Z" >}}) step through the edits. In the web the buttons under the result tabs do the same and say how many rows they cover (`Delete 3 rows`).
 
+In a tab with an open transaction or a pinned connection, the edits are sent on [that connection](../../sql-editor/query-tab/#one-connection-for-a-transaction) and are part of the transaction. A result cannot be edited there after `USE`, `SET search_path`, `SET ROLE` or a temporary table, because the name may then mean another table than the one the edit would reach.
+
 **Load more** keeps the result editable: the new rows come below the ones you see, and edits, marks and undo steps stay with their rows. Re-running the query clears the marks, and a pinned result ({{< key "p" >}}) keeps its own edits while the next run opens beside it.
