@@ -69,6 +69,7 @@ Setting `MANYDB_INTEGRATION=1` un-skips every test that talks to a real server. 
 | `MANYDB_TEST_URL_ORACLE` | `oracle://manydb:manydb@127.0.0.1:51521/FREEPDB1` |
 | `MANYDB_TEST_URL_BIGQUERY` | `bigquery://127.0.0.1:59050/manydb?dataset=main` |
 | `MANYDB_TEST_POSTGRES` | `postgres://manydb:manydb@127.0.0.1:55432/manydb` (the web server round trip only) |
+| `MANYDB_TEST_CURSOR_URLS` | none: a comma-separated list of PostgreSQL, MySQL, MariaDB and SQL Server URLs for the open-result tests in `internal/db/all` (SQL Server: a database with `READ_COMMITTED_SNAPSHOT` on). Use `127.0.0.1`: the tests open `localhost` as the other program |
 
 Point them at other servers to test your own instances; the tests create objects with throwaway names and drop them afterwards.
 

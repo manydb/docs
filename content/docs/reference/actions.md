@@ -144,7 +144,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `jump_to_selection` | {{< key "C-d M-;" >}} | editor | Jump to selection | Both | [SQL editor](../../sql-editor/) |
 | `kill` | (menu only) | menu: process | Kill the marked server processes, after a confirmation | Both | [Tools](../../tools/) |
 | `last_row` | {{< key "C-d Down" >}} | grid | Last row | Both | [Browsing data](../../browsing-data/) |
-| `load_more` | {{< key "C-d M-m" >}} | results | Load more rows | Both. In the web a result that grew by Load more is no longer editable. | [SQL editor](../../sql-editor/) |
+| `load_more` | {{< key "C-d M-m" >}} | results | Load more rows | Both. The result stays editable. | [SQL editor](../../sql-editor/) |
 | `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web the access token stays in the tab while locked: it keeps a bystander out of the page, not out of the API. | [Safety](../../safety/) |
 | `lower_case` | {{< key "C-d u" >}} | editor | Selection to lower case | Both | [SQL editor](../../sql-editor/) |
 | `mark` | {{< key "C-d Space" >}} | sidebar | Mark / unmark item (multi-select) | Both | [Workspace](../../workspace/) |

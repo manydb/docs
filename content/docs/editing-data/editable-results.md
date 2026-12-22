@@ -10,4 +10,4 @@ When a result is editable the same keys apply as in a table tab: edit a cell, {{
 
 Delete, duplicate and Set Value act on every selected row, and undo ({{< key "C-d z" >}}) and redo ({{< key "C-d Z" >}}) step through the edits. In the web the buttons under the result tabs do the same and say how many rows they cover (`Delete 3 rows`).
 
-One limit: **Load more** in the web makes the result read-only, because the extra rows come from a re-run inside a subquery. Re-running the query clears the marks, and a pinned result ({{< key "p" >}}) keeps its own edits while the next run opens beside it.
+**Load more** keeps the result editable: the new rows come below the ones you see, and edits, marks and undo steps stay with their rows. Re-running the query clears the marks, and a pinned result ({{< key "p" >}}) keeps its own edits while the next run opens beside it.

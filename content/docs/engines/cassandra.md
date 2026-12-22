@@ -110,6 +110,6 @@ CQL is classified with an allow-list. Only `SELECT`, `DESCRIBE`/`DESC` and `LIST
 ## Limits
 
 - No process list, user management, backup, plain views or explain.
-- In the web UI, paging an editor result further (the next page of a `SELECT`) fails with `line 1:14 no viable alternative at input '('`: the page is requested as a subquery, which CQL does not have. Raise the editor's row limit ({{< key "C-d L" >}}) instead. The terminal re-runs the statement with a doubled limit and is not affected.
+- In the web UI, **Load more** says `load more is not available for this engine`: a page would be a subquery, which CQL does not have. Raise the editor's row limit ({{< key "C-d L" >}}) instead. The terminal re-runs the statement with a doubled limit and is not affected.
 - Two inserts of the same key in one commit tie on the batch timestamp. The grid never produces this.
 - In a user type value, a zero number or zero UUID cannot be told apart from NULL and stays as the value.
