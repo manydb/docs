@@ -46,9 +46,9 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `indent` | enum | `"spaces"` | `spaces`, `tabs` | Indent with spaces or tabs. | both |
 | `indent_width` | int | `4` | | Spaces per indent level. | both |
 | `result_mode` | enum | `"tabs"` | `tabs`, `append` | Run results open in tabs, or are appended below the previous ones. | both |
-| `return_on_error` | bool | `false` | | Return the cursor to the editor when a query fails. | both |
+| `return_on_error` | bool | `false` | | Stop a run at the first statement that fails. | both |
 | `query_params` | bool | `false` | | Ask for values of `:named` parameters before running. | both |
-| `param_format` | enum | `"colon"` | `colon` (`:name`), `dollar` (`$name`), `at` (`@name`), `brace` (`{name}`), `mustache` (`{{name}}`), `question` (`?`) | Parameter syntax recognised in queries. | both |
+| `param_format` | enum | `"colon"` | `colon` (`:name`), `dollar` (`$name`), `at` (`@name`), `brace` (`${name}`), `mustache` (`{{name}}`), `question` (`?`) | Parameter syntax recognised in queries. | both |
 | `auto_save_queries` | bool | `true` | | Save the editor text to disk as you type. | both |
 | `auto_save_tabs` | enum | `"first"` | `none`, `first`, `all` | Which editor tabs are restored on reconnect (stored in `state.json`). | both |
 | `wrap` | bool | `true` | | Wrap long lines. | both |
