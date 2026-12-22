@@ -169,7 +169,7 @@ One table per client token. Over HTTP the client sends `Authorization: Bearer <v
 
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
-| `shared_dirs` | list | `[]` | folder paths; `~` is expanded, relative paths are made absolute | Extra folders of saved queries, listed beside your own and read-only (for example a team folder in git). Editor: read-only in web. | both |
+| `shared_dirs` | list | `[]` | folder paths; `~` is expanded, relative paths are made absolute | Extra folders of saved queries and boards, listed beside your own and read-only except for publishing (for example a team folder in git, which manydb can [pull and push](../../sql-editor/saved-queries/#pull-and-push)). Editor: read-only in web. | both |
 
 ## `[export]`
 

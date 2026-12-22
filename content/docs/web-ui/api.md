@@ -214,7 +214,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | Endpoint | What it does |
 |---|---|
 | `GET /api/boards`, `POST /api/boards` | List the boards; add a chart to a board (creating it, never overwriting). |
-| `PUT /api/boards/{name}`, `DELETE /api/boards/{name}` | Save a whole board (a new name renames it); delete it. |
+| `PUT /api/boards/{name}`, `DELETE /api/boards/{name}` | Save a whole board (a new name renames it); delete it. A shared board (`shared: true`) is read only. |
 | `POST /api/boards/duplicate` | Copy a board under a new name. |
 | `POST /api/sessions/{id}/boards/run` | Run a board's read-only panels. |
 | `POST /api/sessions/{id}/boards/panel` | Run one panel; names the panels that refresh with it. |
@@ -236,6 +236,10 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `PUT /api/queries/{path…}` | Replace a query's SQL. With `If-Match: <etag>` a query that changed since you read it is `409`; the answer carries the new `ETag`. |
 | `DELETE /api/queries/{path…}` | Delete a saved query file (only a `.sql` file). |
 | `POST /api/queries/rename` | Move or rename (`From`, `To`); an existing target is `409`; shared queries are read only. |
+| `GET /api/shared` | The shared folders with their git state (nothing is fetched). |
+| `POST /api/shared/publish` | Write a copy into a shared folder (`path`, `name`, `folder`, and one of `query`, `board`, `text`); an existing file is `409 {exists: true}` unless `overwrite`. |
+| `POST /api/shared/pull` | Fetch and fast-forward the folder at `path`; the answer lists the files that changed. |
+| `POST /api/shared/preview`, `POST /api/shared/push` | What a push would commit, with a `token`; commit with `message` and push exactly that (`token`). |
 | `GET /api/queries/export`, `POST /api/queries/import-file` | Download all queries; import a `.sql` file as a saved query. |
 | `GET /api/history`, `DELETE /api/history` | A connection's history (`?conn=&q=&limit=`); delete one entry (`?id=`) or all (`?all=1`). The list leaves out `orig`, the logged rows of a commit; the export has them. |
 | `GET /api/history/export`, `POST /api/history/import` | Download as CSV or JSON; import. |

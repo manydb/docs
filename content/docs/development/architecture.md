@@ -133,6 +133,7 @@ Server state goes through TanStack Query; the browser stores only per-viewer con
 | `internal/backup` | builds and runs `pg_dump`, `mysqldump` and friends; secrets go through the environment or a redacted URI |
 | `internal/diagram` | the ER diagram model: tables, foreign-key clusters, a text rendering for the terminal |
 | `internal/board` | metrics boards: TOML files of parameterised query panels |
+| `internal/share` | shared folders: writing published files safely, and pull and push with the user's own `git` |
 | `internal/tools` | pure data tools: schema diff, data diff, bulk update, fake data. They return statements; the UIs run them through `Apply` |
 | `internal/ai` | the assistant: Anthropic through the official SDK, or any OpenAI-compatible endpoint |
 | `internal/mcp` | the MCP server (stdio or streamable HTTP): tools over your connections, per-token scopes (`read-only`, `read-write`, `full`), approval for unsafe statements |

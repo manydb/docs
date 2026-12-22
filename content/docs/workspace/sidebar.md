@@ -303,8 +303,8 @@ and **History** toolbar buttons.
 folder has a `⇄` icon (web: `shared`) and is read only. {{< key "Enter" >}} opens it in a new SQL editor that
 saves back to the file (not for shared ones). {{< key "S" >}} sorts by name, created or modified; {{< key "i" >}}
 imports a `.sql` file as a saved query; {{< key "f" >}} opens a `.sql` file in a tab without saving it. The menu
-has Open, Open in new tab, Insert into editor, Rename…, Move to folder…, Reveal in file manager and Delete…
-(Rename, Move and Delete are left out, or greyed in the web, for shared queries). The web groups queries by
+has Open, Open in new tab, Insert into editor, Rename…, Move to folder…, Publish to a shared
+folder…, Reveal in file manager and Delete… (Rename, Move, Publish and Delete are left out, or greyed in the web, for shared queries). The web groups queries by
 folder (click a folder to fold it, drag a query onto a folder to move it) and has **Import…**, **Open file…**,
 **Open**, **Run** and **Reveal** buttons.
 
@@ -334,6 +334,6 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
 | `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
 | `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
-| `[queries] shared_dirs` | empty | Extra, read-only saved-query folders. |
+| `[queries] shared_dirs` | empty | Extra saved-query folders, read-only except for publishing. |
 
 See the [settings reference](../../configuration/settings-reference/).

@@ -60,3 +60,4 @@ Details and limits:
 - Each result is cut at 200 rows and marked; a cell that fails shows its error and the cells after it still run.
 - Everything from the database is escaped in the report; notes are shown as text with their `#` headings.
 - Masks and the audit log apply, so a report from a masked connection has the masked values.
+- **Open anything → Publish this notebook to a shared folder** gives the notebook itself (the SQL, not the report) to your team; see [Shared folders](../../sql-editor/saved-queries/#shared-folders).

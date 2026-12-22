@@ -225,7 +225,11 @@ picks another. The web keeps the `connection` value when it saves the board but 
 | Rename | {{< key "e" >}}: **New name** (saved under the new name, the old file removed) | **Rename…** |
 | Duplicate | {{< key "d" >}}: saved as `<name> copy` (`copy 2`, `copy 3` … when taken) | **Duplicate**: asks for the name (default `<name> copy`) |
 | Delete | {{< key "x" >}} or {{< key "Delete" >}}: type the name to confirm; removes the file | **Delete…**: type the name |
+| Publish | {{< key "p" >}}: writes a copy into a shared folder | **Publish…** |
 | Open | {{< key "Enter" >}} | the board drop-down |
+
+Boards in the `boards` folder of a [shared folder](../../sql-editor/saved-queries/#shared-folders) are listed as
+`<folder>/<name>`. They run like your own but are read-only: duplicate one to change the copy.
 
 {{< ui tui="tools-board-new" web="tools-board-new" >}}A new board with a first panel.{{< /ui >}}
 

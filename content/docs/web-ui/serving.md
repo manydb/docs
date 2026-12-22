@@ -162,7 +162,7 @@ Both front ends use the same files, so you can open a connection in the terminal
 | Saved connections, groups, tags, colours, safe mode per connection | `connections.toml` in the config folder. The server re-reads it whenever the file changes and checks it before saving, so a save from a stale browser tab fails with "the connection list changed elsewhere" instead of overwriting yours. |
 | Settings and key bindings | `config.toml`. Saving from the browser rewrites the file (comments in it are not kept, and the app says so). A saved setting reaches the browser on its next load; the server keeps the settings it started with for most of its own behaviour (limits, timeouts), so restart it after changing those. |
 | Query history | `history/<connection>.jsonl` in the data folder. |
-| Saved queries | `queries/**/*.sql`, and any `[queries] shared_dirs` (read-only). |
+| Saved queries | `queries/**/*.sql`, and any `[queries] shared_dirs` (read-only except for publishing). |
 | Metrics boards, plugins | `boards/*.toml` in the data folder, `plugins/` in the config folder. |
 | Pinned and recent items, per-table filters, sort, hidden columns and column widths, sidebar groups, last-connected times, connection sort order, recent files, backup dialog options, open tabs (`auto_save_tabs`) and editor folds | `state.json` in the data folder. |
 | Backups | `backups/` in the data folder. |
