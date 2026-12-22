@@ -8,7 +8,8 @@ Some actions cannot be undone: dropping a table, truncating it, dropping a schem
 away edits you have not sent. manydb makes you type the name of the thing (or a count) before any of them,
 and in the terminal a reflexive {{< key "Enter" >}} never says yes to them. These prompts come before
 [safe mode](../safe-mode/): you type the name first, then the planned statements still pass the safe mode
-check of the connection.
+check of the connection. Edits committed from a grid are different: with `[general] log_original_values = true` they
+[can be undone](../../sql-editor/history/#undo-a-commit).
 
 {{< ui tui="safety-typed-name" web="safety-typed-name" >}}Deleting `customers`: the name is typed only partly, so the terminal shows "type “customers” to confirm" and the web OK button would refuse it.{{< /ui >}}
 

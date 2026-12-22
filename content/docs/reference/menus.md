@@ -131,7 +131,8 @@ The menu on a statement in the query history (`sidebar_history`).
 | 2 | Run in a new tab | `open_new_tab` | always | Both |
 | 3 | Add to saved queries… | `add_to_queries` | always | Both |
 | 4 | Copy | `copy` | always | Both |
-| 5 | Clear all… | `clear_all` | always | Both |
+| 5 | Undo this commit… | `undo_commit` | always | Both |
+| 6 | Clear all… | `clear_all` | always | Both |
 
 ## Sidebar "+" (new object)
 

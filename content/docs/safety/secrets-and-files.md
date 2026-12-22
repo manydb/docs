@@ -170,10 +170,12 @@ folder `0700`), as the preview showed it. Statements that set a user's password 
 replaced by `'********'` in what is shown and logged, on PostgreSQL and MySQL; a password you type yourself in the
 SQL editor is logged as typed.
 
-With `[general] log_original_values = true`, every committed `UPDATE` and `DELETE` from the grid also logs a
-"pre-image": a CSV of the values before the change. It holds the changed rows' key values only, not the whole row
-(every original value on a table without a primary key), as marked in the code. Turn it on when you need an audit
-trail, and remember the history then holds data, not just statements.
+With `[general] log_original_values = true`, every commit from the grid also logs the changed rows: the
+whole row before an update or a delete, and what the commit left. It is what
+[Undo this commit…](../../sql-editor/history/#undo-a-commit) works from. The history file then holds data, not just
+statements, so think about who can read it. Columns hidden by the connection's
+[mask rules](../audit-and-masking/) are never written to it; the record only names them. At most 500 rows and 512 KB are
+logged per commit, and the history itself is limited to 5000 entries and 16 MB, after which the oldest go.
 
 ## MCP tokens
 
@@ -187,7 +189,7 @@ sheet.
 | Setting | File | Meaning |
 |---|---|---|
 | `password`, `password_cmd`, `keychain` | `connections.toml` | literal password (or `"ask"`), a command that prints it, or the keychain entry that holds it |
-| `[general] log_original_values` | `config.toml` | log the original values of changed rows in history (default `false`) |
+| `[general] log_original_values` | `config.toml` | log the changed rows of each commit in history (default `false`) |
 | `[security] passcode` | `config.toml` | see [Passcode lock](../passcode-lock/) |
 | `[web] password` | `config.toml` | see [Web security](../web-security/) |
 
