@@ -162,6 +162,20 @@ That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB, Vertica, libSQL, Tu
 `read-write` or `full` token there (non-read-only commands then go through the approval sheet).
 {{< /callout >}}
 
+### Transactions in `execute_query`
+
+All statements of one `execute_query` call share one database connection, so `BEGIN; UPDATE …; ROLLBACK` in one call
+rolls back, and a setting or temporary table holds for the rest of the call. A transaction must begin and commit in
+the same call: one that is still open at the end, also after an error or a timeout, is rolled back. The answer then has
+`"notice":"the call ended with a transaction still open, so it was rolled back: …"`, or the error text says so.
+MySQL does not report open transactions, so there the notice follows the statements of the call: what a stored
+procedure opened is rolled back without a notice.
+
+On a connection that cannot keep one connection for a call, a call that opens a transaction is refused before
+anything runs: `this connection cannot hold a transaction open across statements, so nothing was run; …`.
+
+### What guards `execute_query`
+
 `execute_query` runs on the connection directly, without the read-only transaction. It does not use the
 connection's [safe mode](../../safety/safe-mode/); the token scope, the approval sheet and the connection's
 `read_only` setting are its guards: a write on a `read_only` connection is refused whatever the token allows.

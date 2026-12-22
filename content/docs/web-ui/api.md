@@ -57,7 +57,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 
 | Status | Used for | Extra fields |
 |---|---|---|
-| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, or DDL). |
+| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL, or a tab's own connection on MySQL). `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
 | `403` | The connection is read only and the statement writes. | |
 | `404` | No such session, job or endpoint. | |
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
@@ -210,7 +210,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/plan/undo` | Plan the reverse of a commit in the history (`{historyId}`). The answer is a plan like the others plus `warnings`, one line for each row that is no longer as the commit left it. |
 | `POST /api/sessions/{id}/plan/table` | Plan one structure edit of a table (add a foreign key, move a column). |
 | `POST /api/sessions/{id}/structure/plan` | Plan a whole table definition change (`Old` null creates). |
-| `POST /api/sessions/{id}/apply` | Run a stored plan (`PlanID`, plus `Confirmed` or `Password` for the gate). Only SQL the server planned can run here. |
+| `POST /api/sessions/{id}/apply` | Run a stored plan (`PlanID`, plus `Confirmed` or `Password` for the gate). Only SQL the server planned can run here. Edits of a result that came from `/exec` run on the connection of its `Tab` while that is pinned. |
 | `POST /api/sessions/{id}/tools/schema-diff`, `…/data-diff`, `…/bulk-update`, `…/fake-rows` | Plan a schema diff, a data diff, a bulk `UPDATE` or generated rows; each returns a plan for `/apply`. `GET …/tools/schema-diff` lists the saved connections a schema can be compared with (`With`). |
 | `POST /api/sessions/{id}/tools/migration` | Preview the up and down scripts of a schema diff (`From`, `To`, `With`, `Drops`). Writes nothing. |
 | `POST /api/sessions/{id}/tools/migration/save` | Save a preview (`ID`, `Name`, `Style` `numbered` or `timestamp`) in the migrations folder; returns both paths. |
