@@ -141,7 +141,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/connections/parse` | Turn a connection URL (`{"URL": …}`) into a connection object. |
 | `POST /api/connections/format` | The reverse: a connection object into a URL (including the password). |
 | `POST /api/connections/export` | Download `connections.wtdb`; optional `Passphrase`, `Passwords` (needs a passphrase), `Group`. There is no `GET` form, so a passphrase never lands in an access log. |
-| `POST /api/connections/import` | Add the connections of an exported file (`Content` text or `ContentBase64`, `Passphrase`). Existing names are skipped; commands and keys in the file are dropped. Answers `added`, `skipped`, `dropped`. |
+| `POST /api/connections/import` | Add the connections of an exported file (`Content` text or `ContentBase64`, `Passphrase`). A connection whose name is taken is added as `<name> (imported)`; commands and keys in the file are dropped. Answers `added` (the names as saved), `renamed` (`old → new`), `dropped`. |
 | `POST /api/sessions` | Open a session. |
 | `POST /api/passcode/check` | Check the lock-screen passcode (`{"Passcode": …}`) → `{ok}` and, when it is right, unlock the server for every client; after three misses from one address every try waits a second. |
 | `POST /api/passcode/lock` | Lock the server again, for every client. |
