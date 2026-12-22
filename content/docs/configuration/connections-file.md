@@ -146,7 +146,7 @@ Passwords in this file are stored in plain text. Prefer `keychain`, `password_cm
 
 - The file is only read with owner-only permissions: if group or others can read it, manydb changes it to `0600`. If that fails (not the owner, read-only mount), it continues with a warning only when nobody else could read or replace the file anyway; otherwise it stops with `<path> is readable by other users and could not be fixed`.
 - Saving writes a temporary file in the same folder with mode `0600`, flushes it to disk and renames it over the old one, so a crash leaves either the old file or the new one. The folder is created with mode `0700`.
-- A save takes a lock on `connections.toml.lock`, so a terminal UI and a web server saving at the same moment do not overwrite each other. Connections another process added since this one last read the file are kept; ones this process deleted stay deleted. If the file on disk was changed into invalid TOML, the save is refused: `<path> changed on disk and is not valid TOML, refusing to overwrite it`.
+- A save takes a lock on `connections.toml.lock`, so a terminal UI and a web server saving at the same moment do not overwrite each other. What another process added, changed or deleted since this one last read the file is kept, setting by setting; where both changed the same setting, the later save wins, and ones this process deleted stay deleted. A new connection whose name another process just used is refused. A `connections.toml` or `config.toml` that is a link stays one: the file it points to is written. If the file on disk was changed into invalid TOML, the save is refused: `<path> changed on disk and is not valid TOML, refusing to overwrite it`.
 - Saving re-encodes the file: comments are not kept.
 
 ## Reload on change
