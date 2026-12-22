@@ -113,7 +113,7 @@ The web dialog shows the sections as a list on the left and the fields of one se
 - If the server refuses a value, the message is shown above the fields, the dialog jumps to the section of the field it names, and that field is outlined with the message under it.
 - After saving, a theme change applies to the page at once. Any other change shows **Saved. Restart manydb for these to apply.** Only the settings dialog and `GET /api/meta` see the new values right away; the rest of the server keeps the values it started with until you restart it.
 - **Copy config path** copies the path of the file being edited.
-- Settings that name a file or folder on the server are shown read-only, with the tooltip *Set in the config file; the web UI does not write paths*: `queries.shared_dirs`, `theme.file`, `web.tls_cert`, `web.tls_key`. The server also refuses them in a direct API call: `queries.shared_dirs names a path on the server and can only be edited in config.toml`.
+- Settings that name a file or folder on the server are shown read-only, with the tooltip *Set in the config file; the web UI does not write paths*: `general.migrations_dir`, `queries.shared_dirs`, `theme.file`, `web.tls_cert`, `web.tls_key`. The server also refuses them in a direct API call: `queries.shared_dirs names a path on the server and can only be edited in config.toml`.
 - There is no search box for settings in the web dialog (the keymap editor has one).
 
 ### Saving rewrites the file
