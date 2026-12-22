@@ -75,6 +75,7 @@ changes nothing.
 | Close a modified SQL file tab | "Save changes to *file*?" with Save / Don't save / Cancel | — |
 | Close several tabs | "Close N tabs with unsaved changes?" | the same "Discard pending changes…" question |
 | Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed.", and names an open transaction and pending edits that go with them; destructive (only `y`) when a tab has unsent changes | asks only when a tab has unsent changes or an open transaction, with the two questions above |
+| Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | — | "Reconnect to *name*? Unsent changes in open tabs are lost." |
@@ -155,11 +156,9 @@ A connection's `bootstrap` list (in `connections.toml`, or **Bootstrap** in the 
 connect, without safe mode and without a prompt. They are meant for session settings such as
 `SET search_path TO app` or `SET statement_timeout = '30s'`.
 
-- PostgreSQL and MySQL run them on every new physical connection of the pool, so they survive reconnects. A
-  failing statement fails that connection ("bootstrap (*statement*): *error*").
-- The other engines run them once after connecting. A failure does not close the connection; the terminal shows
-  "Bootstrap command failed (the connection is still open)" with each failed statement and its error, and the
-  web shows the same title in a dialog with **OK**.
+- Some engines run them on every new physical connection of the pool, others once after connecting: see
+  [Bootstrap SQL](../../connections/connection-form/#bootstrap-sql).
+- A failing statement refuses the connection, in both UIs: `bootstrap (<statement>): <error>`.
 - On a `read_only` PostgreSQL or MySQL connection the server refuses a bootstrap statement that writes.
   On ClickHouse, Cassandra, DynamoDB, Redis and MongoDB bootstrap statements are not checked against `read_only`.
 - Importing connections from a file drops `bootstrap` (see [Secrets and files](../secrets-and-files/#exporting-and-importing-connections)).

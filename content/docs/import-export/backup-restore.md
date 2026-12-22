@@ -36,7 +36,7 @@ Other engines answer "backup is not supported for *driver*". A Redis restore ans
 
 **ClickHouse** backs up on the server, not on your machine: the server needs a disk named `backups` in its configuration, and **File** is the name on that disk.
 
-**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`); MySQL gets `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`, and any other `ssl_mode` stops with "unsupported ssl_mode".
+**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`); MySQL's tools get `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`. MariaDB's tools, also when they are installed as `mysqldump` and `mysql`, get `--skip-ssl` for `disable`, `--skip-ssl-verify-server-cert` for `prefer`, the same with `--ssl` for `require`, and `--ssl --ssl-verify-server-cert` for the `verify` modes. Both get the connection's CA, certificate and key files. Any other `ssl_mode` stops with "unsupported ssl_mode".
 {{< /callout >}}
 
 ## Backup
@@ -187,6 +187,7 @@ The options you used last are remembered per connection and per direction (backu
 
 ## Details and limits
 
+- A connection with an SSH tunnel or a SOCKS proxy is refused with the reason: the tools connect from this machine on their own, so a host of `localhost` would be this machine and not the server behind the tunnel. Run the backup on a machine that reaches the database directly.
 - `pg_dump -Z` on plain format needs `pg_dump` 16 or later; older versions fail with their own error.
 - A MySQL restore cannot be limited to data or schema.
 - ClickHouse backup needs the server-side `backups` disk; there is no client-side dump.

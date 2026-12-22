@@ -79,7 +79,7 @@ path = "~/work/team-connections"
 - A name that exists in `connections.toml` or in an earlier file is skipped, so your own entry wins.
 - A mistake in a source file stops the start with `source <file>: …`.
 
-manydb never writes to a source file. You cannot edit, rename or delete such a connection from either UI, a new safe mode or a new colour lasts for the session, and an export from the browser leaves it out. Duplicate it to get an entry of your own.
+manydb never writes to a source file. You cannot edit, rename or delete such a connection from either UI, a new safe mode or a new colour lasts for the session, and an export leaves it out. Duplicate it to get an entry of your own.
 
 {{< callout type="warning" >}}
 A source file can hold a `password_cmd` and bootstrap statements, which run on your machine and on the server when you connect. Only add folders whose authors you trust. A `keychain` entry in a source file is ignored.

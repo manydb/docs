@@ -53,6 +53,8 @@ The result is a list of changes on FROM:
 | update | the key is in both and a value differs | `UPDATE … SET` only the changed columns `WHERE` the key |
 | delete | the key is only in FROM | `DELETE … WHERE` the key |
 
+Deletes run first, so a new row can take over a unique value of a row that goes away.
+
 The statements come from the same planner as grid edits, so they are written for the engine (quoting, literals,
 MongoDB and Redis included).
 

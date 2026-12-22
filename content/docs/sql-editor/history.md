@@ -109,16 +109,15 @@ Import reads either format; which one is told by the first byte (`[` is JSON). A
 `time` header, otherwise it is refused with `not a history export: expected a JSON array or a CSV with the
 header [time database sql duration_ms source]`, and a short line names its line number.
 
-The two UIs import differently:
+Both UIs skip the entries that are already in the history, matched by their id or by their content, so importing the
+same file twice adds nothing. The entries are stored in time order, so the newest ones survive the size limit.
 
 - **Terminal**: a background job (`import history`, see {{< action "jobs" >}}) that reads the file and
-  writes it in batches of 500, reporting `importing history… 1000 of 2400 read, 950 new`. Entries already in
-  the history are skipped, matched by their id or by their content, so importing the same file twice adds
-  nothing. The batch is stored in time order, so the newest entries survive the size limit. A cancel or a
+  writes it in batches of 500, reporting `importing history… 1000 of 2400 read, 950 new`. A cancel or a
   failure says how far it got (`stopped after 500 of 2400 entries`). It ends with
   `imported 950 new entries (2400 in the file)`.
-- **Web**: the file is sent to the server and appended entry by entry; entries with no SQL are skipped and
-  an entry without a source becomes `editor`. A second import of the same file adds the entries again.
+- **Web**: the file is sent to the server and added in one step; entries with no SQL are skipped and
+  an entry without a source becomes `editor`.
 
 ## The history file
 
@@ -137,7 +136,7 @@ is percent-encoded, so "Shop (Postgres)" is `Shop%20%28Postgres%29.jsonl`. Every
 | `db` | the database it ran in |
 | `sql` | the statement; one over 64 KiB is cut and ends with `-- (truncated)` |
 | `dur` | how long it took, in nanoseconds |
-| `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; written even when one fails), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
+| `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; `dur` is 0), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
 | `orig` | with `log_original_values` on, the changed rows of the commit (below) |
 | `commit` | an id shared by the statements of a commit whose rows were logged |
 

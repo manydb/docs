@@ -16,6 +16,7 @@ The table menu opens with {{< key "m" >}} or a right-click on a table in the sid
 | Duplicate | clones the table, with or without its rows |
 | Import into this table… | the [import wizard](../../import-export/import/) with the target fixed |
 | Export… ({{< key "C-d E" >}}) | the [export dialog](../../import-export/export/) for this table |
+| Build a query… | the [query builder](../../sql-editor/query-builder/) with this table |
 | Diagram ({{< key "C-d d" >}}) | the [ER diagram](../../tools/er-diagram/) centred on this table |
 | Edit triggers ({{< key "C-d M-t" >}}) | see [Views, functions and triggers](../views-functions-triggers/) |
 | Copy name, copy DDL | to the clipboard |

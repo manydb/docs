@@ -78,10 +78,13 @@ above the connection's own row limit.
 ## One connection for a transaction
 
 Statements normally run on any free connection of the pool. That is fine for a `SELECT`, but `BEGIN`,
-`SET` and temporary tables belong to one connection. Two things keep a tab on one:
+`SET` and temporary tables belong to one connection. Three things keep a tab on one:
 
 - **`BEGIN` does it for you.** The tab says `This tab now keeps one connection until COMMIT or ROLLBACK`
-  and gives the connection back at the end of the transaction.
+  and gives the connection back at the end of the transaction. `SET autocommit = 0` on MySQL counts as `BEGIN`.
+- **Run the statements together.** On PostgreSQL, MySQL, MariaDB and SQL Server a run with `SET` or a temporary
+  table followed by other statements uses one connection, and gives it back at the end. A `SET` you run
+  on its own has no effect on the next run.
 - **Pin the tab** when you want `SET` or a temporary table to last: the action `pin_connection` in
   [Open anything](../../workspace/open-anything/) in the terminal, the **Pin** button in the browser. Do it
   again to release the connection.
