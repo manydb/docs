@@ -77,6 +77,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | MySQL DDL commits implicitly | A failed multi-statement structure change can be partly applied; each statement's result is reported. | Review the preview before committing. |
 | Cassandra | Two inserts of the same key in one save tie on the timestamp; zero values (0, the zero UUID) inside a UDT map cannot be told apart from NULL. | |
 | Redis streams | After an `XDEL` in the middle of a stream on Redis 6, row marks can shift. Filtering or sorting loads at most 100,000 elements of one key, and hash / set pages cannot start deeper than that. | Reload from the first page. |
+| MongoDB sort with equal values | When an index starts with the sort field, the sort carries no tie-breaker, so that the index serves it (7 ms instead of 410 ms for the first page of 750,000 matches). The index keeps documents with equal values in one order. If the server picks another index for a selective filter, it sorts in memory, and documents with equal values can then move between pages: one may show twice and another not at all. | Add a second sort column with different values, such as `_id`. |
 
 ## Structure and definitions
 
