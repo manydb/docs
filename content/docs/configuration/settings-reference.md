@@ -6,7 +6,7 @@ weight: 20
 
 This page lists every key `config.toml` accepts, one table per TOML table, in the order the settings editor shows them. Defaults are the built-in values manydb uses when a key is absent. A key that is not listed here is an error at start (`unknown setting "…"`); see [The config file](../config-file/#what-makes-the-file-invalid).
 
-**UI** says which front end reads the key: *both*, *terminal* or *web*. When only one UI reads it, the reason is given. **Editor** says whether the settings editor ({{< key "C-d ," >}}) offers it: *yes*, *file* (only in the file), or *read-only in web* (the terminal form edits it, the web form shows it but does not write paths on the server).
+**UI** says which front end reads the key: *both*, *terminal* or *web*. When only one UI reads it, the reason is given. The settings editor ({{< key "C-d ," >}}) offers every key except those marked **Editor: file**, which you set in the file only; **Editor: read-only in web** means that the terminal form edits the key and the web form only shows it, because a page must not set a path on the server.
 
 Types: `bool` is `true`/`false`; `int` a whole number; `string` text; `list` a TOML array of strings (typed comma-separated in the settings editor); `enum` one of the listed values.
 
@@ -107,7 +107,7 @@ Used by CSV export, CSV import and **Copy as CSV**.
 
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
-| `name` | enum | `"dark"` | `dark`, `light`, `auto`, `silver-dark`, `jade-dark`, `polaris-dark`, `sunset-dark`, `sunset-light`, or an installed theme | Colour theme. `auto` follows the terminal background / the browser's colour scheme. Spaces and `_` are read as `-` (`"Silver Dark"`). | both |
+| `name` | enum | `"dark"` | `dark`, `light`, `auto`, `silver-dark`, `jade-dark`, `polaris-dark`, `sunset-dark`, `sunset-light`, any [Ghostty theme](../themes/#ghostty-themes) (`"Catppuccin Mocha"`), or an installed theme | Colour theme. `auto` follows the terminal background / the browser's colour scheme. Spaces and `_` are read as `-` (`"Silver Dark"`). | both |
 | `file` | string | `""` | a path; `~/` and `$VARS` are expanded | A theme TOML whose `[theme.colors]` go on top of `name`. Editor: read-only in web. | both |
 | `colors` | table | `{}` | palette keys, `tag.<name>`, `driver.<name>`; values `#rgb`, `#rrggbb` or `0`–`255` | Colour overrides on top of the theme and the file. Editor: file. | both (the web uses a subset) |
 
@@ -200,6 +200,8 @@ Read by the web server (`manydb --frontend`).
 |---|---|---|---|---|---|
 | `passcode` | string | `""` | a bcrypt hash (`$2…`) | The lock screen passcode. Make the line with `manydb -set-passcode` (it reads the passcode twice and prints `[security]` / `passcode = "…"`). Makes manydb chmod the file to `0600`. Editor: file. | both |
 | `lock_after_mins` | int | `0` | `>= 0`; `0` = never | Lock after this many idle minutes. {{< key "C-d M-L" >}} (`lock`) locks at once. | both |
+| `audit` | bool | `false` | | Log every statement that reaches a server. A write that cannot be logged is not run. See [Audit log](../../safety/audit-and-masking/). | both |
+| `audit_file` | string | `""` | a path; empty = `audit.log` in the data folder | Where the audit log is written. | both |
 
 ## `[[tag]]`
 

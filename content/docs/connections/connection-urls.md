@@ -35,12 +35,18 @@ In the web form, the **Connection URL** field stays in step with the fields. Whe
 | `dynamodb://` | `dynamodb`; `dynamodb://KEY:SECRET@host:port/?region=us-east-1`, the path is the region |
 | `redis://`, `rediss://` | `redis`; the path is the database number (`redis://host/3`). `rediss://` turns on TLS (`ssl_mode = require`) |
 | `mongodb://` | `mongodb` |
+| `sqlite://`, `sqlite3://` | `sqlite`; everything after `//` is the path: `sqlite:///absolute/path.db`, `sqlite://relative/path.db` |
+| `duckdb://` | `duckdb`; the same, `duckdb:///absolute/path.duckdb` |
+| `sqlserver://`, `mssql://` | `mssql` |
+| `oracle://` | `oracle`; the path is the service name |
+| `snowflake://` | `snowflake`; the host is the account identifier: `snowflake://USER@myorg-myaccount/ANALYTICS?warehouse=COMPUTE_WH` |
+| `bigquery://` | `bigquery`; the path is the project: `bigquery:///my-project?dataset=analytics` |
 
-Add `+ssh` to any of them (`postgresql+ssh://`) to describe an SSH tunnel in the query (below). `mongodb+srv://` is refused: DNS seed lists are not supported, use `mongodb://host:port`. Any other scheme gives `unsupported URL scheme "ftp"`; the web adds **That doesn't look like a database URL. It should start with postgresql://, mysql://, mongodb://, redis://…**
+Add `+ssh` to any of them except SQLite and DuckDB (`postgresql+ssh://`) to describe an SSH tunnel in the query (below). `mongodb+srv://` is refused: DNS seed lists are not supported, use `mongodb://host:port`. Any other scheme gives `unsupported URL scheme "ftp"`; the web adds **That doesn't look like a database URL. It should start with postgresql://, mysql://, mongodb://, redis://…**
 
 The parts of the URL map to fields: `user:password@` to User and Password, `host:port` to Host and Port (no port means the driver's default), the path to Database. Percent-encode special characters in the password (`@` is `%40`, `%` is `%25`). A URL the parser cannot read is reported as `bad URL (not shown: it may contain a password; percent-encode special characters such as % @ in it)`: error messages never repeat the URL, because it may hold a password.
 
-When the URL has no `name=`, the connection is named `host/database`, or `host` without a database.
+When the URL has no `name=`, the connection is named `host/database`, or `host` without a database; a SQLite or DuckDB one after its file.
 
 ## Query options
 

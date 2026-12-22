@@ -12,7 +12,7 @@ connection to open. Flags take one or two dashes (`-keys` and `--keys` are the s
 usage: manydb [flags] [connection-name | URL]
        manydb --frontend [--listen addr] [--open]
 
-  URL: postgresql:// mysql:// mariadb:// redshift:// greenplum:// vertica:// singlestore:// cockroachdb:// clickhouse:// cassandra:// dynamodb:// redis:// mongodb://
+  URL: postgresql:// mysql:// mariadb:// redshift:// greenplum:// vertica:// singlestore:// cockroachdb:// clickhouse:// cassandra:// dynamodb:// redis:// mongodb:// sqlite:// duckdb:// sqlserver:// oracle:// snowflake:// bigquery://
 ```
 
 `manydb -help` prints this with the flag list and exits.
@@ -58,6 +58,8 @@ manydb: --version takes no connection or URL argument
 | `-check-update` | ask GitHub for the latest release (one request, 5 second limit; the automatic update at start is `[general] auto_update`) | `manydb -check-update` |
 | `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode >> ~/.config/manydb/config.toml` |
 | `-set-alert-secret name` | read the webhook URL or SMTP password of an [`[[alert_target]]`](../schedules-and-notebooks/#slack-webhook-and-email) without echo (or from a pipe) and keep it in the system keychain | `manydb -set-alert-secret ops` |
+| `-audit` | print the [audit log](../../safety/audit-and-masking/), oldest first | `manydb -audit -audit-filter prod` |
+| `-notebook file` | run a SQL file as a [notebook](../schedules-and-notebooks/) on `-notebook-connection`, write the report and exit. Statements that change data are not run | `manydb -notebook report.sql -notebook-connection prod` |
 | `-theme-install url[@ref]` | `git clone --depth 1` a theme into the themes folder | `manydb -theme-install https://github.com/you/nord-manydb@v2` |
 | `-theme-update` | `git pull --ff-only` every installed theme that is a git checkout | `manydb -theme-update` |
 
@@ -72,6 +74,10 @@ manydb: --version takes no connection or URL argument
 | `-ssh-log path` | — | append an SSH tunnel debug log to the file (created 0600) | `manydb -ssh-log /tmp/ssh.log "Shop prod replica"` |
 | `-listen addr` | `127.0.0.1:7788` | with `--frontend`: the address to serve on | `manydb --frontend --listen 127.0.0.1:8080` |
 | `-open` | off | with `--frontend`: open the browser | `manydb --frontend --open` |
+| `-audit-filter text` | — | with `-audit`: only entries whose connection, statement, user or error contains the text | `manydb -audit -audit-filter orders` |
+| `-audit-last n` | `200` | with `-audit`: how many of the newest entries to print; `0` = all | `manydb -audit -audit-last 0` |
+| `-notebook-connection name` | — | with `-notebook`: the saved connection to run on | see `-notebook` |
+| `-notebook-out file` | the notebook's name with `.html` | with `-notebook`: the report; `.md` writes Markdown, anything else HTML | `manydb -notebook report.sql -notebook-connection prod -notebook-out report.md` |
 | `-secure` | off | with `--frontend`: ask for an access token, random at every start and printed in the address | `manydb --frontend --secure` |
 | `-token value` | none (or `MANYDB_TOKEN`) | with `--frontend`: ask for this access token instead of a random one | `manydb --frontend --token devtoken` |
 | `-insecure-listen` | off | with `--frontend`: allow a non-loopback `--listen` address | `MANYDB_PASSWORD=… manydb --frontend --insecure-listen --listen 0.0.0.0:7788` |
