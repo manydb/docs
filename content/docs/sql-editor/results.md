@@ -228,8 +228,10 @@ Without an open result the statement runs again:
 | --- | --- | --- |
 | How | with twice the limit (1000, then 2000, 4000…), and the result is swapped in place | as a page when it can be one: the statement runs inside a subquery, `SELECT * FROM (<statement>) AS "manydb_page" LIMIT n OFFSET m`, and the rows are appended. Otherwise it runs again from the start with a higher limit, and the result is swapped in place |
 | Which statements | read-only ones | read-only ones; a subquery page needs a single plain `SELECT` or `WITH` without `LIMIT`, `OFFSET`, `FETCH`, `INTO`, `FOR`, `LOCK` or a top-level `ORDER BY` |
-| Editable results | stay editable | become read-only once rows were appended (the server's copy holds the first page only) |
-| Pending edits | asks **Discard pending result edits?** first | asks "Loading more rows discards the pending changes in this result. Continue?" (**Discard and load**) |
+
+An editable result stays editable, and its pending edits, marks and undo steps stay with their rows. When the
+statement has to run again, only rows whose primary key is not in the result yet are added below the ones you
+see; rows that were deleted meanwhile stay on screen until the next run.
 
 When a result was open and is not any more, manydb says so: `The statement ran again (it was not used for a
 minute), so rows that changed in between may differ`.
