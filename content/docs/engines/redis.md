@@ -17,7 +17,7 @@ Redis (`driver = "redis"`) uses go-redis. In manydb every **key is a table**. Th
 | `password` | — | `AUTH` password. |
 | `database` | `0` | The db index, a number. Anything else fails with `redis database must be a db index, got "x"`. |
 | `ssl_mode`, `ssl_ca`, `ssl_cert`, `ssl_key` | plain text | See below. |
-| `bootstrap` | — | Commands sent on every new connection (`CLIENT SETNAME manydb`). |
+| `bootstrap` | — | Commands sent on every new connection (`CLIENT SETNAME manydb`). `SELECT n` picks the database of the session. |
 | `read_only` | off | Checked by manydb, not by the server; see the [capability matrix](../capabilities/#safety-and-transport). |
 | `encoding`, `options` | — | Not used. |
 

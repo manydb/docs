@@ -17,6 +17,7 @@ audit_file = ""     # default: audit.log in the data folder (~/.local/share/many
 With `audit = true`, every statement that reaches a server is appended to the log as one JSON line: the time, the front end (`tui`, `web`, `mcp`, `schedule`, `notebook`), the operating-system user, the connection, the database, the action (`exec`, `apply`, `kill`, or `fetch` for a later page of an open result), the statement, whether it worked, the error, the duration and the row count. Changes made through the grid are logged in their display form, so a password the planner hides stays hidden.
 
 - **A write that cannot be logged is not run.** If the log cannot be written, statements that change data are refused with the reason.
+- The `bootstrap` statements of a connection are logged once, when it opens. When the log cannot be written, a connection that has some is refused before they run.
 - The file is created with mode 0600, rotated to `audit.log.1` at 64 MB, and statements longer than 64 KB are cut.
 - `audit` and `audit_file` can be changed in the file or in the terminal's settings, not from the browser.
 - Read it with **Open anything → Audit log** (this connection, or all with `a` / the checkbox), or from a shell:

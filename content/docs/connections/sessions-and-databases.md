@@ -68,7 +68,7 @@ The connection's [bootstrap statements](../connection-form/#bootstrap-sql) run w
 
 {{< ui web="connections-bootstrap-failed" >}}A bootstrap statement the server refuses stops the connect.{{< /ui >}}
 
-Once the connection is up, both UIs run the statements once more, so they appear in the console with their timing. A statement that works the first time and not the second (`CREATE TEMP TABLE …`) shows **Bootstrap command failed (the connection is still open)**. You can go on working. Write such statements so that they can be repeated, for example with `IF NOT EXISTS`.
+The driver runs the statements, and neither UI runs them again. Both list them in the console, without a duration. On the engines that run them [on every new connection](../connection-form/#bootstrap-sql) they still run more than once in a session, and PostgreSQL also repeats them when it [resets a used connection](../../reference/known-limits/). So keep them to statements that can be repeated: settings, or `CREATE … IF NOT EXISTS`, and no `INSERT`.
 
 ## Details and limits
 
