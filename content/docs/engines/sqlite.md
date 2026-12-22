@@ -27,6 +27,7 @@ As a URL: `sqlite:///absolute/path.db` or `sqlite://relative/path.db`.
 ## Details and limits
 
 - Foreign keys are enforced (`PRAGMA foreign_keys = 1` on every connection) and a busy database is waited on for five seconds.
+- `ATTACH` and `PRAGMA` count for the connection they ran on, which other tabs use too: pin the tab for them (see [Known limits](../../reference/known-limits/)).
 - A file that does not exist is created when its folder exists; a missing folder is an error, and a read-only connection never creates a file.
 - SQLite cannot change the type, NULL-ability or default of an existing column, nor add or drop a primary key or foreign key after `CREATE TABLE`. The structure editor says so instead of sending a statement that fails.
 - `TRUNCATE` is `DELETE FROM`, and there is no `DEFAULT` keyword in `VALUES`: a cell set to its default is left out of the `INSERT`.
