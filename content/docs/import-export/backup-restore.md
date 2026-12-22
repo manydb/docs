@@ -187,6 +187,7 @@ The options you used last are remembered per connection and per direction (backu
 
 ## Details and limits
 
+- A connection with an SSH tunnel or a SOCKS proxy is refused with the reason: the tools connect from this machine on their own, so a host of `localhost` would be this machine and not the server behind the tunnel. Run the backup on a machine that reaches the database directly.
 - `pg_dump -Z` on plain format needs `pg_dump` 16 or later; older versions fail with their own error.
 - A MySQL restore cannot be limited to data or schema.
 - ClickHouse backup needs the server-side `backups` disk; there is no client-side dump.

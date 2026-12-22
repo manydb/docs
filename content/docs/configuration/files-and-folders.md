@@ -160,6 +160,6 @@ Exports and imports started in the browser run as background jobs and spool thei
 
 ## Locks and safe writes
 
-- **Locks.** Files that the terminal UI and the web server may both change are written under an exclusive lock on a sibling file named `<file>.lock`: `connections.toml.lock`, `state.json.lock`, and one per history file (`history/<connection>.jsonl.lock`). On Linux and macOS this is `flock`; on Windows it is `LockFileEx` on the first byte. A second writer waits until the first is done. The `.lock` files are empty and safe to delete while manydb is not running.
+- **Locks.** Files that the terminal UI and the web server may both change are written under an exclusive lock on a sibling file named `<file>.lock`: `connections.toml.lock`, `config.toml.lock`, `state.json.lock`, and one per history file (`history/<connection>.jsonl.lock`). On Linux and macOS this is `flock`; on Windows it is `LockFileEx` on the first byte. A second writer waits until the first is done. The `.lock` files are empty and safe to delete while manydb is not running.
 - **Atomic writes.** `connections.toml`, `state.json` and `config.toml` (from the settings editor) are written to a temporary file in the same folder, flushed, and renamed over the old file, so a crash or a full disk leaves the old file or the new one, never a half-written one.
 - **History appends** check that the file ends with a newline first, so a line cut short by a crash never swallows the next entry.

@@ -65,7 +65,7 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 |---|---|---|
 | `config.toml` | settings, key bindings, theme, AI, MCP, web and security options. `--config path` reads another file. A missing file means the defaults. | you; the Settings dialog in either UI (comments in the file are not kept) |
 | `connections.toml` | saved connections, passwords included. Kept at mode 600: a group- or world-readable file is fixed at startup, see [Troubleshooting](../troubleshooting/#connectionstoml-permissions). | both UIs, through a temporary file and a rename |
-| `*.lock` | an empty lock file next to a shared file (`connections.toml.lock`, `state.json.lock`, `history/<connection>.jsonl.lock`, beside saved queries): one process writes at a time. Safe to delete while manydb is not running. | both UIs |
+| `*.lock` | an empty lock file next to a shared file (`connections.toml.lock`, `config.toml.lock`, `state.json.lock`, `history/<connection>.jsonl.lock`, beside saved queries): one process writes at a time. Safe to delete while manydb is not running. | both UIs |
 | `[[source]]` folders | extra connection files (`*.toml` in `connections.toml` format) named in `config.toml`. Read only: manydb never changes or chmods them. | you |
 | `themes/` | installed themes; `manydb -theme-install <git url>[@ref]` clones into it, `-theme-update` pulls. | `-theme-install`, `-theme-update` |
 | `plugins/` | plugins: TOML command plugins and JavaScript plugins. | you |

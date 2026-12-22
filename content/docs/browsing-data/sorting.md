@@ -5,7 +5,9 @@ weight: 20
 ---
 
 Sorting a table tab asks the database for the rows in that order (`ORDER BY` on SQL engines), so the
-sort covers the whole table, not just the page on screen, and paging walks through the sorted rows.
+sort covers the whole table, not just the page on screen, and paging walks through the sorted rows. Rows that sort alike follow the primary key, so each row is on
+exactly one page. A table without a primary key, a ClickHouse table and a MongoDB collection have no such last key: there,
+rows with equal values can move between pages, unless you add a unique column to the sort.
 
 {{< ui tui="browsing-sort" web="browsing-sort" >}}`orders` sorted by `total`, descending. The sorted column's name turns to the accent colour with `▼`.{{< /ui >}}
 
