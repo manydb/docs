@@ -177,9 +177,10 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
-| `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection, `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement; more than 100 statements return one summary. |
+| `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
-| `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of one read-only `SELECT` without re-running it (`supported: false` when the statement cannot be paged). |
+| `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor` and `Tab`. Reads on in the open cursor, else runs one page of the `SELECT`; when neither is possible the statement runs again and the answer is the whole result (`replace: true`). `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |
+| `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
 | `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes. |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |

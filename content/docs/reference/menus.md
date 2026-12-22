@@ -220,7 +220,7 @@ Differences between the two UIs:
 
 - **Add to metrics board…** is terminal only: the web board form takes no query yet. Create the panel in the terminal, or add the query to a board in the board's own editor.
 - **Duplicate rows**, **Delete rows** and **Set value…** act on every selected row in the terminal and on the selected row only in the web.
-- **Load more** re-runs the statement for more rows; in the web the grown result is no longer editable.
+- **Load more** fetches more rows, from the open result or by running the statement again; in the web the grown result is no longer editable.
 - **Toggle chart**: the terminal draws a line chart as bars.
 
 ## Column header

@@ -124,4 +124,4 @@ Alert Mode 2 and Safe Mode 2 let read-only statements through without asking. On
 - Statement parameters (`:name`, `$1` in the editor) do not understand `$tag$` dollar quoting, so a dollar-quoted literal can hide or invent a parameter.
 - **Users** lists table, view and foreign-table privileges only, not sequence or schema privileges. A grant on a schema whose name contains a dot is split at the first dot.
 - Search in all schemas skips system schemas by name (`pg_catalog`, `information_schema`).
-- Paging an editor result ("load more") wraps the statement in a subquery and runs it again for each page; there is no server cursor. A statement with a top-level `ORDER BY`, `LIMIT`, `FOR` or `INTO` is re-run with a doubled limit instead.
+- **Load more** reads on in the open statement, which holds a connection, a snapshot and a shared table lock for up to a minute: a `DROP` or `ALTER TABLE` from another program waits that long. See [Load more](../../sql-editor/results/#load-more).

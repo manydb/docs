@@ -43,8 +43,10 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
-| Load more re-runs the statement | Load more ({{< key "C-d M-m" >}}) runs the statement again from row 1 with a larger limit, so a slow query is slow again each time. Only read-only statements are re-run ("load more only re-runs read-only statements"). | Add a `LIMIT` / `WHERE` that returns what you need. |
-| Paging uses a subquery | Each page re-runs the statement wrapped in a subquery (no server cursor). Statements whose ordering a subquery would lose are not paged. | |
+| Load more can run the statement again | On engines that keep no results open, on a pinned connection, and after an open result was closed (a minute idle, more than four on one connection, or a change you sent), Load more ({{< key "C-d M-m" >}}) runs the statement again, so a slow query is slow again and rows that changed in between can differ. Only read-only statements are re-run ("load more only re-runs read-only statements"). See [Load more](../../sql-editor/results/#load-more) for the engines. | Add a `LIMIT` / `WHERE` that returns what you need. |
+| A cut result stays open for a minute | It holds a connection, a snapshot and a shared table lock on the server, so another program's `DROP` or `ALTER TABLE` waits up to a minute. Changes sent by this manydb close it first, as long as both connections name the same host and port. | Close the tab, or run something else in it. |
+| MySQL: tables that are not InnoDB | manydb checks once per connection and database whether such tables exist; one created later is not noticed until you reconnect. | |
+| Web: paging uses a subquery | Without an open result each web page re-runs the statement wrapped in a subquery. Statements whose ordering a subquery would lose run again from the start with a higher limit. | |
 | Web: a grown result is read-only | After Load more, a web result can no longer be edited. | Re-run the statement with a larger limit ({{< key "C-d L" >}}). |
 | Editable results are recognised strictly | A result is editable only for a plain `SELECT` on one table with its primary key; any `(`, `JOIN` or `WITH` anywhere in the statement, even inside a string, makes it read-only. An alias that renames a column to another column's name is not detected. | Open the table instead ({{< key "C-d (" >}}). |
 | Web results stream in batches | The server fetches a statement's rows, then sends them in batches. | |
