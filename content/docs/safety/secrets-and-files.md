@@ -189,6 +189,7 @@ sheet.
 | Setting | File | Meaning |
 |---|---|---|
 | `password`, `password_cmd`, `keychain` | `connections.toml` | literal password (or `"ask"`), a command that prints it, or the keychain entry that holds it |
+| `[[alert_target]]` `keychain`, `url_cmd`, `password_cmd` | `config.toml` | where the webhook URL or SMTP password of an [alert target](../../automation/schedules-and-notebooks/#slack-webhook-and-email) is |
 | `[general] log_original_values` | `config.toml` | log the changed rows of each commit in history (default `false`) |
 | `[security] passcode` | `config.toml` | see [Passcode lock](../passcode-lock/) |
 | `[web] password` | `config.toml` | see [Web security](../web-security/) |

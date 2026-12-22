@@ -37,7 +37,7 @@ given, and none of them takes a connection argument:
 
 ```console
 $ manydb --keys --version
-manydb: --keys and --version cannot be combined; use only one of --frontend, --mcp, --keys, --theme, --man, --completion, --mcp-config, --list-connections, --version, --changelog, --bugreport, --check-update, --set-passcode, --theme-install, --theme-update
+manydb: --keys and --version cannot be combined; use only one of --frontend, --mcp, --keys, --theme, --man, --completion, --mcp-config, --list-connections, --version, --changelog, --bugreport, --check-update, --set-passcode, --set-alert-secret, --theme-install, --theme-update, --audit, --notebook
 $ manydb --version "Shop (MySQL)"
 manydb: --version takes no connection or URL argument
 ```
@@ -57,6 +57,7 @@ manydb: --version takes no connection or URL argument
 | `-bugreport` | print version, OS, terminal, drivers in use and the config with secrets masked; sends nothing | `manydb -bugreport \| pbcopy` |
 | `-check-update` | ask GitHub for the latest release (one request, 5 second limit; the automatic update at start is `[general] auto_update`) | `manydb -check-update` |
 | `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode >> ~/.config/manydb/config.toml` |
+| `-set-alert-secret name` | read the webhook URL or SMTP password of an [`[[alert_target]]`](../schedules-and-notebooks/#slack-webhook-and-email) without echo (or from a pipe) and keep it in the system keychain | `manydb -set-alert-secret ops` |
 | `-theme-install url[@ref]` | `git clone --depth 1` a theme into the themes folder | `manydb -theme-install https://github.com/you/nord-manydb@v2` |
 | `-theme-update` | `git pull --ff-only` every installed theme that is a git checkout | `manydb -theme-update` |
 
@@ -93,7 +94,7 @@ See [Serving the web UI](../../web-ui/serving/) for the server's own rules.
 
 Paste it into an issue; nothing is sent anywhere. The config is decoded and printed again (comments are lost),
 with the value of every key whose name contains `password`, `passcode`, `api_key`, `secret` or `token`, and every
-`value` key, replaced by `***`, at any depth. Keys ending in `_cmd` are commands, not secrets, and stay. The
+`value`, `url` and `notify` key, replaced by `***`, at any depth. Keys ending in `_cmd` are commands, not secrets, and stay. The
 password part of any URL becomes `:***@`. A config that does not parse is masked line by line instead. An
 example (shortened; the config held an `[ai.providers.openai]` entry and an MCP token):
 
