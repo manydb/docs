@@ -12,6 +12,8 @@ weight: 60
 
 Fake data, from the table menu, inserts generated rows into the table in the tab. The dialog lists the table's columns with a generator chosen from the column type (names and e-mails for text, ranges for numbers, recent dates for timestamps, existing keys for foreign-key columns) and lets you change each one, set the number of rows, and preview the first rows before they are inserted. The insert runs in a background job (visible in the [jobs centre](../../workspace/jobs-and-notifications/)) through the normal commit path, so safe mode and `read_only` apply, and the rows land in the history as a GUI commit.
 
+Values fit the column: text keeps to the column's length, numbers to its precision, an `enum` or `set` column gets one of its own values, and network, bit, geometric, range and binary types get valid ones. Columns the server fills itself (generated, identity, `serial`, `AUTO_INCREMENT`) are left out. A column of a type the generator does not know, such as a PostgreSQL enum, keeps its default or becomes NULL; if it allows neither, the insert fails with the server's message.
+
 {{< callout type="info" >}}
 Both tools are gated by the connection's capabilities: engines without SQL-style updates (Redis, DynamoDB, Cassandra for bulk update across partitions) show the entry greyed out with the reason.
 {{< /callout >}}
