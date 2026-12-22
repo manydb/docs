@@ -75,6 +75,7 @@ changes nothing.
 | Close a modified SQL file tab | "Save changes to *file*?" with Save / Don't save / Cancel | — |
 | Close several tabs | "Close N tabs with unsaved changes?" | the same "Discard pending changes…" question |
 | Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed.", and names an open transaction and pending edits that go with them; destructive (only `y`) when a tab has unsent changes | asks only when a tab has unsent changes or an open transaction, with the two questions above |
+| Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | — | "Reconnect to *name*? Unsent changes in open tabs are lost." |

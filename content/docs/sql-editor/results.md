@@ -139,9 +139,9 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 
 | Action | Terminal | Web | Copies |
 | --- | --- | --- | --- |
-| {{< action "copy_rows" >}} | the selected rows, as CSV | the selected row, or every row when none is selected, tab-separated | whole rows |
-| {{< action "copy_rows_as" >}} | the selected rows | the selected row, or every row | whole rows, in a format you pick |
-| {{< action "copy_cells" >}} | the selected cells, plain | the cell under the cursor | values only |
+| {{< action "copy_rows" >}} | the selected rows, as CSV | the selected rows, or every row when none is selected, tab-separated | whole rows |
+| {{< action "copy_rows_as" >}} | the selected rows | the selected rows, or every row | whole rows, in a format you pick |
+| {{< action "copy_cells" >}} | the selected cells, plain | the selected cells, or the cell under the cursor | values only |
 | {{< action "copy_cells_as" >}} | the selected cells | the selected cells | a rectangle, in a format you pick |
 | {{< action "copy_column" >}} | every loaded value of the cursor's column, one per line | the same | one column |
 

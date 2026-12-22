@@ -87,7 +87,7 @@ edits `web.password`.
 
 - you close the browser tab (the token in `sessionStorage` goes with it; with a password, the cookie remains
   until it expires);
-- 12 hours pass (the login cookie);
+- 12 hours pass (the login cookie); an open page then asks for the password and keeps its tabs and unsent changes;
 - the server restarts (the login cookie is forgotten, and a random token changes).
 
 Separately, a database session that no browser has used for an hour is closed on the server.
