@@ -51,6 +51,7 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | `port` | int | Server port; omitted or `0` = the driver's default (see below). |
 | `user` | string | Login name. |
 | `password` | string | **Stored in plain text.** The special value `"ask"` prompts for the password on every connect and never stores it. |
+| `keychain` | string | The system keychain entry that holds the database and SSH passwords, written by the **Keychain** option of the connection form. `"new"` moves `password` into a new entry at the next save. See [Secrets and files](../../safety/secrets-and-files/#the-system-keychain). |
 | `password_cmd` | string | A command whose standard output (trailing newline removed) is the password. When set, it wins over `password`. |
 | `database` | string | The database to open; its meaning depends on the driver (see below). |
 | `tag` | string | `local`, `testing`, `development`, `staging`, `production`, or a tag of your own (`[[tag]]` in `config.toml`). |
@@ -133,7 +134,7 @@ A connection whose driver this build no longer has (for example an old `sqlite` 
 ## Permissions and saving
 
 {{< callout type="warning" >}}
-Passwords in this file are stored in plain text. Prefer `password_cmd` or `password = "ask"`.
+Passwords in this file are stored in plain text. Prefer `keychain`, `password_cmd` or `password = "ask"`.
 {{< /callout >}}
 
 - The file is only read with owner-only permissions: if group or others can read it, manydb changes it to `0600`. If that fails (not the owner, read-only mount), it continues with a warning only when nobody else could read or replace the file anyway; otherwise it stops with `<path> is readable by other users and could not be fixed`.
