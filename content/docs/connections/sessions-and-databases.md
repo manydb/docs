@@ -43,7 +43,7 @@ A **schema** is not a database: pick it above the sidebar, and the tabs stay ope
 
 With `[general] keep_alive = true` (the default) manydb pings every open connection each 30 seconds, so that servers, firewalls and SSH tunnels do not drop it while you read.
 
-When a ping fails, the terminal's status dot turns red and the status line says `lost connection to <name> (…): press C-d R to reconnect`. If a later ping gets through, it says `<name> is reachable again`. The browser does not show a failed ping; the next thing you run reports the error.
+When a ping fails, the terminal's status dot turns red and the status line says `lost connection to <name> (…): press C-d R to reconnect`. If a later ping gets through, it says `<name> is reachable again`. The browser's status dot turns red with **no answer** beside the name, and a notification says `<name> stopped answering`, then `<name> answers again`. What you typed and staged stays in both; send it, or press **Try again** in the table, when the database is back.
 
 ## Reconnect
 

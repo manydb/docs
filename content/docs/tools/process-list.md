@@ -19,7 +19,7 @@ It opens on a connection of its own, so it works while your workspace is busy wi
 
 {{< key "C-d ." >}} has two jobs: while a query or a background job of this workspace runs, it cancels it
 (`cancel_query`); otherwise it opens the process list. After a cancel on PostgreSQL or MySQL the list opens too, but only when
-the server is still running something. To see the process list *while* something runs, use Open
+the server is still running something a second later. To see the process list *while* something runs, use Open
 Anything.
 
 ## Which engines have it
