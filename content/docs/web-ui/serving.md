@@ -81,7 +81,7 @@ For a server other people open in their own browsers, you can set a password. Se
 password = "choose-a-long-one"
 ```
 
-With a password set, the browser shows a sign-in page. The server answers `POST /api/login` with an `HttpOnly`, `SameSite=Strict` cookie (`manydb_session`) that is valid for 12 hours; the cookie is marked `Secure` when you serve TLS. A new sign-in ends the earlier one, so one browser is signed in at a time. When you also use `--secure` or `--token`, the address with the token signs you in without the page.
+With a password set, the browser shows a sign-in page. The server answers `POST /api/login` with an `HttpOnly`, `SameSite=Strict` cookie (`manydb_session`) that is valid for 12 hours; the cookie is marked `Secure` when you serve TLS. A new sign-in ends the earlier one, so one browser is signed in at a time. When a sign-in ends while a workspace is open, the page asks for the password again and then goes on where it was, with its tabs, SQL and unsent changes. When you also use `--secure` or `--token`, the address with the token signs you in without the page.
 
 {{< ui web="web-ui-login" >}}
 The sign-in page.
