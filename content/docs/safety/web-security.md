@@ -137,6 +137,8 @@ requests before it looks at the token or the login:
 - **Sec-Fetch-Site.** A request the browser marks `cross-site` is refused.
 - **Content type.** Request bodies must be `application/json`; a form post from another site gets "Content-Type
   must be application/json" (HTTP 415).
+- **Frames.** The web UI cannot be shown inside another page: every answer carries `X-Frame-Options: DENY` and
+  `Content-Security-Policy: frame-ancestors 'none'`, and a page load for a frame gets HTTP 403.
 
 A refused origin gets HTTP 403 "origin not allowed (set MANYDB_DEV_ORIGIN=http://host:port to allow a dev front
 end)". Without a token or a password, a loopback server also answers only requests sent to a loopback name
