@@ -158,7 +158,7 @@ Three layers, all of which must pass:
 {{< callout type="info" >}}
 Engines without a server-side read-only transaction cannot pass layer 3, so `execute_read_query` and
 `run_board` refuse them: `read-only queries cannot be enforced read-only on this redis connection (no server-side read-only mode or transaction)`.
-That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB and Vertica. Use `execute_query` with a
+That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB, Vertica, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch and InfluxDB. Use `execute_query` with a
 `read-write` or `full` token there (non-read-only commands then go through the approval sheet).
 {{< /callout >}}
 

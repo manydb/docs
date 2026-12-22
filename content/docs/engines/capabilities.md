@@ -6,9 +6,9 @@ weight: 10
 
 manydb runs one engine for both front ends, so a feature works the same in the terminal and in the browser. What varies is the database. Each driver declares a set of capabilities, and both UIs use them to hide what an engine cannot do: a sidebar group, a structure tab, a menu entry. This page lists them side by side. The engine pages explain each entry in detail.
 
-Nineteen drivers are compiled in. Fourteen are written for their own database. Five are *profiles*: the PostgreSQL or MySQL driver under another name. Four of them switch some capabilities off (see [Profile drivers](../profiles/)); CockroachDB keeps all of them (see [CockroachDB](../cockroachdb/)).
+Twenty-five drivers are compiled in. Twenty are written for their own database. Five are *profiles*: the PostgreSQL or MySQL driver under another name. Four of them switch some capabilities off (see [Profile drivers](../profiles/)); CockroachDB keeps all of them (see [CockroachDB](../cockroachdb/)).
 
-The tables come in three parts: the first eight engines, the profiles, and six engines that share one session implementation: [SQLite](../sqlite/), [DuckDB](../duckdb/), [SQL Server](../sqlserver/), [Oracle](../oracle/), [Snowflake](../snowflake/) and [BigQuery](../bigquery/).
+The tables come in four parts: the first eight engines, the profiles, the engines reached over HTTP ([libSQL and Turso](../libsql/), [Cloudflare D1](../d1/), [Athena](../athena/), [Elasticsearch](../elasticsearch/), [InfluxDB](../influxdb/)), and six engines that share one session implementation: [SQLite](../sqlite/), [DuckDB](../duckdb/), [SQL Server](../sqlserver/), [Oracle](../oracle/), [Snowflake](../snowflake/) and [BigQuery](../bigquery/).
 
 ## Data and objects
 
@@ -60,6 +60,20 @@ The tables come in three parts: the first eight engines, the profiles, and six e
 | Schemas | – | ✓ | ✓ | ✓ (users) | ✓ | ✓ (datasets) |
 | Rename database | – | – | ✓ | – | ✓ | – |
 
+| Feature | libSQL, Turso | Cloudflare D1 | Athena | Elasticsearch | InfluxDB |
+|---|---|---|---|---|---|
+| Browse rows | ✓ | ✓ | ✓ | ✓ | ✓ (newest first) |
+| Edit rows | ✓ | ✓ | – | ✓ (indices, not aliases) | – (`INSERT` line protocol) |
+| Bulk update, fake data | ✓ | ✓ | – | fake data only | – |
+| Json and Tree views | – | – | – | ✓ | – |
+| Structure editor, table designer | ✓ (add, rename, drop) | ✓ (add, rename, drop) | – | – | – |
+| Index editor, triggers | ✓ | ✓ | – | – | – |
+| Foreign keys | shown, set at create | shown, set at create | – | – | – |
+| Views | ✓ | ✓ | ✓ | aliases and data streams | – |
+| Truncate, drop | ✓ | ✓ | – (SQL in the editor) | ✓ | – (InfluxQL in the editor) |
+| Switch database | – | ✓ | ✓ | – | ✓ |
+| Create / drop database | – | – | – | – | – |
+
 ## Tools
 
 | Feature | PostgreSQL | MySQL | MariaDB | ClickHouse | Cassandra | DynamoDB | Redis | MongoDB |
@@ -90,6 +104,14 @@ The tables come in three parts: the first eight engines, the profiles, and six e
 | Backup / restore | – | – | – | – | – | – |
 | Explain | plan tree | plan tree | – | – | text plan | – |
 
+| Feature | libSQL, Turso | Cloudflare D1 | Athena | Elasticsearch | InfluxDB |
+|---|---|---|---|---|---|
+| Process list, user management, backup / restore | – | – | – | – | – |
+| Explain | plan tree | plan tree | text plan | – | text plan |
+| Import | ✓ | ✓ | – | ✓ | – |
+| Export | ✓ | ✓ | ✓ (each 100,000 rows are a query) | ✓ | ✓ |
+| Schema diff | ✓ | ✓ | – | – | – |
+
 ## Safety and transport
 
 | Feature | PostgreSQL | MySQL / MariaDB | ClickHouse | Cassandra | DynamoDB | Redis | MongoDB |
@@ -112,6 +134,14 @@ The tables come in three parts: the first eight engines, the profiles, and six e
 | `ssl_mode = prefer` | no network | no network | encrypts the login only | plain | always `https` for an account | always `https` for Google's API |
 | SSH tunnel and SOCKS5 proxy | no network | no network | ✓ | ✓ | ✓ | ✓ |
 
+| Feature | libSQL, Turso | Cloudflare D1 | Athena | Elasticsearch | InfluxDB |
+|---|---|---|---|---|---|
+| Commit is atomic | ✓ | – (one statement at a time) | – | – (one document at a time) | – |
+| Pinned editor session (`BEGIN` carries over) | – | – | – | – | – |
+| `read_only` | checked by manydb | checked by manydb | checked by manydb | checked by manydb | checked by manydb |
+| Without `ssl_mode` | libSQL plain, Turso `https` | always `https` | always `https` for AWS | plain | plain |
+| SSH tunnel and SOCKS5 proxy | ✓ | ✓ | ✓ | ✓ | ✓ |
+
 The profile drivers inherit the transport column of their base driver. Vertica has no transactions, so its commits run statement by statement.
 
 {{< callout type="warning" >}}
@@ -133,10 +163,11 @@ The filter bar ({{< key "C-d f" >}}) offers the operators the engine can run:
 | Dialect | Operators |
 |---|---|
 | PostgreSQL family | `=` `<>` `<` `>` `<=` `>=` `IN` `NOT IN` `IS NULL` `IS NOT NULL` `BETWEEN` `NOT BETWEEN` `LIKE` `ILIKE` Contains, Not contains, Has prefix, Has suffix |
-| DuckDB, Snowflake | the same |
-| MySQL family, ClickHouse, MongoDB, SQLite, SQL Server, Oracle, BigQuery | the same without `ILIKE` |
+| DuckDB, Snowflake, InfluxDB 3 | the same |
+| MySQL family, ClickHouse, MongoDB, SQLite, SQL Server, Oracle, BigQuery, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch | the same without `ILIKE` |
 | Redis | `=` `<>` `LIKE` Contains, Not contains, Has prefix, Has suffix: filters run in memory on text |
 | Cassandra (CQL) | `=` `<` `>` `<=` `>=` `IN` `LIKE` |
+| InfluxDB 1.x and 2.x (InfluxQL) | the MySQL list without `LIKE`, `IS NULL`, `IS NOT NULL` and `NOT BETWEEN`; Contains, Has prefix and Has suffix are regular expressions |
 | DynamoDB (PartiQL) | everything except `LIKE`, `ILIKE` and Has suffix |
 
 Contains, Has prefix and Has suffix are case-insensitive on PostgreSQL (`ILIKE`) and MongoDB (a case-insensitive regex). On MySQL they follow the column's collation. On ClickHouse and Redis they are case-sensitive.

@@ -24,5 +24,5 @@ The `INSERT` statements are shown first. They go through the normal commit path,
 Values fit the column: text keeps to the column's length, numbers to its precision, an `enum` or `set` column gets one of its own values, and network, bit, geometric, range and binary types get valid ones. Columns the server fills itself (generated, identity, `serial`, `AUTO_INCREMENT`) are left out. A column of a type the generator does not know, such as a PostgreSQL enum, keeps its default or becomes NULL; if it allows neither, the insert fails with the server's message.
 
 {{< callout type="info" >}}
-Bulk update is for engines with a SQL dialect. On Redis, MongoDB and DynamoDB it stops with a message and sends nothing. Cassandra accepts the statement only when the filters name the full primary key.
+Bulk update is for engines with a SQL dialect. On Redis, MongoDB, DynamoDB and Elasticsearch, and on Athena and InfluxDB, whose rows are read only, it stops with a message and sends nothing. Cassandra accepts the statement only when the filters name the full primary key.
 {{< /callout >}}

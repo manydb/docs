@@ -233,9 +233,9 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `show_data` | {{< key "C-d (" >}} | global | Show table data | Both | [Structure](../../structure/) |
 | `show_ddl` | {{< key "C-d M-d" >}} | global | Show DDL | Both | [Structure](../../structure/) |
 | `show_index` | {{< key "C-d M-i" >}} | global | Show indexes | Both | [Structure](../../structure/) |
-| `show_json` | {{< key "C-d J" >}} | global | Show Json view (MongoDB, Redis) | Both | [Browsing data](../../browsing-data/) |
+| `show_json` | {{< key "C-d J" >}} | global | Show Json view (MongoDB, Redis, DynamoDB, Elasticsearch) | Both | [Browsing data](../../browsing-data/) |
 | `show_structure` | {{< key "C-d )" >}} | global | Show table structure | Both | [Structure](../../structure/) |
-| `show_tree` | {{< key "C-d T" >}} | global | Show Tree view (MongoDB, Redis) | Both | [Browsing data](../../browsing-data/) |
+| `show_tree` | {{< key "C-d T" >}} | global | Show Tree view (MongoDB, Redis, DynamoDB, Elasticsearch) | Both | [Browsing data](../../browsing-data/) |
 | `sidebar_search` | {{< key "C-d F" >}} | sidebar | Search sidebar | Both | [Workspace](../../workspace/) |
 | `sort` | (menu only) | menu: connection | Sort the connection list by name, tag, driver or recent use | Both | [Connections](../../connections/) |
 | `sort_asc` | (menu only) | menu: column header | Sort by this column, ascending | Both | [Browsing data](../../browsing-data/) |

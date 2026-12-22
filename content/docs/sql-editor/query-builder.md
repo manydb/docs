@@ -16,7 +16,7 @@ engine's SQL by heart, or to get the joins right before you go on by hand.
 | Empty | {{< key "C-d Q" >}} (`query_builder`), or {{< key "C-d p" >}} → **Query builder** | the same, or **Query builder** on the toolbar of a query tab |
 
 It opens in a tab of its own. Only engines whose SQL has joins offer it: PostgreSQL, MySQL, MariaDB, SQLite,
-DuckDB, ClickHouse, SQL Server, Oracle, Snowflake, BigQuery, and the engines that speak one of their dialects.
+DuckDB, ClickHouse, SQL Server, Oracle, Snowflake, BigQuery, Athena, and the engines that speak one of their dialects.
 
 ## What you can choose
 

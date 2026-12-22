@@ -40,7 +40,7 @@ The terminal groups the fields under **Server**, **Workspace**, **Transport** an
 |---|---|---|
 | — / **Connection URL** | | web only: the whole connection as a URL, masked because it carries the password. It follows the fields as you type; typing or pasting a URL (or **Paste URL…**) and leaving the box fills the fields from it. **Show** / **Hide** unmask it |
 | **Name** | `name` | required, unique; how the connection appears in lists, history and `manydb <name>` |
-| **Driver** | `driver` | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake` or `bigquery`. Changing it swaps the port for the new driver's default when the port was empty or another driver's default |
+| **Driver** | `driver` | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, `libsql`, `turso`, `d1`, `athena`, `elasticsearch` or `influxdb`. Changing it swaps the port for the new driver's default when the port was empty or another driver's default |
 | **Host** | `host` | server name or address; a new connection starts with `127.0.0.1` |
 | **Port** | `port` | 1-65535; empty means the driver's default (table below) |
 | **User** | `user` | the database login |
@@ -93,6 +93,12 @@ Settings that have no field are kept as they are when you edit in either form: `
 | `oracle` | 1521 | the service name | option `sid=XE` to connect by SID. See [Oracle](../../engines/oracle/) |
 | `snowflake` | none | the database | Host is the account identifier; the password is an access token, or **Client key** a private key; options `warehouse`, `role`, `schema`. See [Snowflake](../../engines/snowflake/) |
 | `bigquery` | none | the project id | Host stays empty; options `dataset`, `location`, `credentials`. See [BigQuery](../../engines/bigquery/) |
+| `libsql` | 8080 on this machine, else 443 (`https`) | not used | Password is the auth token, if the server wants one. See [libSQL and Turso](../../engines/libsql/) |
+| `turso` | none | not used | Host is `name-org.turso.io`, Password the database token. See [libSQL and Turso](../../engines/libsql/) |
+| `d1` | none | the database's name or id | Host is the account id, Password an API token. See [Cloudflare D1](../../engines/d1/) |
+| `athena` | none | the Glue database | Host stays empty; User and Password are an AWS access key, or empty for the default chain; options `region`, `workgroup`, `output_location`, `catalog`. See [Athena](../../engines/athena/) |
+| `elasticsearch` | 9200 | not used | Password without a user is an API key. See [Elasticsearch](../../engines/elasticsearch/) |
+| `influxdb` | 8086 | the database | Password without a user is a token; option `version`. See [InfluxDB](../../engines/influxdb/) |
 
 **DynamoDB** reuses the fields:
 
@@ -146,7 +152,8 @@ An export without passwords keeps the `ask` marker, so the imported connection s
 | Redis | on every new connection, as Redis commands. `SELECT n` picks the database of the session |
 | ClickHouse | `SET name = value` becomes a client setting for every connection and `USE database` picks the database; any other statement runs once |
 | Cassandra | `USE keyspace` picks the keyspace and `CONSISTENCY level` the default consistency; any other statement runs once |
-| MongoDB, DynamoDB | once, after connecting, as editor commands |
+| MongoDB, DynamoDB, Elasticsearch, InfluxDB | once, after connecting, as editor commands |
+| libSQL, Turso, Cloudflare D1, Athena | once, after connecting; a setting does not last, every request is a session of its own |
 
 A failing bootstrap statement makes the connect fail, with `bootstrap (<statement>): <error>`. See [Sessions and databases](../sessions-and-databases/#bootstrap-failures).
 

@@ -32,7 +32,7 @@ A table tab has several views. The data grid is the first; the others belong to
 | Structure | {{< key "C-d )" >}} (`show_structure`) | {{< key "C-d )" >}} or **Structure** |
 | Index | {{< key "C-d M-i" >}} (`show_index`) | {{< key "C-d M-i" >}} opens Structure scrolled to **Indexes** |
 | DDL | {{< key "C-d M-d" >}} (`show_ddl`) | {{< key "C-d M-d" >}} or **DDL** |
-| Json, Tree (MongoDB, Redis, DynamoDB) | {{< key "C-d J" >}}, {{< key "C-d T" >}} | {{< key "C-d J" >}}, {{< key "C-d T" >}}, or **JSON** / **Tree** |
+| Json, Tree (MongoDB, Redis, DynamoDB, Elasticsearch) | {{< key "C-d J" >}}, {{< key "C-d T" >}} | {{< key "C-d J" >}}, {{< key "C-d T" >}}, or **JSON** / **Tree** |
 
 The terminal lists the views at the bottom left of the tab with their keys (`Data   Structure C-d )
 Index C-d M-i   DDL C-d M-d`); the browser has a view drop-down in the toolbar. Json and Tree are
