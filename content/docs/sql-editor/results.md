@@ -262,8 +262,10 @@ Notices also go to the console log (terminal) with a `-- NOTICE:` prefix.
 ### Errors
 
 A failed statement's tab shows the error instead of rows. The terminal prints the first line in bold red
-and indents `HINT`, `DETAIL`, `POSITION` and `WHERE` lines under it; the browser shows the server's text in
-red. On PostgreSQL the message ends with where the server found the problem, counted inside that
+and indents the other lines under it; the browser shows the server's text in
+red. A text that is longer than the terminal's results ends with `… N more lines`: with the focus in the results
+{{< key "Enter" >}} opens all of it, and {{< key "c" >}} copies it. PostgreSQL's `HINT` stands on a line of its own; its `DETAIL` is
+left out, because it quotes values of the row and could show a [masked column](../../safety/audit-and-masking/). On PostgreSQL the message ends with where the server found the problem, counted inside that
 statement: `at line 2, column 32`.
 
 {{< ui tui="results-error" web="results-error" >}}A statement naming a column that does not exist, with the position PostgreSQL reported.{{< /ui >}}

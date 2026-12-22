@@ -46,7 +46,8 @@ rows: it goes into `HAVING`.
 
 | | Terminal | Web |
 | --- | --- | --- |
-| Run | {{< key "C-d Enter" >}} | **Run**, or {{< key "C-d Enter" >}} |
+| Run | {{< key "C-d Enter" >}} | **Run**, {{< key "C-d Enter" >}}, or Ctrl/Cmd+Enter |
+| Save it as a query | open it in the editor and save it there | {{< key "C-d a" >}} |
 | Open the SQL in a query tab | {{< key "M-e" >}} | **Open in editor** |
 | The whole SQL | {{< key "M-s" >}}, then {{< key "c" >}} copies it | beside the choices; **Copy SQL** copies it |
 
@@ -67,6 +68,8 @@ The builder is a list of rows with the live SQL below it. Everything can be clic
 | {{< key "M-n" >}} | add one of the same kind: a table, column, filter or sorting |
 | {{< key "M-d" >}} | remove the row |
 | {{< key "M-Up" >}} {{< key "M-Down" >}} | move a column or a sorting |
+
+A name that is too long for its row is shortened in the middle. A pane narrower than some 45 columns can still cut the last control of a row.
 
 In the browser every control is reached with {{< key "Tab" >}} and has a name for screen readers.
 
