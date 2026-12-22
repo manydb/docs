@@ -6,7 +6,7 @@ weight: 50
 
 A result tab is editable when the statement is a plain `SELECT … FROM table` over a single table and the select list contains every primary-key column. `db.EditableSelect` decides: joins, aggregates, `DISTINCT`, set operations, subqueries in the select list and expressions in place of key columns make a result read-only. The strict fallback rule is a `SELECT *` or an explicit column list straight from one table.
 
-When a result is editable the same keys apply as in a table tab: edit a cell, {{< key "C-d i" >}} to add a row, {{< key "Delete" >}} (`delete_rows`) to delete, {{< key "M-Enter" >}} for Set Value, and {{< key "C-d s" >}} / {{< key "C-d P" >}} / {{< key "C-d Backspace" >}} to commit, preview and discard. The statements are built against the underlying table, not the query, so they are the same `UPDATE … WHERE pk = …` a table tab would send.
+When a result is editable the same keys apply as in a table tab: edit a cell, {{< key "C-d i" >}} to add a row, {{< key "C-d Delete" >}} (`delete_rows`) to delete, {{< key "C-d M-Enter" >}} for Set Value, and {{< key "C-d s" >}} / {{< key "C-d P" >}} / {{< key "C-d Backspace" >}} to commit, preview and discard. The statements are built against the underlying table, not the query, so they are the same `UPDATE … WHERE pk = …` a table tab would send.
 
 Delete, duplicate and Set Value act on every selected row, and undo ({{< key "C-d z" >}}) and redo ({{< key "C-d Z" >}}) step through the edits. In the web the buttons under the result tabs do the same and say how many rows they cover (`Delete 3 rows`).
 

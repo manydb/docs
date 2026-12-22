@@ -6,9 +6,9 @@ weight: 10
 
 manydb runs one engine for both front ends, so a feature works the same in the terminal and in the browser. What varies is the database. Each driver declares a set of capabilities, and both UIs use them to hide what an engine cannot do: a sidebar group, a structure tab, a menu entry. This page lists them side by side. The engine pages explain each entry in detail.
 
-Thirteen drivers are compiled in. Eight talk to their own server. Five are *profiles*: the PostgreSQL or MySQL driver under another name. Four of them switch some capabilities off (see [Profile drivers](../profiles/)); CockroachDB keeps all of them (see [CockroachDB](../cockroachdb/)).
+Nineteen drivers are compiled in. Fourteen are written for their own database. Five are *profiles*: the PostgreSQL or MySQL driver under another name. Four of them switch some capabilities off (see [Profile drivers](../profiles/)); CockroachDB keeps all of them (see [CockroachDB](../cockroachdb/)).
 
-Six more engines were added after this matrix was drawn up and have a page each, with what works and what does not: [SQLite](../sqlite/), [DuckDB](../duckdb/), [SQL Server](../sqlserver/), [Oracle](../oracle/), [Snowflake](../snowflake/) and [BigQuery](../bigquery/). They share one session implementation (`internal/db/sqlbase`), so browsing, editing, the structure editor and safe mode behave alike on them; the tables below cover the thirteen original drivers.
+The tables come in three parts: the first eight engines, the profiles, and six engines that share one session implementation: [SQLite](../sqlite/), [DuckDB](../duckdb/), [SQL Server](../sqlserver/), [Oracle](../oracle/), [Snowflake](../snowflake/) and [BigQuery](../bigquery/).
 
 ## Data and objects
 
@@ -47,6 +47,19 @@ Six more engines were added after this matrix was drawn up and have a page each,
 | Sequences, types | ✓ | ✓ | – | – | ✓ |
 | Schemas | ✓ | ✓ | – | – | ✓ |
 
+| Feature | SQLite | DuckDB | SQL Server | Oracle | Snowflake | BigQuery |
+|---|---|---|---|---|---|---|
+| Browse and edit rows | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Structure editor (columns) | ✓ (add, rename, drop) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Index editor | ✓ | ✓ | ✓ | ✓ | – | – |
+| Foreign keys | shown, set at create | shown, set at create | ✓ | ✓ | ✓ | ✓ (not enforced by BigQuery) |
+| Triggers | ✓ | – | ✓ | ✓ | – | – |
+| Views / materialized views | ✓ / – | ✓ / – | ✓ / – | ✓ / ✓ | ✓ / ✓ | ✓ / ✓ |
+| Functions, procedures | – | – | ✓ | ✓ | – | – |
+| Sequences | – | ✓ | ✓ | ✓ | ✓ | – |
+| Schemas | – | ✓ | ✓ | ✓ (users) | ✓ | ✓ (datasets) |
+| Rename database | – | – | ✓ | – | ✓ | – |
+
 ## Tools
 
 | Feature | PostgreSQL | MySQL | MariaDB | ClickHouse | Cassandra | DynamoDB | Redis | MongoDB |
@@ -70,6 +83,13 @@ Six more engines were added after this matrix was drawn up and have a page each,
 | Explain | text plan | JSON plan tree | text plan | text plan | plan tree |
 | Import on conflict update | – | – | – | ✓ | ✓ |
 
+| Feature | SQLite | DuckDB | SQL Server | Oracle | Snowflake | BigQuery |
+|---|---|---|---|---|---|---|
+| Process list | – | – | ✓ | – | – | – |
+| User management | – | – | – | – | – | – |
+| Backup / restore | – | – | – | – | – | – |
+| Explain | plan tree | plan tree | – | – | text plan | – |
+
 ## Safety and transport
 
 | Feature | PostgreSQL | MySQL / MariaDB | ClickHouse | Cassandra | DynamoDB | Redis | MongoDB |
@@ -83,6 +103,14 @@ Six more engines were added after this matrix was drawn up and have a page each,
 | `verify-identity` | error | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSH tunnel and SOCKS5 proxy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | AWS IAM auth (`iam_auth`) | ✓ | ✓ | – | – | AWS credentials | – | – |
+
+| Feature | SQLite | DuckDB | SQL Server | Oracle | Snowflake | BigQuery |
+|---|---|---|---|---|---|---|
+| Commit is atomic | ✓ | ✓ | ✓ (unless it creates or drops a database) | ✓ (unless the batch has DDL) | ✓ | – (one statement at a time) |
+| Pinned editor session (`BEGIN` carries over) | ✓ | – (one process per call) | ✓ | ✓ | – (one session per request) | – |
+| `read_only` | file opened read-only, and checked by manydb | file opened read-only, and checked by manydb | checked by manydb | checked by manydb | checked by manydb | checked by manydb |
+| `ssl_mode = prefer` | no network | no network | encrypts the login only | plain | always `https` for an account | always `https` for Google's API |
+| SSH tunnel and SOCKS5 proxy | no network | no network | ✓ | ✓ | ✓ | ✓ |
 
 The profile drivers inherit the transport column of their base driver. Vertica has no transactions, so its commits run statement by statement.
 
@@ -105,12 +133,10 @@ The filter bar ({{< key "C-d f" >}}) offers the operators the engine can run:
 | Dialect | Operators |
 |---|---|
 | PostgreSQL family | `=` `<>` `<` `>` `<=` `>=` `IN` `NOT IN` `IS NULL` `IS NOT NULL` `BETWEEN` `NOT BETWEEN` `LIKE` `ILIKE` Contains, Not contains, Has prefix, Has suffix |
-| MySQL family, ClickHouse, MongoDB, Redis | the same without `ILIKE` |
+| DuckDB, Snowflake | the same |
+| MySQL family, ClickHouse, MongoDB, SQLite, SQL Server, Oracle, BigQuery | the same without `ILIKE` |
+| Redis | `=` `<>` `LIKE` Contains, Not contains, Has prefix, Has suffix: filters run in memory on text |
 | Cassandra (CQL) | `=` `<` `>` `<=` `>=` `IN` `LIKE` |
 | DynamoDB (PartiQL) | everything except `LIKE`, `ILIKE` and Has suffix |
 
 Contains, Has prefix and Has suffix are case-insensitive on PostgreSQL (`ILIKE`) and MongoDB (a case-insensitive regex). On MySQL they follow the column's collation. On ClickHouse and Redis they are case-sensitive.
-
-{{< callout type="info" >}}
-Redis evaluates filters in memory and supports only `=`, `<>`, `LIKE`, Contains, Not contains, Has prefix and Has suffix. The other operators appear in the list but fail with `filter operator "<" is not supported for redis`.
-{{< /callout >}}

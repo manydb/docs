@@ -16,7 +16,7 @@
 <thead><tr><th>Action</th><th>Key</th><th>What it does</th></tr></thead>
 <tbody>
 {{- range $rows }}
-<tr><td><code>{{ .Action }}</code></td><td><span class="wt-keys">{{ if not .NoPrefix }}<kbd>{{ $km.prefix }}</kbd> {{ end }}<kbd>{{ .Key }}</kbd></span>{{ if .NoPrefix }} <small>(no prefix)</small>{{ end }}</td><td>{{ .Desc }}</td></tr>
+<tr><td><code>{{ .Action }}</code></td><td><span class="wt-keys">{{ if not .NoPrefix }}<kbd>{{ partial "keyname.html" $km.prefix }}</kbd> {{ end }}<kbd>{{ partial "keyname.html" .Key }}</kbd></span>{{ if .NoPrefix }} <small>(no prefix)</small>{{ end }}</td><td>{{ .Desc }}</td></tr>
 {{- end }}
 </tbody>
 </table>

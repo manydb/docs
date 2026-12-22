@@ -146,9 +146,7 @@ The **Key for &lt;action&gt;** form shows the current key in the `alt+x` / `ctrl
 
 Edit the field and press {{< key "Enter" >}} or the row's **Save**. A conflict is shown under the row and nothing is written; an empty field is refused with *Give the action at least one key.* After a save the page reloads the keymap at once (no restart needed) and says *Key saved*.
 
-{{< callout type="warning" >}}
-In this version, saving a key from the web keymap editor writes only that one action to `[keys]`: other actions you had rebound in `config.toml` lose their custom keys and go back to the defaults. Until this is fixed, rebind several actions in the terminal editor or in the file. Both editors also drop comments from `config.toml`.
-{{< /callout >}}
+Saving one key keeps the other keys you rebound. Both editors drop comments from `config.toml`.
 
 ### What both editors refuse
 
