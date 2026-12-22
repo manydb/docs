@@ -113,6 +113,7 @@ lasts while the list is open.
 | Insert into editor | types the query at the cursor of the current SQL editor (a new tab when none is open) |
 | Rename… | asks a new name; the folder stays |
 | Move to folder… | asks a folder (empty for the top level) |
+| Publish to a shared folder… | writes a copy into a [shared folder](#shared-folders); asks the folder and the name |
 | Reveal in file manager | opens the file's folder in Finder, Explorer or your file manager |
 | Delete… | asks "Delete saved query X?" (terminal) / "Delete the saved query X?" (web), then deletes the file |
 
@@ -172,11 +173,48 @@ shared_dirs = ["~/team/sql", "$HOME/projects/app/queries"]
 - Each folder's queries are grouped under the folder's own name (`sql/…`, `queries/…`), including its
   subfolders.
 - They are marked `⇄` (terminal) or `shared` (web). Opening one never writes back to it.
-- The terminal's menu leaves out Rename, Move and Delete for them; the browser greys them out with "a
+- The terminal's menu leaves out Rename, Move, Publish and Delete for them; the browser greys them out with "a
   shared query is read only". The server refuses those writes too (`shared queries are read-only`).
-- Only `.sql` files are read from a shared folder.
+- `.sql` files are read from everywhere in the folder and [metrics boards](../../tools/metrics-boards/) from its
+  `boards` subfolder. A link that points out of the folder is ignored.
+- manydb reads the setting at start: restart it after a change.
 
 Use a shared folder for a team's queries kept in a git repository or a synced drive.
+
+### Publishing
+
+| What | Terminal | Web | Written to |
+| --- | --- | --- | --- |
+| A saved query | its menu: **Publish to a shared folder…** | the same | the folder you type (its own by default) |
+| A notebook (the editor's text) | {{< key "C-d p" >}} **Publish this notebook to a shared folder** | **Open anything**, the same entry | `notebooks/` by default |
+| A metrics board | {{< key "p" >}} in the board list | **Publish…** in the Metrics toolbar | `boards/` |
+
+Publishing writes a copy: your own file stays as it is, and a later change to it is shared by publishing again.
+A file that is already there is replaced only after you say so. The folder must exist (manydb does not create
+or clone it). A published board holds the *name* of its connection, never its address or password.
+
+### Pull and push
+
+When a shared folder is a git checkout (or a folder in one), **Open anything → Shared folders: pull and push** lists it
+with its state. Nothing is fetched or sent before you ask.
+
+- **Pull** ({{< key "p" >}} in the terminal) fetches and moves your branch forward to the server's version.
+- **Push…** ({{< key "u" >}}) fetches, then shows the remote, the files and their changes. Nothing is committed until you
+  type a message and confirm: **c** and then {{< key "Enter" >}} in the terminal, **Commit and push** in the web.
+  If a file changes between the look and the push, manydb asks you to look again.
+
+It runs your own `git`, with your name, credential helper, SSH agent and hooks. It never asks for a login: if git needs
+one, it stops, and you sign in once in a terminal. In the web, this is the git of the machine the server runs on.
+
+manydb commits only files it published itself, never forces a push and never merges. It stops and says what to do when
+
+- the folder has changes manydb did not publish (a file edited, deleted or added by hand, or a conflict);
+- you and the server both have new commits, or a file you published also changed on the server;
+- the branch has commits made outside manydb, which a push would send too;
+- no branch is checked out, the branch follows no remote branch, or a merge or rebase is not finished;
+- a commit hook adds or changes files.
+
+To remove or rename a shared file, use git (or the synced drive) itself.
 
 ## Deep links (web)
 
@@ -200,7 +238,7 @@ fails with 409 (`this saved query changed elsewhere; reload it before saving`) i
 | Setting | Effect |
 | --- | --- |
 | `[editor] auto_save_queries` | write an open saved query back to its file as you edit (default on) |
-| `[queries] shared_dirs` | extra read-only folders of saved queries |
+| `[queries] shared_dirs` | extra folders of saved queries and boards, read-only except for publishing |
 | `[editor] autocomplete` | autocomplete, including saved-query keywords |
 
 See the [configuration reference](../../configuration/).

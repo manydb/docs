@@ -42,7 +42,7 @@ The terms used across manydb and this documentation, with the page that explains
 | **Editable result** | A result from a plain single-table `SELECT` with the primary key, which you can edit like a grid. |
 | **Variables / parameters** | Placeholders such as `:id` in a statement, filled in a dialog before it runs ({{< key "C-d M-v" >}}). |
 | **Saved query** | A `.sql` file in the queries folder, listed in the sidebar and in Open anything. |
-| **Shared folder** | An extra, read-only saved-query folder (`[queries] shared_dirs`). |
+| **Shared folder** | An extra folder of saved queries and boards (`[queries] shared_dirs`), read-only except for publishing. |
 | **History** | Every statement run on a connection, newest first, kept in `history/<connection>.jsonl`. |
 | **Console** | The log of the statements a workspace sent, with timing and errors ({{< key "C-d C-c" >}}). |
 | **Structure** | A table's columns, indexes, foreign keys and triggers, edited in the structure view ({{< key "C-d )" >}}). |

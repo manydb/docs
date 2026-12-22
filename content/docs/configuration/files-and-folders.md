@@ -89,7 +89,11 @@ Saved queries ("favorites"), one plain `.sql` file each. Sub-folders are folders
 SELECT * FROM orders ORDER BY placed_at DESC LIMIT 50;
 ```
 
-Folders listed in `[queries] shared_dirs` are shown beside this one and are read-only.
+Folders listed in `[queries] shared_dirs` are shown beside this one and are read-only, except that you can [publish](../../sql-editor/saved-queries/#publishing) into them.
+
+### `shared.json`
+
+What manydb published into shared folders (paths and content hashes) and the commits it made there. A push commits only files listed here; without the file, manydb treats everything in a shared folder as somebody else's.
 
 ### `state.json`
 

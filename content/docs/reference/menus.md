@@ -116,10 +116,11 @@ The menu on a saved query in the sidebar (terminal) or the Saved queries drawer 
 | 3 | Insert into editor | `insert` | always | Both |
 | 4 | Rename… | `rename` | always | Both |
 | 5 | Move to folder… | `move` | always | Both |
-| 6 | Reveal in file manager | `reveal` | always | Both |
-| 7 | Delete… | `delete_item` | always | Both |
+| 6 | Publish to a shared folder… | `publish` | always | Both |
+| 7 | Reveal in file manager | `reveal` | always | Both |
+| 8 | Delete… | `delete_item` | always | Both |
 
-A query from a shared folder (`[queries] shared_dirs`) is read-only: the terminal leaves Rename…, Move to folder… and Delete… out of its menu; the web shows them greyed out with "a shared query is read only". "Reveal in file manager" in the web opens the folder when the browser runs on the server's machine; otherwise it copies the full path and says the browser cannot open a folder on another machine.
+A query from a shared folder (`[queries] shared_dirs`) is read-only: the terminal leaves Rename…, Move to folder…, Publish to a shared folder… and Delete… out of its menu; the web shows them greyed out with "a shared query is read only". "Reveal in file manager" in the web opens the folder when the browser runs on the server's machine; otherwise it copies the full path and says the browser cannot open a folder on another machine.
 
 ## History entry
 

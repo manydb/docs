@@ -66,7 +66,8 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 | `plugins/` | plugins: TOML command plugins and JavaScript plugins. | you |
 | `state.json` | UI state: pinned and recent objects, per-table filters, sort and column widths, open tabs and workspaces, folds, row limits, sidebar groups and colours, backup options, recent files, connection sort. A file that is not valid JSON is moved to `state.json.corrupt` and manydb starts with empty state, saying so. | both UIs |
 | `history/<connection>.jsonl` | query history, one JSON line per statement. A connection name with unusual characters is percent-encoded in the file name. | both UIs |
-| `queries/` | saved queries, one `.sql` file each, folders allowed. `[queries] shared_dirs` adds read-only folders beside it. | both UIs |
+| `queries/` | saved queries, one `.sql` file each, folders allowed. `[queries] shared_dirs` adds folders beside it, read-only except for publishing. | both UIs |
+| `shared.json` | what manydb published into shared folders (paths, content hashes, commits), so a push commits nothing else. | both UIs |
 | `chats/<connection>/` | AI assistant conversations, one JSON file per chat. | both UIs |
 | `boards/` | metrics boards, one TOML file per board. The web keeps a board's panel arrangement in the browser instead. | both UIs |
 | `backups/` | backups and restores started from the web: the web only reads and writes files in this folder. The terminal writes where you point it. | web UI |
