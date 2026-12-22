@@ -53,7 +53,7 @@ Completions cover the flags and your saved connection names (`-list-connections`
 
 ## Checking the version
 
-`manydb -version` prints the version. `manydb -check-update` asks GitHub once whether a newer release exists. manydb also checks by itself each time it starts, in the background: when there is a newer release it downloads it, checks it against the release's checksums and replaces the binary, and you get the new version from the next start. A Homebrew install is left to `brew upgrade`. Turn it off with `[general] auto_update = false`. `manydb -changelog` opens the release notes in your browser and prints the URL. `manydb -bugreport` prints version, OS, `$TERM`, the drivers your connections use and your config with secrets masked, ready to paste into an issue. The full flag list is in the [CLI reference](../../automation/cli/).
+`manydb -version` prints the version. `manydb -check-update` asks GitHub once whether a newer release exists. manydb also checks by itself each time it starts, in the background: when there is a newer release it downloads it, checks it against the release's checksums (and, in builds that carry a release key, checks that the checksums are signed with it) and replaces the binary, and you get the new version from the next start. A Homebrew install is left to `brew upgrade`. Turn it off with `[general] auto_update = false`. `manydb -changelog` opens the release notes in your browser and prints the URL. `manydb -bugreport` prints version, OS, `$TERM`, the drivers your connections use and your config with secrets masked, ready to paste into an issue. The full flag list is in the [CLI reference](../../automation/cli/).
 
 ## Where it keeps things
 
