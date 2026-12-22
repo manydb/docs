@@ -113,6 +113,7 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows` or `error`. Button and import panels are skipped | all; runs read-only like `execute_read_query` |
 
 A query result is JSON: `{"columns":["status","n"],"rows":[["delivered",450],…],"affected":6,"message":"","truncated":false}`.
+Binary data is text such as `"\\x6162"`, and a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
 Rows stop at `[general] row_limit` (`truncated` is then true) and each call stops after `[general] query_timeout_secs`.
 Open connections belong to the server process, not to a client: one client's `open_connection` is visible to the others.
 
