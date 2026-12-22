@@ -165,6 +165,7 @@ Both front ends use the same files, so you can open a connection in the terminal
 | Saved queries | `queries/**/*.sql`, and any `[queries] shared_dirs` (read-only). |
 | Metrics boards, plugins | `boards/*.toml` in the data folder, `plugins/` in the config folder. |
 | Pinned and recent items, per-table filters, sort, hidden columns and column widths, sidebar groups, last-connected times, connection sort order, recent files, backup dialog options, open tabs (`auto_save_tabs`) and editor folds | `state.json` in the data folder. |
+| Migration files | `migrations/<connection>/` in the data folder, or `[general] migrations_dir`. |
 | Backups | `backups/` in the data folder. |
 
 The two programs take a file lock when they read and write the same file, so saving from both at once is safe.

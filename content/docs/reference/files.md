@@ -70,6 +70,7 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 | `chats/<connection>/` | AI assistant conversations, one JSON file per chat. | both UIs |
 | `boards/` | metrics boards, one TOML file per board. The web keeps a board's panel arrangement in the browser instead. | both UIs |
 | `backups/` | backups and restores started from the web: the web only reads and writes files in this folder. The terminal writes where you point it. | web UI |
+| `migrations/<connection>/` | up and down scripts saved from a [schema diff](../../tools/schema-diff/#migration-files), unless `[general] migrations_dir` names another folder. | both UIs |
 | `crash.log` | panics: time, stack and the last console lines. Rolls over to `crash.log.1` past 2 MB. Nothing is sent anywhere. | both UIs |
 | `ssh.log` | SSH tunnel trace switched on from Open anything ("SSH log"). `--ssh-log FILE` writes to a file you name instead. | terminal UI, `--ssh-log` |
 

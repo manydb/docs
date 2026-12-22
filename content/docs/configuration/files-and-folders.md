@@ -33,6 +33,10 @@ manydb keeps what you configure in the config folder and what it remembers in th
     {{< /filetree/folder >}}
     {{< filetree/folder name="backups" state="closed" >}}
     {{< /filetree/folder >}}
+    {{< filetree/folder name="migrations" state="closed" >}}
+      {{< filetree/file name="<connection>/000001_<name>.up.sql" >}}
+      {{< filetree/file name="<connection>/000001_<name>.down.sql" >}}
+    {{< /filetree/folder >}}
     {{< filetree/file name="crash.log" >}}
     {{< filetree/file name="ssh.log" >}}
   {{< /filetree/folder >}}
@@ -126,6 +130,10 @@ AI assistant conversations, one JSON file per chat, in a folder per connection (
 ### `backups/`
 
 The web UI writes backups to, and restores from, this folder only: a file name with a folder in it, `..`, a symbolic link or anything that is not a regular file is refused (`backup files live in <dir>; give a file name there`). The terminal UI asks for a path in its backup dialog instead.
+
+### `migrations/<connection>/`
+
+The up and down scripts saved from a [schema diff](../../tools/schema-diff/#migration-files). `[general] migrations_dir` names another folder for all connections. A file that exists is never replaced.
 
 ### `crash.log`
 

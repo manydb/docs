@@ -190,7 +190,9 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/plan/table` | Plan one structure edit of a table (add a foreign key, move a column). |
 | `POST /api/sessions/{id}/structure/plan` | Plan a whole table definition change (`Old` null creates). |
 | `POST /api/sessions/{id}/apply` | Run a stored plan (`PlanID`, plus `Confirmed` or `Password` for the gate). Only SQL the server planned can run here. |
-| `POST /api/sessions/{id}/tools/schema-diff`, `…/data-diff`, `…/bulk-update`, `…/fake-rows` | Plan a schema diff, a data diff, a bulk `UPDATE` or generated rows; each returns a plan for `/apply`. |
+| `POST /api/sessions/{id}/tools/schema-diff`, `…/data-diff`, `…/bulk-update`, `…/fake-rows` | Plan a schema diff, a data diff, a bulk `UPDATE` or generated rows; each returns a plan for `/apply`. `GET …/tools/schema-diff` lists the saved connections a schema can be compared with (`With`). |
+| `POST /api/sessions/{id}/tools/migration` | Preview the up and down scripts of a schema diff (`From`, `To`, `With`, `Drops`). Writes nothing. |
+| `POST /api/sessions/{id}/tools/migration/save` | Save a preview (`ID`, `Name`, `Style` `numbered` or `timestamp`) in the migrations folder; returns both paths. |
 
 ### Import, export, backup, search and jobs
 
