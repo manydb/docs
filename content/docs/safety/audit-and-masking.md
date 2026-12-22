@@ -42,8 +42,9 @@ Each entry is `column`, `table.column` or `schema.table.column`; every part is a
 A masked value reads as `••••••` in the grid, in query results, in exports, in notebook reports and in what an agent receives over MCP. NULL stays NULL.
 
 - In the result of a free statement the table is often not knowable, so a column is masked **by its name alone**, whatever table a rule names. Hiding too much is the safe side.
+- Masks follow a column through the statement: under an alias (`SELECT email AS e`), in an expression or a function (`substr(email, 1, 3)`, `max(email)`), and out of a subquery, a `WITH`, a `UNION` or `RETURNING`.
 - A row identified only by a masked value cannot be edited (its `WHERE` would compare with the placeholder), and the placeholder itself is never written back. A masked column can still be given a new value.
 - The process list hides statement text on a connection with masks: a running statement can carry the values.
 - A mask entry that could never match (four parts, a broken pattern) is an error when the connection is loaded.
 
-Details and limits: masking is a guard against showing, exporting or handing an agent values by accident. It is **not access control**: `SELECT email AS e` or `substr(email, 1, 3)` returns the data under another name, and a filter can probe a value. Revoke the column in the database for that.
+Details and limits: masking is a guard against showing, exporting or handing an agent values by accident. It is **not access control**: a filter can probe a value, and a value that leaves the statement another way is not followed (a whole row turned into one value such as `row_to_json(u)`, or a `WITH t(a, b)` that renames its columns). Revoke the column in the database for that.

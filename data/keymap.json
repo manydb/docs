@@ -79,6 +79,19 @@
     }
    ]
   },
+  "query_builder": {
+   "key": "Q",
+   "context": "global",
+   "noPrefix": false,
+   "desc": "query builder",
+   "keys": [
+    {
+     "key": "Q",
+     "context": "global",
+     "noPrefix": false
+    }
+   ]
+  },
   "new_tab": {
    "key": "t",
    "context": "global",
@@ -1720,7 +1733,7 @@
    "key": "J",
    "context": "global",
    "noPrefix": false,
-   "desc": "show Json view (MongoDB, Redis)",
+   "desc": "show Json view (MongoDB, Redis, DynamoDB)",
    "keys": [
     {
      "key": "J",
@@ -1733,7 +1746,7 @@
    "key": "T",
    "context": "global",
    "noPrefix": false,
-   "desc": "show Tree view (MongoDB, Redis)",
+   "desc": "show Tree view (MongoDB, Redis, DynamoDB)",
    "keys": [
     {
      "key": "T",
@@ -2255,6 +2268,13 @@
    "Context": "global",
    "NoPrefix": false,
    "Desc": "new SQL editor tab"
+  },
+  {
+   "Action": "query_builder",
+   "Key": "Q",
+   "Context": "global",
+   "NoPrefix": false,
+   "Desc": "query builder"
   },
   {
    "Action": "new_tab",
@@ -3192,14 +3212,14 @@
    "Key": "J",
    "Context": "global",
    "NoPrefix": false,
-   "Desc": "show Json view (MongoDB, Redis)"
+   "Desc": "show Json view (MongoDB, Redis, DynamoDB)"
   },
   {
    "Action": "show_tree",
    "Key": "T",
    "Context": "global",
    "NoPrefix": false,
-   "Desc": "show Tree view (MongoDB, Redis)"
+   "Desc": "show Tree view (MongoDB, Redis, DynamoDB)"
   },
   {
    "Action": "sidebar_search",

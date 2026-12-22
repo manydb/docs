@@ -29,7 +29,7 @@ Each line shows the name and, beside it, what it is.
 | Features | A fixed list of features (`feature`), below. | Every action the web supports, by its description (`action`), plus the features without a key (`feature`). |
 | Plugins | Every plugin (`plugin`). | Plugins with a key, as actions. |
 
-The terminal's feature list: New SQL editor, Open connection, New session, Switch session, Open database, Safe
+The terminal's feature list: New SQL editor, Query builder (engines whose SQL has joins), Open connection, New session, Switch session, Open database, Safe
 mode, Key bindings, Reload, Process list, Disconnect, User management, ER diagram, Metrics board, Backup,
 Restore, AI assistant, MCP activity, Run a plugin, Scheduled queries, Audit log, Save a notebook report, Publish this notebook to a shared folder, Shared folders: pull and push, Cancel running queries, Close other tabs, Close tabs to the
 right, Close all tabs, Pin connection to this tab, Schema diff, Data diff, Fake data, Connection details, Item
