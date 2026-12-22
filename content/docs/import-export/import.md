@@ -110,6 +110,16 @@ When the table exists, its column types decide how a cell is read, so a file wri
 
 The preview shows the cells before these steps, because it does not know the table.
 
+### How values fit the column
+
+When the table exists, its column types decide how a cell is read, so a file written by the [export](../export/) goes back in unchanged:
+
+- `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text.
+- With `[csv] decimal` set to another character, a number with that character (`1,5`) is read as `1.5` in a numeric column. A number written with a point is accepted too.
+- Columns the server computes itself (generated columns, a SQL Server `rowversion`) are skipped when the file has them. The values of an identity column that is always generated are kept.
+
+The preview shows the cells before these steps, because it does not know the table.
+
 ## Step 3: the import runs
 
 Importing writes, so it passes the connection's [safe mode](../../safety/safe-mode/) first. The terminal shows the statement `IMPORT <file> INTO <table>` in the confirmation (or asks for the database password, depending on the level). The browser checks the statement kinds the import will run (`INSERT`, plus `UPDATE` for an upsert and `CREATE TABLE` when creating) and shows the confirmation or password field inside the import dialog. On a `read_only` connection the import is refused: the browser before any of the file is uploaded ("this connection is read-only; data-changing statements are refused"), the terminal when the first batch reaches the driver.
@@ -139,6 +149,7 @@ With the **sql** format the file is run as it is, statement by statement, on the
 
 - The file is read in 1 MiB chunks and split into statements the same way the SQL editor splits them for the connection's dialect: semicolons inside quotes, comments and PostgreSQL dollar quotes do not split, and MySQL `DELIMITER` lines switch the terminator (the `DELIMITER` lines themselves are dropped).
 - Statements are sent in batches of 500. Each batch is one transaction where the engine has them, but the file as a whole is **not** one transaction: a failure leaves the earlier batches applied. The counts in the progress and the final message are statements, not rows.
+- On **MySQL / MariaDB** the whole file runs on one connection of its own, which is closed at the end. What the dump sets (`SET foreign_key_checks = 0`, `USE`) holds for all of it and never reaches your tabs. Each batch is committed, also after `SET autocommit = 0`.
 - On-conflict modes do not apply to SQL dumps.
 - PostgreSQL `COPY … FROM stdin` blocks, which `pg_dump` writes by default, cannot be run this way and stop the import with an error (`COPY … FROM stdin waits for data that cannot be sent this way`); dump with `--inserts`, or use [Restore](../backup-restore/) with `psql`.
 
