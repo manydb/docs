@@ -89,6 +89,10 @@ Statements normally run on any free connection of the pool. That is fine for a `
   [Open anything](../../workspace/open-anything/) in the terminal, the **Pin** button in the browser. Do it
   again to release the connection.
 
+In the terminal, edits you save in the results of such a tab run on its connection and join the open transaction. On
+SQLite and SQL Server a save that fails takes only itself back. Some SQL Server errors, such as a failed conversion,
+end the whole transaction; the message then says that it is lost.
+
 The terminal marks the tab `[pinned]`, and `[tx]` while a transaction is open. The browser shows
 **Pinned** and the chip **transaction open**. Releasing a tab with an open transaction asks first:
 `This tab has an open transaction. Release the connection and roll back?`
