@@ -66,7 +66,7 @@ key for the first 700 ms after it opens.
 
 The browser follows the same rule with the focus. When the button names something destructive (**Delete**, **Drop**,
 **Truncate**, **Discard**, **Kill**, **Clear**, **Roll back**, **Overwrite**, **Replace**, **Close**, **Remove**,
-**Open and run**…), the focus is on the other button, **Cancel** or the milder choice such as **Drop only this**, so
+**Restore**, **Open and run**…), the focus is on the other button, **Cancel** or the milder choice such as **Drop only this**, so
 {{< key "Enter" >}} does not lose anything. {{< key "Esc" >}}, ✕ and a click outside the dialog cancel too. The previews
 "Send N statements?" and "Run these statements?" open with the focus on ✕, so Enter closes them; in the password field
 of Safe Mode 1 and 2, Enter sends.
@@ -74,11 +74,6 @@ of Safe Mode 1 and 2, Enter sends.
 {{< callout type="info" >}}
 Other questions in the browser, such as **Disconnect**, **Switch** and **Reconnect**, have the focus on their button, so
 {{< key "Enter" >}} answers yes.
-{{< /callout >}}
-
-{{< callout type="warning" >}}
-**Restore database** in the browser is an exception: with the focus in the **File** field, the first
-{{< key "Enter" >}} reviews the command and the second one runs the restore.
 {{< /callout >}}
 
 ## Closing and disconnecting with unsent changes
@@ -105,7 +100,7 @@ Other questions in the browser, such as **Disconnect**, **Switch** and **Reconne
 
 A restore overwrites data, so the terminal treats it like a `DROP`: the restore command line (for example
 the `pg_restore …` call) is the "statement" that passes the safe mode gate, and the "Restore *db*?" dialog is
-destructive (only `y`). With **Restore into a new database** the dialog says "First creates database *name*:"
+destructive (only `y`). The browser asks the same question after **Restore**, with the focus on **Cancel**. With **Restore into a new database** the dialog says "First creates database *name*:"
 followed by the `CREATE DATABASE` statement, then the restore command. The create goes through the gate first;
 the restore runs only if it succeeded.
 
