@@ -36,8 +36,14 @@ Inside a workspace, {{< action "open_file" >}} opens the file in a new SQL edito
 | Closing with changes | asks **Save changes to orders-report.sql?**: Save, Don't save, Cancel (quitting asks too) | nothing to ask: the file was never linked |
 | Added to the recent list | yes, as you typed the path | the file's name, in this browser only |
 
-The terminal refuses a folder (`docs is a folder`) and files over 8 MB
-(`big.sql is 12 MB: files over 8 MB are not opened`). {{< key "f" >}} on the Queries tab opens a file in a
+Saving in the terminal keeps what is around the text: the file's line ends (`\r\n` or `\n`), its mode, and a
+link, whose target is written. When another program changed the file since the tab read or wrote it, manydb
+asks **orders-report.sql changed on disk since it was opened. Overwrite it?** first; Cancel leaves the file as
+it is and the tab modified. `:w!` with the Vim keys overwrites without asking.
+
+Both UIs refuse a file that is not UTF-8 (`old.sql is not UTF-8 text: convert it to UTF-8 to open it`),
+because its other letters would be lost. The terminal also refuses a folder (`docs is a folder`) and files over
+8 MB (`big.sql is 12 MB: files over 8 MB are not opened`). {{< key "f" >}} on the Queries tab opens a file in a
 tab without tying the tab to it and without adding it to the recent list.
 
 ## Recent files
