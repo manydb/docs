@@ -4,7 +4,7 @@ description: The Json and Tree views for MongoDB, Redis, DynamoDB and Elasticsea
 weight: 110
 ---
 
-Engines without fixed columns get two extra views of a collection, key or item set next to the grid: {{< key "C-d J" >}} (`show_json`) shows each record as JSON, {{< key "C-d T" >}} (`show_tree`) as a collapsible tree. The browser has the same two buttons in the tab's toolbar. Editing in these views produces the same pending marks as the grid.
+Engines without fixed columns get two extra views of a collection, key or item set next to the grid: {{< key "C-d J" >}} (`show_json`) shows each record as JSON, {{< key "C-d T" >}} (`show_tree`) as a collapsible tree. The browser has the same two buttons in the tab's toolbar. Both views are for reading: edit in the grid ({{< key "C-d (" >}}, `show_data`).
 
 **MongoDB**: a collection is paged as documents; the grid flattens the top-level fields into columns and nested fields show as JSON cells. The filter bar accepts field conditions or a raw filter document, which is parsed as a document (never evaluated), with `$expr` limited to an allow-list. Edits become update documents keyed by `_id`.
 
