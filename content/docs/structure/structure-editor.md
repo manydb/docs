@@ -28,15 +28,14 @@ collections and keys of MongoDB and Redis are shown read-only.
 | Drop a column or index | {{< key "Delete" >}}, {{< key "Backspace" >}} or {{< key "C-d Delete" >}} (`delete_rows`) | **Delete** at the end of the row, or {{< key "C-d Delete" >}}; **Keep** brings it back |
 | Move a column (MySQL, MariaDB, ClickHouse) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
 | Row menu | {{< key "m" >}} | right click a row |
-| Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** |
-| Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | **Send changes** in the preview dialog |
-| Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** |
+| Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** or {{< key "C-d P" >}} |
+| Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | {{< key "C-d s" >}} opens the preview dialog, **Send changes** there sends them |
+| Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** or {{< key "C-d Backspace" >}} |
 | Undo, redo | {{< key "C-d z" >}}, {{< key "C-d Z" >}} | (undo the input itself with the browser's own undo) |
 
 {{< callout type="info" >}}
-In the web, {{< key "C-d s" >}}, {{< key "C-d P" >}}, {{< key "C-d Backspace" >}} and {{< key "C-d z" >}} act on the data
-grid's staged row edits, not on the structure draft: use the **Preview changes** and **Discard** buttons above the
-columns. The terminal keys act on whichever view is showing.
+The keys act on the view that is showing, in both UIs: row edits staged in the Data view stay as they are and are sent
+from there. The web has no {{< key "C-d z" >}} for the structure draft; pressed here it says so and changes nothing.
 {{< /callout >}}
 
 ## The terminal grid
