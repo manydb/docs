@@ -21,7 +21,7 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 ## What works
 
 - Schemas (users), tables, views, materialized views, procedures, functions and sequences; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
-- Browsing with `OFFSET ... FETCH` paging, filters, row estimates from the statistics.
+- Browsing with `OFFSET ... FETCH` paging (`ROWID` settles the order of a table without a key), filters, row estimates from the statistics.
 - Editing rows in one transaction; the structure editor (add, rename, drop and `MODIFY` columns, primary key, indexes, foreign keys, rename table).
 - PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` or a query that starts with `WITH FUNCTION` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
 
