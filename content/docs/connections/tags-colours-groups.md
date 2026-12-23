@@ -43,18 +43,18 @@ A connection tagged `production` or `staging` is marked on the whole screen, not
 | | What changes |
 |---|---|
 | Terminal | every pane border takes the tag's colour (or the connection's own), and `safe mode off` in the top bar turns to the warning colour on `production` |
-| Web | a thin bar in the connection's colour runs across the top. Your own tags whose name starts with `prod`, `live` or `stage` get it too |
+| Web | the line in the connection's colour across the top is thicker. Your own tags whose name starts with `prod`, `live` or `stage` get it too |
 
 A tag never changes what manydb lets you do. To be asked before writes, set the connection's [safe mode](../../safety/safe-mode/); to refuse them, set `read_only = true`.
 
 ## Status colour
 
-`color` is the connection's own colour. It wins over the tag's colour and is used for the badge, the switcher and, in the browser, the accent of the whole workspace.
+`color` is the connection's own colour. It wins over the tag's colour and is used for the connection badge, the switcher and, in the browser, the accent of the whole workspace.
 
 | Where | Terminal | Web |
 |---|---|---|
 | Connection form | **Status color**, as `#rrggbb` | **Color**: a swatch, a code such as `#7aa2f7`, or a CSS colour name such as `teal` (saved as its code) |
-| While connected | {{< key "C-d M-K" >}} (`connection_details`), then {{< key "o" >}}: eight colours, **custom…** or **default** | **details** in the status bar: swatches, a colour input, **Default**, **Save colour** |
+| While connected | {{< key "C-d M-K" >}} (`connection_details`), then {{< key "o" >}}: eight colours, **custom…** or **default** | **details** in the status line: swatches, a colour input, **Default**, **Save colour** |
 
 **default** clears the colour, so the tag's colour shows again.
 

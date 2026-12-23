@@ -15,7 +15,7 @@ Type a few letters of the name and press {{< key "Enter" >}}.
 | | |
 |---|---|
 | Terminal | {{< key "C-d p" >}} |
-| Web | {{< key "C-d p" >}}, the **Open anything** toolbar button, or **Open anything** on an empty workspace |
+| Web | {{< key "C-d p" >}}, the **Open anything** button at the right end of the tab row, or **Open anything** on an empty workspace |
 
 ## What it lists
 

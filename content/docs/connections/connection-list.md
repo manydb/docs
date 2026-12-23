@@ -13,7 +13,7 @@ The connection list is the first thing you see: in the terminal it is the welcom
 | | Terminal | Web |
 |---|---|---|
 | At start | `manydb` with no argument | the URL `manydb --frontend` prints |
-| From a workspace | {{< key `C-d \` >}} (`workspaces`), then **‹ connection list ›** | {{< key `C-d \` >}} or the connection name in the top bar, then **All connections** |
+| From a workspace | {{< key `C-d \` >}} (`workspaces`), then **‹ connection list ›** | {{< key `C-d \` >}} or the connection name at the top of the sidebar, then **All connections** |
 | Back to the open workspace | {{< key "Tab" >}} | **Resume** on the connection's row |
 
 ## The terminal welcome screen
@@ -91,13 +91,14 @@ The page is headed **Connections**, with these buttons on the right:
 | **Export…** | [export connections](../import-export-connections/) (disabled when there are none) |
 | **Add connection** | the [connection form](../connection-form/) for a new PostgreSQL connection |
 
-Under the heading:
+The saved connections are on the left. The **New connection** panel is on the right, or below them in a narrow window:
 
 - **Paste a connection URL** and **Continue** (or {{< key "Enter" >}}) parse the URL on the server and open the form filled in. See [Connection URLs](../connection-urls/).
 - One button per engine (**PostgreSQL**, **MySQL** … **MongoDB**) opens the form for a new connection of that driver.
-- **N connections** and **Sort by** appear once there are two or more connections.
 
-Each connection row shows a colour bar (the connection's colour, else its tag's), the engine logo, the name, chips for **● open** (a workspace for it is open in this browser tab), the tag, **read only** and **source**, and on the second line the engine, `host:port/database` and **connected 5 minutes ago**. On the right are the **⋯** menu button and **Connect**, which reads **Resume** when the workspace is already open and **Connecting…** while it opens.
+**N connections** and **Sort by** appear above the list once there are two or more connections.
+
+Each connection row shows a colour bar (the connection's colour, else its tag's), the engine logo, the name, chips for **● open** (a workspace for it is open in this browser tab), the tag, **read only**, the safe mode when the connection sets one and **source**, and on the second line the engine, `host:port/database` and **connected 5 minutes ago**. On the right are the **⋯** menu button and **Connect**, which reads **Resume** when the workspace is already open and **Connecting…** while it opens.
 
 Clicking anywhere on a row connects, as does {{< key "Enter" >}} on a focused row. Right-click, the {{< key "ContextMenu" >}} key or {{< key "S-F10" >}} open the row menu.
 
@@ -107,7 +108,7 @@ Drag a row onto a group header to move the connection into that group. While you
 
 ### When a connection fails
 
-A failed connect or test shows a box with **Could not connect to *name***, one plain sentence about what to check, and three controls: **Edit connection…** (not for source connections), **Try again**, and **Technical details** with the driver's full error.
+A failed connect or test shows a box above the list with **Could not connect to *name***, one plain sentence about what to check, and three controls: **Edit connection…** (not for source connections), **Try again**, and **Technical details** with the driver's full error.
 
 | The driver's error mentions | The sentence shown |
 |---|---|
@@ -192,7 +193,7 @@ Deleting a group deletes every connection in it and in its sub-groups from `conn
 
 ## Connection details
 
-Once connected, {{< key "C-d M-K" >}} (`connection_details`) shows what the workspace is connected to. In the web, the **details** button in the status bar opens the same dialog.
+Once connected, {{< key "C-d M-K" >}} (`connection_details`) shows what the workspace is connected to. In the web, the **details** button in the status line opens the same dialog.
 
 {{< ui tui="connections-details" web="connections-details" >}}Connection details for Shop (Postgres).{{< /ui >}}
 

@@ -249,7 +249,7 @@ table`), except for entries that are expressions and rows you did not touch.
 
 ## Rename the table
 
-**Web**: change the Name in the Overview and preview. The rename is the last statement of the plan (everything before
+**Web**: change the **Name** at the top of the Structure view and preview. The rename is the last statement of the plan (everything before
 it uses the old name). After it is sent the table's tab shows the table under its new name and the sidebar lists it.
 
 **Terminal**: the Structure view has no name field; use **Rename…** from the sidebar menu

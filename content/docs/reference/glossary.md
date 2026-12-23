@@ -20,7 +20,7 @@ The terms used across manydb and this documentation, with the page that explains
 | **Sidebar** | The left pane listing the database's objects, saved queries and history. |
 | **Tab** | One table, editor, diagram, board or assistant view inside a workspace. |
 | **Pane** | One region of the screen: sidebar, the tab area, row detail, console. A split shows two tab groups side by side or stacked. |
-| **Zen mode** | `toggle_panels` ({{< key "C-d M-0" >}}): sidebar, console, row detail and status bar hidden. |
+| **Zen mode** | `toggle_panels` ({{< key "C-d M-0" >}}): sidebar, console and status line hidden; the terminal hides the row detail too. |
 | **Open anything** | The searchable list of every object, saved query, database, feature and action ({{< key "C-d p" >}}). |
 | **Grid** | A table's data tab: rows and columns you browse and edit. |
 | **Quick look** | A pop-up with one cell's full value: JSON pretty-printed, hex, images, geometry as WKT ({{< key "C-d Enter" >}} in the grid). |

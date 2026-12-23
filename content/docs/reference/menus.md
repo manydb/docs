@@ -28,6 +28,8 @@ Both UIs build their context menus from one list in the engine (`internal/menus`
 
 In the terminal a menu is a picker: {{< key "Up" >}} / {{< key "Down" >}} (or {{< key "C-p" >}} / {{< key "C-n" >}}) move, {{< key "PgUp" >}} / {{< key "PgDn" >}} jump eight rows, {{< key "Enter" >}} runs the entry, {{< key "Esc" >}} closes the menu. In the browser, the arrow keys move, {{< key "Enter" >}} runs, {{< key "Esc" >}} closes, and a click outside closes the menu.
 
+The browser folds a menu of more than ten entries: related entries go into a submenu (**Copy & paste** or **Copy**, **View**, **Export & import**, **Organize**) that stands where the first of them would. {{< key "→" >}} or {{< key "Enter" >}} opens it, {{< key "←" >}} or {{< key "Esc" >}} goes back. The tables below list the entries as the terminal shows them.
+
 ### Entries one UI cannot run
 
 An entry that only one UI can carry out stays visible in the other, so both menus keep the same shape:

@@ -182,7 +182,7 @@ With `NO_COLOR` set, or `TERM=dumb`, the terminal UI draws no colours and says w
 
 The web UI does not copy the terminal palette one to one. Its own design (`web/DESIGN.md`) keeps a few rules:
 
-- **The connection's colour runs the workspace.** Once connected, the connection's `color` is the only accent: the badge, the active tab, the selected row, the primary button, the focus ring. The theme's `accent` shows outside a workspace (the Connections page, the settings dialog). A connection without a colour uses the terminal's blue `#7aa2f7`.
+- **The connection's colour runs the workspace.** Once connected, the connection's `color` is the only accent: the line across the top, the active tab, the selected row, the primary button, the focus ring. The theme's `accent` shows outside a workspace (the Connections page, the settings dialog). A connection without a colour uses the terminal's blue `#7aa2f7`.
 - **Dark or light** comes from the name: `light` and `*-light` themes use light mode, `auto` follows `prefers-color-scheme`, everything else is dark.
 - **Ghostty themes** are sent in full, the same colours the terminal uses, plus the page surfaces (`canvas`, `panel`, `rule`, `faint`, which set `--canvas`, `--panel`, `--rule` and `--ink-3`), mixed from the theme's background and text.
 - **Named palettes** are a smaller copy in the web: each built-in variant sets `accent`, `error`, `ok`, `warn`, `dim`, `border` and `selection`. The other keys keep the web's own dark or light values unless your file or `[theme.colors]` sets them.

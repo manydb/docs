@@ -192,7 +192,7 @@ Read by the web server (`manydb --frontend`).
 | `line_height` | string | `""` | a CSS value; empty = default | Line height of the page. | web (the terminal uses its emulator's line height) |
 | `notifications` | bool | `false` | | Desktop notifications when a backup or import finishes (the browser asks for permission). | web (the terminal rings the bell / sends OSC 9 instead) |
 | `auto_hide_scrollbars` | bool | `true` | | Show scrollbars only while scrolling. | web (the terminal draws its own scroll rails) |
-| `toolbar` | list | `[]` (built-in set) | action names, `plugin:<name>`, `history`, `saved_queries`; no repeats | Buttons of the workspace toolbar, in order. Empty = `new_query_tab`, `history`, `saved_queries`, `open_anything`, `help`, `disconnect`. | web (the terminal has `[general] hints` instead) |
+| `toolbar` | list | `[]` (built-in set) | action names, `plugin:<name>`, `history`, `saved_queries`; no repeats | Buttons of the workspace: the order of the top bar, and which ones the sidebar and the tab row show (see [The toolbar](../../web-ui/browser-app/#the-toolbar)). Empty = `new_query_tab`, `history`, `saved_queries`, `open_anything`, `help`, `disconnect`. | web (the terminal has `[general] hints` instead) |
 
 ## `[security]`
 

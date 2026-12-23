@@ -262,7 +262,7 @@ matters.
 
 | | Terminal | Web |
 | --- | --- | --- |
-| Open | {{< key "C-d p" >}} → **MCP activity** (`mcp_log` has no key) | **Open anything** → **MCP activity**, or the connection switcher menu (the connection name in the top bar) → **MCP activity** |
+| Open | {{< key "C-d p" >}} → **MCP activity** (`mcp_log` has no key) | **Open anything** → **MCP activity**, or the connection switcher menu (the connection name at the top of the sidebar) → **MCP activity** |
 | Server off | `the MCP server is off: set enabled = true under [mcp]` | `The MCP server is off. Set enabled = true in the [mcp] section of the config and restart.` |
 | Header | `listening on 127.0.0.1:51003 over http` (or `https (TLS)`), then the tool list | `Listening on 127.0.0.1:51003 over plain HTTP` (or `HTTPS (TLS)`), **Export log as CSV** |
 | Entries | newest first: time, token, tool, connection, SQL, `✗ error` | a table **Time / Token / Tool / Connection / SQL / error**, newest first, refreshed every 3 s |
