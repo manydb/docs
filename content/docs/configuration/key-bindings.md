@@ -162,7 +162,7 @@ A plugin shortcut that clashes with a default, a `[keys]` entry or another plugi
 
 The web runs the same prefix state machine over the keymap from `GET /api/meta`, so your prefix and `[keys]` apply there too.
 
-- **⌘ (Cmd) is never a shortcut.** A key pressed with Cmd goes to the browser, so its own shortcuts keep working.
+- **⌘ (Cmd) is never the prefix or part of the keymap.** A key pressed with Cmd goes to the browser, so its own shortcuts keep working. Fixed exceptions are Cmd+Enter in the SQL editor, the query builder, the cell editor and the assistant, Cmd+Shift+Enter in the SQL editor, and the usual editing keys of the SQL editor; see [Typing keys in the browser](../../sql-editor/keyboard/#typing-keys-in-the-browser).
 - **Alt / Option** is matched on the physical key, so {{< key "M-f" >}} works on a Mac even though Option+f types `ƒ`, and {{< key "M-K" >}} (Option+Shift+k) is read as `M-K`, as in the terminal.
 - **Keys the browser or the OS keeps never reach the page.** Chrome and Firefox handle Ctrl+W, Ctrl+T, Ctrl+N and Ctrl+Tab themselves, and macOS uses Ctrl+Space to switch input sources. The defaults avoid them: tab actions sit behind the prefix ({{< key "C-d w" >}}, {{< key "C-d ]" >}}), and no default uses Ctrl+W. Do not bind them yourself. `complete` ({{< key "C-d C-Space" >}}) may not reach the page on macOS; the editor also opens completions as you type (`[editor] autocomplete`). The full table is in [Shortcuts → Keys the browser keeps](../../reference/shortcuts/#keys-the-browser-keeps).
 - While the passcode lock screen is up, no shortcut runs.
