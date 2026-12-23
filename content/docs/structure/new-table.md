@@ -30,7 +30,7 @@ Then:
 - **Terminal**: a new table tab opens in the Structure view with the line
   `+ new table docs_structure_invoices · add columns with the add-row key, then commit to create it` and one column:
   `id`, the engine's first type (`integer` on PostgreSQL), `NO` for nullable, `YES` for primary key.
-- **Web**: a dialog titled `New table docs_structure_invoices` holds the designer: the Overview with the name (still
+- **Web**: a dialog titled `New table docs_structure_invoices` holds the designer: the name (still
   editable), the Columns table starting with the same `id` row, **Add column**, and the Indexes and Foreign keys sections
   where the engine has them. The line above says `Describe the table, then preview the statements.`
 

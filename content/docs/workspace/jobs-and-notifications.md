@@ -16,7 +16,7 @@ dismiss them.
 | | |
 |---|---|
 | Terminal | {{< key "C-d M-J" >}} (`jobs`), or **Background jobs** in Open Anything |
-| Web | {{< key "C-d M-J" >}}, the **Jobs** button on the right of the status bar, or a `jobs` button in the toolbar (`[web] toolbar`) |
+| Web | {{< key "C-d M-J" >}}, the **Jobs** button in the status line at the bottom of the sidebar (with the sidebar hidden, at the bottom right of the window) |
 
 ## What it shows
 
@@ -85,4 +85,4 @@ on the same machine as the server (a loopback connection); from another machine 
 | Setting | Effect |
 |---|---|
 | `[web] notifications` | Desktop notifications in the web when a job finishes while the page is hidden (default off). |
-| `[web] toolbar` | Add `jobs` to put a Jobs button in the web toolbar. |
+| `[web] toolbar` | Add `jobs` to put a Jobs button in the top bar too, which the web shows while the sidebar is hidden. |

@@ -8,7 +8,7 @@ The web UI is built to be usable on a phone: the same pages, laid out for a narr
 
 | Width | What changes |
 |---|---|
-| under 980 px | The toolbar buttons other than **New query**, **Open anything** and **?** move into the **⋯** menu. |
+| under 980 px | With the sidebar hidden ({{< key "C-d 0" >}}), the buttons of the top bar other than **New query**, **Open anything** and **?** move into its **⋯** menu. With the sidebar on screen nothing moves. |
 | under 760 px | The phone layout, everything below. |
 
 The screenshots on this page were taken at 390 x 844 pixels (the phone preset of the screenshot tool).
@@ -19,8 +19,9 @@ The screenshots on this page were taken at 390 x 844 pixels (the phone preset of
 The start page on a 390 px wide screen.
 {{< /ui >}}
 
-- The page has less padding and a smaller heading; the buttons in the header wrap onto a second line.
-- Each connection row stacks: the colour bar, engine mark and name are on top, and the **⋯** and **Connect** buttons sit on their own line below.
+- The page has less padding and a smaller heading; the buttons in the header go below it and wrap onto a second line.
+- The **New connection** panel (the URL field and the engine buttons) is below the saved connections.
+- Each connection row stacks: the colour bar, engine mark and name are on top, and **connected 5 minutes ago**, the **⋯** and the **Connect** button sit on their own line below.
 - Dialogs (the connection form, **Export…**, **Import…**, **Settings**) fill the screen, with the labels above their fields instead of beside them, and the buttons at the bottom.
 
 ## The workspace
@@ -29,7 +30,7 @@ The start page on a 390 px wide screen.
 The workspace on a phone: no object list until you ask for it, the toolbar behind **⋯**.
 {{< /ui >}}
 
-**The top bar wraps to two lines.** The first line is the connection badge, with an **Objects** button to its left; the second holds the safe mode chip, the database picker and the **⋯** menu. The server version text is hidden. The **⋯** menu lists **New query**, **History**, **Saved queries**, **Open anything**, **Key bindings** and **Disconnect**.
+**One top bar holds the connection**, on one line: the **Objects** button, the connection name (cut when it is long; tap it for the switcher), the safe mode chip, the database picker and the **⋯** menu. The server version is hidden. The **⋯** menu lists **New query**, **History**, **Saved queries**, **Open anything**, **Key bindings** and **Disconnect**.
 
 {{< ui web="web-ui-mobile-menu" >}}
 The top bar's **⋯** menu on a phone.
@@ -40,12 +41,12 @@ The top bar's **⋯** menu on a phone.
 **The tab bar scrolls sideways** and keeps the tab you are on in view.
 
 {{< ui web="web-ui-mobile-table" >}}
-A table: the toolbar wraps onto three lines, the grid scrolls sideways.
+A table: the toolbar wraps onto two lines, the grid scrolls sideways.
 {{< /ui >}}
 
-**Tables.** The toolbar above the grid wraps. The grid scrolls in both directions with a sticky header and row numbers, so you can read a wide table by swiping. The hint "Double-click a cell to edit it" under the grid is hidden below 900 px to save room.
+**Tables.** The toolbar above the grid wraps. The grid scrolls in both directions with a sticky header and row numbers, so you can read a wide table by swiping. The hint "Double-click a cell to edit it" under the grid is hidden where the grid is narrower than 640 px, to save room.
 
-**Editors.** The run bar wraps, one group of buttons per line; the editor and the results stack as they do on a wide screen.
+**Editors.** The run bar wraps; the editor and the results stack as they do on a wide screen.
 
 {{< ui web="web-ui-mobile-editor" >}}
 A query editor on a phone, with the run bar wrapped.
@@ -53,7 +54,7 @@ A query editor on a phone, with the run bar wrapped.
 
 **Panes stack.** A split pane puts the second pane below the first instead of beside it, each with its own tab bar. The row detail and the history and saved-query drawers cover the whole screen instead of sitting beside the grid. The filter bar wraps.
 
-**The status bar** keeps the connection name, **details** and **Jobs**; the database and schema text is hidden.
+**The status line** along the bottom keeps the connection name, **details** and **Jobs**; the database and schema text is hidden.
 
 ## What a phone does not have
 
@@ -69,7 +70,7 @@ The phone layout has no settings of its own. These settings still apply:
 | Key | Meaning |
 |---|---|
 | `[web] font_size`, `[web] line_height` | Raise the font size if the text is small. |
-| `[web] toolbar` | Which buttons the **⋯** menu replaces on a wide screen; the menu itself is fixed. |
+| `[web] toolbar` | Has no effect on a phone: the **⋯** menu is fixed. |
 | `[web] auto_hide_scrollbars` | Scrollbars appear only while scrolling, which suits touch screens. |
 
 ## See also

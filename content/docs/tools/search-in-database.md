@@ -17,7 +17,7 @@ but not where it is stored.
 | --- | --- | --- |
 | Open the dialog | {{< key "C-d /" >}} (`search_in_database`) with the sidebar, a table or the welcome tab focused | {{< key "C-d /" >}} |
 | From Open Anything | not listed | {{< key "C-d p" >}}, then **search in database** |
-| See it running | {{< key "C-d M-J" >}} (`jobs`): the jobs centre lists the search | {{< key "C-d M-J" >}} or **Jobs** in the status bar |
+| See it running | {{< key "C-d M-J" >}} (`jobs`): the jobs centre lists the search | {{< key "C-d M-J" >}} or **Jobs** in the status line |
 
 {{< callout type="info" >}}
 In the SQL editor {{< key "C-d /" >}} is `toggle_comment` (an editor binding wins over a global one with the same

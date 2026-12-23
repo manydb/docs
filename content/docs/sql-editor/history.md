@@ -15,7 +15,7 @@ into the editor, save it as a query, or export the whole history.
 
 | Terminal | Web |
 | --- | --- |
-| The sidebar's **3 History** tab: focus the sidebar ({{< key "C-d M-h" >}}, or {{< key "C-d 0" >}} if it is hidden), then {{< key "3" >}}, or {{< key "Tab" >}} to cycle 1 Objects → 2 Queries → 3 History | the **History** button in the top bar (on a narrow window, in the **☰** menu). Click it again or **✕** to close the drawer |
+| The sidebar's **3 History** tab: focus the sidebar ({{< key "C-d M-h" >}}, or {{< key "C-d 0" >}} if it is hidden), then {{< key "3" >}}, or {{< key "Tab" >}} to cycle 1 Objects → 2 Queries → 3 History | the **History** button under the object list (with the sidebar hidden, in the top bar; on a narrow window, in its **⋯** menu). Click it again or **✕** to close the drawer |
 
 ## What the list shows
 

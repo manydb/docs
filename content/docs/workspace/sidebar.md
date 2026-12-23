@@ -284,7 +284,7 @@ database`.
 `open_database` ({{< key "C-d k" >}}) lists the server's databases (the engine's word is used: database,
 keyspace…). In the terminal the first entry is **＋ New database…**, the open one is marked `current`, typing
 filters, {{< key "Enter" >}} switches to the database and {{< key "C-Enter" >}} or {{< key "M-Enter" >}} opens
-its menu. In the web the database name in the top bar (`shop ▾`, shown only when there is more than one)
+its menu. In the web the database name near the top of the sidebar (`shop ▾`, shown only when there is more than one)
 opens the list; each row has a **⋯** button, and right click or {{< key "Shift+F10" >}} opens the menu. With a
 single database the key says `Only one database here`.
 
@@ -305,7 +305,7 @@ All three changes go through the safe-mode gate. What switching does to sessions
 ## Queries and History
 
 The terminal sidebar has two more tabs; the web puts the same lists in drawers opened by the **Saved queries**
-and **History** toolbar buttons.
+and **History** buttons under the object list.
 
 {{< ui tui="workspace-sidebar-queries" web="workspace-sidebar-queries" >}}Saved queries: the sidebar's Queries tab and the web drawer.{{< /ui >}}
 

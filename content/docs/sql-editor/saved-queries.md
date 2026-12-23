@@ -15,7 +15,7 @@ or type one of its keywords in the editor to insert it.
 
 | Terminal | Web |
 | --- | --- |
-| The sidebar's **2 Queries** tab: focus the sidebar ({{< key "C-d M-h" >}}), then {{< key "2" >}}, or {{< key "Tab" >}} to cycle the tabs | the **Saved queries** button in the top bar (on a narrow window, in the **☰** menu); **✕** closes the drawer |
+| The sidebar's **2 Queries** tab: focus the sidebar ({{< key "C-d M-h" >}}), then {{< key "2" >}}, or {{< key "Tab" >}} to cycle the tabs | the **Saved queries** button under the object list (with the sidebar hidden, in the top bar; on a narrow window, in its **⋯** menu); **✕** closes the drawer |
 
 Saved queries are also in Open Anything ({{< action "open_anything" >}}), listed as `saved query` (terminal)
 or `query` (web), so you can open one by typing part of its name.
