@@ -111,23 +111,31 @@ PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, 
 | `SELECT …`, `VALUES …`, `TABLE …`, also inside leading parentheses `(SELECT 1)` | yes, unless it contains `INTO` (`SELECT … INTO new_table`) |
 | `SHOW …`, `DESCRIBE …`, `DESC …`, `EXISTS …` | yes |
 | `WITH … SELECT …` | yes, unless any of `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `ALTER`, `TRUNCATE`, `REPLACE`, `UPSERT`, `INTO`, `GRANT`, `REVOKE`, `COPY`, `EXECUTE`, `CALL`, `DO` appears in it (`replace(` the string function does not count) |
+| DuckDB: `FROM …`, `PIVOT …`, `UNPIVOT …`, `SUMMARIZE …` | yes, unless one of the same words appears in it |
 | `EXPLAIN …` | yes |
 | `EXPLAIN ANALYZE …` / `EXPLAIN ANALYSE …` | only when it explains a `SELECT`, `WITH`, `VALUES`, `TABLE`, `FROM` or `SHOW` with none of the words above, because it runs the statement: `EXPLAIN ANALYZE CANCEL QUERY …` and `EXPLAIN ("analyze") DELETE …` are writes |
 | several statements in one text (`SELECT 1; DELETE …`) | no |
 | everything else (`INSERT`, `UPDATE`, `DELETE`, DDL, `SET`, `VACUUM`, `EXECUTE`, `CALL`, `DO`, `COPY` …) | no |
 | empty text or only comments | yes |
 
+On SQL Server only a single `SELECT` or `WITH … SELECT` is read-only; every other statement in the table asks.
+
 Lexical rules that decide what is code:
 
+- A `--` comment ends at a line feed, on some servers also at a carriage return alone (PostgreSQL, DuckDB, SQL Server,
+  Cassandra, BigQuery). When a text has a carriage return or another line separator without a line feed, manydb reads it
+  both ways, and it is read-only only when both are.
 - PostgreSQL: `''` doubles a quote, a backslash escapes only inside `E'…'` strings, `$$…$$` and `$tag$…$tag$`
   are strings, `/* */` comments nest, and `#` is an operator, not a comment. `SELECT 6 # 3 INTO t` is a
   write; `/* a /* b */ INTO */ SELECT 1` is read-only.
 - CockroachDB reads two things in another way: a backslash also escapes in `b'…'`, and only a line feed ends a `--`
   comment. manydb reads such a text both ways, and it is read-only only when both say so. A statement in brackets
   (`FROM [DELETE …]`, `TABLE [DELETE …]`) or in a `WITH` (`WITH a AS (RESTORE …)`) counts like one on its own.
-- MySQL / MariaDB: backslash escapes in strings, `#` comments, `--` is a comment only when followed by a space
-  (`--1` is arithmetic), and `/*! … */`, `/*!50000 … */` and MariaDB's `/*M! … */` are executed code, not
-  comments: `SELECT 1 /*! INTO @x */` is a write. On MariaDB, reading a sequence changes it, so
+- MySQL / MariaDB: backslash escapes in strings, `#` comments, and `--` is a comment only when followed by a space
+  (`--1` is arithmetic). `/*! … */` is executed code, not a comment: `SELECT 1 /*! INTO @x */` is a write. Whether
+  `/*!50000 … */` and MariaDB's `/*M! … */` run depends on the server's version, so manydb reads the statement with and
+  without them, and it is read-only only when it is so in every case. With more than four different versions in one
+  statement it is a write. On MariaDB, reading a sequence changes it, so
   `NEXTVAL(…)`, `SETVAL(…)` and `NEXT VALUE FOR …` make a `SELECT` a write (`LASTVAL` does not).
 - ClickHouse: backslash escapes everywhere (also in backticks), `#` and `--` comments.
 
@@ -143,23 +151,25 @@ Mode 1 on a connection where that matters.
 {{< /tab >}}
 
 {{< tab >}}
-MongoDB uses an allow-list: a statement is read-only only if everything it calls is on the list.
+MongoDB uses an allow-list. manydb parses the statement, so words inside a string do not matter:
+`db.c.find({name: "for sale"})` is read-only.
 
 - `show collections`, `show dbs`, `show databases`, `show tables`, `show users`, `show roles` and
   `use <db>` are read-only.
-- A shell statement must start with `db` and may call only: `find`, `findOne`, `countDocuments`, `count`,
+- A shell statement must be a chain of calls on `db`, and may call only: `find`, `findOne`, `countDocuments`, `count`,
   `estimatedDocumentCount`, `distinct`, `aggregate`, `getIndexes`, `getCollectionNames`,
-  `getCollectionInfos`, `getCollection`, `getName`, `stats`, `sort`, `limit`, `skip`, `project`,
+  `getCollectionInfos`, `getCollection`, `getSiblingDB`, `getName`, `stats`, `sort`, `limit`, `skip`, `project`,
   `projection`, `toArray`, `pretty`, `explain`, `hint`, `collation`, `batchSize`, `min`, `max`,
-  `maxTimeMS`, `size`, `itcount`, `hasNext`, `next`, `tryNext`, `allowDiskUse`, `comment`, plus the value
+  `maxTimeMS`, `size`, `itcount`, `hasNext`, `next`, `tryNext`, `allowDiskUse`, `comment`, and `runCommand` or
+  `adminCommand` with a command document that is a read (below).
+- Every argument must be literal data: values, arithmetic on them (`60 * 60`), regular expressions and the value
   constructors `ObjectId`, `ISODate`, `NumberLong`, `NumberInt`, `NumberDecimal`, `Date`, `RegExp`,
   `UUID`, `BinData`, `Timestamp`, `MinKey`, `MaxKey`, `Long`, `Int32`, `Double`, `Decimal128`.
-- A command document (`{"find": "users"}`) is read-only when its first key is one of `find`, `aggregate`,
-  `count`, `distinct`, `listCollections`, `listDatabases`, `ping`, `buildInfo`, `serverStatus`,
+- A command document (`{"find": "users"}`, alone or in `runCommand`) is read-only when its first key is one of `find`,
+  `aggregate`, `count`, `distinct`, `listCollections`, `listDatabases`, `ping`, `buildInfo`, `serverStatus`,
   `dbStats`, `collStats`, `listIndexes`, `hello`, `isMaster`.
-- Always a write: anything with a backtick (template literals run `${…}` before anything else), `$out`,
-  `$merge`, `$function`, `$accumulator`, `$where`, `\u` or `\x` escapes, `=>`, `function`, `while`, `for`,
-  `eval` anywhere in the text (also inside strings and keys), member access by string
+- Everything else is a write: a document with a `$out`, `$merge`, `$function`, `$accumulator` or `$where` key, a
+  variable, a function, a template string with backticks, a computed key (`{["a"]: 1}`), member access by string
   (`db.c["deleteMany"]()`), and any statement that does not start with `db` (`x = db.c.find()`).
 
 So `db.orders.find({status: "paid"}).sort({id: -1}).limit(5)` is read-only, and
@@ -168,17 +178,25 @@ So `db.orders.find({status: "paid"}).sort({id: -1}).limit(5)` is read-only, and
 {{< /tab >}}
 
 {{< tab >}}
-Redis: the first word decides. Read-only commands are `GET`, `MGET`, `GETRANGE`, `STRLEN`, `EXISTS`,
-`TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, `HGET`, `HMGET`, `HGETALL`,
-`HKEYS`, `HVALS`, `HLEN`, `HEXISTS`, `HSCAN`, `HSTRLEN`, `LRANGE`, `LLEN`, `LINDEX`, `SMEMBERS`, `SCARD`,
-`SISMEMBER`, `SMISMEMBER`, `SRANDMEMBER`, `SSCAN`, `SINTER`, `SUNION`, `SDIFF`, `ZRANGE`,
-`ZRANGEBYSCORE`, `ZRANGEBYLEX`, `ZREVRANGE`, `ZREVRANGEBYSCORE`, `ZCARD`, `ZCOUNT`, `ZSCORE`, `ZRANK`,
-`ZREVRANK`, `ZSCAN`, `XLEN`, `XRANGE`, `XREVRANGE`, `XINFO`, `PING`, `INFO`, `TIME`, `ECHO`, `BITCOUNT`,
-`BITPOS`, `GETBIT`, `PFCOUNT`, `GEODIST`, `GEOPOS`, `GEOSEARCH`, `JSON.GET`, `LASTSAVE`.
+Redis: the first word decides. Read-only commands are `GET`, `MGET`, `GETRANGE`, `STRLEN`, `LCS`, `SUBSTR`,
+`EXISTS`, `TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `PEXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, `HGET`,
+`HMGET`, `HGETALL`, `HKEYS`, `HVALS`, `HLEN`, `HEXISTS`, `HSCAN`, `HSTRLEN`, `HRANDFIELD`, `HTTL`, `HPTTL`,
+`HEXPIRETIME`, `HPEXPIRETIME`, `LRANGE`, `LLEN`, `LINDEX`, `LPOS`, `SMEMBERS`, `SCARD`, `SISMEMBER`,
+`SMISMEMBER`, `SRANDMEMBER`, `SSCAN`, `SINTER`, `SUNION`, `SDIFF`, `SINTERCARD`, `ZRANGE`, `ZRANGEBYSCORE`,
+`ZRANGEBYLEX`, `ZREVRANGE`, `ZREVRANGEBYSCORE`, `ZCARD`, `ZCOUNT`, `ZSCORE`, `ZRANK`, `ZREVRANK`, `ZSCAN`,
+`ZMSCORE`, `ZRANDMEMBER`, `ZLEXCOUNT`, `ZREVRANGEBYLEX`, `ZINTER`, `ZINTERCARD`, `ZUNION`, `ZDIFF`, `XLEN`,
+`XRANGE`, `XREVRANGE`, `XINFO`, `XREAD`, `XPENDING`, `PING`, `INFO`, `TIME`, `ECHO`, `BITCOUNT`, `BITPOS`,
+`GETBIT`, `PFCOUNT`, `GEODIST`, `GEOPOS`, `GEOSEARCH`, `GEOHASH`, `JSON.GET`, `LASTSAVE`, `SELECT`, `DUMP`,
+`GEORADIUS_RO`, `GEORADIUSBYMEMBER_RO`, `BITFIELD_RO`, `SORT_RO`, `EVAL_RO`, `EVALSHA_RO`, `FCALL_RO`,
+`COMMAND`, `PUBSUB` and `ROLE`.
 
-`CONFIG`, `CLIENT`, `MEMORY` and `OBJECT` are read-only only with the subcommands `GET`, `LIST`, `INFO`,
-`USAGE`, `ENCODING`, `FREQ` or `IDLETIME` (`CONFIG GET maxmemory` yes, `CONFIG SET …` no). Everything else,
-`SET` and `FLUSHALL` included, is a write.
+`EVAL_RO`, `EVALSHA_RO` and `FCALL_RO` are on the list because Redis refuses every write inside them; `SELECT` only
+changes which database the session reads.
+
+These are read-only with the subcommands shown, and writes with any other: `CONFIG GET`, `CLIENT LIST`, `CLIENT INFO`,
+`CLIENT ID`, `CLIENT GETNAME`, `MEMORY USAGE`, `MEMORY STATS`, `MEMORY DOCTOR`, `OBJECT ENCODING`, `OBJECT FREQ`,
+`OBJECT IDLETIME`, `OBJECT REFCOUNT`, `SLOWLOG GET`, `SLOWLOG LEN`, `LATENCY LATEST`, `LATENCY HISTORY`, `ACL WHOAMI` and
+`ACL CAT`. Everything else, `SET`, `SORT` and `FLUSHALL` included, is a write.
 {{< /tab >}}
 
 {{< tab >}}
@@ -263,8 +281,9 @@ Both UIs always show the level of the active connection:
 | `safe_mode` | `[[connection]]` in `connections.toml`, or the connection form's "Safe mode" choice | unset | the connection's level: `silent`, `alert1`, `alert2`, `safe1` or `safe2` |
 | `default_safe_mode` | `[general]` in `config.toml` | `"silent"` | the level of every connection that sets no `safe_mode` |
 
-The connection form starts the "Safe mode" choice on `default_safe_mode` and saves the chosen value into the
-connection, so a connection edited in the form keeps its level even if you change the default later.
+In the terminal the connection form starts the "Safe mode" choice on `default_safe_mode` and saves the chosen value into
+the connection, so a connection edited there keeps its level even if you change the default later. The browser's form
+starts on **default**, which leaves `safe_mode` out, so the connection follows `default_safe_mode`.
 
 Unknown levels fail closed. A misspelled `safe_mode` makes `connections.toml` refuse to load with
 `connection "…": safe_mode: unknown safe mode "…" (want silent|alert1|alert2|safe1|safe2)`, and a bad

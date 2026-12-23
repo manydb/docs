@@ -148,3 +148,18 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
   constraints, grants, comments on tables, table options, and what a primary key carries with `INCLUDE`.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.
+
+### SQLite
+
+On SQLite, libSQL and Cloudflare D1 the diff works from the `CREATE` statements that the database keeps, so a new table
+arrives as it was written, with its checks, collations, `STRICT` and `WITHOUT ROWID`.
+
+- `ALTER TABLE` there can only add, rename and drop columns. For any other change of a table (a type, a default, `NOT NULL`,
+  a key, a collation, a dropped `UNIQUE`) the plan makes the table again: `CREATE TABLE "manydb_new_…"`, a copy of the rows, `DROP TABLE`,
+  `ALTER TABLE … RENAME`, then its indexes and triggers. The web sends the plan in one transaction. When making or filling
+  the copy fails in the editor, the statements after it are not run. Run a migration file in one transaction, with a tool
+  that stops at the first error (`sqlite3 -bail`).
+- A column that becomes `UNIQUE` gets a unique index instead (`uq_<table>_<column>`).
+- The diff stops with a message that names the table when it cannot be made again safely: another table references it
+  (dropping it would run the `ON DELETE` of that key), a view or a trigger of another table uses it, a view is broken, or
+  its own trigger uses a column that goes. Virtual tables that differ stop it as well.
