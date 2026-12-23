@@ -30,6 +30,7 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 - Needs 12c or later (row limiting and the identity columns of the catalog).
 - Names are case-sensitive once quoted, and manydb quotes them: a table created as `orders` is `ORDERS`.
 - Dates and timestamps are read and written as ISO text (`NLS_DATE_FORMAT` and friends are set on every connection), so a typed `2026-01-31 12:00:00` is stored as that. A `TIMESTAMP WITH TIME ZONE` is shown with its offset, a `WITH LOCAL TIME ZONE` in the session's time zone, the one a typed value is read in.
+- A `CHAR` or `NCHAR` is filled up with blanks when it is stored. In a filter those blanks do not count: `=`, `<>`, `<`, `IN`, `BETWEEN` and the like, and **Has suffix**, find `ab` in a `CHAR(5)` by `ab`, as `WHERE c = 'ab'` does in the SQL editor. `LIKE` takes the pattern as you type it, blanks included. In a `VARCHAR2` trailing blanks count.
 - `XMLTYPE` columns are read as text when you browse a table. In the SQL editor the driver cannot read a row whose `XMLTYPE` is NULL: select the column as `XMLSERIALIZE(CONTENT col AS CLOB)`.
 - DDL commits whatever came before it, so a batch holding DDL is applied statement by statement and the error says what stayed applied.
 - Every statement commits by itself, as on the other engines. For a transaction pin the connection to the tab: a `BEGIN`, `COMMIT` or `ROLLBACK` that stands alone opens or ends one there, and any other text is sent as it is written. Without a pinned connection `SELECT ... FOR UPDATE` gives its locks back with the result.
