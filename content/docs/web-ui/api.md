@@ -187,7 +187,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
-| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` is idle in a transaction: send `Ends: true` to end its session. |
+| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` runs nothing but may hold a transaction open: send `Ends: true` to end its session. `ends`, or `note` for another process, is the text that says what the kill does. |
 | `GET /api/sessions/{id}/users`, `POST …/users/plan` | Database users and their grants; plan a change (the statements go through `/apply`). |
 
 ### Rows, queries and edits
@@ -262,7 +262,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/queries` | Save a query (`Folder`, `Name`, `SQL`, `Keywords`); an existing name is `409 {exists: true}` unless `Overwrite`. |
 | `PUT /api/queries/{path…}` | Replace a query's SQL. With `If-Match: <etag>` a query that changed since you read it is `409`; the answer carries the new `ETag`. |
 | `DELETE /api/queries/{path…}` | Delete a saved query file (only a `.sql` file). |
-| `POST /api/queries/rename` | Move or rename (`From`, `To`); an existing target is `409`; shared queries are read only. |
+| `POST /api/queries/rename` | Rename (`From`, `Name`; the folder stays) or move (`From`, `To`: the same file name in another folder keeps the query's name); an existing target is `409`; shared queries are read only. |
 | `GET /api/shared` | The shared folders with their git state (nothing is fetched). |
 | `POST /api/shared/publish` | Write a copy into a shared folder (`path`, `name`, `folder`, and one of `query`, `board`, `text`); an existing file is `409 {exists: true}` unless `overwrite`. |
 | `POST /api/shared/pull` | Fetch and fast-forward the folder at `path`; the answer lists the files that changed. |
