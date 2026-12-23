@@ -139,7 +139,7 @@ the file in the form above when it saves it (rename, add panel, duplicate).
 
 | Kind | Shows | Does |
 | --- | --- | --- |
-| `number` | the first column of the first row, large | |
+| `number` | the first column of the first row, large, as the grid shows it; a dash for `NULL` or no row | |
 | `table` | the result as a table | |
 | `bar` | a bar chart | |
 | `line` | a line chart in the web; horizontal bars (one row per point) in the terminal | |
