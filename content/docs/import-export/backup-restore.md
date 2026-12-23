@@ -86,7 +86,7 @@ The checklist ({{< key "Space" >}} toggles, {{< key "a" >}} / {{< key "A" >}} ch
 {{< ui tui="io-restore-dialog" web="io-restore-dialog" >}}Restoring into a new database `shop_io_restored`. The terminal takes the name in **Restore into a new database**; the browser has a checkbox, the name, and optional encoding and collation.{{< /ui >}}
 
 - **Terminal**: the form **Restore *database*** has **File** (default `<database>.sql`, must exist: "cannot read that file"), **Extra options**, **Gzip** (the file is gzip-compressed), **Format** (PostgreSQL) and **Restore into a new database** (empty: into the current one). The confirmation **Restore *database*?** shows the command, and then the restore passes the [safe mode](../../safety/safe-mode/) gate like a destructive statement, with the command line as the statement.
-- **Web**: **Restore database** has the file name (it must be in the backups folder: "*name* does not exist in the backups folder"), **gzip**, format, **Restore into a new database, created first** with its name, **encoding** and **collation** (PostgreSQL and MySQL), common and extra options. **Review command** shows "First this is sent to the server:" with the `CREATE DATABASE` and the restore command, and the safe-mode fields; **Restore** runs both.
+- **Web**: **Restore database** has the file name (it must be in the backups folder: "*name* does not exist in the backups folder"), **gzip**, format, **Restore into a new database, created first** with its name, **encoding** and **collation** (PostgreSQL and MySQL), common and extra options. **Review command** shows "First this is sent to the server:" with the `CREATE DATABASE` and the restore command, and the safe-mode fields. **Restore** asks "Restore *database* on *connection*?" with the focus on **Cancel**, and its **Restore** button runs both.
 
 Data only / schema only are not offered for a restore (a MySQL restore could not filter anyway).
 
@@ -174,7 +174,7 @@ A dump is written to `<file>.part` (mode 0600, created before the tool starts) a
 The options you used last are remembered per connection and per direction (backup / restore) in the shared UI state, so the next dialog opens with them, in either UI:
 
 - The terminal remembers **File**, **File-name pattern**, **Extra options**, **Gzip**, **Format**, **Data only** and **Schema only**. A **File** left at its dated default is remembered as empty, so tomorrow's default carries tomorrow's date.
-- The browser remembers the backup file's name, gzip, format, data only and schema only (for a restore: gzip and format), and fills in those it finds, including a file name the terminal remembered.
+- The browser remembers the backup file's name, gzip, format, data only and schema only (for a restore: gzip and format), and fills in those it finds, including a plain file name the terminal remembered. A path from the terminal (`/tmp/dumps/shop.sql`) is left out, because the browser takes only names in the [backups folder](#where-backups-go): the field stays empty.
 
 ## Gates and safe mode
 
