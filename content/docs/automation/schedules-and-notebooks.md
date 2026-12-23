@@ -19,6 +19,8 @@ notify = "terminal-notifier -message \"$MANYDB_MESSAGE\""   # optional: a comman
 
 Whichever front end is running (the terminal UI, or the web server) runs the schedules; when both run, one of them does and the other shows what it logged. **Open anything → Scheduled queries** lists each schedule with its state (not run yet, ok, ALERT, error), the last value and row count, and runs one on demand.
 
+A schedule whose connection is not in the list (deleted since, or misspelled) is listed as an error, `unknown connection "prod"`, and does not run; the others do. Any other mistake in an entry, such as a bad `every`, is shown in place of the list and stops them all until it is corrected.
+
 `alert` is a condition that is checked after every run:
 
 | Alert | Fires when |

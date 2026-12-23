@@ -209,12 +209,14 @@ run as well. In the demo, **Recount** runs **Orders**, and **Revenue** (`refresh
 
 ## Connection
 
-With `connection` empty the board runs on the connection you open it from. In the terminal a board with
-`connection = "Shop (Postgres)"` runs on that connection's open workspace instead; if it is not open, the board says
-`connection "Shop (Postgres)" is not open: connect to it first (this board runs there)`.
+With `connection` empty the board runs on the connection you open it from. A board with
+`connection = "Shop (Postgres)"` runs on that connection's open workspace instead; if it is not open, nothing runs and
+the board says `connection "Shop (Postgres)" is not open: connect to it first (this board runs there)`. In the web, a
+**Connect to** button under that message opens the connection, and the board stays where it is.
 
-In the web, the board runs on the current connection; when more than one connection is open, a **Run on** drop-down
-picks another. The web keeps the `connection` value when it saves the board but does not switch to it.
+When more than one connection is open, the web also has a **Run on** drop-down, which names the connection the board
+runs on and picks another. A bound board that you moved this way says `This board belongs to Shop (Postgres)` beside it;
+the choice is not saved in the board.
 
 ## Creating and editing boards
 
