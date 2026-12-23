@@ -55,6 +55,9 @@ fold and unfold it. In the browser {{< key "Tab" >}} reaches the rows, the arrow
 
 {{< ui tui="workspace-sidebar-redis" web="workspace-sidebar-redis" >}}The "Cache (Redis)" connection: keys grouped into folders by `:`.{{< /ui >}}
 
+The web page holds only the rows in view, so a schema with thousands of tables stays quick. The browser's own
+find (Ctrl+F / Cmd+F) therefore sees only those rows: use the **Filter objects** box to find a name.
+
 ### Columns under a table
 
 With `[sidebar] show_columns = true` every table, view and materialized view gets an arrow (`▸`), and

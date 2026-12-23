@@ -176,7 +176,7 @@ Neither runs goreleaser or `make docker`. The docs repository has no workflow; b
 
 ## Browser tests: `npm run test:e2e`
 
-`e2e/` in the web repository holds Playwright tests that drive the real web app in Chromium. The app comes from `dist/`, served by `vite preview` in front of a real engine: `e2e/server.mjs` starts `../engine/manydb --frontend` with a throwaway configuration (its own config and data folders, so nothing of yours is read or written) and four SQLite connections it seeds itself: plain, masked, alert mode and read-only. The specs cover the connections page, browsing, the SQL editor, staged edits (preview, discard, send with confirmation), safe mode, a read-only connection, masking, the prefix key, Parquet in the export dialog, scheduled queries, the audit log and notebook reports.
+`e2e/` in the web repository holds Playwright tests that drive the real web app in Chromium. The app comes from `dist/`, served by `vite preview` in front of a real engine: `e2e/server.mjs` starts `../engine/manydb --frontend` with a throwaway configuration (its own config and data folders, so nothing of yours is read or written) and four SQLite connections it seeds itself: plain, masked, alert mode and read-only. The specs cover the connections page, browsing, the sidebar over schemas of up to 20,000 tables, the SQL editor, staged edits (preview, discard, send with confirmation), safe mode, a read-only connection, masking, the prefix key, Parquet in the export dialog, scheduled queries, the audit log and notebook reports.
 
 ```sh
 (cd ../engine && go build -o manydb .)   # the engine the tests start
