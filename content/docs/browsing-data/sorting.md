@@ -11,6 +11,9 @@ Oracle, SQLite, DuckDB), or the other columns (MySQL, MariaDB). Where nothing do
 `no fixed order`: rows with equal values can then move between pages, unless you add a unique column to the sort. See
 [Known limits](../../reference/known-limits/#results-and-paging).
 
+PostgreSQL has no order for `json`, `xml` and the geometric types such as `point`. Such a column is sorted by its text, so
+`10` comes before `9`. `jsonb` has an order of its own.
+
 {{< ui tui="browsing-sort" web="browsing-sort" >}}`orders` sorted by `total`, descending. The sorted column's name turns to the accent colour with `▼`.{{< /ui >}}
 
 ## How to sort
