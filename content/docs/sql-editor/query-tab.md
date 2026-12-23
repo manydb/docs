@@ -31,6 +31,9 @@ With text selected, both run the selection and nothing else. Statements end at `
 the way the database does, so a `;` inside a string, a comment or a routine body does not cut a
 statement in two.
 
+On SQL Server and MariaDB, statements that belong together are sent as one: see
+[SQL Server](../../engines/sqlserver/#scripts-and-batches) and [MariaDB](../../engines/mariadb/#blocks).
+
 Several statements run one after another, each with its own [result tab](../results/). When one fails,
 the rest still run, unless `return_on_error` is on. After a `USE`, or a `SET` of the role or the `search_path`, that
 failed the rest is never run: it would work on the wrong tables. A run of more than 100 statements keeps one summary

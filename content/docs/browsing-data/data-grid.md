@@ -273,9 +273,9 @@ An empty page says `No rows match the filters` (terminal) / `No rows match these
 
 ## What gets logged
 
-Every page load is written to the console log as a comment line, for example
+In the terminal every page load is written to the [console log](../../workspace/console/) as a comment line, for example
 `-- browse public.orders where 1 filter(s) order by total desc limit 300 offset 0`, with its duration.
-A failed load is logged with the error.
+A failed load is logged with the error. The browser does not log page loads.
 
 ## Settings
 
