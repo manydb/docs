@@ -112,7 +112,7 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
-| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number` (null for `NULL` or no row), `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
 
 Each tool carries the hints of the MCP specification, which a client can use to decide what it asks you about: `readOnlyHint` on
 every tool except `open_connection`, `disconnect` and `execute_query`; `destructiveHint: true` on `execute_query` only. They are hints:
