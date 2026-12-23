@@ -46,7 +46,7 @@ Items have no fixed schema. The grid's columns are the key attributes first, the
 
 - **Query or Scan**: when the filters pin the partition key with `=` (plus at most one condition on the sort key, and no **Match any**), the table is read with `Query`. Otherwise it is read with `Scan`. Every filter becomes a native `KeyConditionExpression` or `FilterExpression`, with every attribute behind a `#name` placeholder, so reserved words and odd characters never break it.
 - **Sort**: a `Query` sorted by the sort key is ordered by the server. Any other sort orders only the rows of the fetched page.
-- **Paging**: there is no `OFFSET`. Page 3 reads and discards the items of pages 1 and 2, which costs their read capacity.
+- **Paging**: there is no `OFFSET`. manydb remembers the key where each page ended, so the next page, and a whole-table export, continue from there. A jump to a page that was not reached yet reads and discards the items in between, which costs their read capacity.
 - **Count**: the estimate is `DescribeTable`'s `ItemCount`. When that is 0, and for every filtered count, the table is counted exactly with a `Select = COUNT` Scan or Query, which reads every item.
 - A read with no row limit stops at 50,000 items.
 
@@ -97,5 +97,5 @@ Only `SELECT` is read-only. `INSERT`, `UPDATE`, `DELETE`, `EXISTS` (transaction-
 ## Limits
 
 - Columns come from sampling. An attribute that appears only in items you have not loaded yet is missing from the grid until a page brings one in.
-- Deep pages and exact counts read, and pay for, every item before them.
+- Exact counts, and a jump deep into a table, read and pay for every item up to there.
 - Commits of more than 100 changed items must be split, because of the transaction limit.
