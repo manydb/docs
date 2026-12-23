@@ -55,6 +55,7 @@ The menu has the same entries in both UIs:
 | Run in a new tab | the browser opens a tab and runs the statement; the terminal opens the tab with the statement and leaves running it to you |
 | Add to saved queries… | the save dialog: in the terminal **Name**, **Keywords** and **Folder**; in the browser a name ("Save query as"). See [Saved queries](../saved-queries/) |
 | Copy | the statement to the clipboard |
+| Undo this commit… | previews the statements that reverse the commit this entry belongs to: [below](#undo-a-commit) |
 | Clear all… | deletes the whole history of this connection after a confirmation (terminal: "Clear all history of Shop (Postgres)? This cannot be undone."; browser: "Clear history for this connection?") |
 
 The browser also has a **Clear** button in the drawer's toolbar, with the same confirmation.
@@ -63,6 +64,40 @@ The browser also has a **Clear** button in the drawer's toolbar, with the same c
 Clear all deletes the connection's history file. There is no undo; use Save As first if you may want it
 back.
 {{< /callout >}}
+
+## Undo a commit
+
+**Undo this commit…** in the entry menu reverses a change you committed from a grid: updated rows get their old
+values back, deleted rows are inserted again and inserted rows are deleted. It needs the rows as they were, so turn on
+`[general] log_original_values` first; commits made before that cannot be undone.
+
+A commit the server did not confirm (the connection broke before the answer) is marked in the list: `?` in the terminal,
+*may or may not be saved* in the browser. It cannot be undone, because nobody knows whether there is something to undo.
+
+1. Pick **Undo this commit…** on any statement of the commit. The whole commit is undone, not one statement of it.
+2. Check the preview. It lists the statements and a warning for every row that is no longer as the commit left it:
+
+   | Warning | What the undo does |
+   | --- | --- |
+   | has changed since the commit (*columns*) | overwrites the newer values, or deletes the row the commit inserted |
+   | no longer exists | leaves the row out |
+   | exists again | leaves the row that is there now |
+   | already has its old values | leaves the row out |
+
+3. Send it: {{< key "Enter" >}} in the terminal, **Send changes** in the browser. It passes
+   [safe mode](../../safety/safe-mode/) and `read_only` like any commit, and it is logged like one, so an undo can be
+   undone too.
+
+An undo is all or nothing. When one row of the commit cannot be reversed (no primary key, a masked column, a key the
+server generated), it is refused and the message says which row and why. Rows that a foreign key cascade or a trigger
+changed along with yours are not restored. The full list is under
+[Known limits](../../reference/known-limits/#editing-data).
+
+## Entries of another database
+
+The history belongs to the connection, not to one database. The browser shows the database under each statement, the terminal
+puts it before a statement that ran on another one than the one open now. In the browser **Run** asks first for such an
+entry, because the tables of the same names are other tables here. Opening an entry in a new tab runs nothing.
 
 ## Save As and Import
 
@@ -75,23 +110,25 @@ back.
 
 Save As writes the whole history of the connection, oldest first:
 
-- **CSV** has the header `time,database,sql,duration_ms,source`; the time is RFC 3339 with nanoseconds.
-- **JSON** is an array of the stored entries, with every field (including `orig`, below).
+- **CSV** has the header `time,database,sql,duration_ms,source,unknown`; the time is RFC 3339 with nanoseconds.
+  `unknown` is `true` for a commit the server did not confirm. Files of older versions, without that column, can still be
+  imported.
+- **JSON** is an array of the stored entries, with every field (including `orig`, below). Only this format keeps what
+  an undo needs.
 
 Import reads either format; which one is told by the first byte (`[` is JSON). A CSV must start with the
 `time` header, otherwise it is refused with `not a history export: expected a JSON array or a CSV with the
-header [time database sql duration_ms source]`, and a short line names its line number.
+header [time database sql duration_ms source unknown]`, and a short line names its line number.
 
-The two UIs import differently:
+Both UIs skip the entries that are already in the history, matched by their id or by their content, so importing the
+same file twice adds nothing. The entries are stored in time order, so the newest ones survive the size limit.
 
 - **Terminal**: a background job (`import history`, see {{< action "jobs" >}}) that reads the file and
-  writes it in batches of 500, reporting `importing history… 1000 of 2400 read, 950 new`. Entries already in
-  the history are skipped, matched by their id or by their content, so importing the same file twice adds
-  nothing. The batch is stored in time order, so the newest entries survive the size limit. A cancel or a
+  writes it in batches of 500, reporting `importing history… 1000 of 2400 read, 950 new`. A cancel or a
   failure says how far it got (`stopped after 500 of 2400 entries`). It ends with
   `imported 950 new entries (2400 in the file)`.
-- **Web**: the file is sent to the server and appended entry by entry; entries with no SQL are skipped and
-  an entry without a source becomes `editor`. A second import of the same file adds the entries again.
+- **Web**: the file is sent to the server and added in one step; entries with no SQL are skipped and
+  an entry without a source becomes `editor`.
 
 ## The history file
 
@@ -110,8 +147,10 @@ is percent-encoded, so "Shop (Postgres)" is `Shop%20%28Postgres%29.jsonl`. Every
 | `db` | the database it ran in |
 | `sql` | the statement; one over 64 KiB is cut and ends with `-- (truncated)` |
 | `dur` | how long it took, in nanoseconds |
-| `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; written even when one fails), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
-| `orig` | with `log_original_values` on, the values of the changed rows before the commit (below) |
+| `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; `dur` is 0), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
+| `orig` | with `log_original_values` on, the changed rows of the commit (below) |
+| `commit` | an id shared by the statements of a commit whose rows were logged |
+| `unknown` | `true` when the server did not confirm the commit, so it may or may not have been saved |
 
 The history is bounded: it keeps the newest 5000 entries, and a file that grows past 16 MiB is trimmed to
 about half of that. Writes are locked, so the terminal and the browser can append at the same time.
@@ -119,11 +158,15 @@ about half of that. Writes are locked, so the terminal and the browser can appen
 ### Commits and original values
 
 When you commit edits from a grid, every generated statement is written with `src` `gui`. With
-`[general] log_original_values = true`, the first statement of the commit also carries `orig`: a CSV with
-a line `update orders,id` (or `delete …`) naming the table and key columns, then the key values of each
-changed row. Only the key values are kept, not the whole old row (on a table without a primary key, every
-original value is the key). Turn it on when you need to know which rows a commit touched; leave it off if
-the history must not hold row data.
+`[general] log_original_values = true`, the first statement of the commit also carries `orig`, a JSON text with
+one item per changed row: `op` (`insert`, `update` or `delete`), the table, the `key`, the whole row `before` an
+update or a delete, and `after` the commit (the whole row for an insert, the key and the changed columns for an
+update). Values keep their type: `{"i":"42"}` is a whole number, `{"b":"…"}` binary data in base64. A row that
+could not be read has a `note` that says why, and `masked` names the columns hidden by the connection's mask rules,
+whose values are never written. Entries of older versions hold a CSV of the keys instead.
+
+At most 500 rows and 512 KB are logged per commit; `more` counts the rows left out. Leave the setting off if the
+history must not hold row data.
 
 ### MCP
 
@@ -144,6 +187,6 @@ literals and row values. See [AI and automation](../../automation/).
 
 | Setting | Effect |
 | --- | --- |
-| `[general] log_original_values` | write the key values of changed rows (`orig`) with each commit (default off) |
+| `[general] log_original_values` | write the changed rows (`orig`) with each commit, which **Undo this commit…** needs (default off) |
 
 See the [configuration reference](../../configuration/).

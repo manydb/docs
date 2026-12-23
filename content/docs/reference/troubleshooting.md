@@ -115,15 +115,25 @@ This warning appears only when the file is not readable by others anyway or its 
 manydb: /…/state.json was not valid JSON and was moved to /…/state.json.corrupt
 ```
 
-manydb starts with empty UI state (pins, recent items, table filters, open tabs). Nothing else is lost; delete the `.corrupt` file when you no longer need it.
+manydb starts with empty UI state (pins, recent items, table filters, open tabs). Nothing else is lost; delete the `.corrupt` file when you no longer need it. A second broken file does not replace the first: it gets the date and time in its name.
+
+### not written to the history, could not remember the open tabs
+
+The disk is full, or manydb may not write to its [data folder](../../configuration/files-and-folders/). The statement itself did run: only its history entry, with the original rows of a save, is missing. manydb says it once, and again when it has worked in between.
 
 ## Web UI
+
+### The manydb server does not answer
+
+The status bar shows **server stopped**. The `manydb --frontend` process has ended, or the network to it is down. Leave the page open: tabs and unsent changes stay in it. Start the server again.
+
+After a restart the status bar shows **closed**, because the server has forgotten the connection. Click the name of the connection to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
 
 ### The page says "This link needs the access token"
 
 {{< ui web="reference-troubleshooting-no-token" >}}A web UI address opened without the access token.{{< /ui >}}
 
-`manydb --frontend` prints its address once, with the token in the fragment: `http://127.0.0.1:7788/#token=…`. The page moves the token into the tab's `sessionStorage` and removes it from the address bar. A copied link, a new browser window, or a bookmark has no token. Links the app opens itself (open in a new browser tab) hand the token over.
+This happens only when the server was started with `--secure`, `--token` or `MANYDB_TOKEN`. It prints its address once, with the token in the fragment: `http://127.0.0.1:7788/#token=…`. The page moves the token into the tab's `sessionStorage` and removes it from the address bar. A copied link, a new browser window, or a bookmark has no token. Links the app opens itself (open in a new browser tab) hand the token over.
 
 **Fix:** open the printed address again, or start the server with a fixed token (`--token` or `MANYDB_TOKEN`) or a login password (`[web] password` or `MANYDB_PASSWORD`), which shows a **Sign in** page instead. In a private window, or with site storage blocked, the token lives only in memory and is lost on reload. After five wrong passwords in ten minutes logins are locked for a minute: `too many failed logins; wait a minute`.
 
@@ -135,17 +145,17 @@ origin not allowed (set MANYDB_DEV_ORIGIN=http://host:port to allow a dev front 
 
 The server checks each request's `Origin` header against its own address, to stop other sites from calling the API. On a loopback `--listen` address (the default), the origin must be `localhost`, `127.0.0.1` or `[::1]` on the listen port, or listed in `MANYDB_DEV_ORIGIN`. Behind a reverse proxy the browser's origin is the proxy's (`https://db.example.com`), so it does not match.
 
-**Fix:** keep `--listen 127.0.0.1:7788`, proxy to it, and start the server with `MANYDB_DEV_ORIGIN=https://db.example.com` (comma-separate several). With a non-loopback `--listen`, the origin must equal the server's scheme and the `Host` header, which a TLS-terminating proxy cannot satisfy; use the loopback setup. A cross-site request (`Sec-Fetch-Site: cross-site`) is always refused with `unauthorized`. For the Vite dev server, keep `changeOrigin: false` in the proxy.
+**Fix:** keep `--listen 127.0.0.1:7788`, proxy to it, and start the server with `MANYDB_DEV_ORIGIN=https://db.example.com` (comma-separate several). With a non-loopback `--listen`, the origin must be `https://` (or the server's own scheme) followed by the `Host` header, so make the proxy pass `Host` on (`proxy_set_header Host $host;` in nginx). A cross-site request (`Sec-Fetch-Site: cross-site`) is always refused with this message too. For the Vite dev server, keep `changeOrigin: false` in the proxy.
 
 ### The server refuses to listen
 
 ```text
 refusing to listen on "0.0.0.0:7788": not a loopback address (pass --insecure-listen to override; credentials will cross the network)
---insecure-listen without authentication: set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server
+--insecure-listen without authentication: pass --secure, or set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server
 --listen only works together with --frontend
 ```
 
-A non-loopback address needs `--insecure-listen`, and then a token or password unless you set `MANYDB_INSECURE=1`. The plain HTTP traffic, passwords included, crosses the network; set `[web] tls_cert` and `tls_key` to serve HTTPS.
+A non-loopback address needs `--insecure-listen`, and then `--secure`, a token or a password. `MANYDB_INSECURE=1` starts it with no login at all: anyone who can reach the port can use every saved connection. The plain HTTP traffic, passwords included, crosses the network; set `[web] tls_cert` and `tls_key` to serve HTTPS.
 
 ### Docker refuses to start
 
@@ -212,4 +222,4 @@ and exits with status 2 after restoring the terminal. `crash.log` holds the time
 
 `manydb -bugreport` prints what an issue needs: version, OS and architecture, Go version, `$TERM`, the drivers your connections use, and your `config.toml` with secrets masked. It works even when the config does not load.
 
-Report problems at [github.com/manydb/engine/issues](https://github.com/manydb/engine/issues) with the `-bugreport` output, the relevant part of `crash.log`, and the steps that lead to the problem. `manydb -check-update` tells you whether a newer release exists (it never checks by itself), and `manydb -changelog` opens the release notes.
+Report problems at [github.com/manydb/engine/issues](https://github.com/manydb/engine/issues) with the `-bugreport` output, the relevant part of `crash.log`, and the steps that lead to the problem. `manydb -check-update` tells you whether a newer release exists, and `manydb -changelog` opens the release notes.

@@ -22,7 +22,7 @@ Both work on the connection's current database. Switch database first to dump an
 
 | Engine | Backup runs | Restore runs | Password goes through |
 |---|---|---|---|
-| PostgreSQL | `pg_dump -F p` (plain SQL) or `-F c` (custom archive) | `psql -v ON_ERROR_STOP=1` for a plain `.sql` / `.sql.gz` file; `pg_restore -d …` for a custom archive | `PGPASSWORD` (and `PGDATABASE`, `PGSSLMODE`) |
+| PostgreSQL | `pg_dump -F p` (plain SQL) or `-F c` (custom archive) | `psql -v ON_ERROR_STOP=1` for a plain `.sql` / `.sql.gz` file; `pg_restore -d …` for a custom archive | `PGPASSWORD` (and `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT`, `PGSSLKEY`) |
 | MySQL | `mysqldump --single-transaction --routines --events -- <db>` | `mysql -- <db>`, the file fed on standard input | `MYSQL_PWD` |
 | MariaDB | `mariadb-dump`, else `mysqldump` (same flags) | `mariadb`, else `mysql` | `MYSQL_PWD` |
 | MongoDB | `mongodump --uri=… --archive=<file>` | `mongorestore --uri=… --archive=<file>` | a temporary YAML file (`--config`, mode 0600) deleted after the run |
@@ -32,11 +32,11 @@ Both work on the connection's current database. Switch database first to dump an
 Other engines answer "backup is not supported for *driver*". A Redis restore answers "redis restore: stop the server and copy the RDB file into its data directory". Passwords never appear on the command line; the command shown in the dialogs has the MongoDB URI password replaced by `***`.
 
 {{< callout type="info" >}}
-**PostgreSQL restore picks the tool by the file.** A name ending in `.dump`, `.tar`, `.backup`, `.pgdump` or `.custom` (with or without `.gz`), a folder, or **Format** `custom` goes to `pg_restore`; anything else (`.sql`, `.sql.gz`) goes to `psql`. `psql` stops at the first error (`ON_ERROR_STOP=1`).
+**PostgreSQL restore picks the tool by the file.** A name ending in `.dump`, `.tar`, `.backup`, `.pgdump` or `.custom` (with or without `.gz`), a folder, or **Format** `custom` goes to `pg_restore`; anything else (`.sql`, `.sql.gz`) goes to `psql`. The content decides over the name: a `pg_dump` archive called `shop.sql` goes to `pg_restore` as well. An empty file is refused, because the tools would report success for it. `psql` stops at the first error (`ON_ERROR_STOP=1`).
 
 **ClickHouse** backs up on the server, not on your machine: the server needs a disk named `backups` in its configuration, and **File** is the name on that disk.
 
-**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`); MySQL gets `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`, and any other `ssl_mode` stops with "unsupported ssl_mode".
+**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`) and the connection's CA, certificate and key files; MySQL's tools get `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`. MariaDB's tools, also when they are installed as `mysqldump` and `mysql`, get `--skip-ssl` for `disable`, `--skip-ssl-verify-server-cert` for `prefer`, the same with `--ssl` for `require`, and `--ssl --ssl-verify-server-cert` for the `verify` modes. Both get the connection's CA, certificate and key files. Any other `ssl_mode` stops with "unsupported ssl_mode".
 {{< /callout >}}
 
 ## Backup
@@ -105,9 +105,9 @@ A restore into the current database writes over its data: what happens to existi
 
 | Engine | Backup | Restore |
 |---|---|---|
-| PostgreSQL plain | `pg_dump -Z 6` (needs `pg_dump` 16 or later) | manydb unzips the file into `psql` |
+| PostgreSQL plain | `pg_dump -Z 6` (needs `pg_dump` 16 or later) | manydb sees that the file is gzip, ticked or not, and unzips it into `psql` |
 | PostgreSQL custom | ignored (the archive is compressed already) | ignored |
-| MySQL / MariaDB | manydb compresses the tool's output | manydb unzips the file into `mysql` |
+| MySQL / MariaDB | manydb compresses the tool's output | the same, into `mysql` |
 | MongoDB | `--gzip` | `--gzip` |
 | Redis, ClickHouse | ignored | not applicable |
 
@@ -154,8 +154,8 @@ tools = { pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump", psql = "/opt/
 
 ## While it runs
 
-- **Terminal**: the **Backup *file*** (or **Restore *file***) window shows `$ command`, every line the tool prints, and finally "✓ done", "✗ *error*" or "-- cancelled". It keeps the last 2,000 lines; {{< key "↑" >}} {{< key "↓" >}} / {{< key "k" >}} {{< key "j" >}}, {{< key "PgUp" >}} {{< key "PgDn" >}} ({{< key "Space" >}}), {{< key "g" >}} / {{< key "Home" >}} and {{< key "G" >}} / {{< key "End" >}} scroll. {{< key "Esc" >}} or {{< key "C-c" >}} while it runs asks **Cancel the backup?** ("The tool is stopped; a partial file may be left behind."); **Cancel it** stops the tool and its child processes. When it is over, {{< key "r" >}} reveals a finished backup in the file manager and {{< key "Esc" >}} closes. The status line says "Backup finished: *file*".
-- **Web**: the dialog turns into the output log (the last 5,000 lines are kept), with **Cancel** while it runs; it cannot be closed meanwhile. Then "Done." or the error, and **Close**. A toast (and a desktop notification with `[web] notifications`) says "Backup finished" or "Backup failed: …".
+- **Terminal**: the **Backup *file*** (or **Restore *file***) window shows `$ command`, every line the tool prints, and finally "✓ done", "✗ *error*" or "-- stopped". After an error or a stop the line says what is left: for a backup "no file was written", for a restore "what it restored before that stays in the database" (or, with `--single-transaction`, that nothing was restored). A restore reloads the sidebar, also when it failed. It keeps the last 2,000 lines; {{< key "↑" >}} {{< key "↓" >}} / {{< key "k" >}} {{< key "j" >}}, {{< key "PgUp" >}} {{< key "PgDn" >}} ({{< key "Space" >}}), {{< key "g" >}} / {{< key "Home" >}} and {{< key "G" >}} / {{< key "End" >}} scroll. {{< key "Esc" >}} or {{< key "C-c" >}} while it runs asks **Cancel the backup?** ("The tool is stopped and no file is written.", for a restore "The tool is stopped. What it restored so far stays in the database."); **Cancel it** stops the tool and its child processes. When it is over, {{< key "r" >}} reveals a finished backup in the file manager and {{< key "Esc" >}} closes. The status line says "Backup finished: *file*".
+- **Web**: the dialog turns into the output log (the last 5,000 lines are kept), with **Cancel** while it runs; it cannot be closed meanwhile. Then "Done." or the error with what is left, and **Close**. A toast (and a desktop notification with `[web] notifications`) says "Backup finished" or "Backup failed: …".
 - Both list the run in the [jobs centre](../../workspace/jobs-and-notifications/), where it can be stopped too. The terminal runs one background job at a time per workspace ("another export, import, backup or search is still running (cancel it first)"); the browser up to four per connection.
 
 {{< ui web="io-jobs" >}}The browser's jobs centre after the Redis backup: the job, its status and its last output lines.{{< /ui >}}
@@ -187,6 +187,7 @@ The options you used last are remembered per connection and per direction (backu
 
 ## Details and limits
 
+- A connection with an SSH tunnel or a SOCKS proxy is refused with the reason: the tools connect from this machine on their own, so a host of `localhost` would be this machine and not the server behind the tunnel. Run the backup on a machine that reaches the database directly.
 - `pg_dump -Z` on plain format needs `pg_dump` 16 or later; older versions fail with their own error.
 - A MySQL restore cannot be limited to data or schema.
 - ClickHouse backup needs the server-side `backups` disk; there is no client-side dump.

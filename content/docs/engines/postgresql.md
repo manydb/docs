@@ -49,7 +49,7 @@ Switching the schema changes the session's `search_path` to that schema, then `p
 
 ## Browsing, paging and counting
 
-A table opens with `SELECT … LIMIT n OFFSET m`. With no sort chosen, rows are ordered by the primary key, so pages do not overlap. A table without a primary key stays in server order.
+A table opens with `SELECT … LIMIT n OFFSET m`. With no sort chosen, rows are ordered by the primary key, so pages do not overlap. A table without a primary key is read in the order its rows are stored in; an update moves a row to another place.
 
 The row count in the footer is an estimate from `pg_class.reltuples` (shown as `≈1,200` in the web). When the table was never analyzed (`-1`), or the statistics say `0`, the count is exact instead. **Count exactly** in the web, or {{< key "C-d #" >}} in the terminal grid, runs `SELECT count(*)` with the current filters. With a filter the count is always exact.
 
@@ -106,7 +106,7 @@ A `serial` column copied into another table (schema diff, the table designer) is
 - Each statement runs on a pooled connection (at most eight), so `BEGIN` and `SET` do not carry over to the next run. **Pin connection to this tab** (tab menu) lends one connection to the tab: `BEGIN`, `SET` and temporary tables carry over and `ROLLBACK` works. The status shows when a transaction is open. A pinned statement is never cancelled midway, because that would abort the transaction. A plain `SELECT` is stopped at the row limit on the server instead; any other statement's rows are read to the end.
 - After a connection ran your SQL, it is reset with `DISCARD ALL` and the bootstrap statements before reuse, so a `SET ROLE` or temporary table never leaks into the next statement.
 - A pooled connection the server dropped while idle (restart, idle timeout) is retried once, but only when nothing reached the server or the server terminated it at once. A statement an administrator killed is never run again.
-- {{< key "C-d X" >}} explains the current statement with `EXPLAIN (FORMAT JSON, ANALYZE false)` and shows the plan as a tree with cost and rows.
+- {{< key "C-d X" >}} explains the current statement with `EXPLAIN (FORMAT JSON, VERBOSE, ANALYZE false)` and shows the plan as a tree with cost and rows, with [index suggestions](../../sql-editor/explain/#index-suggestions) below it.
 
 ## Safe mode
 
@@ -124,4 +124,4 @@ Alert Mode 2 and Safe Mode 2 let read-only statements through without asking. On
 - Statement parameters (`:name`, `$1` in the editor) do not understand `$tag$` dollar quoting, so a dollar-quoted literal can hide or invent a parameter.
 - **Users** lists table, view and foreign-table privileges only, not sequence or schema privileges. A grant on a schema whose name contains a dot is split at the first dot.
 - Search in all schemas skips system schemas by name (`pg_catalog`, `information_schema`).
-- Paging an editor result ("load more") wraps the statement in a subquery and runs it again for each page; there is no server cursor. A statement with a top-level `ORDER BY`, `LIMIT`, `FOR` or `INTO` is re-run with a doubled limit instead.
+- **Load more** reads on in the open statement, which holds a connection, a snapshot and a shared table lock for up to a minute: a `DROP` or `ALTER TABLE` from another program waits that long. See [Load more](../../sql-editor/results/#load-more).

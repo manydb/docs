@@ -19,20 +19,20 @@ that shows key hints on its bottom edge, so one set of hints is on screen at a t
 |---|---|
 | Top bar (first line) | The `◆ manydb` badge, then the path: a status dot, the connection name, its tag badge (the tag in capitals, `DEVELOPMENT`, or `●` when the connection sets only a colour), `READ-ONLY` when the connection is read only, the driver and `database.schema`, and the title of the active tab. On the right: the safe-mode state, `enc <encoding>` when the connection sets one, `● unsaved` when a tab has pending edits, `sending…` while a commit runs, and `workspace 2/3` when more than one workspace is open. On the connection list the bar shows `N connections` instead of a path. |
 | Sidebar | The object tree with three tabs set into its top edge: `1 Objects`, `2 Queries`, `3 History`. When the strip is too narrow the inactive tabs shrink to their digit. See [Sidebar](../sidebar/). |
-| Main pane | The tab bar on its top edge (`1 ≡ SQL 1   2 ▦ customers   3 ▦ orders`), the active tab inside, and that tab's key hints on the bottom edge. A tab that is loading adds a spinner and `loading…` after the tab bar. See [Tabs](../tabs/). |
-| Row details | Optional pane on the right ({{< key "C-d Space" >}}). See [Panes](../panes/). |
+| Main pane | The tab bar on its top edge (`1 ≡ SQL 1   2 ▦ customers   3 ▦ orders`), the active tab inside, and that tab's key hints on the bottom edge. When the tabs do not all fit, `‹` and `…` mark the ones left out; the active tab always shows. A tab that is loading adds a spinner and `loading…` after the tab bar. See [Tabs](../tabs/). |
+| Row details | Optional pane on the right ({{< key "C-d Space" >}}). In a terminal too narrow for both it takes the sidebar's place. See [Panes](../panes/). |
 | Console | Optional pane across the bottom ({{< key "C-d C-c" >}}). See [Console](../console/). |
-| Status line (last line) | On the left, a pill naming the pane that has the keys (`OBJECTS`, `SAVED QUERIES`, `HISTORY`, `DATA`, `EDITOR`, `RESULTS`, `STRUCTURE`, `FILTER`, `CONSOLE`, `ROW DETAILS`), or `PREFIX` while the prefix is pressed, then where you are: `Ln 3, Col 12` in an editor, the sort columns (`total ▼`) and `2 filter(s)` on a data grid. On the right, key hints, or the latest message (`✓` in green, `✗` in red). |
+| Status line (last line) | On the left, a pill naming the pane that has the keys (`OBJECTS`, `SAVED QUERIES`, `HISTORY`, `DATA`, `EDITOR`, `RESULTS`, `STRUCTURE`, `FILTER`, `CONSOLE`, `ROW DETAILS`), or `PREFIX` while the prefix is pressed, then where you are: `Ln 3, Col 12` in an editor, the sort columns (`total ▼`) and `2 filter(s)` on a data grid. On the right, key hints, or the latest message: `✓` in green for something that was done, `✗` in red for an error, `•` for everything else, such as why a command does nothing here. A message that is too long for the line is shown in full over the last lines above it. |
 
 ### The status dot and the safe-mode badge
 
 The dot before the connection name is green while the connection is fine, turns into a yellow spinner while
-a query, a load or a commit is running, and turns red when the keep-alive ping fails. A failed ping also
+a query, a load or a commit is running, and turns into a red `✗` when the keep-alive ping fails. A failed ping also
 says `lost connection to <name> (...): press C-d R to reconnect`; the next good ping says
-`<name> is reachable again`.
+`<name> is reachable again`. The web shows **no answer** beside the red dot.
 
 `reconnect` ({{< key "C-d R" >}}) asks **Reconnect Shop (Postgres)?** (*The connection is reopened; tabs stay,
-unsent edits are kept.*) and reopens the connection on the database that is open now. The web does the same from
+unsent edits are kept.*) and reopens the connection on the database and schema that are open now. The web does the same from
 the status bar, see below; the details are in
 [Sessions and databases](../../connections/sessions-and-databases/).
 
@@ -90,8 +90,10 @@ last line says `… N more: C-d ? lists them all`. {{< key "Esc" >}} cancels; pr
 
 {{< callout type="info" >}}
 {{< key "C-c" >}} on its own does not quit (it is passed to the pane, outside the editor the status line says
-`Quit with C-d q`). Quit is {{< key "C-d q" >}}; it asks first when a commit is running, a `.sql` file
-has unsaved changes, a tab holds an open transaction, or a tab has pending edits.
+`Quit with C-d q`). Quit is {{< key "C-d q" >}}; it asks first when a commit, a statement or a job is running, a `.sql` file
+has unsaved changes, a tab holds an open transaction, or a tab has pending edits. One question lists everything that would be lost.
+Running statements are cancelled, and manydb waits up to three seconds until the server has ended them. Closing the terminal
+window does the same without a question, and the tabs are remembered.
 {{< /callout >}}
 
 ### The empty workspace
@@ -113,7 +115,8 @@ The web shows *Pick a table from the list, or start a new query.* with **New que
 The terminal needs at least 20 × 6 cells; smaller, it says `manydb needs at least 20×6 cells (this
 terminal is W×H)`. The sidebar takes a quarter of the width (24 to 40 cells), the row-detail pane a quarter
 (30 to 46 cells) and the console a quarter of the height (5 to 12 lines). The console is only drawn when the
-body is at least 14 lines tall; when the main pane would be narrower than 20 cells the side panes are not drawn.
+body is at least 14 lines tall; when the main pane would be narrower than 20 cells only one pane is
+drawn: the sidebar while it has the keys, else the main pane.
 
 Drag a pane's edge with the mouse to resize it: the sidebar's right edge, the row-detail pane's left edge, or the
 console's top edge. Double-click an edge to put that pane back to its default size. The sizes are kept in
@@ -134,7 +137,7 @@ each.
 | Staged changes tray | When a table tab has pending edits, a tray opens above its footer: `N staged changes`, **Hide list / Show list**, **Preview SQL**, **Discard all**, **Send changes**, and one line per change with its own **Undo**. See [Editing data](../../editing-data/). |
 | Side drawers | History, Saved queries and Jobs open as drawers on the right. |
 | Console | A pane across the bottom ({{< key "C-d C-c" >}}). See [Console](../console/). |
-| Status bar | `● <connection>` (click to reconnect: it asks `Reconnect to <name>? Unsent changes in open tabs are lost.`, opens a fresh session, carries the open tabs over and closes the old one), **details** (connection details), `database.schema`, and on the right **Jobs** with a count: the running jobs in the accent colour, else all listed jobs. |
+| Status bar | `● <connection>` (click to reconnect: it asks first and says how many unsent changes are kept and how many are lost, opens a fresh session, carries the open tabs over and closes the old one), **details** (connection details), `database.schema`, and on the right **Jobs** with a count: the running jobs in the accent colour, else all listed jobs. |
 
 Messages appear as a toast at the bottom centre for 3.5 seconds. A message longer than 140 characters, or one
 with several lines, keeps only its first line in the toast and stays until dismissed, with a **Details**
@@ -184,18 +187,19 @@ dragging to select text with your terminal as usual.
 | Wheel | Three presses of ↑ or ↓ in the focused pane or dialog (a horizontal wheel moves one column). It scrolls what has the keys, not what is under the pointer. |
 | Click in the sidebar | Selects the row and focuses the sidebar; a click on the row that is already selected opens it. |
 | Click on a tab in the tab bar | Shows that tab. |
-| Click in a data grid | Moves the cursor to the cell. |
+| Click on a result tab | Shows that statement's result. |
+| Click in a data grid or a query result | Moves the cursor to the cell. |
+| Click in a split pane | Focuses the pane, then does what the click does there. |
 | Click a column header | Sorts by that column, ascending; a second click sorts descending and a third removes the sort. |
 | Drag a header edge | Resizes the column; the width is saved for that table. |
 | Drag a pane edge | Resizes the sidebar, the row-detail pane or the console; a double click resets it (see [Size](#size)). |
 | Double-click a cell | Same as {{< key "Enter" >}}: edit the cell, or quick look on a read-only grid. |
-| Click in a SQL editor | Places the cursor (with a split editor, also focuses the editor you clicked). Click the results to focus them. |
+| Click in a SQL editor | Places the cursor (with a split editor, also focuses the editor you clicked). |
 | Click in the console or the row-detail pane | Focuses it (and in the console selects the line). The row-detail pane takes the focus only when the tab has rows to show. |
 | Right click | Opens the menu for what is under the pointer: an object in the sidebar, the console, a tab in the tab bar, a column header (column menu), the filter bar, a grid cell (cell menu) or a query result (result menu). |
 
 Clicks do nothing while a dialog is open and on the connection list (the wheel still scrolls, since it is sent
-as arrow keys). Clicks and right clicks in the main area are ignored while the pane is split
-(see [Panes](../panes/)); in the tab bar only the first pane's tabs answer a click. Two clicks count as a double
+as arrow keys). Two clicks count as a double
 click when they land on the same cell within 450 ms. The web UI is a normal web page: every control is clickable, and right click opens
 the same menus.
 

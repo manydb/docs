@@ -12,6 +12,7 @@ files and the same keys (`C-d e` opens a tab in both).
 
 {{< cards >}}
   {{< card link="query-tab" title="Query tab" subtitle="Open an editor, run the current statement or all of them, cancel, row limit." >}}
+  {{< card link="query-builder" title="Query builder" subtitle="Pick tables, joins, columns, filters and sorting; see, run and edit the SQL." >}}
   {{< card link="editing" title="Editing" subtitle="Autocomplete, find and replace, beautify, comments, folding, Vim keys, split down." >}}
   {{< card link="parameters" title="Parameters" subtitle="Named and positional query parameters and the Variables dialog." >}}
   {{< card link="result-modes" title="Result modes" subtitle="Tabs or append, return on error, statement labels, summaries of long runs." >}}

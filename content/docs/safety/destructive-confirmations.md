@@ -8,9 +8,16 @@ Some actions cannot be undone: dropping a table, truncating it, dropping a schem
 away edits you have not sent. manydb makes you type the name of the thing (or a count) before any of them,
 and in the terminal a reflexive {{< key "Enter" >}} never says yes to them. These prompts come before
 [safe mode](../safe-mode/): you type the name first, then the planned statements still pass the safe mode
-check of the connection.
+check of the connection. Edits committed from a grid are different: with `[general] log_original_values = true` they
+[can be undone](../../sql-editor/history/#undo-a-commit).
 
 {{< ui tui="safety-typed-name" web="safety-typed-name" >}}Deleting `customers`: the name is typed only partly, so the terminal shows "type “customers” to confirm" and the web OK button would refuse it.{{< /ui >}}
+
+## Where it goes
+
+Another connection or database often has a table of the same name. So these prompts, the previews of statements and the safe
+mode questions start with the place, for example `On Shop · analytics.public`: the connection, then the database and the
+schema. For a tab with a connection of its own it is the database of that connection.
 
 ## Typed-name confirmations
 
@@ -73,14 +80,15 @@ changes nothing.
 | Close a query tab with an open transaction | "This tab has an open transaction. Close it and roll back?" (**Roll back and close**) | the same text and button |
 | Close a modified SQL file tab | "Save changes to *file*?" with Save / Don't save / Cancel | — |
 | Close several tabs | "Close N tabs with unsaved changes?" | the same "Discard pending changes…" question |
-| Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed."; destructive (only `y`) when a tab has unsent changes | asks only when a tab has unsent changes or an open transaction, with the two questions above |
+| Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed.", and names an open transaction and pending edits that go with them; destructive (only `y`) when a tab has unsent changes | asks only when a tab has unsent changes or an open transaction, with the two questions above |
+| Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
-| Reconnect | — | "Reconnect to *name*? Unsent changes in open tabs are lost." |
+| Reconnect | "Reconnect *name*?"; unsent edits are kept | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
 | Reload a table, change its filter or page | "Discard pending changes?" / "Reload and discard pending changes?" | — |
 | Run a query again over edited results | "Discard pending result edits?" | — |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |
-| Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "*tab* has an open transaction. Quit and roll back?" | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |
+| Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "A statement is still running. Quit and cancel it?"; "*tab* has an open transaction. Quit and roll back?"; the lines below name everything that is lost | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |
 
 ## Restore into a new database
 
@@ -119,21 +127,31 @@ offered:
 must never write". The terminal shows **READ-ONLY** in the status bar and **RO** next to the name in the
 connection list; the web shows a red **read only** chip in the top bar.
 
-{{< ui tui="safety-read-only-refused" web="safety-read-only-refused" >}}An `UPDATE` on the read-only production replica. The terminal asked the Alert Mode 2 question first, then the driver refused; the browser refuses before asking.{{< /ui >}}
+{{< ui tui="safety-read-only-refused" web="safety-read-only-refused" >}}An `UPDATE` on the read-only production replica. Both refuse it.{{< /ui >}}
 
-How it is enforced depends on the engine and the UI:
+The terminal, the browser, notebooks and MCP clients all refuse a write with "this connection is read-only;
+data-changing statements are refused". What stands behind that check depends on the engine:
 
-| Engine | Terminal | Web |
-|---|---|---|
-| PostgreSQL, Redshift, Greenplum, Vertica | the server: every connection starts with `default_transaction_read_only = on`, and the driver refuses statements the classifier calls writes ("connection is read_only") | the same, plus the web check below |
-| MySQL, MariaDB, SingleStore | the server: every connection runs `SET SESSION TRANSACTION READ ONLY` first, plus the same driver check | the same, plus the web check below |
-| ClickHouse, Cassandra, DynamoDB, Redis, MongoDB | **not enforced**: the statement goes through safe mode and is sent | the classifier: any statement it does not call read-only is refused with "this connection is read-only; data-changing statements are refused" (HTTP 403) |
+| Engine | Enforced by |
+|---|---|
+| PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica | the server (every connection starts with `default_transaction_read_only = on`) and the driver |
+| MySQL, MariaDB, SingleStore | the server (every connection runs `SET SESSION TRANSACTION READ ONLY` first) and the driver |
+| SQLite, DuckDB | the file is opened read-only, and the driver checks |
+| SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB | the driver |
+| ClickHouse, Cassandra, DynamoDB, Redis, MongoDB | the session every front end opens the connection through |
 
 {{< callout type="warning" >}}
-In the terminal, `read_only` on a ClickHouse, Cassandra, DynamoDB, Redis or MongoDB connection is a label only:
-writes from the SQL editor, table edits and structure changes are sent. Use a database account without write
-permission, or the browser, or set `safe_mode = "alert1"` or `"safe1"` so that every statement asks first.
+Where the server does not enforce it, `read_only` relies on manydb's statement classifier. It protects against
+slips, not against a crafted statement. Use a database account without write permission when that matters.
 {{< /callout >}}
+
+Some functions change something even in the server's read-only mode, because they use a connection of their own, write
+files on the server or change the mode itself. manydb refuses these by name on a `read_only` connection: `dblink*`,
+`set_config`, `pg_file_*` and the writing `lo_*` functions on PostgreSQL and its relatives, `sys_exec` and `sys_eval` on
+MySQL and MariaDB, `OPENQUERY` and `OPENROWSET` on SQL Server. On PostgreSQL and Greenplum it also finds them inside the
+views and functions that a statement, a browsed view or a raw SQL filter uses, with
+[these limits](../../automation/mcp-server/#inside-views-and-functions). On the other engines a view or function of your
+own that does the same is not recognised: use a database role that cannot write when that matters.
 
 Elsewhere `read_only` also:
 
@@ -143,7 +161,7 @@ Elsewhere `read_only` also:
 - is reported to MCP clients for the connection.
 
 The classifier is the one described under [what counts as read-only](../safe-mode/#what-counts-as-read-only):
-on the web it refuses anything it is not sure about, so a read-only connection may refuse an odd but harmless
+it refuses anything it is not sure about, so a read-only connection may refuse an odd but harmless
 statement.
 
 ## Bootstrap statements
@@ -152,12 +170,11 @@ A connection's `bootstrap` list (in `connections.toml`, or **Bootstrap** in the 
 connect, without safe mode and without a prompt. They are meant for session settings such as
 `SET search_path TO app` or `SET statement_timeout = '30s'`.
 
-- PostgreSQL and MySQL run them on every new physical connection of the pool, so they survive reconnects. A
-  failing statement fails that connection ("bootstrap (*statement*): *error*").
-- The other engines run them once after connecting. A failure does not close the connection; the terminal shows
-  "Bootstrap command failed (the connection is still open)" with each failed statement and its error, and the
-  web shows the same title in a dialog with **OK**.
+- Some engines run them on every new physical connection of the pool, others once after connecting: see
+  [Bootstrap SQL](../../connections/connection-form/#bootstrap-sql).
+- A failing statement refuses the connection, in both UIs: `bootstrap (<statement>): <error>`.
 - On a `read_only` PostgreSQL or MySQL connection the server refuses a bootstrap statement that writes.
+  On ClickHouse, Cassandra, DynamoDB, Redis and MongoDB bootstrap statements are not checked against `read_only`.
 - Importing connections from a file drops `bootstrap` (see [Secrets and files](../secrets-and-files/#exporting-and-importing-connections)).
 
 ## Details and limits

@@ -46,11 +46,12 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | Field | Type | Meaning |
 |---|---|---|
 | `name` | string, required | The name shown in the list and passed on the command line (`manydb "Acme prod"`). Must be unique in the file. |
-| `driver` | string, required | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`. |
+| `driver` | string, required | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, `libsql`, `turso`, `d1`, `athena`, `elasticsearch`, `influxdb`. |
 | `host` | string | Server host name or IP. |
 | `port` | int | Server port; omitted or `0` = the driver's default (see below). |
 | `user` | string | Login name. |
 | `password` | string | **Stored in plain text.** The special value `"ask"` prompts for the password on every connect and never stores it. |
+| `keychain` | string | The system keychain entry that holds the database and SSH passwords, written by the **Keychain** option of the connection form. `"new"` moves `password` into a new entry at the next save. See [Secrets and files](../../safety/secrets-and-files/#the-system-keychain). |
 | `password_cmd` | string | A command whose standard output (trailing newline removed) is the password. When set, it wins over `password`. |
 | `database` | string | The database to open; its meaning depends on the driver (see below). |
 | `tag` | string | `local`, `testing`, `development`, `staging`, `production`, or a tag of your own (`[[tag]]` in `config.toml`). |
@@ -58,9 +59,10 @@ pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump"
 | `safe_mode` | string | `silent`, `alert1`, `alert2`, `safe1`, `safe2`; empty = `[general] default_safe_mode`. See [Safety](../../safety/). |
 | `group` | string | Folder in the connection list; `/` nests (`"Acme/Prod"`). |
 | `read_only` | bool | Refuse every statement that is not read-only on this connection. |
+| `mask` | list | Columns whose values are hidden in everything read over this connection: `column`, `table.column` or `schema.table.column`, with `*` and `?`. See [Column masking](../../safety/audit-and-masking/#column-masking). |
 | `ssl_mode` | string | `disable`, `prefer`, `require`, `verify-ca`, `verify-full`, `verify-identity`. |
 | `ssl_cert`, `ssl_key`, `ssl_ca` | string | Paths of a client certificate, its key, and the CA bundle to verify the server against. |
-| `bootstrap` | list | Statements run right after connecting (for example `SET search_path …`). A failure shows **Bootstrap command failed (the connection is still open)**. |
+| `bootstrap` | list | Statements run right after connecting (for example `SET search_path …`). A failing statement refuses the connection: `bootstrap (<statement>): <error>`. |
 | `encoding` | string | Client encoding: MySQL / MariaDB `charset`. PostgreSQL connections accept only UTF-8 (`encoding "latin1" is not supported by PostgreSQL connections (only UTF-8; leave it empty)`). Letters, digits, `-` and `_` only. |
 | `socks_proxy` | string | `host:port` of a SOCKS5 proxy for the database connection. |
 | `iam_auth` | bool | Use an AWS RDS IAM token instead of the password (PostgreSQL, MySQL, MariaDB). See below. |
@@ -93,6 +95,18 @@ The command is run directly, not through a shell, so a shared `connections.toml`
 | `redis` | 6379 | db index (`0`, `3`…) | Anything else is refused: `redis database must be a db index, got "x"`. |
 | `mongodb` | 27017 | database name | Option `authSource` (default `admin`) is the database the user is defined in. |
 | `dynamodb` | none | AWS region (when option `region` is not set) | `host` (and `port`) point at a custom endpoint such as DynamoDB Local; empty = the AWS endpoint of the region. `user` / `password` are the access key id and secret; give both or neither (neither = the default AWS credential chain). Options: `region`, `endpoint` (a full `http(s)://host[:port]`, no credentials in it), `scheme` (`http` or `https` for `host`; default `https` when `ssl_mode` is set and not `disable`, else `http`), `profile` (a shared-config profile), `session_token`. |
+| `sqlite` | none | path of the file | `~/` expands; no host, login or tunnel. |
+| `duckdb` | none | path of the file | Needs the `duckdb` command-line tool, on `PATH` or as `tools = { duckdb = "…" }`. |
+| `mssql` | 1433 | database name | Option `instance` names a named instance; every other option goes to the driver. |
+| `oracle` | 1521 | service name | Option `sid` connects by SID instead. |
+| `snowflake` | none | database name | `host` is the account identifier. Options: `warehouse`, `role`, `schema`, `account`. `ssl_key` is the private key of key-pair login, not a TLS key. |
+| `bigquery` | none | Google Cloud project id | `host` only for an emulator or a private endpoint. Options: `dataset`, `location`, `credentials`. |
+| `libsql` | 8080 | not used | `password` is the auth token, if the server wants one. |
+| `turso` | none | not used | `host` is `name-org.turso.io`, `password` the database token. |
+| `d1` | none | database name or id | `host` is the Cloudflare account id, `password` an API token. Option: `endpoint`. |
+| `athena` | none | Glue database (default `default`) | `user` / `password` are an AWS access key and secret (`secret:session-token` for temporary ones); neither = the default AWS credential chain. Options: `region`, `workgroup`, `output_location`, `catalog`, `profile`. |
+| `elasticsearch` | 9200 | not used | Also OpenSearch. `password` without a `user` is an API key. |
+| `influxdb` | 8086 | database name | `password` without a `user` is a token. Option: `version` (`1`, `2`, `3`; found out by itself when left out). |
 
 ### `iam_auth`
 
@@ -121,24 +135,23 @@ The file is checked every time it is read. Any of these stops the program (or, i
 
 - `connection needs a name`
 - `<path>: duplicate connection name "x"`
-- `connection "x": unknown driver "y" (want postgres|mysql|…)`
 - `connection "x": safe_mode: …`
 - `connection "x": unknown ssl_mode "y" (want disable|prefer|require|verify-ca|verify-full|verify-identity)`
 - `connection "x": encoding "y" must be a plain charset name`
 - `connection "x": ssh port must be 1-65535`
 - `<path>: unknown setting "connection.ssl_mod"`: a misspelled field is an error, never silently dropped. Only keys under `[connection.options]` are free-form.
 
-A connection whose driver this build no longer has (for example an old `sqlite` entry) does not break the file: it is kept and saved as it is, shown as unusable, and the start prints `manydb: connection "x" is unusable: driver "sqlite" is not supported by this build`.
+A connection whose driver this build no longer has (a typo such as `postgress`, or one written by a newer version) does not break the file: it is kept and saved as it is, shown as unusable, and the start prints `manydb: connection "x" is unusable: driver "postgress" is not supported by this build`. Opening it gives the same reason. You can delete it, and change the other connections around it, in both UIs; a change to the entry itself, or a copy of it, is refused with `connection "x": unknown driver "postgress" (want postgres|mysql|…)` until its driver is one this build has.
 
 ## Permissions and saving
 
 {{< callout type="warning" >}}
-Passwords in this file are stored in plain text. Prefer `password_cmd` or `password = "ask"`.
+Passwords in this file are stored in plain text. Prefer `keychain`, `password_cmd` or `password = "ask"`.
 {{< /callout >}}
 
 - The file is only read with owner-only permissions: if group or others can read it, manydb changes it to `0600`. If that fails (not the owner, read-only mount), it continues with a warning only when nobody else could read or replace the file anyway; otherwise it stops with `<path> is readable by other users and could not be fixed`.
 - Saving writes a temporary file in the same folder with mode `0600`, flushes it to disk and renames it over the old one, so a crash leaves either the old file or the new one. The folder is created with mode `0700`.
-- A save takes a lock on `connections.toml.lock`, so a terminal UI and a web server saving at the same moment do not overwrite each other. Connections another process added since this one last read the file are kept; ones this process deleted stay deleted. If the file on disk was changed into invalid TOML, the save is refused: `<path> changed on disk and is not valid TOML, refusing to overwrite it`.
+- A save takes a lock on `connections.toml.lock`, so a terminal UI and a web server saving at the same moment do not overwrite each other. What another process added, changed or deleted since this one last read the file is kept, setting by setting; where both changed the same setting, the later save wins, and ones this process deleted stay deleted. A new connection whose name another process just used is refused. A `connections.toml` or `config.toml` that is a link stays one: the file it points to is written. If the file on disk was changed into invalid TOML, the save is refused: `<path> changed on disk and is not valid TOML, refusing to overwrite it`. The same goes for a setting this version does not know, which the save would drop: `<path> changed on disk and has the unknown setting "…", refusing to overwrite it`.
 - Saving re-encodes the file: comments are not kept.
 
 ## Reload on change

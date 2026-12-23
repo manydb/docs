@@ -156,6 +156,12 @@ the arrows are not offered there.
 Mark the row (terminal {{< key "Delete" >}}, web **Delete**). The plan drops it with `DROP COLUMN`, after dropping the
 indexes, keys and constraints that depend on it, so the order is valid.
 
+Some things go with a column without a statement of their own. The preview names them in a comment behind the
+`DROP COLUMN`: on PostgreSQL the indexes and constraints the server drops along with it
+(`/* the server drops with it: index orders_note_idx */`), on MySQL and MariaDB the indexes it is taken out of. There an
+index on `(a, b)` stays as one on `(b)` when `a` is dropped. A unique key gets stricter that way on MySQL; on MariaDB the
+plan is refused until you change or drop the key as well.
+
 {{< callout type="warning" >}}
 Dropping a column deletes its data. Preview the plan and keep a backup ([Backup](../../import-export/)) before you send it
 on anything that matters.
@@ -196,11 +202,14 @@ empty referenced column list is refused with `name the referenced column(s)`. Th
 `→ customers(id)  upd:NO ACTION del:CASCADE` and the change is pending.
 
 **Web**: the **Foreign keys** section lists every key with Name, Columns, References (suggests the tables of the
-schema), Ref. columns, On update and On delete, and **Add foreign key**. Multi-column keys are typed as `a, b`. Before
+schema; write `schema.table` for one elsewhere), Ref. columns, On update and On delete, and **Add foreign key**.
+Multi-column keys are typed as `a, b`; a column name that holds a comma goes in double quotes or backticks. Before
 planning, the web checks that every key has columns, a referenced table and referenced columns
 (`Every foreign key needs columns, a referenced table and referenced columns`), that the counts match
 (`Foreign key fk_x: 2 column(s) cannot reference 1`) and that the columns exist
 (`Foreign key fk_x names a column that is not in the table`). A key without a name gets one from the server.
+
+PostgreSQL's `ON DELETE SET NULL (column)`, which clears only some columns of the key, is kept when the key is edited.
 
 A changed key is dropped and added again (on MySQL the drop is its own `ALTER TABLE`, since a key cannot be dropped
 and re-added under the same name in one statement). You can also add a key by dragging between tables in the
@@ -241,11 +250,10 @@ table`), except for entries that are expressions and rows you did not touch.
 ## Rename the table
 
 **Web**: change the Name in the Overview and preview. The rename is the last statement of the plan (everything before
-it uses the old name). After it is sent the tab still points at the old name, so the web says
-`After the rename, reopen the table as orders_v2 from the sidebar`.
+it uses the old name). After it is sent the table's tab shows the table under its new name and the sidebar lists it.
 
 **Terminal**: the Structure view has no name field; use **Rename…** from the sidebar menu
-([Table operations](../table-operations/#rename)), which closes the table's tabs.
+([Table operations](../table-operations/)), which closes the table's tabs.
 
 ## The row menu
 
@@ -267,17 +275,21 @@ When you preview or commit, the edited grid becomes a whole-table definition (co
 primary key, indexes, foreign keys). The engine's planner compares it with the table as it is and writes the
 statements. In the web the draft is posted to `POST /api/sessions/{id}/structure/plan` as `{old, new}`; the server
 re-reads the table from the catalog instead of trusting the browser's copy of "old", then plans with the same code
-the terminal calls.
+the terminal calls. When a column, an index or a foreign key was added, removed or given another type since the page
+loaded the table, the server refuses the plan and names the difference: press **Reload** and make the change again.
+
+In the web the inputs stay locked until the columns, indexes, keys and triggers have been read. When a part of them could
+not be read, a message names it.
 
 Before planning, both UIs check the draft:
 
 | Message | Cause |
 |---|---|
 | `every column needs a name and a data type` | an empty name or type |
-| `duplicate column name "x"` | two columns with the same name (case-insensitive) |
+| `duplicate column name "x"` | two columns with exactly the same name; on a server that ignores case, `ID` next to `id` is refused by the server |
 | `a table needs at least one column` | every column marked for dropping |
 | `every index needs a name and at least one column` | an empty index row |
-| `invalid data type "…" for column "…"` | web only: the server accepts a type name of letters, digits, `_` and spaces, an optional `(n)` or `(n,m)` and an optional `[]`, at most 64 characters, so a type cannot carry SQL |
+| `invalid data type "…" for column "…"` | web only: the text is more than one type, so it could carry other SQL. Nested and long types are accepted, with strings and quoted names in them: `timestamp(3) with time zone`, `Enum8('it\'s' = 1)`, `STRUCT<a INT64>`, `int[]`. Refused even where the engine would take them: any other clause (`NOT NULL`, `DEFAULT`, `NOT VISIBLE`), a line break or tab, a string that is not an argument or a collation (`JSON(SKIP REGEXP 'x')`), `\'` inside a string on engines other than ClickHouse, BigQuery and Snowflake (write `''`), `''` on BigQuery (write `\'`), and on MySQL a backslash right after a non-ASCII character. Use the SQL editor for those |
 | `no structure changes` | nothing differs from the table as loaded |
 
 On PostgreSQL the statements come in an order that is always valid: changed foreign keys, the primary key and changed
@@ -322,7 +334,7 @@ planner; Redshift too, without indexes.
 {{< /tab >}}
 {{< tab >}}
 One `ALTER TABLE` per plan; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
-moves. Comments, collations, `on update` and generated expressions are kept. DDL is not transactional (see the warning
+moves. Comments, collations, `on update`, generated expressions and, on MariaDB, a column's own `CHECK` are kept. DDL is not transactional (see the warning
 above). SingleStore has no foreign keys.
 {{< /tab >}}
 {{< tab >}}

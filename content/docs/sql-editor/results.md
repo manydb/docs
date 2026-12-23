@@ -139,9 +139,9 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 
 | Action | Terminal | Web | Copies |
 | --- | --- | --- | --- |
-| {{< action "copy_rows" >}} | the selected rows, as CSV | the selected row, or every row when none is selected, tab-separated | whole rows |
-| {{< action "copy_rows_as" >}} | the selected rows | the selected row, or every row | whole rows, in a format you pick |
-| {{< action "copy_cells" >}} | the selected cells, plain | the cell under the cursor | values only |
+| {{< action "copy_rows" >}} | the selected rows, as CSV | the selected rows, or every row when none is selected, in the order shown, tab-separated | whole rows |
+| {{< action "copy_rows_as" >}} | the selected rows | the selected rows, or every row | whole rows, in a format you pick |
+| {{< action "copy_cells" >}} | the selected cells, plain | the selected cells, or the cell under the cursor | values only |
 | {{< action "copy_cells_as" >}} | the selected cells | the selected cells | a rectangle, in a format you pick |
 | {{< action "copy_column" >}} | every loaded value of the cursor's column, one per line | the same | one column |
 
@@ -205,28 +205,56 @@ the **Load more** button under a browser result) fetches more rows.
 
 {{< ui tui="results-load-more" web="results-load-more" >}}`SELECT * FROM orders` (1,200 rows) stopped at the row limit: `⚠ limit reached` in the terminal, the `stopped at the row limit` chip and **Load more** in the browser.{{< /ui >}}
 
+Where the engine allows it, manydb keeps a cut result open on the server and Load more reads on where the
+last page stopped: the statement runs once, and no row is repeated or missed while others write. That is the
+case for:
+
+| Engine | Results stay open |
+| --- | --- |
+| PostgreSQL | always |
+| MySQL, MariaDB | when every table on the server that you can see is InnoDB (readers of a MyISAM table would block its writers) |
+| SQLite | for a file in WAL mode (in the other modes an open read blocks every write) |
+| SQL Server | when the database has `READ_COMMITTED_SNAPSHOT` on (otherwise an open read keeps locks) |
+| ClickHouse | always, when the statement starts with `SELECT` or `WITH` |
+| the others | no |
+
+It must also be one plain `SELECT` or `WITH` that locks nothing, outside a transaction or pinned connection.
+An open result ends when you close its tab, run something else in the tab, disconnect or switch the database,
+after a minute without Load more, when a fifth one opens on the connection, and as soon as manydb sends a
+change to the same server, so your own edits never wait for your own results.
+
+Without an open result the statement runs again:
+
 | | Terminal | Web |
 | --- | --- | --- |
-| How | runs the statement again with twice the limit (1000, then 2000, 4000…) and swaps the result in place | asks for the next page: the statement runs inside a subquery, `SELECT * FROM (<statement>) AS "manydb_page" LIMIT n OFFSET m`, and the rows are appended. When the statement cannot be paged that way it runs again with twice the rows it has |
-| Which statements | read-only ones only | read-only ones; paging needs a single plain `SELECT` or `WITH` without `LIMIT`, `OFFSET`, `FETCH`, `INTO`, `FOR`, `LOCK` or a top-level `ORDER BY` |
-| Editable results | stay editable | a paged result becomes read-only (the server's copy holds the first page only); a re-run result stays editable |
-| Pending edits | asks **Discard pending result edits?** first | asks "Loading more rows discards the pending changes in this result. Continue?" (**Discard and load**) |
+| How | from the start with twice the limit (1000, then 2000, 4000…), and the result is replaced | from the start with a limit one page higher, and the result is replaced |
+| Which statements | read-only ones | read-only ones |
+
+An editable result stays editable, and its pending edits, marks and undo steps stay with their rows. When the
+statement has to run again, only rows that are not in the result yet (by primary key, or by all their values
+when there is none) are added below the ones you see; rows that were deleted meanwhile stay on screen until the
+next run.
+
+When a result was open and is not any more, manydb says so: `The statement ran again (it was not used for a
+minute), so rows that changed in between may differ`. Without an `ORDER BY` a server may answer a second run in
+another order. The new rows then replace the old ones, so that none is there twice or missing, and manydb says
+`The statement ran again and its rows came in another order, so the whole result was replaced`. If the second run
+fails, the rows you have stay.
 
 The tab keeps its title, pin, chart and find state. Messages you may meet: `this result is complete` /
 `Nothing more to load` (it was not cut), `a query is already running; cancel it first`,
-`load more only re-runs read-only statements`, and in the browser "This statement needs confirmation, so
-it cannot be re-run to load more" when safe mode would have to ask.
+`load more only re-runs read-only statements`, and in the browser `this statement needs confirmation, so
+it cannot be re-run to load more` when safe mode would have to ask.
 
 {{< callout type="info" >}}
-Load more never continues a server cursor: each page, or each doubled fetch, runs the statement again from
-the start. A slow query is slow once per page, and rows that changed in between can appear twice or not
-at all.
+On an engine that keeps no results open, a slow query is slow once per Load more.
 {{< /callout >}}
 
 ## The Message view
 
 The Message view shows what the server said besides rows: the command tag or the affected-row count, the
-PostgreSQL notices raised by `RAISE NOTICE` (and `WARNING`, `INFO`, `LOG`, `DEBUG`), and the time.
+PostgreSQL notices raised by `RAISE NOTICE` (and `WARNING`, `INFO`, `LOG`, `DEBUG`), what an
+Oracle statement printed with `DBMS_OUTPUT`, and the time.
 
 {{< ui tui="results-message" web="results-message" >}}A `DO` block that raises two notices, in the Message view.{{< /ui >}}
 
@@ -239,8 +267,10 @@ Notices also go to the console log (terminal) with a `-- NOTICE:` prefix.
 ### Errors
 
 A failed statement's tab shows the error instead of rows. The terminal prints the first line in bold red
-and indents `HINT`, `DETAIL`, `POSITION` and `WHERE` lines under it; the browser shows the server's text in
-red. On PostgreSQL the message ends with where the server found the problem, counted inside that
+and indents the other lines under it; the browser shows the server's text in
+red. A text that is longer than the terminal's results ends with `… N more lines`: with the focus in the results
+{{< key "Enter" >}} opens all of it, and {{< key "c" >}} copies it. PostgreSQL's `HINT` stands on a line of its own; its `DETAIL` is
+left out, because it quotes values of the row and could show a [masked column](../../safety/audit-and-masking/). On PostgreSQL the message ends with where the server found the problem, counted inside that
 statement: `at line 2, column 32`.
 
 {{< ui tui="results-error" web="results-error" >}}A statement naming a column that does not exist, with the position PostgreSQL reported.{{< /ui >}}

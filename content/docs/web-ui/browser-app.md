@@ -44,7 +44,7 @@ Keyboard: on the start page the prefix keys that make sense there work: {{< key 
 
 If a connection cannot open, a panel under the URL box says what to check in one sentence (for example "Nothing answered at that address. Check that the database server is running, and that the host and port are right."), with **Edit connection…**, **Try again** and a **Technical details** fold that holds the driver's own text. A connection whose password is set to ask opens a password prompt first.
 
-With `[general] reopen_workspaces` (the default), the first time a browser tab visits the start page it reopens the workspaces that were open the last time, each on the database it was showing, and lands on the last one. A workspace that fails to reopen is reported in the same panel.
+With `[general] reopen_workspaces` (the default), the first time a browser tab visits the start page it reopens the workspaces that were open the last time, each on the database it was showing, and lands on the last one. A workspace that fails to reopen, or whose database cannot be opened, is reported in the same panel.
 
 ## The workspace
 
@@ -107,9 +107,9 @@ Tabs hold tables, query editors and the three pages (**Diagram**, **Metrics**, *
 
 - Click a tab to show it; the **+** button or {{< key "C-d e" >}} opens a query editor; double-clicking the empty part of the tab bar runs `new_tab` (a query, or the sidebar search with `[general] new_tab_opens = "empty"`).
 - The tab menu (right-click, the **▾** on the tab, or {{< key "S-F10" >}} on a focused tab) lists **Close**, **Close other tabs**, **Close tabs to the right**, **Close all tabs**, **Rename tab…**, **Move left**, **Move right** and two web-only entries: **Open workspace in a new browser tab** and **Copy link** (see [Deep links](../deep-links/)). {{< key "Alt+Shift+←" >}} and {{< key "Alt+Shift+→" >}} move a focused tab.
-- A tab with unsent changes shows an amber ● in place of its ✕. Closing it asks first (**Discard pending changes in the tab(s) being closed?**); so does closing a query tab that holds an open transaction (**This tab has an open transaction. Close it and roll back?**). Leaving or reloading the page with unsent changes or an open transaction triggers the browser's own "leave site?" prompt.
+- A tab with unsent changes shows an amber ● in place of its ✕. Closing it asks first (**Discard pending changes in the tab(s) being closed?**); so does closing a query tab that holds an open transaction (**This tab has an open transaction. Close it and roll back?**). Going to another workspace, to the connections or back in the browser with unsent changes or an open transaction asks first too (**Leave without sending the changes?**, with **Discard and leave** and **Stay**). Closing or reloading the page with unsent changes or an open transaction triggers the browser's own "leave site?" prompt.
 - {{< key "C-d \"" >}} (`split_right`) moves the current tab into a second pane on the right; on a phone the two panes stack. {{< key "C-d M-q" >}} (`close_pane`) puts the tabs back together. Inside a query tab {{< key "C-d M-\"" >}} (`split_down`) stacks a second editor.
-- Reloading the page returns to the same tabs, including unsent editor text (kept per browser tab; a tab whose first line is `-- sensitive` is never stored, and a tab's text is cut at 64 KB). `[editor] auto_save_tabs` (`none`, `first` or `all`; the default is `first`) also saves the editors on the server, so a fresh session, or the terminal, starts with the first editor (or all of them) back.
+- Reloading the page returns to the same tabs, including unsent editor text (kept per browser tab, saved as you type; a tab whose first line is `-- sensitive` is never stored, and a tab's text is cut at 64 KB). `[editor] auto_save_tabs` (`none`, `first` or `all`; the default is `first`) also saves the editors on the server, so a fresh session, or the terminal, starts with the first editor (or all of them) back.
 
 {{< ui web="web-ui-tab-menu" >}}
 The tab menu.
@@ -139,7 +139,7 @@ The console log: every statement sent to the database, newest last.
 
 ### The status bar
 
-A 24 px bar along the bottom: a green dot and the connection name, **details**, the database and schema, and on the right **Jobs** with a count of running jobs (or of all jobs when none runs). Click the name to **reconnect**: the page asks first, because unsent changes are lost; then it opens a fresh session for the same connection, carries the open tabs over, and closes the old session. **details** opens the connection details dialog. **Jobs** toggles the drawer of background imports, exports, backups, restores and searches; a finished export has a **Download** entry (the terminal has **Open folder** instead).
+A 24 px bar along the bottom: a green dot and the connection name, **details**, the database and schema, and on the right **Jobs** with a count of running jobs (or of all jobs when none runs). Click the name to **reconnect**: the page asks first and says how many unsent changes are kept and what is stopped; then it opens a fresh session for the same connection, carries the open tabs over, and closes the old session. The dot is red with **no answer** when the database does not answer, **server stopped** when manydb itself does not, and **closed** when the server no longer has the session. **details** opens the connection details dialog. **Jobs** toggles the drawer of background imports, exports, backups, restores and searches; a finished export has a **Download** entry (the terminal has **Open folder** instead).
 
 {{< ui web="web-ui-reconnect" >}}
 Clicking the connection name in the status bar.

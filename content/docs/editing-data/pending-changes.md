@@ -18,9 +18,13 @@ manydb never writes to the database while you type. An edited cell, a new row an
 
 The terminal status line counts pending changes; the web shows the changeset tray with a **Send changes** button. Nothing is sent until you press it or {{< key "C-d s" >}}.
 
+When the database refuses a change, the message says what became of the rest: nothing was saved (the changes go in one transaction, and all of them stay staged), or a part may have been saved (engines without transactions). Correct the cell the error names and send again.
+
+When the connection breaks or the time runs out after the commit was sent, nobody knows whether the server saved it. The message then says so, and the changes stay staged. The browser reads the table again and shows the staged changes next to what is there now; in the terminal, reload the table. Compare before you send them again: a new row that did arrive would be added twice.
+
 ## What survives
 
-Marks stay attached to their rows by primary key, so sorting, paging, filtering, hiding columns or switching the schema does not lose them. Closing the tab, disconnecting or switching the database asks first when marks are pending. One commit runs at a time per tab; while it is in flight the grid is read-only.
+Marks stay attached to their rows by primary key, so sorting, paging, filtering, hiding columns or switching the schema does not lose them. Closing the tab, disconnecting or switching the database asks first when marks are pending. Reconnecting keeps them; in the browser the ones in a query result or a table structure are lost, and the question before it says how many. One commit runs at a time per tab; while it is in flight the grid is read-only.
 
 ## Tables without a primary key
 
@@ -30,4 +34,6 @@ A table such as `no_pk` has nothing to address a row by. The terminal still lets
 
 Each marked row becomes one statement in the connection's dialect: `UPDATE … WHERE pk = …` for edits, `INSERT` for new rows, `DELETE` for removed rows. MongoDB and Redis get the equivalent update documents and command sequences. {{< key "C-d P" >}} shows the exact statements before anything is sent, and the commit goes through the connection's [safe mode](../../safety/safe-mode/) and `read_only` setting like any other write. After a successful commit the page reloads so you see what the server kept (triggers and defaults included); on an error the marks stay so you can fix and retry.
 
-Every committed statement is appended to the connection's query history with `src: "gui"`. With `[general] log_original_values = true` the history entry also carries a CSV pre-image of the key values, which is enough to write the reverse statement by hand.
+If someone else deleted a row or changed its key since you loaded the page, the commit fails with `no row matches the key: it was changed or deleted by someone else; reload the table` and is rolled back. PostgreSQL, CockroachDB, MySQL, MariaDB, SQL Server and SQLite check this; see [known limits](../../reference/known-limits/#editing-data) for the exceptions.
+
+Every committed statement is appended to the connection's query history with `src: "gui"`. With `[general] log_original_values = true` the history also keeps the changed rows, and **Undo this commit…** in the history menu reverses the commit: see [Undo a commit](../../sql-editor/history/#undo-a-commit).

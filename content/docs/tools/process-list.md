@@ -18,7 +18,8 @@ It opens on a connection of its own, so it works while your workspace is busy wi
 | From Open Anything | {{< key "C-d p" >}} → **Process list** | {{< key "C-d p" >}} → **process list** |
 
 {{< key "C-d ." >}} has two jobs: while a query or a background job of this workspace runs, it cancels it
-(`cancel_query`); otherwise it opens the process list. To see the process list *while* something runs, use Open
+(`cancel_query`); otherwise it opens the process list. After a cancel on PostgreSQL or MySQL the list opens too, but only when
+the server is still running something a second later. To see the process list *while* something runs, use Open
 Anything.
 
 ## Which engines have it
@@ -32,12 +33,12 @@ Anything.
 | MongoDB | `currentOp` on `admin` | `opid`, the first effective user, the database part of `ns`, `op` (or `desc`), `secs_running`, the `command` as JSON | `killOp` with that `opid` (string ids such as `shard:123` on mongos are kept) |
 | Redis | `CLIENT LIST` | `id`, `user`, `db`, `addr` plus the client `name`, `age`, the last `cmd` | `CLIENT KILL ID id` (disconnects the client) |
 
-Redshift, Vertica, Cassandra and DynamoDB have no process list: the terminal says
+Redshift, Vertica, Cassandra, DynamoDB and the engines reached over HTTP (libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB) have no process list: the terminal says
 `the process list is not supported by redshift`, the web dialog says
 `The process list is not supported by redshift.`
 
 {{< callout type="info" >}}
-On PostgreSQL and MySQL a connection marked **read only** refuses to kill (`connection is read_only`), even though
+A connection marked **read only** refuses to kill, even though
 listing works.
 {{< /callout >}}
 

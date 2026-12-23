@@ -20,17 +20,25 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 
 ## What works
 
-- Schemas (users), tables, views, materialized views, procedures, functions and sequences; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
-- Browsing with `OFFSET ... FETCH` paging, filters, row estimates from the statistics.
+- Schemas (users), tables, views, materialized views, procedures, functions, sequences, packages, triggers and types; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
+- Browsing with `OFFSET ... FETCH` paging (`ROWID` settles the order of a table without a key), filters, row estimates from the statistics.
 - Editing rows in one transaction; the structure editor (add, rename, drop and `MODIFY` columns, primary key, indexes, foreign keys, rename table).
-- PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
+- Packages, triggers and types open as their source, a package or type with its body after it, each ending in the `/` that runs it. They are not edited, renamed or dropped from the sidebar: copy the source into the SQL editor, or write the `DROP` there.
+- PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` or a query that starts with `WITH FUNCTION` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
 
 ## Details and limits
 
 - Needs 12c or later (row limiting and the identity columns of the catalog).
 - Names are case-sensitive once quoted, and manydb quotes them: a table created as `orders` is `ORDERS`.
-- Dates and timestamps are read and written as ISO text (`NLS_DATE_FORMAT` and friends are set on every connection), so a typed `2026-01-31 12:00:00` is stored as that.
+- Dates and timestamps are read and written as ISO text (`NLS_DATE_FORMAT` and friends are set on every connection), so a typed `2026-01-31 12:00:00` is stored as that. A `TIMESTAMP WITH TIME ZONE` is shown with its offset, a `WITH LOCAL TIME ZONE` in the session's time zone, the one a typed value is read in.
+- A `CHAR` or `NCHAR` is filled up with blanks when it is stored. In a filter those blanks do not count: `=`, `<>`, `<`, `IN`, `BETWEEN` and the like, and **Has suffix**, find `ab` in a `CHAR(5)` by `ab`, as `WHERE c = 'ab'` does in the SQL editor. `LIKE` takes the pattern as you type it, blanks included. In a `VARCHAR2` trailing blanks count.
+- `XMLTYPE` columns are read as text when you browse a table. In the SQL editor the driver cannot read a row whose `XMLTYPE` is NULL: select the column as `XMLSERIALIZE(CONTENT col AS CLOB)`.
 - DDL commits whatever came before it, so a batch holding DDL is applied statement by statement and the error says what stayed applied.
+- Every statement commits by itself, as on the other engines. For a transaction pin the connection to the tab: a `BEGIN`, `COMMIT` or `ROLLBACK` that stands alone opens or ends one there, and any other text is sent as it is written. Without a pinned connection `SELECT ... FOR UPDATE` gives its locks back with the result.
+- A cancelled statement that the server does not answer within five seconds (one that waits for a lock, behind a proxy or a forwarded port) ends with its connection, and the server takes it back. Inside a transaction that you opened manydb waits for the statement instead, because closing the connection would lose the earlier changes: closing the tab ends both.
+- What a statement prints with `DBMS_OUTPUT` is in its result's message, below the row count; a query's message holds what its functions print. The message of a block that fails ends with what it printed before the error. This costs one more round trip per statement. About 131,000 characters are shown, and the lines after that are counted. What a browsed view or a saved edit prints is not shown. On a pinned connection outside a transaction, a statement that leaves locks open (`SELECT ... FOR UPDATE`) keeps what is printed until the next statement that commits, and it shows there. An account without the right to run `DBMS_OUTPUT` gets no output and no error.
+- A routine that does not compile is stored all the same: the message lists the compilation errors.
 - There is no `INSERT ... DEFAULT VALUES`: a new row needs at least one value. An empty string is NULL, as always in Oracle.
 - No plan view, process list or user management yet; a schema is a user (`CREATE USER`), so there is no create/drop schema.
 - A whole number is shown as a number; a `NUMBER` with decimals or too many digits for 64 bits is shown as exact text.
+- A write you run in the editor is sent in a transaction of its own and committed when it has answered, so a cancelled one is rolled back. The server may take a moment to notice the cancel, for example in `DBMS_SESSION.SLEEP`.

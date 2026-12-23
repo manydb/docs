@@ -6,7 +6,7 @@ weight: 20
 
 This page lists every key `config.toml` accepts, one table per TOML table, in the order the settings editor shows them. Defaults are the built-in values manydb uses when a key is absent. A key that is not listed here is an error at start (`unknown setting "…"`); see [The config file](../config-file/#what-makes-the-file-invalid).
 
-**UI** says which front end reads the key: *both*, *terminal* or *web*. When only one UI reads it, the reason is given. **Editor** says whether the settings editor ({{< key "C-d ," >}}) offers it: *yes*, *file* (only in the file), or *read-only in web* (the terminal form edits it, the web form shows it but does not write paths on the server).
+**UI** says which front end reads the key: *both*, *terminal* or *web*. When only one UI reads it, the reason is given. The settings editor ({{< key "C-d ," >}}) offers every key except those marked **Editor: file**, which you set in the file only; **Editor: read-only in web** means that the terminal form edits the key and the web form only shows it, because a page must not set a path on the server.
 
 Types: `bool` is `true`/`false`; `int` a whole number; `string` text; `list` a TOML array of strings (typed comma-separated in the settings editor); `enum` one of the listed values.
 
@@ -30,7 +30,8 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `show_connection_name` | bool | `false` | | Show the connection name on the connection stack. | both |
 | `estimate_count_over` | int | `1000000` | | Above this many rows the grid shows the planner's estimate instead of counting; {{< key "C-d #" >}} counts exactly. | both |
 | `default_safe_mode` | string | `"silent"` | `silent`, `alert1`, `alert2`, `safe1`, `safe2` | Safe mode for new connections (see [Safety](../../safety/)). Edited as text in the settings editor. | both |
-| `log_original_values` | bool | `false` | | Keep the previous values of edited rows in the query history (stored as CSV next to the statement). | both |
+| `log_original_values` | bool | `false` | | Keep the changed rows of each commit in the query history, so the commit can be [undone](../../sql-editor/history/#undo-a-commit). | both |
+| `migrations_dir` | string | `""` | a folder; `~` is your home folder | Where a [schema diff](../../tools/schema-diff/#migration-files) saves migration files. Empty: `migrations/<connection>` in the data folder. Read only in the web. | both |
 | `auto_update` | bool | `true` | | At start, check GitHub for a newer release and install it in the background; it is used from the next start. Homebrew, Nix and Snap installs only get a notice. | both (and `--mcp`) |
 | `hints` | list | `[]` (built-in set) | action names, `plugin:<name>`; no repeats, no empty entries | Actions shown in the terminal status line, in order. Empty = the built-in hints for the focused pane. | terminal (the web has a toolbar, `[web] toolbar`, instead) |
 
@@ -41,13 +42,13 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `autocomplete` | bool | `true` | | Offer completions while typing. | both |
 | `uppercase_keywords` | bool | `true` | | Uppercase SQL keywords you type. | both |
 | `close_braces` | bool | `true` | | Insert the closing bracket or quote automatically. | both |
-| `complete_key` | enum | `"enter_or_tab"` | `enter_or_tab`, `enter`, `tab` | Key that accepts a completion. | both |
+| `complete_key` | enum | `"enter_or_tab"` | `enter_or_tab`, `enter`, `tab` | Key that accepts a completion. With `enter_or_tab`, Enter accepts only an entry picked with the arrows. | both |
 | `indent` | enum | `"spaces"` | `spaces`, `tabs` | Indent with spaces or tabs. | both |
 | `indent_width` | int | `4` | | Spaces per indent level. | both |
 | `result_mode` | enum | `"tabs"` | `tabs`, `append` | Run results open in tabs, or are appended below the previous ones. | both |
-| `return_on_error` | bool | `false` | | Return the cursor to the editor when a query fails. | both |
+| `return_on_error` | bool | `false` | | Stop a run at the first statement that fails. | both |
 | `query_params` | bool | `false` | | Ask for values of `:named` parameters before running. | both |
-| `param_format` | enum | `"colon"` | `colon` (`:name`), `dollar` (`$name`), `at` (`@name`), `brace` (`{name}`), `mustache` (`{{name}}`), `question` (`?`) | Parameter syntax recognised in queries. | both |
+| `param_format` | enum | `"colon"` | `colon` (`:name`), `dollar` (`$name`), `at` (`@name`), `brace` (`${name}`), `mustache` (`{{name}}`), `question` (`?`) | Parameter syntax recognised in queries. | both |
 | `auto_save_queries` | bool | `true` | | Save the editor text to disk as you type. | both |
 | `auto_save_tabs` | enum | `"first"` | `none`, `first`, `all` | Which editor tabs are restored on reconnect (stored in `state.json`). | both |
 | `wrap` | bool | `true` | | Wrap long lines. | both |
@@ -106,7 +107,7 @@ Used by CSV export, CSV import and **Copy as CSV**.
 
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
-| `name` | enum | `"dark"` | `dark`, `light`, `auto`, `silver-dark`, `jade-dark`, `polaris-dark`, `sunset-dark`, `sunset-light`, or an installed theme | Colour theme. `auto` follows the terminal background / the browser's colour scheme. Spaces and `_` are read as `-` (`"Silver Dark"`). | both |
+| `name` | enum | `"dark"` | `dark`, `light`, `auto`, `silver-dark`, `jade-dark`, `polaris-dark`, `sunset-dark`, `sunset-light`, any [Ghostty theme](../themes/#ghostty-themes) (`"Catppuccin Mocha"`), or an installed theme | Colour theme. `auto` follows the terminal background / the browser's colour scheme. Spaces and `_` are read as `-` (`"Silver Dark"`). | both |
 | `file` | string | `""` | a path; `~/` and `$VARS` are expanded | A theme TOML whose `[theme.colors]` go on top of `name`. Editor: read-only in web. | both |
 | `colors` | table | `{}` | palette keys, `tag.<name>`, `driver.<name>`; values `#rgb`, `#rrggbb` or `0`–`255` | Colour overrides on top of the theme and the file. Editor: file. | both (the web uses a subset) |
 
@@ -152,7 +153,7 @@ The MCP server that lets an AI client query your saved connections. Not in the s
 | `listen` | string | `""` | `host:port` | Listen address; empty = `127.0.0.1:<port>`. Set it to serve to other machines. | both |
 | `tls_cert` | string | `""` | path | HTTPS certificate for the MCP listener; set together with `tls_key`. | both |
 | `tls_key` | string | `""` | path | HTTPS private key. | both |
-| `approval_for_unsafe` | bool | `true` | | A statement that is not read-only waits for your approval in the UI; without a UI to ask, it is refused. | both |
+| `approval_for_unsafe` | bool | `true` | | A statement that may write waits for your approval in the UI; without a UI to ask, it is refused. | both |
 
 ### `[[mcp.token]]`
 
@@ -169,7 +170,7 @@ One table per client token. Over HTTP the client sends `Authorization: Bearer <v
 
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
-| `shared_dirs` | list | `[]` | folder paths; `~` is expanded, relative paths are made absolute | Extra folders of saved queries, listed beside your own and read-only (for example a team folder in git). Editor: read-only in web. | both |
+| `shared_dirs` | list | `[]` | folder paths; `~` is expanded, relative paths are made absolute | Extra folders of saved queries and boards, listed beside your own and read-only except for publishing (for example a team folder in git, which manydb can [pull and push](../../sql-editor/saved-queries/#pull-and-push)). Editor: read-only in web. | both |
 
 ## `[export]`
 
@@ -199,6 +200,8 @@ Read by the web server (`manydb --frontend`).
 |---|---|---|---|---|---|
 | `passcode` | string | `""` | a bcrypt hash (`$2…`) | The lock screen passcode. Make the line with `manydb -set-passcode` (it reads the passcode twice and prints `[security]` / `passcode = "…"`). Makes manydb chmod the file to `0600`. Editor: file. | both |
 | `lock_after_mins` | int | `0` | `>= 0`; `0` = never | Lock after this many idle minutes. {{< key "C-d M-L" >}} (`lock`) locks at once. | both |
+| `audit` | bool | `false` | | Log every statement that reaches a server. A write that cannot be logged is not run. See [Audit log](../../safety/audit-and-masking/). | both |
+| `audit_file` | string | `""` | a path; empty = `audit.log` in the data folder | Where the audit log is written. | both |
 
 ## `[[tag]]`
 
@@ -214,6 +217,31 @@ Custom connection tags with colours. The built-in tags are `local`, `testing`, `
 name = "qa"
 color = "#bb9af7"
 ```
+
+## `[[schedule]]` and `[[alert_target]]`
+
+Read-only queries on a timer, and where their alerts go. Not in the settings editor. See [Scheduled queries](../../automation/schedules-and-notebooks/).
+
+| `[[schedule]]` key | Type | Meaning |
+|---|---|---|
+| `name` | string | required, unique |
+| `connection`, `query` | string | the saved connection and the query to run on it |
+| `every` | string | the interval: `30s`, `5m`, `1h`; at least `10s` |
+| `alert` | string | the condition, for example `> 0`; empty = no alert |
+| `targets` | list | names of the `[[alert_target]]`s the alert is sent to |
+| `notify` | string | a shell command run when the alert starts |
+
+| `[[alert_target]]` key | Type | Meaning |
+|---|---|---|
+| `name` | string | required, unique |
+| `type` | string | `slack`, `webhook` or `email` |
+| `keychain` | bool | the secret is in the system keychain (`manydb -set-alert-secret NAME`) |
+| `url`, `url_cmd` | string | slack, webhook: the URL, or a command that prints it |
+| `smtp` | string | email: `host:port` |
+| `tls` | string | email: `starttls` (default), `tls`, or `none` for a server on this machine |
+| `user` | string | email: the login; empty = none |
+| `password`, `password_cmd` | string | email: the password, or a command that prints it |
+| `from`, `to` | string, list | email: the addresses |
 
 ## `[[source]]`
 

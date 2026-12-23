@@ -47,7 +47,7 @@ With none of them it stops with `ssh: no key, password or running ssh-agent to a
 
 **Encrypted keys.** When the key file has a passphrase, the terminal asks for it in an **SSH key passphrase** dialog, once per connect (a ProxyJump chain that uses the same key asks once). The web cannot prompt for it and fails with `ssh key ~/.ssh/id_ed25519 is encrypted (add it to ssh-agent)`: load the key into ssh-agent (`ssh-add`) and leave **SSH key file** empty, which works in both UIs.
 
-**Host keys** are checked against `~/.ssh/known_hosts`. An unknown host is never trusted silently: the connect fails with `ssh: bastion.example.com is not in ~/.ssh/known_hosts; run ssh me@bastion.example.com once to trust it`. A changed host key fails with the SSH library's mismatch error. A missing `known_hosts` file is an error too (`ssh: cannot read ~/.ssh/known_hosts`).
+**Host keys** are checked against `~/.ssh/known_hosts`. An unknown host is never trusted silently: the connect fails with `ssh: bastion.example.com is not in ~/.ssh/known_hosts; run ssh me@bastion.example.com once to trust it`. When the server has several host keys, the ones `known_hosts` lists for it are asked for first. A changed host key fails with the SSH library's mismatch error. A missing `known_hosts` file is an error too (`ssh: cannot read ~/.ssh/known_hosts`).
 
 The TCP connection to the SSH host times out after 15 seconds and the SSH handshake after 20; the whole connect, password prompts included, after 2 minutes.
 
@@ -88,7 +88,7 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 
 | Mode | Meaning |
 |---|---|
-| (empty) | the driver's default: PostgreSQL behaves like `prefer`, every other engine connects in plaintext |
+| (empty) | the driver's default: PostgreSQL behaves like `prefer`, SQL Server encrypts the login only, Snowflake, BigQuery, Turso, Cloudflare D1 and Athena always use `https`, libSQL does for a server on another machine, every other engine connects in plaintext |
 | `disable` | plaintext |
 | `prefer` | TLS when the server offers it, plaintext otherwise (see the caveat below) |
 | `require` | always TLS; the certificate is not checked |
@@ -96,7 +96,7 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 | `verify-full` | TLS; chain and host name are checked |
 | `verify-identity` | MySQL's name for `verify-full` |
 
-**CA cert** (`ssl_ca`) replaces the system's trusted CAs with the PEM file you give (`ssl_ca …: no certificates found` if it holds none). **Client cert** and **Client key** (`ssl_cert`, `ssl_key`) send a client certificate. The three fields appear in the form once a mode other than `disable` is picked; TLS 1.2 is the minimum.
+**CA cert** (`ssl_ca`) replaces the system's trusted CAs with the PEM file you give (`ssl_ca …: no certificates found` if it holds none). **Client cert** and **Client key** (`ssl_cert`, `ssl_key`) send a client certificate. The three fields appear in the form once a mode other than `disable` is picked. The engines that talk HTTP also use them with an empty mode when the host starts with `https://`; TLS 1.2 is the minimum.
 
 ### Per engine
 
@@ -109,9 +109,16 @@ The log lists the dial (`ssh: dial host:22 as me`), the bastion hop (`via bastio
 | Redis | all | **plaintext** |
 | MongoDB | all | **plaintext** |
 | DynamoDB | all; only for a custom `http(s)` endpoint, the AWS endpoint is always TLS | turns a custom endpoint into `https` |
+| SQL Server | all; **CA cert** is used by the `verify-*` modes, which all check the host name too | encrypts the login only |
+| Oracle | all; the `verify-*` modes check against the system's trusted CAs | **plaintext** |
+| Snowflake, BigQuery | all; only for a custom host, the service itself is always `https` | **plaintext** on a custom host |
+| Elasticsearch, InfluxDB | all; `https://` in the host turns TLS on too, with the certificate checked. An `http://` with `require` or a `verify-*` mode is refused | **plaintext** |
+| libSQL | the same | `https`, plaintext for a server on this machine |
+| Turso, Cloudflare D1, Athena | the service itself is always `https` | `https` |
+| SQLite, DuckDB | none: a local file | – |
 
 {{< callout type="warning" >}}
-ClickHouse, Redis and MongoDB have no opportunistic TLS: on them `ssl_mode = prefer` connects in plaintext, without a warning. Use `require` or a `verify-*` mode when the connection must be encrypted. For ClickHouse, point the port at the server's TLS port (usually 9440).
+ClickHouse, Redis, MongoDB and Oracle have no opportunistic TLS: on them `ssl_mode = prefer` connects in plaintext, without a warning. Use `require` or a `verify-*` mode when the connection must be encrypted. For ClickHouse, point the port at the server's TLS port (usually 9440).
 {{< /callout >}}
 
 URLs can carry the mode in manydb's spelling (`sslmode=`) or the engine's own (`ssl-mode=`, `tls=`, `secure=`, `ssl=`), and `rediss://` means `require`. See [Connection URLs](../connection-urls/#query-options).

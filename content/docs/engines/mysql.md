@@ -81,11 +81,14 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 
 ## SQL editor
 
-- `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`.
-- Scripts may change the statement terminator with `DELIMITER $$` lines, so routine bodies can contain `;`. The `DELIMITER` lines themselves are not sent.
-- Editing a function or procedure opens its definition in an editor tab, wrapped in `DELIMITER $$`. Running it creates the new body under the temporary name `<name>__manydb_new`, and drops the old routine only once that worked. MySQL cannot rename routines, so the routine keeps the temporary name until you change it back to the original name in the tab and run it again.
+- `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`. Comments before `USE` are fine.
+- A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` with a `BEGIN … END` body runs as one statement, `;` inside the body included. Scripts may also change the statement terminator with `DELIMITER $$` lines, in the editor and in imported files. The `DELIMITER` lines themselves are not sent.
+- Editing a function or procedure opens its definition in an editor tab, wrapped in `DELIMITER $$`, in the terminal and in the browser. **Run all** creates the new body under the temporary name `<name>__manydb_new`, so a body the server rejects changes nothing, then drops the old routine, creates the same body under the original name and drops the temporary one.
+- Editing a trigger opens a script that drops the trigger and creates it again. MySQL cannot take the drop back: if the server rejects the new body, the trigger is gone until a corrected version runs.
+- After a statement that leaves something on its connection (`SET`, `START TRANSACTION`, `LOCK TABLES`, `CALL`, a user variable) that connection is closed instead of being reused, so `SET foreign_key_checks = 0` never reaches a later grid save. Run it together with the statements that need it, or pin the tab.
+- A number typed into a `BIT` cell is stored as that number. `0x1F`, `b'101'`, `true` and `false` work too.
 - **Pin connection to this tab** keeps one connection for the tab, so `START TRANSACTION`, `SET @x` and temporary tables carry over. If that connection drops, the next statement fails with `the pinned connection was lost (its transaction is gone); close and pin again` instead of quietly running outside your transaction. While a tab is pinned, a structure change is refused (`structure changes are DDL, which MySQL commits implicitly together with your open transaction: release the pin first`). Grid commits on the pin run inside your transaction without a `BEGIN` of their own.
-- {{< key "C-d X" >}} runs `EXPLAIN FORMAT=JSON` and shows the plan as a tree.
+- {{< key "C-d X" >}} runs `EXPLAIN FORMAT=JSON` and shows the plan as a tree, with [index suggestions](../../sql-editor/explain/#index-suggestions) below it.
 
 ## Safe mode
 
@@ -101,4 +104,5 @@ The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` an
 ## Limits
 
 - **Users** reads `SHOW GRANTS` once per account and skips roles.
+- A cancel opens a second connection and sends `KILL <id>`, because the server does not notice a closed connection while it works. It first checks that this connection still runs the statement. Inside a `CALL`, a trigger or a function the server names the statement there and not yours. It is then ended only on a connection that no proxy shares: the id in the server's first packet is the one `CONNECTION_ID()` gives, the account is yours, and it has not run longer than you have waited. When a proxy or load balancer hands out another server, or no connection is free, the statement goes on until it ends; the process list shows it.
 - A truncated result on a pinned connection is drained to the end rather than cancelled, since cancelling would end the transaction.

@@ -19,6 +19,8 @@ weight: 40
             └──────────────────────────────────────────────┘
                                    │
           postgres · mysql · mariadb · clickhouse · cassandra · dynamodb · redis · mongo
+          sqlite · duckdb · mssql · oracle · snowflake · bigquery
+          libsql (turso) · d1 · athena · elastic · influx
           (+ redshift, greenplum, vertica, singlestore, cockroachdb as capability profiles)
 ```
 
@@ -27,15 +29,15 @@ One Go module, `manydb`, with a single `main` package at the root. Both front en
 ## The root package
 
 - `main.go`: parses flags (`-config`, `-keys`, `--frontend`, `--mcp`, `-bugreport`, …), checks that at most one mode flag is given (`checkModes`), loads the config and connections, builds the keymap, and then starts one of: the Bubble Tea program (`ui.NewApp`), the web server (`web.Run`), the MCP server on stdio (`mcp.New(...).ServeStdio`) or one of the print-and-exit modes. `-version`, `-man`, `-bugreport`, `-check-update` and the theme and passcode commands run before the config is loaded, so they work even when it is broken. `defer crashlog.Recover` turns a panic into a crash log.
-- `commands.go`: the helpers behind the small flags: `-bugreport` (with secret masking), `-check-update`, `-changelog`, `-set-passcode`, `-theme-install`, `-theme-update`.
+- `commands.go`: the helpers behind the small flags: `-bugreport` (with secret masking), `-check-update`, `-changelog`, `-set-passcode`, `-set-alert-secret`, `-theme-install`, `-theme-update`.
 
 ## `internal/db`: the engine contract
 
 The contract between a front end and a database. `Session` is an open connection (catalog calls, `Rows`, `Count`, `Exec`, and the three planners `Plan`, `PlanAdmin`, `PlanTable` plus `Apply`); `Driver` opens sessions; `db.Register` is called from each driver's `init()`, and `main.go` blank-imports the driver packages (`internal/db/all` registers the profile drivers).
 
 - **`Capabilities`.** A struct of booleans and strings that each session reports: `Schemas`, `Indexes`, `Triggers`, `ForeignKeys`, `Views`, `MatViews`, `Functions`, `Sequences`, `ReorderColumns`, `RenameDB`, `Transactions` (is `Apply` atomic), `ProcessList`, `Users`, `Document` (Json and Tree views), `Editor` (`sql`, `redis` or `mongo`), `Dialect`, `DatabaseNoun`, `Types` (column types the structure editor offers) and `Explain`. Front ends hide or refuse what an engine lacks by reading these, never by testing the driver name. The parity tests check that both do.
-- **Drivers**, one package per engine under `internal/db/<engine>`: `postgres`, `mysql`, `mariadb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongo`. Each implements `Session` with its own client library (`pgx`, `go-sql-driver/mysql`, `clickhouse-go`, `gocql`, the AWS SDK, `go-redis`, the MongoDB driver) and its own planners: the SQL engines build parameterised statements from `db.Change` values, mostly with the shared `PlanSQL` and a `Dialect` (ClickHouse, Cassandra and DynamoDB have their own `plan.go`); Redis and MongoDB produce commands and scripts as `Statement.Text`.
-- **Profiles**: `redshift`, `greenplum`, `vertica` and `singlestore` are not new drivers. Each registers the PostgreSQL (or MySQL) driver under another name with an `adjust` function that switches capabilities off (for example Redshift: no triggers, materialized views, indexes or process list, and plain-text `EXPLAIN`). `internal/db/iam` builds AWS RDS IAM authentication tokens used as passwords.
+- **Drivers**, one package per engine under `internal/db/<engine>`: `postgres`, `mysql`, `mariadb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongo`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, `libsql` (also Turso), `d1`, `athena`, `elastic`, `influx`. The ones from `sqlite` on, except `elastic`, share one session implementation, `internal/db/sqlbase`, and give it a catalog and a dialect; the last five speak HTTP through `internal/db/httpapi`, which holds the TLS, tunnel and error-text handling; `duckdb` runs the command-line tool, `snowflake` and `bigquery` speak HTTP. Each of the others implements `Session` with its own client library (`pgx`, `go-sql-driver/mysql`, `clickhouse-go`, `gocql`, the AWS SDK, `go-redis`, the MongoDB driver) and its own planners: the SQL engines build parameterised statements from `db.Change` values, mostly with the shared `PlanSQL` and a `Dialect` (ClickHouse, Cassandra and DynamoDB have their own `plan.go`); Redis and MongoDB produce commands and scripts as `Statement.Text`.
+- **Profiles**: `cockroachdb`, `redshift`, `greenplum`, `vertica` and `singlestore` are not new drivers. Each registers the PostgreSQL (or MySQL) driver under another name with an `adjust` function that switches capabilities off (for example Redshift: no triggers, materialized views, indexes or process list, and plain-text `EXPLAIN`). `internal/db/iam` builds AWS RDS IAM authentication tokens used as passwords.
 - **`Pinner`**: an optional interface (`Pin(ctx)`) for sessions that can lend one dedicated connection. A SQL editor tab pins one so that `BEGIN`, `SET` and temporary tables survive between statements; `TxReporter` reports whether a transaction is open, `TxVerb` classifies a statement as starting or ending one, and `SchemaSetter` moves PostgreSQL's `search_path`.
 - **Statement tools.** `Split` cuts an editor buffer into statements for a dialect (dollar quotes, MySQL `DELIMITER`, Redis by line, MongoDB `//` comments); `IsReadOnly` and the classifiers decide whether a batch is a read, which safe mode uses; `scan` is the shared tokenizer, written so that a string or comment can never hide a write (both are fuzzed, see [Testing]({{< relref "testing" >}})). `classify_cql.go` and `classify_partiql.go` are allow-lists for Cassandra and DynamoDB.
 - **Everything else shared**: `FilterSet` and `Operators` (the filter bar and its SQL), `ParamFormat` and query parameters, `ParseChart` (`-- barchart x: a, y: b`), `Explain*` (plan trees), `Search` (search in database), `Preimage` (the "original values" CSV), `CheckExpr` (guards the Set Value advanced mode), `FormatValue`, `DataTypesOf`, `SniffImage`, `WKT` (geometry decoding) and `Tunnel` (SSH).
@@ -44,7 +46,7 @@ The contract between a front end and a database. `Session` is an open connection
 
 Everything lives under `config.DataDir()` (`~/.local/share/manydb`):
 
-- `History`: one JSONL file per connection under `history/`, newest 5000 entries, statements cut at 64 KB, trimmed once a file passes 16 MB. Each entry records the database, the SQL, the duration, `Source` (`editor` or `gui`) and, with `[general] log_original_values`, the CSV pre-image of an edit.
+- `History`: one JSONL file per connection under `history/`, newest 5000 entries, statements cut at 64 KB, trimmed once a file passes 16 MB. Each entry records the database, the SQL, the duration, `Source` (`editor` or `gui`) and, with `[general] log_original_values`, the changed rows of a commit (`internal/commitlog`, at most 512 KB).
 - `Queries`: saved queries as `.sql` files in folders, with a header comment for the name and keywords; `[queries] shared_dirs` adds read-only folders.
 - `State` (`state.json`): per-table column widths, hidden columns, filters and sort; pins and recent items; the last session's workspaces; row limits; folds; open tabs to restore; backup dialog options; recent files; connection sort; item groups; last-connected times; diagram colours.
 - `Chats`: assistant conversations, one file per chat per connection.
@@ -133,6 +135,7 @@ Server state goes through TanStack Query; the browser stores only per-viewer con
 | `internal/backup` | builds and runs `pg_dump`, `mysqldump` and friends; secrets go through the environment or a redacted URI |
 | `internal/diagram` | the ER diagram model: tables, foreign-key clusters, a text rendering for the terminal |
 | `internal/board` | metrics boards: TOML files of parameterised query panels |
+| `internal/share` | shared folders: writing published files safely, and pull and push with the user's own `git` |
 | `internal/tools` | pure data tools: schema diff, data diff, bulk update, fake data. They return statements; the UIs run them through `Apply` |
 | `internal/ai` | the assistant: Anthropic through the official SDK, or any OpenAI-compatible endpoint |
 | `internal/mcp` | the MCP server (stdio or streamable HTTP): tools over your connections, per-token scopes (`read-only`, `read-write`, `full`), approval for unsafe statements |
@@ -167,14 +170,15 @@ POST /api/sessions/{id}/apply  {planId, confirmed, password}
      │   a failed gate puts the plan back
      ▼
 Session.Apply(ctx, stmts)   one transaction when Capabilities.Transactions, detached from the request's cancellation
-     │   error ─► 400 {error, partial}   (partial: DDL or no transactions, so some statements may have run)
+     │   error ─► 400 {error, partial, unknown}   (partial: DDL or no transactions, so some statements may have run;
+     │            unknown: db.OutcomeUnknown, no answer to the COMMIT; the history entry is marked, the plan is not kept)
      ▼
 ss.record(sql, "gui", duration, original)  ──► store.History (JSONL) and the console ring
      ▼
 column cache cleared, the result snapshot dropped, the grid reloads
 ```
 
-Two details matter. The server only ever runs statements it planned itself: `apply` takes a `planId`, never SQL from the client, so the safe-mode gate and the read-only check cannot be bypassed from the browser; ad-hoc SQL goes through `exec`, which has the same gate. And `Preimage` records the old values (one pre-image per commit, on the first statement's history entry) when `[general] log_original_values` is on.
+Two details matter. The server only ever runs statements it planned itself: `apply` takes a `planId`, never SQL from the client, so the safe-mode gate and the read-only check cannot be bypassed from the browser; ad-hoc SQL goes through `exec`, which has the same gate. And `commitlog` records the changed rows (one record per commit, on the first statement's history entry) when `[general] log_original_values` is on: `Before` reads them by key right before `Apply`, `After` reads what the commit left, both through the guarded session so masked columns stay out, and `Undo` turns a record back into changes that go through the same plan and gate.
 
 ## Request flow: a commit in the terminal
 

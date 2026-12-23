@@ -29,9 +29,9 @@ Each line shows the name and, beside it, what it is.
 | Features | A fixed list of features (`feature`), below. | Every action the web supports, by its description (`action`), plus the features without a key (`feature`). |
 | Plugins | Every plugin (`plugin`). | Plugins with a key, as actions. |
 
-The terminal's feature list: New SQL editor, Open connection, New session, Switch session, Open database, Safe
+The terminal's feature list: New SQL editor, Query builder (engines whose SQL has joins), Open connection, New session, Switch session, Open database, Safe
 mode, Key bindings, Reload, Process list, Disconnect, User management, ER diagram, Metrics board, Backup,
-Restore, AI assistant, MCP activity, Run a plugin, Cancel running queries, Close other tabs, Close tabs to the
+Restore, AI assistant, MCP activity, Run a plugin, Scheduled queries, Audit log, Save a notebook report, Publish this notebook to a shared folder, Shared folders: pull and push, Cancel running queries, Close other tabs, Close tabs to the
 right, Close all tabs, Pin connection to this tab, Schema diff, Data diff, Fake data, Connection details, Item
 overview, Rename tab, Clear console, Open a SQL file, Open a recent file, Settings, Close other connections,
 Background jobs, Lock, Zen: hide panels, Move tab left, Move tab right, **New… (table, view, function, schema,
@@ -39,9 +39,11 @@ database, group)** (the sidebar's + menu), **Tab menu** (the menu of the active 
 **Enable SSH log** / **Disable SSH log**.
 
 Several of these have no key binding and are only reachable here (or from a menu): Pin connection to this tab,
-Schema diff, Data diff, Fake data, MCP activity, Item overview, Clear console, New…, Tab menu, Open docs and
-the SSH log. The web lists Pin connection to this tab, Schema diff, Data diff, Fake data, MCP activity, Clear
-console, Item overview, Open docs and Enable SSH log as features.
+Schema diff, Data diff, Fake data, MCP activity, Scheduled queries, Audit log, Save a notebook report, Publish
+this notebook to a shared folder, Shared folders: pull and push, Item overview, Clear console, New…, Tab menu, Open docs and
+the SSH log. The web lists Pin connection to this tab, Schema diff, Data diff, Fake data, MCP activity,
+Scheduled queries, Audit log, Save a notebook report, Publish this notebook to a shared folder, Shared folders:
+pull and push, Clear console, Item overview, Open docs and Enable SSH log as features.
 
 ## Matching
 
@@ -69,7 +71,7 @@ end)`. The web shows the first 60 matches.
 
 ## Open docs and the SSH log
 
-**Open docs** opens the project's README in your browser. The terminal runs `open` on macOS, `rundll32` on
+**Open docs** opens [the documentation on GitHub](https://github.com/manydb/docs/tree/main/content/docs) in your browser. The terminal runs `open` on macOS, `rundll32` on
 Windows and `xdg-open` elsewhere; when that fails the status line shows the URL instead.
 
 **Enable SSH log** (terminal) starts writing a trace of every new SSH tunnel to `ssh.log` in the data folder
@@ -79,6 +81,8 @@ that the server has to be started with `--ssh-log`: a page cannot switch it on.
 
 ## Details
 
+- On a Redis db with more than 10,000 keys the server is asked for the keys that match, as in the
+  [sidebar's search](../sidebar/#redis-keys); up to 100 of them are added to the list.
 - Picking a database is the same as choosing it in the database picker: the workspace's tabs close (you are
   asked first when some have pending edits). See [Sessions and databases](../../connections/sessions-and-databases/).
 - A feature runs exactly as its key or menu entry would, in the pane that had the focus before Open Anything

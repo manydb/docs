@@ -15,7 +15,7 @@ the menu of an object.
 | | Terminal | Web |
 |---|---|---|
 | Show / hide | {{< key "C-d 0" >}} (`toggle_sidebar`) | {{< key "C-d 0" >}}; on a phone the **Objects** button |
-| Give it the keys | {{< key "C-d M-h" >}} or {{< key "C-d C-h" >}} (`focus_left`) | the same keys, or click in it |
+| Give it the keys | {{< key "C-d M-h" >}} or {{< key "C-h" >}} (`focus_left`) | the same keys, or click in it |
 | Search by name | {{< key "/" >}} while it has the keys, or {{< key "C-d F" >}} (`sidebar_search`) from it | {{< key "C-d F" >}} focuses the **Filter objects** box |
 | Item menu | {{< key "m" >}}, or right click | right click, the **⋯** button on the row, {{< key "Shift+F10" >}} or the menu key |
 | Create menu | {{< key "+" >}} | the **+** button |
@@ -30,12 +30,12 @@ terminal; the schema picker in the web). Then, in this order:
 | **★ Pinned** | Items you pinned, for this connection. |
 | **Recent** | The objects you opened last, newest first (the last 10 per connection; the web shows the first 8). Pinned items are not repeated here. `[sidebar] show_recent = false` hides the section. |
 | Your groups (**▣ name · count**) | Custom item groups, see below. |
-| **Tables · N**, **Views**, **Materialized views**, **Functions**, **Procedures**, **Sequences**, **Types** | Every object of the current schema by kind, sorted by name, with a count. The web calls the tables of MongoDB **Collections**. |
+| **Tables · N**, **Views**, **Materialized views**, **Functions**, **Procedures**, **Sequences**, **Packages**, **Triggers**, **Types** | Every object of the current schema by kind, sorted by name, with a count. The web calls the tables of MongoDB **Collections**. |
 
 The table the focused tab shows is marked as open: an accent bar at the left of its row and its name in bold
 (the web also tints the row), in every section it appears in.
 
-Each row has an icon by kind (`▦` table, `◫` view, `◩` materialized view, `ƒ` function or procedure, `#`
+Each row has an icon by kind (`▦` table, `◫` view, `◩` materialized view, `ƒ` function, procedure, package or trigger, `#`
 sequence, `T` type) and, dimmed after the name, the detail the driver reports: a table's size on disk
 (`orders 312 kB`), a function's arguments (`customer_order_count (p_customer_id integer)`), a type's kind
 (`order_status enum`). In the terminal a pinned item has `★` before it and a marked item `✓`; in the web a
@@ -43,6 +43,7 @@ pinned item has a filled star on hover and a marked item a `●` and an accent s
 
 Which kinds show depends on the engine and the settings: functions and procedures need an engine that has them
 and `show_functions`, sequences need `show_sequences`, types need `show_types`. All three default to on.
+Packages and triggers have groups of their own on Oracle; elsewhere triggers are listed with their table.
 
 ### Redis keys
 
@@ -50,9 +51,17 @@ On Redis the sidebar lists keys instead, as a tree split on `:` under **Keys (N)
 folder `shop` › `orders`. Each folder shows how many keys it holds. A chain of folders with a single child is
 merged into one row (`user:1:name` alone shows as one folder, not three). A key that is also a prefix of other
 keys is a folder you can open as a key too: {{< key "Enter" >}} opens it, {{< key "h" >}} / {{< key "l" >}}
-fold and unfold it. A search lists matching keys flat.
+fold and unfold it. In the browser {{< key "Tab" >}} reaches the rows, the arrow keys move between them, and
+{{< key "Enter" >}} opens a key or folds a folder. A search lists matching keys flat.
+
+The list holds at most 10,000 keys. When there are more, a line above it says so (`10,000 of 500,006 keys`), folder
+counts end in `+`, and the search asks the server for every key that matches. A `*` in the search makes it a
+pattern (`user:*:name`). See [Redis](../../engines/redis/#sidebar-keys-and-folders).
 
 {{< ui tui="workspace-sidebar-redis" web="workspace-sidebar-redis" >}}The "Cache (Redis)" connection: keys grouped into folders by `:`.{{< /ui >}}
+
+The web page holds only the rows in view, so a schema with thousands of tables stays quick. The browser's own
+find (Ctrl+F / Cmd+F) therefore sees only those rows: use the **Filter objects** box to find a name.
 
 ### Columns under a table
 
@@ -76,7 +85,7 @@ These work while the sidebar has the keys.
 | {{< key "Space" >}} | Fold / unfold a Redis folder, or the columns of a table (`show_columns`) |
 | {{< key "/" >}} | Search by name |
 | {{< key "Esc" >}} | Clear the search and the marks |
-| {{< key "1" >}} {{< key "2" >}} {{< key "3" >}}, {{< key "Tab" >}} | Objects, Queries, History tab (Tab cycles) |
+| {{< key "1" >}} {{< key "2" >}} {{< key "3" >}}, {{< key "Tab" >}} | Objects, Queries, History tab (Tab cycles); a click on the tab works, too |
 | {{< key "m" >}} | Item menu |
 | {{< key "+" >}} | Create menu |
 | {{< key "p" >}} | Pin / unpin (`pinned orders`, `unpinned orders`) |
@@ -126,7 +135,7 @@ from the same place.
 
 | Entry | Shows for | What it does |
 |---|---|---|
-| Open | every object | Opens it, replacing the current table tab when it has no pending edits ([tab reuse](../tabs/#tab-reuse)). A function or procedure opens its definition in a SQL editor; a sequence or type shows its DDL. |
+| Open | every object | Opens it, replacing the current table tab when it has no pending edits ([tab reuse](../tabs/#tab-reuse)). A function or procedure opens its definition in a SQL editor; a sequence, type, package or trigger shows its DDL. |
 | Open in new tab | every object | Always a new tab. |
 | New table… | every object | The new-table designer ([Structure](../../structure/)). |
 | Open structure | tables, views, materialized views | The table tab on its Structure view. |
@@ -134,22 +143,23 @@ from the same place.
 | Triggers… | tables, on engines with triggers | The table's triggers. |
 | Show DDL | every object | Terminal: a text window with the DDL (`c` copies). Web: the DDL in a new SQL editor. |
 | Copy name | every object | Copies the name (the web copies `schema.name`). |
-| Copy script: CREATE / DROP | every object | Copies the statement. |
+| Copy script: CREATE / DROP | every object; DROP not for Oracle packages, triggers and types | Copies the statement. |
 | Copy script: TRUNCATE, Copy script: SELECT top 100 | tables | Copies the statement. |
-| Export… | every object | The export dialog for this object ([Import, export](../../import-export/)). |
+| Export… | every object except packages, triggers and types, which hold no rows | The export dialog for this object ([Import, export](../../import-export/)). |
 | Export several tables… | tables, views, materialized views | A checklist of the tables of every schema, this one ticked; each ticked table goes to its own file. |
 | Import into this table… | tables | The import wizard on this table. |
-| Clone… | tables | Terminal form **Clone orders**: *New name* (default `orders_clone`) and *Duplicate content* (on, off on Cassandra, which cannot copy rows). Web: asks the name, then `Copy the rows too, or only the structure?`. |
-| Rename… | tables | Asks the new name. In the terminal, open tabs of the table close. |
+| Clone… | tables | Terminal form **Clone orders**: *New name* (default `orders_clone`) and *Duplicate content* (on, off on Cassandra, which cannot copy rows). Web: asks the name, then `Copy the rows too, or only the structure?`. On SQLite, MySQL and PostgreSQL the copy keeps the primary key, defaults and indexes but not the foreign keys, so deleting a parent row never deletes rows of the copy. |
+| Rename… | tables | Asks the new name. In the terminal, open tabs of the table close; it asks first when one has pending edits. |
 | Truncate… | tables | See [Delete and truncate](#delete-and-truncate). |
-| Delete… | every object | See [Delete and truncate](#delete-and-truncate). |
+| Delete… | every object except Oracle packages, triggers and types | See [Delete and truncate](#delete-and-truncate). |
 | Pin / unpin | every object | Adds it to or removes it from **★ Pinned**. |
-| Mark / unmark | every object | Multi-select, see below. |
+| Mark / unmark | every object except Oracle packages, triggers and types | Multi-select, see below. |
 | Add to group… | every object | Puts it in a custom group. |
 | Remove from group | items in a group | Takes it out of the group (when it is in several: the terminal asks which, the web lists one entry per group). |
+| Build a query… | tables, views, materialized views, on engines whose SQL has joins | Opens the [query builder](../../sql-editor/query-builder/) with it. |
 | Diagram | tables, views, materialized views | Opens the ER diagram focused on it ([Tools](../../tools/)). |
 | Set colour… | tables, views, materialized views | Gives the item a colour. |
-| New schema… / Drop schema… | engines with schemas | See [Schemas](#schemas). |
+| New schema… / Drop schema… | engines with schemas, except Oracle, where a schema is a user | See [Schemas](#schemas). |
 
 Every change these entries make goes through the safe-mode gate of the connection before it is sent. In the
 web, a read-only connection leaves out New table, New schema, Drop schema, Import, Clone, Rename, Truncate and
@@ -303,8 +313,8 @@ and **History** toolbar buttons.
 folder has a `⇄` icon (web: `shared`) and is read only. {{< key "Enter" >}} opens it in a new SQL editor that
 saves back to the file (not for shared ones). {{< key "S" >}} sorts by name, created or modified; {{< key "i" >}}
 imports a `.sql` file as a saved query; {{< key "f" >}} opens a `.sql` file in a tab without saving it. The menu
-has Open, Open in new tab, Insert into editor, Rename…, Move to folder…, Reveal in file manager and Delete…
-(Rename, Move and Delete are left out, or greyed in the web, for shared queries). The web groups queries by
+has Open, Open in new tab, Insert into editor, Rename…, Move to folder…, Publish to a shared
+folder…, Reveal in file manager and Delete… (Rename, Move, Publish and Delete are left out, or greyed in the web, for shared queries). The web groups queries by
 folder (click a folder to fold it, drag a query onto a folder to move it) and has **Import…**, **Open file…**,
 **Open**, **Run** and **Reveal** buttons.
 
@@ -314,8 +324,8 @@ folder (click a folder to fold it, drag a query onto a folder to move it) and ha
 showing the time for today and the date otherwise). {{< key "Enter" >}} opens one in a new SQL editor.
 {{< key "S" >}} is **Save history as** (*Format* `csv` or `json`, *File* default `history.csv`) and {{< key "i" >}}
 imports a csv or json history file as a background job that reports `imported N new entries (M in the file)`.
-The menu has Insert into editor, Run in a new tab, Add to saved queries… (*Name*, *Keywords*, *Folder*), Copy and
-Clear all… (`Clear all history of <connection>?`). The web drawer has a search box and **Save As…**, **Import…**,
+The menu has Insert into editor, Run in a new tab, Add to saved queries… (*Name*, *Keywords*, *Folder*), Copy,
+Undo this commit… (see [History](../../sql-editor/history/#undo-a-commit)) and Clear all… (`Clear all history of <connection>?`). The web drawer has a search box and **Save As…**, **Import…**,
 **Clear**, and **Run**, **⋯** and **Delete** on each entry.
 
 Saved queries and history are covered in depth in [Saved queries](../../sql-editor/saved-queries/) and
@@ -334,6 +344,6 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
 | `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
 | `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
-| `[queries] shared_dirs` | empty | Extra, read-only saved-query folders. |
+| `[queries] shared_dirs` | empty | Extra saved-query folders, read-only except for publishing. |
 
 See the [settings reference](../../configuration/settings-reference/).

@@ -16,8 +16,8 @@ ClickHouse (`driver = "clickhouse"`) connects over the native protocol with clic
 | `user` / `password` | `default` / — | An empty user logs in as `default`. |
 | `database` | the user's default database | Switch with {{< key "C-d k" >}} or `USE db` in the editor. |
 | `ssl_mode`, `ssl_ca`, `ssl_cert`, `ssl_key` | plain TCP | See below. `ssl_cert` and `ssl_key` must be set together. |
-| `bootstrap` | — | `SET name = value` lines become client settings sent with every query on every pooled connection. Any other statement runs once, on one connection, right after connecting. |
-| `encoding`, `options`, `read_only` | — | `encoding` and `options` are not used. `read_only` is enforced by the web UI only; see the [capability matrix](../capabilities/#safety-and-transport). |
+| `bootstrap` | — | `SET name = value` lines become client settings sent with every query on every pooled connection. `USE database` picks the database. Any other statement runs once, on one connection, right after connecting. |
+| `encoding`, `options`, `read_only` | — | `encoding` and `options` are not used. `read_only` is checked by manydb, not by the server; see the [capability matrix](../capabilities/#safety-and-transport). |
 
 The pool keeps at most eight connections open (two idle). A URL may say `clickhouse://user:password@host:9000/db?secure=true`, where `secure=true` means `ssl_mode = require`.
 
@@ -31,7 +31,9 @@ Tables, views (`engine = 'View'`) and materialized views (`MaterializedView`) of
 
 ## Browsing, paging and counting
 
-Rows come from `SELECT … LIMIT n OFFSET m`, with backtick quoting and `?` parameters. Without a sort the rows come in server order, so unsorted pages of a table that is being written to may overlap. The footer count is `total_rows` from `system.tables`, shown as an estimate. Where `total_rows` is `NULL` (views, and engines that do not track it), the count is exact, and so is a filtered count, which runs `SELECT count()`.
+Rows come from `SELECT … LIMIT n OFFSET m`, with backtick quoting and `?` parameters. On `MergeTree` tables the pages follow the table's sorting key (`ORDER BY` of `CREATE TABLE`), so every row is on exactly one page while nobody writes to the table. When you sort by other columns, rows with equal values are ordered by `_part` and `_part_offset`. A table without a sorting key (`ORDER BY tuple()`), a view and a table of another engine (`Log`, `Memory`, `Merge`…) are read with `SETTINGS max_threads = 1` to keep one order; when you sort them, every other column that can be sorted decides between equal values, and a view with `GROUP BY` is always sorted by all its columns. Two cases have no fixed order: a `Distributed` table that is not sorted, and an account with `readonly = 1`, which may not send that setting. The footer then says `no fixed order`: a row may be on two pages and another on none, so sort by a column with different values. Pages can also overlap while rows are written or parts are merged.
+
+[Load more](../../sql-editor/results/#load-more) under a query result reads on in the open result, so every row comes once although ClickHouse answers the same statement in another order each time. The footer count is `total_rows` from `system.tables`, shown as an estimate. Where `total_rows` is `NULL` (views, and engines that do not track it), the count is exact, and so is a filtered count, which runs `SELECT count()`.
 
 Contains, Has prefix and Has suffix use `LIKE` on the column cast with `toString()`, and are case-sensitive. The **Any column** filter leaves out `Map`, `Array`, `Tuple`, `Nested`, `JSON`, `Object` and aggregate-function columns: converting those to text for every row is slow enough to get the query killed. Filter on them by name instead.
 
@@ -42,13 +44,17 @@ Values keep their types. `Decimal` keeps its scale as text (`12.50`), `UUID` and
 ClickHouse changes rows with *mutations*, not `UPDATE` and `DELETE`:
 
 - Insert: ``INSERT INTO `events` (`ts`, `kind`, `n`) VALUES (?, ?, ?)``. A column left at DEFAULT is omitted, because `VALUES` has no `DEFAULT` keyword. A row with nothing filled in is refused: `ClickHouse cannot insert a row without values: fill at least one column`.
-- Update: ``ALTER TABLE `events` UPDATE `n` = ? WHERE `ts` = ? AND `kind` = ?``.
-- Delete: ``ALTER TABLE `events` DELETE WHERE …``.
+- Update: ``ALTER TABLE `events` UPDATE `n` = ? WHERE `ts` = ? AND `kind` = ? AND `n` = ?``, matched on every column of the row.
+- Delete: ``ALTER TABLE `events` DELETE WHERE …``, matched the same way.
 
 Every statement runs with `mutations_sync = 1`, so the grid shows the result as soon as the commit returns. Statements run one after another, and the first failure stops the commit. The ones before it stay applied, since ClickHouse has no transactions.
 
+Before anything is sent, manydb counts the rows each update and delete will match. When a row is not there any more with the values you see, nothing is sent and the commit says so. A mutation that fails on the server would stay there, be tried again and fail every later change of the table, so manydb ends it (`KILL MUTATION`). A mutation goes on when nobody waits for it any more: a save that is cancelled or runs into its timeout says that the change will still be applied.
+
+`Array` and `Map` cells take JSON, the way the grid shows them, or ClickHouse's own spelling (`['a', 'b']`).
+
 {{< callout type="warning" >}}
-A ClickHouse primary key is a sorting key, not a uniqueness constraint. An edit or delete matches the row by the key columns, so it changes **every row with the same key values**, not only the one you selected. In the `events` table above, deleting one row deletes every event with the same `ts` and `kind`. Before you commit on a table whose sorting key can repeat, check the statements in **Preview** ({{< key "C-d P" >}}), or edit with a `WHERE` that names a unique column in the SQL editor.
+A ClickHouse primary key is a sorting key, not a uniqueness constraint, so manydb matches a row on **every column value**. Two rows that are the same in every column cannot be told apart: an edit or delete changes both. The key marks, and the note in **Preview** ({{< key "C-d P" >}}), are there to remind you. Show every column before you edit: with one hidden, the row cannot be addressed and the edit is refused.
 {{< /callout >}}
 
 ## Structure
@@ -91,5 +97,6 @@ The tokenizer follows ClickHouse: a backslash escapes inside quotes and inside b
 
 ## Limits
 
-- `bootstrap` statements other than `SET` run once per session, not on every pooled connection, because the native client has no per-connection hook.
+- `bootstrap` statements other than `SET` and `USE` run once per session, not on every pooled connection, because the native client has no per-connection hook.
 - Backup needs a server disk named `backups`; there is no client-side dump.
+- Cancelling a write takes nothing back: a mutation (`ALTER TABLE … UPDATE` or `DELETE`, which is also how edited cells are saved) goes on in the background until `KILL MUTATION`, and an `INSERT` keeps the blocks it has written. The message says so.

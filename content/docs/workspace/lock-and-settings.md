@@ -36,8 +36,8 @@ lock_after_mins = 15    # 0 = only when you lock it
 ```
 
 {{< callout type="info" >}}
-In the web the lock hides the page; the access token stays in the browser tab's storage, so it keeps a bystander
-out of the page, not out of the API. The lock, the web token and safe mode are covered in [Safety](../../safety/).
+In the web the lock covers the whole server: every open tab locks, and the API answers nothing until the passcode is
+entered. The lock, the web token and safe mode are covered in [Safety](../../safety/).
 {{< /callout >}}
 
 ## Settings editor
@@ -88,8 +88,8 @@ settings on the right: a checkbox for true/false, a list for fixed values, a num
 comma separated), each with its description. **Save N** writes the changed ones; an invalid value is shown under
 its field and nothing is written. **Copy config path** copies the file's path.
 
-- The settings that name files or folders on the server (`queries.shared_dirs`, `theme.file`, `web.tls_cert`,
-  `web.tls_key`) are shown read only: *Set in the config file; the web UI does not write paths.*
+- The settings that name files or folders on the server (`general.migrations_dir`, `queries.shared_dirs`, `theme.file`,
+  `web.tls_cert`, `web.tls_key`) are shown read only: *Set in the config file; the web UI does not write paths.*
 - Saving does not ask about comments; afterwards it says `comments in config.toml were not kept` when there
   were some.
 - A change to `[theme]` applies to the page at once; for anything else the dialog says `Saved. Restart manydb

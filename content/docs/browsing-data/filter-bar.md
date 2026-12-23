@@ -107,11 +107,12 @@ The operator list depends on the engine. PostgreSQL has the longest list:
 ### Any column
 
 **Any column** applies the operator to every column of the table and joins the results with OR:
-`(CAST("id" AS TEXT) ILIKE … OR CAST("status" AS TEXT) ILIKE … OR …)`. `LIKE`-style operators and `=` compare each column
-as text (so `= 42` finds 42 in a text column and `= bob` does not match every zero on MySQL); `<`, `>`
-and the other comparisons compare in each column's own type. Hidden columns are searched too. On
-MongoDB a negative operator (`Not contains`, `<>`, `NOT IN`, `NOT BETWEEN`) must hold for every field
-instead ("no field contains x").
+`(CAST("id" AS TEXT) ILIKE … OR CAST("status" AS TEXT) ILIKE … OR …)`. The negative operators (`<>`, `Not contains`,
+`NOT IN`, `NOT BETWEEN`) are joined with AND instead, and NULL counts as a match, so `Not contains x` shows the rows in
+which no column contains x. `LIKE`-style operators, `=`, `<>`, `IN` and `NOT IN` compare each column as text (so `= 42`
+finds 42 in a text column and `= bob` does not match every zero on MySQL). `<`, `>` and the ranges `BETWEEN` and
+`NOT BETWEEN` compare in each column's own type, so on PostgreSQL and other strict engines a text value in a range is an
+error when the table has a number column. Hidden columns are searched too.
 
 ### Raw SQL
 
@@ -125,7 +126,7 @@ A raw condition is SQL you write; it is not checked before it runs. A typo shows
 
 ### Engine differences
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB / ClickHouse / SQLite,MongoDB,Redis,DynamoDB,Cassandra" >}}
+{{< tabs items="PostgreSQL,MySQL / MariaDB / ClickHouse / SQLite,MongoDB,Redis,DynamoDB,Cassandra,Elasticsearch,InfluxDB" >}}
 {{< tab >}}All operators above, including `ILIKE`. `Contains` and friends are case-insensitive.{{< /tab >}}
 {{< tab >}}Every operator except `ILIKE`. `Contains` and friends use `LIKE`. ClickHouse casts with `toString()`, MySQL with `CAST(… AS CHAR)`.{{< /tab >}}
 {{< tab >}}The same list as MySQL. Filters become a query document:
@@ -149,6 +150,10 @@ count is marked as an estimate.{{< /tab >}}
 `Not contains` become `contains(col, ?)`, `Has prefix` becomes `begins_with(col, ?)`.{{< /tab >}}
 {{< tab >}}CQL only offers `=`, `<`, `>`, `<=`, `>=`, `IN` and `LIKE` (`LIKE` needs a SASI index on the
 column). A raw condition is added without parentheses, since CQL has none.{{< /tab >}}
+{{< tab >}}`=` on a `text` field compares the whole text through its `keyword` sub-field, or looks for the phrase when it has
+none. `Contains` and friends ignore case. A raw condition is a query string: `status:paid AND total:>100`.{{< /tab >}}
+{{< tab >}}InfluxQL has no `NULL` test and no `LIKE`; `Contains` and friends are regular expressions on tags and text fields, and
+a filter on `time` can only be joined with `and`. InfluxDB 3 filters in SQL, with `ILIKE`.{{< /tab >}}
 {{< /tabs >}}
 
 ## Apply and applied

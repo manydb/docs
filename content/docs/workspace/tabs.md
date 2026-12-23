@@ -58,7 +58,7 @@ Right click a tab (terminal and web), use the **▾** on a tab (web), or pick **
 | Rename tab… | `rename_tab` |
 | Move left / Move right | `move_tab_left` / `move_tab_right` |
 | Open workspace in a new browser tab | Web only: the same session in another browser tab (the access token goes through browser storage, not the URL). The terminal lists it greyed: `web only: the terminal has one window`. |
-| Copy link | Web only: a link to this tab. A table tab copies `/s/<session>/t/<schema>/<table>` with the filters applied now, a saved-query tab `/s/<session>/q/<path>`, any other tab the workspace link. The link carries no token, so whoever opens it still needs one. |
+| Copy link | Web only: a link to this tab. A table tab copies `/s/<session>/t/<schema>/<table>?db=<database>` with the filters applied now, a saved-query tab `/s/<session>/q/<path>`, any other tab the workspace link. The link carries no token, so whoever opens it still needs one. |
 
 ## Closing a tab that has something to lose
 
@@ -71,8 +71,8 @@ Right click a tab (terminal and web), use the **▾** on a tab (web), or pick **
 | A modified `.sql` file | `Save changes to report.sql?` **Save** / **Don't save** / **Cancel** | (files are not written back in the web) |
 
 Closing several tabs at once asks once: `Close 2 tabs with unsaved changes?` and then reports `closed 3 tabs`.
-Quitting, switching database and disconnecting ask the same questions. In the web, reloading or closing the
-browser tab while a tab has pending edits or an open transaction brings up the browser's own "leave site?"
+Quitting, switching database and disconnecting ask the same questions. Quitting and disconnecting also ask while a statement or a job runs. In the web, reloading or closing the
+browser tab while a tab has pending edits, an open transaction or a running statement brings up the browser's own "leave site?"
 warning.
 
 ## Tab reuse
@@ -97,8 +97,8 @@ part. At either end: `nothing to go back to` / `nothing to go forward to`. Switc
 
 | | Terminal | Web |
 |---|---|---|
-| After a reload of the page | — | Every tab of the session comes back from the browser's session storage: tables with their filters and view, editors with their text, names, panes and the active tab of each. A tab whose first line is `-- sensitive` is never stored, and an editor's stored text is capped at 64 KB. |
-| On the next connect | `[editor] auto_save_tabs`: `first` (default) restores the first non-empty SQL editor, `all` every non-empty SQL editor, `none` nothing. The text, the tab's name and the saved query it saves into are kept; saved when the workspace closes. | A new session reads the same list. With `all` the web also stores and reopens table tabs (the terminal skips those); it saves shortly after each change. |
+| After a reload of the page | — | Every tab of the session comes back from the browser's session storage: tables with their filters and view, editors with their text, names, panes and the active tab of each. A tab whose first line is `-- sensitive` is never stored, and an editor's stored text is capped at 64 KB. When the session has moved to another database meanwhile, the tables of the old one do not come back, and a notice says so. |
+| On the next connect | `[editor] auto_save_tabs`: `first` (default) restores the first non-empty SQL editor, `all` every non-empty SQL editor, `none` nothing. The text, the tab's name and the saved query it saves into are kept; saved when the workspace closes (also when the terminal window is closed). | A new session reads the same list. With `all` the web also stores table tabs (the terminal skips those) and reopens the ones of the database that is open; it saves shortly after each change. |
 | On the next start | `[general] reopen_workspaces` (default on) reopens the connections that were open when you quit, each on the database it showed, unless you start with a connection named on the command line. | The start page reopens the last workspaces once per browser tab. That list lives in the browser's local storage, so another browser or port starts empty. |
 
 A table tab also remembers, per table and database in `state.json`, its filters, sort, hidden columns and column

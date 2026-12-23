@@ -42,7 +42,7 @@ The terms used across manydb and this documentation, with the page that explains
 | **Editable result** | A result from a plain single-table `SELECT` with the primary key, which you can edit like a grid. |
 | **Variables / parameters** | Placeholders such as `:id` in a statement, filled in a dialog before it runs ({{< key "C-d M-v" >}}). |
 | **Saved query** | A `.sql` file in the queries folder, listed in the sidebar and in Open anything. |
-| **Shared folder** | An extra, read-only saved-query folder (`[queries] shared_dirs`). |
+| **Shared folder** | An extra folder of saved queries and boards (`[queries] shared_dirs`), read-only except for publishing. |
 | **History** | Every statement run on a connection, newest first, kept in `history/<connection>.jsonl`. |
 | **Console** | The log of the statements a workspace sent, with timing and errors ({{< key "C-d C-c" >}}). |
 | **Structure** | A table's columns, indexes, foreign keys and triggers, edited in the structure view ({{< key "C-d )" >}}). |
@@ -57,5 +57,5 @@ The terms used across manydb and this documentation, with the page that explains
 | **Plugin** | A TOML command or JavaScript file in the plugins folder, run on the current object or result; its action is `plugin:<name>`. |
 | **Bootstrap** | Statements a connection runs right after connecting (`bootstrap` in `connections.toml`). |
 | **Front end** | One of the two UIs: the terminal UI, or the web UI served by `manydb --frontend`. |
-| **Token** | The secret the web UI uses to call the server, printed once as `#token=…` in the address. |
+| **Token** | The secret the web UI uses to call a server started with `--secure`, `--token` or `MANYDB_TOKEN`; with `--secure` it is printed once as `#token=…` in the address. Without them there is no token. |
 | **Data folder / config folder** | `~/.local/share/manydb` and `~/.config/manydb`. See [Files](../files/). |

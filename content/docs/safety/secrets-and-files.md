@@ -4,13 +4,15 @@ description: Where manydb keeps passwords and other secrets, password_cmd and pa
 weight: 50
 ---
 
-manydb is a local program: it keeps its secrets in files under your home directory and sends nothing anywhere
-on its own. This page lists every place a secret can live, how each file is protected, and the options that
+manydb is a local program: it keeps its secrets in files under your home directory and never sends them, your
+data or usage statistics to anyone. The only request it makes on its own is the check for a newer release on
+GitHub at start; `[general] auto_update = false` turns that off. This page lists every place a secret can live, how each file is protected, and the options that
 keep passwords out of files entirely.
 
 ## Passwords in connections.toml
 
-A connection's `password` is stored in `connections.toml` in plain text. The file is protected by its
+Unless you turn on [the keychain](#the-system-keychain), a connection's `password` is stored in
+`connections.toml` in plain text. The file is protected by its
 permissions, not by encryption:
 
 - manydb writes it atomically (a temporary file renamed into place) with mode `0600`, readable only by you.
@@ -27,6 +29,30 @@ token, or a `[security] passcode` hash (a short passcode's hash can be guessed o
 manydb stops with "… holds secrets and is readable by other users; chmod 600 it".
 
 ## Keeping the password out of the file
+
+### The system keychain
+
+Turn on **Keychain** in the connection form and manydb stores the database and SSH passwords in the operating
+system's secret store: macOS Keychain, Windows Credential Manager, or the Secret Service on Linux (GNOME Keyring,
+KWallet). `connections.toml` keeps only the entry's name:
+
+```toml
+[[connection]]
+name = "Shop prod replica"
+keychain = "Shop prod replica 0fad59ffbf50"
+```
+
+- To move a saved password, edit the connection, turn **Keychain** on and save. In `connections.toml` by hand, set
+  `keychain = "new"` next to `password`; it moves the next time a connection is saved from a form.
+- An empty password field on such a connection means "unchanged". Type a new password to replace the stored one.
+- Turning it off asks for the password again (or `ask`), because it would otherwise be lost.
+- Deleting the connection deletes the entry. Renaming it changes nothing. A duplicate uses the same entry until its
+  password is changed.
+- With `--frontend` the keychain is the one of the computer running manydb, not of the browser. A server or container
+  often has none: saving then fails, nothing is written, and `password_cmd` is the alternative.
+- `keychain` is ignored in a `[[source]]` file and dropped from an import, so a shared file cannot send one of your
+  passwords to its own host. An export with **Include passwords** reads the passwords from the keychain.
+- `password_cmd` wins over the keychain when both are set.
 
 ### password_cmd
 
@@ -83,8 +109,8 @@ What an export contains:
   be exported under a passphrase" (web). Without it, stored passwords, `options.password` and `ssh.password` are
   blanked. `password = "ask"` is kept, so the importer is still asked. `password_cmd` is kept: it is a command,
   not a secret.
-- The web never exports connections that come from a `[[source]]` folder ("Connections from a connection source
-  are not exported: they live in their own files.").
+- Connections that come from a `[[source]]` folder are left out, because they live in their own files. Both UIs say
+  how many.
 
 What an import drops: a shared file must not run programs or read key files on your machine, so these fields are
 removed from every imported connection:
@@ -95,11 +121,11 @@ removed from every imported connection:
 | `bootstrap` | runs statements on connect |
 | `tools` | dump/restore tool paths run programs |
 | `ssh.key`, `ssh.password` | point at or carry key material |
+| `keychain` | names an entry in this machine's keychain |
 
-The terminal reports "imported N connections; left out for safety: *name*: password_cmd, …"; the web lists them
-under "Dropped from the file, they could run programs or read keys on this machine:". Add them back by hand if
-you trust the source. A name that already exists becomes "*name* (imported)" in the terminal and is skipped in the
-web.
+The terminal lists them under "Left out for safety:", the web under "Dropped from the file, they could run programs
+or read keys on this machine:". Add them back by hand if you trust the source. A name that already exists becomes
+"*name* (imported)"; nothing is overwritten.
 
 Import errors: "this file is encrypted: a passphrase is needed", "wrong passphrase or corrupt file", "encrypted
 file is truncated". In the terminal they keep the form open.
@@ -144,10 +170,12 @@ folder `0700`), as the preview showed it. Statements that set a user's password 
 replaced by `'********'` in what is shown and logged, on PostgreSQL and MySQL; a password you type yourself in the
 SQL editor is logged as typed.
 
-With `[general] log_original_values = true`, every committed `UPDATE` and `DELETE` from the grid also logs a
-"pre-image": a CSV of the values before the change. It holds the changed rows' key values only, not the whole row
-(every original value on a table without a primary key), as marked in the code. Turn it on when you need an audit
-trail, and remember the history then holds data, not just statements.
+With `[general] log_original_values = true`, every commit from the grid also logs the changed rows: the
+whole row before an update or a delete, and what the commit left. It is what
+[Undo this commit…](../../sql-editor/history/#undo-a-commit) works from. The history file then holds data, not just
+statements, so think about who can read it. Columns hidden by the connection's
+[mask rules](../audit-and-masking/) are never written to it; the record only names them. At most 500 rows and 512 KB are
+logged per commit, and the history itself is limited to 5000 entries and 16 MB, after which the oldest go.
 
 ## MCP tokens
 
@@ -160,8 +188,9 @@ sheet.
 
 | Setting | File | Meaning |
 |---|---|---|
-| `password`, `password_cmd` | `connections.toml` | literal password (or `"ask"`), or a command that prints it |
-| `[general] log_original_values` | `config.toml` | log the original values of changed rows in history (default `false`) |
+| `password`, `password_cmd`, `keychain` | `connections.toml` | literal password (or `"ask"`), a command that prints it, or the keychain entry that holds it |
+| `[[alert_target]]` `keychain`, `url_cmd`, `password_cmd` | `config.toml` | where the webhook URL or SMTP password of an [alert target](../../automation/schedules-and-notebooks/#slack-webhook-and-email) is |
+| `[general] log_original_values` | `config.toml` | log the changed rows of each commit in history (default `false`) |
 | `[security] passcode` | `config.toml` | see [Passcode lock](../passcode-lock/) |
 | `[web] password` | `config.toml` | see [Web security](../web-security/) |
 

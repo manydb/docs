@@ -22,7 +22,7 @@ but not where it is stored.
 {{< callout type="info" >}}
 In the SQL editor {{< key "C-d /" >}} is `toggle_comment` (an editor binding wins over a global one with the same
 key), so it comments the line instead of opening the search. Move the focus to the sidebar first
-({{< key "C-h" >}} or {{< key "C-d M-h" >}}) first. In the browser, click outside the editor or open the
+({{< key "C-h" >}} or {{< key "C-d M-h" >}}). In the browser, click outside the editor or open the
 search from Open Anything.
 {{< /callout >}}
 
@@ -36,6 +36,9 @@ The terminal shows a form; the browser shows a dialog with the same choices.
 | Operator | **Operator** (←/→ to cycle) | the drop-down beside the value | `Contains` (default), `Not contains`, `=`, `Has prefix`, `Has suffix`. |
 | Tables | **Tables**: empty for every table, or `a, b, c` | **All tables** / **Selected tables** with a checkbox per table | Limits the search to the named tables. The web's **Search** button stays disabled until at least one table is ticked. |
 | All schemas | **All schemas** checkbox (only on engines with schemas) | not offered | Walks every schema instead of the one shown in the sidebar. See [All schemas](#all-schemas). |
+
+On a Redis db with more than 10,000 keys only the keys the sidebar lists are searched, and the dialog says so. In the
+terminal, name other keys under **Tables** to search them.
 
 ### Operators
 
@@ -58,8 +61,7 @@ How each operator is written for the engine:
   on MySQL, but it also means the value must be spelled the way the database prints it: `10.50`, not `10.5`, for
   a `numeric(10,2)`.
 - Each column is cast to text for the `LIKE` operators, so numbers, dates, UUIDs, enums and JSON are searched too.
-- **Not contains** on SQL engines counts a row when *at least one* of its columns does not contain the value, so it
-  matches almost every row. On MongoDB it counts the documents where *no* field contains it.
+- **Not contains** finds the rows in which no column contains the value; a NULL does not contain it either.
 
 Not every engine has every operator: the search uses the same operator list as the
 [filter bar](../../browsing-data/filter-bar/). Cassandra has only `=` of the five (CQL has no substring match),

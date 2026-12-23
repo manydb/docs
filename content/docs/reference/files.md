@@ -17,7 +17,7 @@ manydb uses two folders, following the XDG base directory rules:
 
 An `XDG_*` variable is used only when it holds an absolute path; a relative one is ignored, as the XDG specification says. With no home directory and no absolute `XDG_*` paths, manydb stops with `cannot find your home directory (HOME is unset); set HOME or XDG_CONFIG_HOME/XDG_DATA_HOME to absolute paths`.
 
-The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.local/share/tuidb` to the new names. When a `manydb` folder already exists it wins and the old one is left alone; a move that fails stops startup instead of starting empty.
+The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.local/share/tuidb` (or the `webtuidb` folders of a version in between) to the new names. When a `manydb` folder already exists it wins and the old one is left alone; a move that fails stops startup instead of starting empty.
 
 ## Every file
 
@@ -53,6 +53,11 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
     {{< /filetree/folder >}}
     {{< filetree/file name="crash.log, crash.log.1" >}}
     {{< filetree/file name="ssh.log" >}}
+    {{< filetree/file name="audit.log, audit.log.1" >}}
+    {{< filetree/file name="schedule.log" >}}
+    {{< filetree/folder name="migrations" state="closed" >}}
+      {{< filetree/file name="<connection>/(up and down scripts)" >}}
+    {{< /filetree/folder >}}
   {{< /filetree/folder >}}
 {{< /filetree/container >}}
 
@@ -60,18 +65,22 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 |---|---|---|
 | `config.toml` | settings, key bindings, theme, AI, MCP, web and security options. `--config path` reads another file. A missing file means the defaults. | you; the Settings dialog in either UI (comments in the file are not kept) |
 | `connections.toml` | saved connections, passwords included. Kept at mode 600: a group- or world-readable file is fixed at startup, see [Troubleshooting](../troubleshooting/#connectionstoml-permissions). | both UIs, through a temporary file and a rename |
-| `*.lock` | an empty lock file next to a shared file (`connections.toml.lock`, `state.json.lock`, `history/<connection>.jsonl.lock`, beside saved queries): one process writes at a time. Safe to delete while manydb is not running. | both UIs |
+| `*.lock` | an empty lock file next to a shared file (`connections.toml.lock`, `config.toml.lock`, `state.json.lock`, `history/<connection>.jsonl.lock`, beside saved queries): one process writes at a time. Safe to delete while manydb is not running. | both UIs |
 | `[[source]]` folders | extra connection files (`*.toml` in `connections.toml` format) named in `config.toml`. Read only: manydb never changes or chmods them. | you |
 | `themes/` | installed themes; `manydb -theme-install <git url>[@ref]` clones into it, `-theme-update` pulls. | `-theme-install`, `-theme-update` |
 | `plugins/` | plugins: TOML command plugins and JavaScript plugins. | you |
 | `state.json` | UI state: pinned and recent objects, per-table filters, sort and column widths, open tabs and workspaces, folds, row limits, sidebar groups and colours, backup options, recent files, connection sort. A file that is not valid JSON is moved to `state.json.corrupt` and manydb starts with empty state, saying so. | both UIs |
 | `history/<connection>.jsonl` | query history, one JSON line per statement. A connection name with unusual characters is percent-encoded in the file name. | both UIs |
-| `queries/` | saved queries, one `.sql` file each, folders allowed. `[queries] shared_dirs` adds read-only folders beside it. | both UIs |
+| `queries/` | saved queries, one `.sql` file each, folders allowed. `[queries] shared_dirs` adds folders beside it, read-only except for publishing. | both UIs |
+| `shared.json` | what manydb published into shared folders (paths, content hashes, commits), so a push commits nothing else. | both UIs |
 | `chats/<connection>/` | AI assistant conversations, one JSON file per chat. | both UIs |
 | `boards/` | metrics boards, one TOML file per board. The web keeps a board's panel arrangement in the browser instead. | both UIs |
 | `backups/` | backups and restores started from the web: the web only reads and writes files in this folder. The terminal writes where you point it. | web UI |
+| `migrations/<connection>/` | up and down scripts saved from a [schema diff](../../tools/schema-diff/#migration-files), unless `[general] migrations_dir` names another folder. | both UIs |
 | `crash.log` | panics: time, stack and the last console lines. Rolls over to `crash.log.1` past 2 MB. Nothing is sent anywhere. | both UIs |
 | `ssh.log` | SSH tunnel trace switched on from Open anything ("SSH log"). `--ssh-log FILE` writes to a file you name instead. | terminal UI, `--ssh-log` |
+| `audit.log` | the [audit log](../../safety/audit-and-masking/) when `[security] audit = true`, one JSON line per statement, mode 600. Rolls over to `audit.log.1` at 64 MB. `audit_file` names another file. | both UIs, `--mcp`, `-notebook` |
+| `schedule.log` | one JSON line per run of a [scheduled query](../../automation/schedules-and-notebooks/). | the UI that runs the schedules |
 
 Other files manydb writes:
 
@@ -89,9 +98,9 @@ Some things the web keeps in the browser only (`localStorage` or `sessionStorage
 | `XDG_CONFIG_HOME` | base of the config folder (absolute paths only) |
 | `XDG_DATA_HOME` | base of the data folder (absolute paths only) |
 | `HOME` | used for `~` and the default folders |
-| `MANYDB_TOKEN` | with `--frontend`: the API token when `--token` is not given |
+| `MANYDB_TOKEN` | with `--frontend`: the access token when `--token` is not given (turns `--secure` on) |
 | `MANYDB_PASSWORD` | with `--frontend`: a login password, overriding `[web] password` |
-| `MANYDB_INSECURE` | `1` lets `--insecure-listen` start without a token or password (an open server) |
+| `MANYDB_INSECURE` | `1` lets `--insecure-listen` start with no login at all: anyone who can reach the port can use every saved connection |
 | `MANYDB_DEV_ORIGIN` | comma-separated origins, such as `http://localhost:5173`, allowed to call the API besides the server's own (a front end served from another port) |
 | `MANYDB_COLORS` | `16` forces the 16-colour palette in the terminal; any other value (`truecolor`, `256`) forbids it |
 | `COLORTERM`, `TERM` | colour detection: without `COLORTERM`, a `TERM` that names no rich terminal (`256`, `direct`, `truecolor`, `kitty`, `ghostty`, `wezterm`, `alacritty`) gets the 16-colour palette |
@@ -102,6 +111,7 @@ Some things the web keeps in the browser only (`localStorage` or `sessionStorage
 | `SSH_AUTH_SOCK` | the ssh-agent offered for SSH tunnels |
 | `USER` | the default user of an SSH ProxyJump hop |
 | `VISUAL`, `EDITOR` | the editor the terminal Settings dialog opens with `e` (default `vi`) |
+| `GOOGLE_APPLICATION_CREDENTIALS` | the credentials file of a [BigQuery](../../engines/bigquery/) connection that names none |
 | `PATH` | where `pg_dump`, `mysqldump`, `mongodump`, `redis-cli` and the other backup tools are found, unless the connection names a tool path |
 | `$NAME` in paths | `[theme] file`, `[[source]] path` and `[queries] shared_dirs` expand environment variables and a leading `~/` |
 

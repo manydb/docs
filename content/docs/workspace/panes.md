@@ -15,13 +15,13 @@ only work while it has the keys.
 
 | Action | Keys | Terminal | Web |
 |---|---|---|---|
-| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-d C-h" >}} | From the row-detail pane back to the grid; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
-| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-d C-l" >}} | From the sidebar to the tab; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
-| `focus_down` | {{< key "C-d M-j" >}}, {{< key "C-d C-j" >}} | From a SQL editor to its results (when there are results and they are shown); from anywhere else to the console (when it is shown). | The nearest area below. |
-| `focus_up` | {{< key "C-d M-k" >}}, {{< key "C-d C-k" >}} | From the console back to where you were; from results to the editor. | The nearest area above. |
+| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-h" >}} | From the row-detail pane back to the grid; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
+| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-l" >}} | From the sidebar to the tab; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
+| `focus_down` | {{< key "C-d M-j" >}}, {{< key "C-j" >}} | From a SQL editor to its results (when there are results and they are shown); from anywhere else to the console (when it is shown). | The nearest area below. |
+| `focus_up` | {{< key "C-d M-k" >}}, {{< key "C-k" >}} | From the console back to where you were; from results to the editor. | The nearest area above. |
 | `next_pane`, `prev_pane` | {{< key "C-d M-]" >}}, {{< key "C-d M-[" >}} | In a SQL editor split down: the other editor. Otherwise, with the main pane split: the other pane. | The same. |
 
-`focus_left`, `focus_right` and `focus_up` also take the keys out of the console. {{< key "Esc" >}} leaves the
+The second key of each row works without the prefix. `focus_left`, `focus_right` and `focus_up` also take the keys out of the console. {{< key "Esc" >}} leaves the
 row-detail pane (back to the grid) and the console (after clearing a console search). In the web, clicking an
 area gives it the keys; the shortcuts look for the nearest area marked as a pane in that direction, so they
 work the same whatever is open.
@@ -45,7 +45,7 @@ group, whose active tab stays active. With no split: `there is one pane: nothing
 to close`). {{< key "C-d M-w" >}} was already taken by Close other tabs, hence `M-q`.
 
 {{< callout type="info" >}}
-In the terminal, mouse clicks in the main area are ignored while it is split; use the keys. The split is not kept
+In the terminal, a click in a pane focuses it and acts on what is under the pointer. The split is not kept
 when you switch database (all tabs close), and it is not restored on the next connect. In the web the split is
 part of what a page reload restores. On a phone-sized window the two panes stack vertically.
 {{< /callout >}}
@@ -58,8 +58,10 @@ can keep two drafts against the same session. The new editor takes the focus; {{
 
 {{< ui tui="workspace-split-down" web="workspace-split-down" >}}One SQL tab with two editors stacked.{{< /ui >}}
 
-Pressing `split_down` again closes the editor that does not have the focus. The terminal asks first when that
-editor has text (`Close the other editor pane?` *Its text is dropped.*); the web closes it at once.
+Pressing `split_down` again closes the editor that does not have the focus in the terminal, and the lower editor in
+the web. Both ask first when that editor has text (`Close the other editor pane?` or `Close the lower editor?` *Its text
+is dropped.*). In the web **Save query** and **Save SQL as** use the editor with the cursor; saving from the lower one
+does not change the query the tab writes to.
 
 {{< callout type="warning" >}}
 The second editor is not saved with the tab: its text is not restored by `auto_save_tabs` or by a page reload,

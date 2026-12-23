@@ -1,6 +1,6 @@
 ---
 title: Document views
-description: The Json and Tree views for MongoDB, Redis and DynamoDB, how Redis key types are shown, and what the grid means for Cassandra.
+description: The Json and Tree views for MongoDB, Redis, DynamoDB and Elasticsearch, how Redis key types are shown, and what the grid means for Cassandra.
 weight: 110
 ---
 
@@ -12,6 +12,8 @@ Engines without fixed columns get two extra views of a collection, key or item s
 
 **DynamoDB**: a table is scanned a page at a time; items show as JSON with their attribute types, and edits become `Put`/`Update`/`Delete` on the item's key. The Json and Tree views apply here as on MongoDB.
 
-**Cassandra**: tables are relational enough for the ordinary grid; the sidebar is organised by keyspace and the preview shows CQL. Paging a query result further is not available on Cassandra and DynamoDB, which have no subqueries.
+**Elasticsearch**: the documents of an index are the rows, the top-level fields of its mapping the columns. The Json and Tree views show the whole document, with fields the mapping does not know. An edit sends only the changed fields and is refused when someone else changed the document first.
+
+**Cassandra**: tables are relational enough for the ordinary grid; the sidebar is organised by keyspace and the preview shows CQL. Paging a query result further is not available on Cassandra, DynamoDB and Elasticsearch, which have no subqueries.
 
 Engine specifics are collected under [Engines](../../engines/).

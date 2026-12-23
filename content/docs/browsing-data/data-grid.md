@@ -32,7 +32,7 @@ A table tab has several views. The data grid is the first; the others belong to
 | Structure | {{< key "C-d )" >}} (`show_structure`) | {{< key "C-d )" >}} or **Structure** |
 | Index | {{< key "C-d M-i" >}} (`show_index`) | {{< key "C-d M-i" >}} opens Structure scrolled to **Indexes** |
 | DDL | {{< key "C-d M-d" >}} (`show_ddl`) | {{< key "C-d M-d" >}} or **DDL** |
-| Json, Tree (MongoDB, Redis, DynamoDB) | {{< key "C-d J" >}}, {{< key "C-d T" >}} | {{< key "C-d J" >}}, {{< key "C-d T" >}}, or **JSON** / **Tree** |
+| Json, Tree (MongoDB, Redis, DynamoDB, Elasticsearch) | {{< key "C-d J" >}}, {{< key "C-d T" >}} | {{< key "C-d J" >}}, {{< key "C-d T" >}}, or **JSON** / **Tree** |
 
 The terminal lists the views at the bottom left of the tab with their keys (`Data   Structure C-d )
 Index C-d M-i   DDL C-d M-d`); the browser has a view drop-down in the toolbar. Json and Tree are
@@ -54,6 +54,7 @@ described in [Document views](../document-views/).
 | Sorted column | name in the accent colour with `▲` / `▼` (numbered `▲1 ▼2` for several keys) | the same marks after the name |
 | Long values | cut at the column width | cut with `…`; hover a cell to see up to 200 characters |
 | Line breaks in a value | shown on one line | shown on one line |
+| Characters that turn the text direction around | shown as `<U+202E>` | shown as `<U+202E>` |
 
 Hovering a header in the browser shows the column's name, type, whether it is nullable, its default and
 its key (`id`, `integer, not null, default nextval(...), primary key`) plus "Click to sort, shift-click
@@ -82,7 +83,7 @@ to `false` to see the raw bytes. Quick look draws the shape on a map in the brow
 The terminal names the grid read-only in its hints (`↵ quick look` instead of `↵ edit`) and the browser
 shows a **read only** chip in the toolbar when the rows cannot be edited: a view, a materialized view, a
 read-only connection, a table whose primary key column is hidden, or (in the browser) a table without a
-primary key. Editing is covered in [Editing data](../../editing-data/).
+primary key. When a hidden key column is the reason, an editing key names the column to show. Editing is covered in [Editing data](../../editing-data/).
 
 ## Moving around
 
@@ -136,11 +137,12 @@ exactly, Export…, Import…. Every entry is also an action with its own key.
 
 ## Column widths
 
-A column starts as wide as its name and the longest value among the first rows, within limits:
+A column starts as wide as its name and the longest value among the first rows, within limits. In the terminal
+it grows when a later page or another sort order brings longer values, unless you set its width yourself:
 
 | | Terminal | Web |
 | --- | --- | --- |
-| Automatic width | name + 2 or the widest of the first 100 values, at most 40 cells, at least 4 | name or the widest of the first 200 values, 64 to 360 px |
+| Automatic width | name + 2 or the widest of the page's first 1000 values, at most 40 cells, at least 4 | name or the widest of the first 200 values, 64 to 360 px |
 | Keyboard | {{< key ">" >}} / {{< key "<" >}}: ±2 cells, 4 to 120 (not saved) | — |
 | Mouse | drag the separator right of a header (4 to 120 cells) | drag the header edge (40 to 960 px); double-click it to reset |
 | Saved | a drag is saved when you let go | a drag is saved half a second after you let go |
@@ -227,6 +229,8 @@ Counting every row of a large table is slow, so the total may come from the plan
 - In the browser, a table without filters keeps the estimate (shown `≈`) until you press
   **Count exactly**. With filters, the count is exact unless the table's estimate is above
   `estimate_count_over`, in which case the filtered count is estimated too.
+- An engine without an estimate (InfluxDB) shows no total until you count: **Count exactly** in the browser,
+  {{< key "C-d #" >}} in the terminal, whose footer says `of ?`.
 - With filters, the terminal always counts exactly.
 - {{< key "C-d #" >}} (`count_exact`) runs a real `COUNT(*)` in either UI. When the count is already
   exact the terminal says `the count is already exact: 1200`; while counting it says `counting rows…`.

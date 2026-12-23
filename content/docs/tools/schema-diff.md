@@ -1,13 +1,13 @@
 ---
 title: Schema diff
-description: Compare two schemas, of one connection or of two connections with the same SQL dialect, and get the CREATE, ALTER and DROP statements that turn the first into the second, as an editor tab you run yourself (terminal) or a plan you preview and send (web).
+description: Compare two schemas, of one connection or of two connections with the same SQL dialect, and get the CREATE, ALTER and DROP statements that turn the first into the second, as an editor tab, a plan you preview and send, or a pair of up and down migration files.
 weight: 60
 ---
 
 Schema diff compares the structure of two schemas and writes the SQL that makes the first (FROM) look like the
 second (TO): new tables, changed columns, indexes and foreign keys, and tables to drop. Use it to bring a staging
 schema in line with production, or to see what a migration would have to do. Nothing is sent until you run or send
-the statements yourself.
+the statements yourself. The same comparison can be saved as [migration files](#migration-files): an up and a down script.
 
 {{< ui tui="tools-schema-diff" web="tools-schema-diff" >}}Comparing `docs_tools_v1` with `docs_tools_v2` on the demo database.{{< /ui >}}
 
@@ -26,22 +26,22 @@ It is for SQL engines; elsewhere the terminal says `schema diff is for SQL engin
 
 | Terminal field | Web field | Meaning |
 | --- | --- | --- |
-| **FROM schema (the SQL runs here)** | **Change schema** | the schema that the statements change; prefilled with the current schema. Shown only on engines with schemas. |
-| **TO is in** | — | `this connection`, or another saved connection of the same SQL family (PostgreSQL / CockroachDB, MySQL / MariaDB, or the same driver) |
-| **TO schema** | **to look like** | the schema to copy; in the terminal, empty means that connection's current schema |
-| **Include DROP TABLE for tables missing in TO** | — | off (default): the drops are written as comments |
+| **FROM schema (the SQL runs here)** | **Change schema** | the schema that the statements change; prefilled with the current schema. On an engine without schemas it is the current database. |
+| **TO is in** | **to look like** | `this connection`, or another saved connection of the same SQL family (PostgreSQL / CockroachDB, MySQL / MariaDB, or the same driver). The web leaves the choice out when there is no such connection, and does not list connections that ask for their password. |
+| **TO schema** | **schema** (**to look like** without other connections) | the schema to copy; empty means the schema the other connection opens in |
+| **Include DROP TABLE for tables missing in TO** | **Migration files also drop the tables that only the first schema has** | off by default. Off, the terminal's editor tab has the drops as comments, and migration files leave those tables alone. |
+| **Write** | the buttons **Plan changes** and **Migration files…** | what to make of the diff: an editor tab (terminal) or a plan to send (web), or migration files (both) |
 
-The web compares two schemas of the current connection only: both lists are the connection's schemas, the second
-leaves out the first, and **Plan changes** stays disabled until both are picked and differ. On an engine without
-schemas the web dialog says `mysql has no schemas to compare.`; the terminal can still compare the current database
-with another connection's (for example `Shop (MySQL)` with `Shop (MariaDB)`).
+MySQL and MariaDB have no schemas inside a database, so there you compare with another connection, for example
+`Shop (MySQL)` with `Shop (MariaDB)`.
 
 Errors you may meet:
 
 - `pick a schema or a connection to compare with`: terminal, same schema on the same connection (or no schemas and
   no other connection).
 - `Shop (MariaDB) is not the same SQL dialect as Shop (Postgres)`: the other connection speaks another dialect.
-- `pick two different schemas to compare` and `schema "x" does not exist`: web.
+- `pick two different schemas to compare`: web.
+- `schema "x" does not exist`: a mistyped schema is refused, because it would look like a schema without tables.
 - `timed out after 10 minutes reading the schemas`: terminal, reading both sides took longer than 10 minutes.
 
 ## What is compared
@@ -71,16 +71,15 @@ where they exist.
 **Terminal.** The statements open in a new SQL editor tab, nothing is sent. The first line is a header:
 
 ```sql
--- schema diff: 16 statements; 2 DROP TABLEs are commented out below (tables only in FROM): remove the leading -- to drop them
+-- schema diff: 5 statements; 2 DROP TABLEs are commented out below (tables only in FROM): remove the leading -- to drop them
 ```
 
 Then the creates and alters, each ending with `;`, then the drops: commented out (`-- DROP TABLE …;`) unless you
 ticked **Include DROP TABLE…**, in which case the header says `plus 2 DROP TABLEs: they DELETE DATA` and the drops are
-live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or save it as a
-migration file. The status line counts the drops too, commented or not (`schema diff: 18 statements written to a
+live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or pick [migration files](#migration-files) for an up and a down script. The status line counts the drops too, commented or not (`schema diff: 7 statements written to a
 new editor tab` for the header above), or says `the schemas are the same`.
 
-**Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 18 statements?`
+**Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 7 statements?`
 for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
 larger view; **Cancel** sends nothing. When nothing differs the dialog says
 `No differences: the two schemas have the same structure.`
@@ -90,14 +89,45 @@ The web plan includes `DROP TABLE` for every table that exists only in the first
 before **Send changes**; the terminal comments these out unless you ask for them.
 {{< /callout >}}
 
+## Migration files
+
+Pick **migration files** under **Write** (terminal) or press **Migration files…** (web) to get two scripts instead of
+one: **up** makes the first schema look like the second, **down** turns the result back. Both open in a preview first.
+Nothing is sent to the database, and nothing is written until you save.
+
+| | Terminal | Web |
+| --- | --- | --- |
+| Preview | both scripts in one window, up first | the tabs **Up script** and **Down script** |
+| Save | {{< key "s" >}}, then folder, name and numbering | name and numbering under the preview, then **Save files** |
+| Folder | any folder you type | the folder from the setting below; the browser cannot choose one |
+
+The files are named `000001_add_country.up.sql` and `000001_add_country.down.sql`. The numbering is a number, which goes
+on after the highest one in the folder and keeps its width, or the date and time in UTC (`20261222185356_…`). The form
+starts with the style the folder already uses. A file that exists is never replaced. manydb only writes the files: run
+them with your migration tool or in the editor.
+
+### Marks
+
+A comment above a statement says what it costs. The preview counts them at the top.
+
+| Mark | Meaning |
+| --- | --- |
+| `LOSES DATA` | a table or column goes with its values |
+| `MAY LOSE DATA` | a type gets narrower, or an enum loses a value |
+| `CANNOT BE UNDONE` | the down script cannot bring the old state back |
+| `COMES BACK EMPTY` | the down script creates the table or column again, without its data |
+| `MAY FAIL` | rows that are there can stop the statement: `NOT NULL` without a default, a new unique index, a type that does not convert |
+| `NOTE` | something to check. A renamed column or table looks like a drop and an add; use a rename in both scripts instead, which keeps the values. |
+
 {{< callout type="warning" >}}
-On PostgreSQL (and the engines that share its column loader) the current build plans every column of a table that
-exists on both sides as a `DROP COLUMN` followed by an `ADD COLUMN`, even when the column is unchanged: in the
-screenshots `customers` gets `DROP COLUMN "id"`, `"email"`, `"name"` and then adds them back, which empties those
-columns and loses the primary key. Do not run such a plan as it is: delete the drop/add pairs of unchanged columns
-in the terminal's editor tab and keep only the real changes (here `ADD COLUMN "country"` and the unique index). MySQL
-and MariaDB plans compare columns by name and are not affected.
+The down script brings the structure back, not the data. Take a [backup](../../import-export/backup-restore/) before you run
+an up script with `LOSES DATA` in it.
 {{< /callout >}}
+
+### Settings
+
+`[general] migrations_dir` sets the folder for every connection. Without it each connection has its own,
+`migrations/<connection>/` in the [data folder](../../configuration/files-and-folders/).
 
 ## Progress and cancelling
 
@@ -110,3 +140,11 @@ tables. The other connection is opened for the diff and closed when it ends. The
 
 - Drops in the generated SQL quote identifiers for the engine (`"x"` on PostgreSQL, `` `x` `` on MySQL).
 - A table renamed between the two schemas shows up as one drop and one create.
+- Columns are matched by name, so a renamed column shows up as a drop and an add.
+- The order of columns, the names of primary keys, and whether a unique index belongs to a constraint are not compared.
+  After up and down, a column that was dropped sits at the end of its table, and on PostgreSQL a unique constraint that
+  the up script dropped has become a unique index. One whose columns changed stays a constraint, and a changed primary
+  key keeps its name.
+- Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
+  constraints, grants, comments on tables, table options, and what a primary key carries with `INCLUDE`.
+- MySQL commits each statement by itself, so a script that fails halfway stays half applied.

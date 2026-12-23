@@ -50,6 +50,8 @@ How the stdio server behaves:
   Set `approval_for_unsafe = false` to let a `read-write` or `full` scope write over stdio without asking.
 - **Input.** A line that is not JSON gets a JSON-RPC `Parse error` (id `null`) and the session goes on. Requests
   are answered as they finish, not in order: wait for `open_connection` to answer before you query it.
+- **Stopping.** At the end of its input the server answers what it has read and exits. On SIGTERM or Ctrl-C it
+  cancels the statements still running, closes its connections and exits.
 - **Data.** Connections, saved queries, history and boards come from the same files as the UIs. The connections are
   read once at start.
 
@@ -110,9 +112,10 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
-| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows` or `error`. Button and import panels are skipped | all; runs read-only like `execute_read_query` |
+| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
 
 A query result is JSON: `{"columns":["status","n"],"rows":[["delivered",450],…],"affected":6,"message":"","truncated":false}`.
+Binary data is text such as `"\\x6162"`, and a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
 Rows stop at `[general] row_limit` (`truncated` is then true) and each call stops after `[general] query_timeout_secs`.
 Open connections belong to the server process, not to a client: one client's `open_connection` is visible to the others.
 
@@ -128,7 +131,7 @@ Open connections belong to the server process, not to a client: one client's `op
 | `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE`, and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
 | Read-only statement | `execute_read_query` | `not a read-only statement; use execute_query` |
 | Side-effect functions | `execute_read_query`, `run_board` | `nextval is not allowed in a read-only query; use execute_query` (below) |
-| Approval | `execute_query`, each statement that is not read-only, when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |
+| Approval | `execute_query`, each statement that [may write](#what-may-write-means), when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |
 
 The first word is found after spaces and comments (`--`, `/* */`, and `#` on MySQL, MariaDB and ClickHouse). A
 MySQL executable comment `/*!50000 DROP TABLE x */` is read as the statement inside it.
@@ -141,33 +144,80 @@ Three layers, all of which must pass:
 2. **Side-effect check**: functions that change state or reach outside the database are refused even inside a
    `SELECT`. The check runs on a copy of the statement with comments and string literals removed and quoted
    identifiers unquoted, so `SELECT 'copy(this)'` passes while `SELECT "dblink_exec"(…)` does not. Refused:
-   - every dialect: `dblink*` (`dblink_exec`, `dblink_connect` …), `lo_*`, `pg_terminate_backend`, `pg_cancel_backend`,
-     `pg_read_file`, `pg_read_binary_file`, `pg_ls_dir`, `pg_switch_wal`, `pg_create_restore_point`, `pg_reload_conf`,
-     `pg_rotate_logfile`, `pg_advisory_*`, `query_to_xml*`, `cursor_to_xml*`, `setval`, `nextval`, `copy(…)`, a
+   - every dialect: `dblink*` (`dblink_exec`, `dblink_connect` …), `lo_*`, `lowrite`, `pg_terminate_backend`, `pg_cancel_backend`,
+     `pg_read_file`, `pg_read_binary_file`, `pg_stat_file`, `pg_ls_*`, `pg_switch_wal`, `pg_create_restore_point`, `pg_reload_conf`,
+     `pg_rotate_logfile`, `pg_promote`, `pg_notify`, `pg_logical_emit_message`, `pg_file_*`, `set_config`, `pg_advisory_*`, `pg_try_advisory_*`, `pg_stat_reset*`, `pg_import_system_collations`,
+     the functions that create, copy, drop, advance or read replication slots, `pg_replication_origin_*`, `pg_backup_*`,
+     `pg_wal_replay_pause`, `pg_wal_replay_resume`, `pg_log_backend_memory_contexts`, every `crdb_internal.` function (CockroachDB), `query_to_xml*`, `cursor_to_xml*`, `setval`, `nextval`, `copy(…)`, a
      statement starting with `COPY`, and a Postgres `U&"…"` identifier (`a unicode-escaped identifier`);
    - MySQL and MariaDB: `LOAD_FILE`, `GET_LOCK`, `RELEASE_LOCK`, `RELEASE_ALL_LOCKS`, `SLEEP`, `BENCHMARK`,
      `SYS_EXEC`, `SYS_EVAL`, `INTO OUTFILE`, `INTO DUMPFILE`, `LOAD DATA`;
    - ClickHouse table functions: `file`, `url`, `urlCluster`, `s3`, `s3Cluster`, `remote`, `remoteSecure`, `hdfs`,
      `hdfsCluster`, `executable`, `azureBlobStorage`, `gcs`, `mysql`, `postgresql`, `mongodb`, `odbc`, `jdbc`,
      `sqlite`, `input`, `cluster`, `clusterAllReplicas`, `deltaLake`, `iceberg`, `hudi`.
+
+   On PostgreSQL and Greenplum the same check [looks inside the views and functions](#inside-views-and-functions) the
+   statement uses.
 3. **Read-only transaction**: the statements run on one pinned connection inside `BEGIN READ ONLY` (PostgreSQL) or
-   `START TRANSACTION READ ONLY` (MySQL, MariaDB), rolled back afterwards. A connection saved with `read_only = true`
-   on PostgreSQL, MySQL or MariaDB is already read-only on the server and runs without the extra transaction.
+   `START TRANSACTION READ ONLY` (MySQL, MariaDB), rolled back afterwards, or with `PRAGMA query_only` on (SQLite files).
+   A connection saved with `read_only = true` on one of these engines is already read-only and runs without that.
 
 {{< callout type="info" >}}
 Engines without a server-side read-only transaction cannot pass layer 3, so `execute_read_query` and
 `run_board` refuse them: `read-only queries cannot be enforced read-only on this redis connection (no server-side read-only mode or transaction)`.
-That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB and Vertica. Use `execute_query` with a
+That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB, Vertica, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch and InfluxDB. Use `execute_query` with a
 `read-write` or `full` token there (non-read-only commands then go through the approval sheet).
 {{< /callout >}}
 
+### Inside views and functions
+
+On PostgreSQL and Greenplum a statement is also checked one step away. manydb reads the definitions of the views,
+functions, aggregates and operators it names from the catalog, then of those that they name, and refuses the statement when one of
+them calls a refused function: `dblink_exec (called in view public.v) is not allowed in a read-only query; …`. `run_board`,
+plugin queries and the approval sheet use the same check, and a `read_only` connection does so in every front end.
+
+- Names are matched in every schema. A harmless function with the same name as one that is refused is refused too.
+- A definition is remembered for 30 seconds, and dropped at once when this connection changes an object. A change made elsewhere can
+  take that long to be seen.
+- When a definition cannot be read, the statements that use that object are refused and the message names an object
+  it could not read; others still run. When the names cannot be looked up at all, or following the definitions takes
+  more than 5 seconds, more than 8 steps or more than 2,000 definitions, the statement is refused.
+
+Not seen:
+
+- SQL that a function puts together while it runs, or a name it is given as text (a string written out in its body is read);
+- what a function written in C does, other than those refused by name;
+- code that runs without being named in the statement: casts, checks of a domain, row-level security policies, rules and triggers;
+- what a foreign table does on its own server;
+- views and functions of every other engine, CockroachDB, Redshift and Vertica included.
+
+Give the connection a database role without write access when that matters.
+
+### Transactions in `execute_query`
+
+All statements of one `execute_query` call share one database connection, so `BEGIN; UPDATE …; ROLLBACK` in one call
+rolls back, and a setting or temporary table holds for the rest of the call. A transaction must begin and commit in
+the same call: one that is still open at the end, also after an error or a timeout, is rolled back. The answer then has
+`"notice":"the call ended with a transaction still open, so it was rolled back: …"`, or the error text says so.
+MySQL does not report open transactions, so there the notice follows the statements of the call: what a stored
+procedure opened is rolled back without a notice.
+
+On a `read_only` connection to PostgreSQL, MySQL, MariaDB or SQLite each statement of a call stands alone, so that a
+function that turns the server's read-only setting off cannot reach the statement after it.
+
+On a connection that cannot keep one connection for a call, a call that opens a transaction is refused before
+anything runs: `this connection cannot hold a transaction open across statements, so nothing was run; …`.
+
+### What guards `execute_query`
+
 `execute_query` runs on the connection directly, without the read-only transaction. It does not use the
-connection's [safe mode](../../safety/safe-mode/); the token scope and the approval sheet are its guards.
+connection's [safe mode](../../safety/safe-mode/); the token scope, the approval sheet and the connection's
+`read_only` setting are its guards: a write on a `read_only` connection is refused whatever the token allows.
 
 ## The approval sheet
 
-With `approval_for_unsafe = true` (the default), an HTTP client's `execute_query` stops at each statement that is
-not read-only and waits for you in the UI that runs the server, before any statement of the call runs.
+With `approval_for_unsafe = true` (the default), an HTTP client's `execute_query` stops at each statement that may
+write and waits for you in the UI that runs the server, before anything of the call is written.
 
 {{< ui tui="automation-mcp-approval" web="automation-mcp-approval" >}}A client asks to run an UPDATE. Terminal: token `agent` on "Shop (MySQL)"; browser: token `claude-code` on "Shop (Postgres)". Both were denied.{{< /ui >}}
 
@@ -183,6 +233,28 @@ not read-only and waits for you in the UI that runs the server, before any state
 
 Denying returns `denied by the user: "<first 60 characters>"` to the client and runs nothing of that call. A
 statement you approve runs as sent. In a multi-statement call each unsafe statement gets its own sheet.
+
+### What "may write" means
+
+A `SELECT` can change data through a function it calls, so the keywords of a statement are not enough. A sheet
+opens for:
+
+- every statement that is not read-only by its keywords, `BEGIN` and `COMMIT` included;
+- a statement that uses one of the side-effect functions above, also [inside a view or function](#inside-views-and-functions) on
+  PostgreSQL and Greenplum, or one for which that cannot be found out; or on SQL Server `OPENQUERY`, `OPENROWSET` and
+  `NEXT VALUE FOR`, on SQLite `load_extension`, on Oracle `NEXTVAL`, `UTL_*` and some `DBMS_*` packages, on Snowflake
+  `NEXTVAL` and `SYSTEM$*`;
+- on PostgreSQL and its relatives except Vertica, a statement that calls a function declared `VOLATILE` (the default
+  for a function without a declaration), or one that cannot be looked up. Built-in functions that change nothing, such as
+  `random()`, are not asked;
+- on PostgreSQL, MySQL and MariaDB, a call that looks read-only but writes all the same, through a view for example. Such a
+  call runs in a read-only transaction first; when the server refuses it, you are asked about each statement, and the call
+  runs again from the start once you approve;
+- on the same engines, every other statement of a call that writes, plain `SELECT`s too.
+
+Not found, so not asked: what the check of [views and functions](#inside-views-and-functions) does not see; and on the
+other engines, any function that is not in the lists. Give the connection a database role without write access when that
+matters.
 
 ## MCP activity and clients
 
@@ -214,7 +286,7 @@ and restart.
 | `port` | `51003` | the port on 127.0.0.1 when `listen` is empty |
 | `listen` | — | `host:port` to listen on instead |
 | `tls_cert`, `tls_key` | — | PEM files; set both for HTTPS |
-| `approval_for_unsafe` | `true` | ask before each non-read-only statement (HTTP), refuse it (stdio) |
+| `approval_for_unsafe` | `true` | ask before each statement that may write (HTTP), refuse it (stdio) |
 | `[[mcp.token]] name` | — | the label in the log and on the sheet; must be unique |
 | `value` | — | the bearer secret |
 | `scope` | — | `read-only`, `read-write` or `full` (required) |

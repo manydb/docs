@@ -34,21 +34,22 @@ In the web form, {{< key "Esc" >}}, the backdrop, ✕ and **Cancel** all ask **D
 
 ## Fields
 
-The terminal groups the fields under **Server**, **Workspace**, **Transport** and **After connecting**; the web lists them in one column. Fields that do not apply are hidden: the TLS certificate fields until an SSL mode other than `disable` is picked, the SSH fields until the tunnel is switched on, **AWS IAM auth** for drivers other than PostgreSQL, MySQL and MariaDB.
+The terminal groups the fields under **Server**, **Workspace**, **Transport** and **After connecting**; the web lists them in one column. Fields that do not apply are hidden: the TLS certificate fields until an SSL mode other than `disable` is picked, the SSH fields until the tunnel is switched on, **AWS IAM auth** for drivers other than PostgreSQL, MySQL and MariaDB, and **User**, **Port** or **Database** for an engine that has no use for it (a Turso database has neither a user nor a port).
 
 | Field (terminal / web) | TOML key | What it does |
 |---|---|---|
 | — / **Connection URL** | | web only: the whole connection as a URL, masked because it carries the password. It follows the fields as you type; typing or pasting a URL (or **Paste URL…**) and leaving the box fills the fields from it. **Show** / **Hide** unmask it |
 | **Name** | `name` | required, unique; how the connection appears in lists, history and `manydb <name>` |
-| **Driver** | `driver` | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake` or `bigquery`. Changing it swaps the port for the new driver's default when the port was empty or another driver's default |
+| **Driver** | `driver` | `postgres`, `mysql`, `mariadb`, `redshift`, `greenplum`, `vertica`, `singlestore`, `cockroachdb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongodb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, `libsql`, `turso`, `d1`, `athena`, `elasticsearch` or `influxdb`. Changing it swaps the port for the new driver's default when the port was empty or another driver's default |
 | **Host** | `host` | server name or address; a new connection starts with `127.0.0.1` |
 | **Port** | `port` | 1-65535; empty means the driver's default (table below) |
 | **User** | `user` | the database login |
 | **Password** | `password` | stored in plain text in `connections.toml` (mode 0600). `ask` means prompt on every connect (below); the web has an **Ask every time** checkbox for it |
+| **Keychain** | `keychain` | keep the database and SSH passwords in the system keychain instead of the file; see [Secrets and files](../../safety/secrets-and-files/#the-system-keychain) |
 | **Password cmd** / **Password command** | `password_cmd` | a program whose output is the password (below) |
 | **Database** | `database` | the database to open; empty is the server's default. Its meaning changes per driver (table below) |
 | **Tag** | `tag` | `local`, `testing`, `development`, `staging`, `production`, or a `[[tag]]` of yours. See [Tags, colours and groups](../tags-colours-groups/) |
-| **Status color** / **Color** | `color` | `#rrggbb`; colours the tag badge, the list stripe and the web accent. The web also takes a CSS colour name such as `teal` and saves its hex code |
+| **Status color** / **Color** | `color` | `#rrggbb`; colours the tag badge, the list stripe and the web accent. Both take a colour name and save its hex code: the web any CSS name, the terminal `red`, `orange`, `amber`, `green`, `teal`, `cyan`, `blue`, `purple`, `pink` and `grey` |
 | **Safe mode** | `safe_mode` | `silent`, `alert1`, `alert2`, `safe1` or `safe2`. The terminal pre-fills `[general] default_safe_mode` for a new connection; the web's **default** leaves the key out so the setting applies. See [Safe mode](../../safety/safe-mode/) |
 | **Group** | `group` | the folder in the connection list; `A/B` nests. Leading and trailing `/` are trimmed |
 | **Encoding** | `encoding` | client encoding override: MySQL / MariaDB / SingleStore `charset`; PostgreSQL accepts only UTF-8 (anything else is refused, because the client does not transcode). Letters, digits, `_` and `-` only |
@@ -86,6 +87,18 @@ Settings that have no field are kept as they are when you edit in either form: `
 | `dynamodb` | none | the AWS region | see below |
 | `redis` | 6379 | the database number (`0`, `1` …) | anything but a number is refused: `redis database must be a db index`. User is optional (Redis ACL); an empty host means `127.0.0.1` |
 | `mongodb` | 27017 | the database | empty opens `test`. With a user set, `authSource` (default `admin`) names the authentication database. The client always connects directly to the one host, so `directConnection` is not needed; replica-set seed lists and `mongodb+srv://` are not supported |
+| `sqlite` | none | the path of the file | the form hides the host, login, SSL and SSH fields. See [SQLite](../../engines/sqlite/) |
+| `duckdb` | none | the path of the file | the same; needs the `duckdb` command-line tool. See [DuckDB](../../engines/duckdb/) |
+| `mssql` | 1433 | the database | option `instance=SQLEXPRESS` for a named instance. See [SQL Server](../../engines/sqlserver/) |
+| `oracle` | 1521 | the service name | option `sid=XE` to connect by SID. See [Oracle](../../engines/oracle/) |
+| `snowflake` | none | the database | Host is the account identifier; the password is an access token, or **Client key** a private key; options `warehouse`, `role`, `schema`. See [Snowflake](../../engines/snowflake/) |
+| `bigquery` | none | the project id | Host stays empty; options `dataset`, `location`, `credentials`. See [BigQuery](../../engines/bigquery/) |
+| `libsql` | 8080 on this machine, else 443 (`https`) | not used | Password is the auth token, if the server wants one. See [libSQL and Turso](../../engines/libsql/) |
+| `turso` | none | not used | Host is `name-org.turso.io`, Password the database token. See [libSQL and Turso](../../engines/libsql/) |
+| `d1` | none | the database's name or id | Host is the account id, Password an API token. See [Cloudflare D1](../../engines/d1/) |
+| `athena` | none | the Glue database | Host stays empty; User and Password are an AWS access key, or empty for the default chain; options `region`, `workgroup`, `output_location`, `catalog`. See [Athena](../../engines/athena/) |
+| `elasticsearch` | 9200 | not used | Password without a user is an API key. See [Elasticsearch](../../engines/elasticsearch/) |
+| `influxdb` | 8086 | the database | Password without a user is a token; option `version`. See [InfluxDB](../../engines/influxdb/) |
 
 **DynamoDB** reuses the fields:
 
@@ -134,11 +147,13 @@ An export without passwords keeps the `ask` marker, so the imported connection s
 
 | Driver | When the statements run |
 |---|---|
-| PostgreSQL family, MySQL family | on every new physical connection in the pool |
-| Redis | on every new connection, as Redis commands |
-| ClickHouse | `SET name = value` becomes a client setting for every connection; any other statement runs once |
+| PostgreSQL family, MySQL family, SQL Server, Oracle | on every new physical connection in the pool |
+| SQLite, DuckDB, Snowflake, BigQuery | once, after connecting. On DuckDB, Snowflake and BigQuery a `SET` does not last: every call is a session of its own |
+| Redis | on every new connection, as Redis commands. `SELECT n` picks the database of the session |
+| ClickHouse | `SET name = value` becomes a client setting for every connection and `USE database` picks the database; any other statement runs once |
 | Cassandra | `USE keyspace` picks the keyspace and `CONSISTENCY level` the default consistency; any other statement runs once |
-| MongoDB, DynamoDB | once, after connecting, as editor commands |
+| MongoDB, DynamoDB, Elasticsearch, InfluxDB | once, after connecting, as editor commands |
+| libSQL, Turso, Cloudflare D1, Athena | once, after connecting; a setting does not last, every request is a session of its own |
 
 A failing bootstrap statement makes the connect fail, with `bootstrap (<statement>): <error>`. See [Sessions and databases](../sessions-and-databases/#bootstrap-failures).
 
@@ -182,14 +197,13 @@ Both UIs refuse to start when `connections.toml` (or a file in a connection sour
 | a bad encoding or SSH port | `encoding "utf 8" must be a plain charset name`, `ssh port must be 1-65535` |
 | invalid TOML | the parser's message with the file name |
 
-A connection whose driver this build does not have (an old `sqlite` entry, or a typo such as `postgress`) does not stop the start: it is kept and saved as it is, a line `manydb: connection "a" is unusable: driver "sqlite" is not supported by this build` is printed, and connecting to it fails.
+A connection whose driver this build does not have (a typo such as `postgress`, or an entry written by a newer version) does not stop the start: it is kept and saved as it is, a line `manydb: connection "a" is unusable: driver "postgress" is not supported by this build` is printed, and connecting to it fails.
 
 `connections.toml` holds passwords, so manydb only reads it with owner-only permissions: a file readable by others is changed to mode 0600 on load. If that fails (not your file, a read-only mount), the start is refused with `… is readable by other users and could not be fixed`, unless other users cannot read it anyway or its folder cannot be written; then it prints `warning: could not chmod … to 600 (…); continuing` and goes on. Files in connection source folders are never chmod-ed. Every save writes a new file with mode 0600 and renames it over the old one, so a crash leaves the old or the new file, never half of one. A save is refused if the file on disk no longer parses (`… changed on disk and is not valid TOML, refusing to overwrite it`).
 
 ## Details and limits
 
 - In the terminal form, removing a `key=value` from **Options** does not delete that option from a saved connection: options you type are added or changed, but existing ones stay. Delete an option in the file.
-- The terminal's **Status color** hint mentions colour names, but only a hex code works there: a name is saved with a `#` in front and is not a colour. Use `#rrggbb`, or the web form, which converts names.
 - The web form checks a changed tool path under `[connection.tools]` (it must be an absolute path to a file named like the tool, such as `/opt/pg16/bin/pg_dump`). See [Backup and restore](../../import-export/).
 
 ## Settings

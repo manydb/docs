@@ -14,11 +14,14 @@ audit = true
 audit_file = ""     # default: audit.log in the data folder (~/.local/share/manydb)
 ```
 
-With `audit = true`, every statement that reaches a server is appended to the log as one JSON line: the time, the front end (`tui`, `web`, `mcp`, `schedule`, `notebook`), the operating-system user, the connection, the database, the statement, whether it worked, the error, the duration and the row count. Changes made through the grid are logged in their display form, so a password the planner hides stays hidden.
+With `audit = true`, every statement that reaches a server is appended to the log as one JSON line: the time, the front end (`tui`, `web`, `mcp`, `schedule`, `notebook`), the operating-system user, the connection, the database, the action (`exec`, `apply`, `kill`, or `fetch` for a later page of an open result), the statement, whether it worked, the error, the duration and the row count. Changes made through the grid are logged in their display form, so a password the planner hides stays hidden.
 
 - **A write that cannot be logged is not run.** If the log cannot be written, statements that change data are refused with the reason.
+- The `bootstrap` statements of a connection are logged once, when it opens. When the log cannot be written, a connection that has some is refused before they run.
+- A commit the server did not confirm has `ok: false` and `unknown: true` (`UNKNOWN` in the shell output): it may or may not have been saved.
 - The file is created with mode 0600, rotated to `audit.log.1` at 64 MB, and statements longer than 64 KB are cut.
-- Read it with **Open anything → Audit log** (this connection, or all with `a` / the checkbox), or from a shell:
+- `audit` and `audit_file` can be changed in the file or in the terminal's settings, not from the browser.
+- Read it with **Open anything → Audit log** (this connection, or all with `a` / the checkbox; {{< key "/" >}} in the terminal or the search field in the web keeps the entries with a text in the statement, user, connection or error). It shows a page of the newest entries, up to 2,000 and fewer when their statements are long (1 MB of text in all); **Load older** ({{< key "o" >}} in the terminal) adds the page before it. Or read it from a shell:
 
 ```sh
 manydb -audit                         # the newest 200 entries, oldest first
@@ -42,8 +45,10 @@ Each entry is `column`, `table.column` or `schema.table.column`; every part is a
 A masked value reads as `••••••` in the grid, in query results, in exports, in notebook reports and in what an agent receives over MCP. NULL stays NULL.
 
 - In the result of a free statement the table is often not knowable, so a column is masked **by its name alone**, whatever table a rule names. Hiding too much is the safe side.
+- Masks follow a column through the statement: under an alias (`SELECT email AS e`), in an expression or a function (`substr(email, 1, 3)`, `max(email)`), and out of a subquery, a `WITH`, a `UNION` or `RETURNING`.
+- In a document (MongoDB, DynamoDB, Elasticsearch) a rule also hides the fields inside an object or a list, in the grid as well as in the Json and Tree views. A cell with a hidden value inside cannot be saved or copied to a new row until every placeholder is replaced.
 - A row identified only by a masked value cannot be edited (its `WHERE` would compare with the placeholder), and the placeholder itself is never written back. A masked column can still be given a new value.
 - The process list hides statement text on a connection with masks: a running statement can carry the values.
 - A mask entry that could never match (four parts, a broken pattern) is an error when the connection is loaded.
 
-Details and limits: masking is a guard against showing, exporting or handing an agent values by accident. It is **not access control**: `SELECT email AS e` or `substr(email, 1, 3)` returns the data under another name, and a filter can probe a value. Revoke the column in the database for that.
+Details and limits: masking is a guard against showing, exporting or handing an agent values by accident. It is **not access control**: a filter can probe a value, and a value that leaves the statement another way is not followed (a whole row turned into one value such as `row_to_json(u)`, or a `WITH t(a, b)` that renames its columns). Revoke the column in the database for that.

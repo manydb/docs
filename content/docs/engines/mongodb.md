@@ -18,7 +18,7 @@ MongoDB (`driver = "mongodb"`) uses the official Go driver. In manydb a **collec
 | `options.authSource` | `admin` | The database the user is defined in. It is the only option the driver reads. |
 | `ssl_mode`, `ssl_ca`, `ssl_cert`, `ssl_key` | plain text | `require` encrypts without checking the certificate, `verify-ca` checks the chain, `verify-full` or `verify-identity` the host name too. |
 | `bootstrap` | — | Shell statements run once after connecting. |
-| `read_only` | off | Checked by the web UI only; see the [capability matrix](../capabilities/#safety-and-transport). |
+| `read_only` | off | Checked by manydb, not by the server; see the [capability matrix](../capabilities/#safety-and-transport). |
 
 The pool holds eight connections and server selection times out after 10 seconds. A URL may carry `?authSource=admin&tls=true` (`ssl=true` works too).
 
@@ -28,28 +28,30 @@ MongoDB has no opportunistic TLS: `ssl_mode = prefer` and an empty `ssl_mode` co
 
 ## Sidebar
 
-Collections and views of the current database, sorted by name, without `system.*`. Each collection shows `estimatedDocumentCount()`, fetched eight at a time. {{< key "C-d k" >}} lists the databases you are authorised for.
+Collections and views of the current database, sorted by name, without `system.*`. A user whose role covers single collections sees those. Each collection shows `estimatedDocumentCount()`, fetched eight at a time. {{< key "C-d k" >}} lists the databases you are authorised for.
 
 ## Columns, values and paging
 
 The columns come from a sample of the first 100 documents: `_id` first, then every field in the order it was first seen. Each field gets the type it had in the sample (`string`, `int`, `double`, `objectId`, `date`, …), or `mixed` when documents disagree. The sample is cached per collection, so a field that appears only in later documents is not a column until the table is reopened.
 
-Rows come from `find(filter).sort(…).skip(offset).limit(n)`. The footer count is `estimatedDocumentCount()`. **Count exactly**, and any filtered count, run `countDocuments(filter)`.
+Rows come from `find(filter).sort(…).skip(offset).limit(n)`. A sort that no index can serve gets `_id` as its last key, so documents with equal values keep their place from page to page. A field whose name has a dot or starts with `$` is sorted through an aggregation, without an index. With an index on the sort field the sort stays as it is, with or without a filter, so the server can walk the index ([one case](../../reference/known-limits/) where ties can still move). The footer count is `estimatedDocumentCount()`. **Count exactly**, and any filtered count, run `countDocuments(filter)`.
 
 {{< ui tui="engines-mongodb-json" web="engines-mongodb-json" >}}The Json view ({{< key "C-d J" >}}) shows every document whole, in extended JSON: a date is `{"$date": "2023-02-11T00:00:00Z"}`.{{< /ui >}}
 
 ## Filters
 
-The filter bar builds a query document. Values are converted to the field's sampled type: `5` against an `int` field is the number 5. On a `mixed` field a number matches both the number and the text (`{"$in": [5, "5"]}`).
+The filter bar builds a query document. Values are converted to the field's sampled type: `5` against an `int` field is the number 5. On a `mixed` field a value matches everything the grid shows as that text: a number both the number and the string (`{"$in": [5, "5"]}`), and likewise dates, booleans and `ObjectId`s. A field that the sample does not know, because it first appears in a later document, gets its type from the documents that have it. Binary data matches whatever its subtype.
 
 | Operator | Query |
 |---|---|
 | `=`, `<>`, `<`, `>`, `<=`, `>=` | `$eq`, `$ne`, `$lt`, `$gt`, `$lte`, `$gte` |
-| `IN`, `NOT IN` | `$in`, `$nin` (comma-separated, quotes allowed) |
-| `IS NULL`, `IS NOT NULL` | `{field: null}`, `{"$ne": null}` |
+| `IN`, `NOT IN` | `$in`, `$nin` (comma-separated; quote a value with a comma, `'a,b', 'c'`) |
+| `IS NULL`, `IS NOT NULL` | `{field: null}`, `{"$ne": null}`; an array that holds a null is not NULL |
 | `BETWEEN a AND b` | `{"$gte": a, "$lte": b}` (`$not` for NOT BETWEEN) |
 | `LIKE` | an anchored regex from `%` and `_` |
 | Contains, Not contains, Has prefix, Has suffix | case-insensitive regexes |
+
+The text operators match numbers, dates, booleans and `ObjectId`s by the text the grid shows; the server converts them, so no index helps. That needs MongoDB 4.2, and a field whose name has a dot or starts with `$` needs 5.0. On an array, `=` matches one element or the whole array written as JSON. Contains does not look into binary values, UUIDs included. `=` on a document takes its JSON and matches it exactly.
 
 The **Any column** filter joins one condition per sampled field with `$or`. For negative operators (Not contains, `<>`, `NOT IN`, NOT BETWEEN) it uses `$and`, so "no field contains x".
 
@@ -57,13 +59,13 @@ The **raw filter** takes a query document. Extended JSON (`{"total": {"$gt": 100
 
 ## How edits become statements
 
-Edits become shell statements, which the commit runs through the same evaluator as the editor:
+Edits are previewed as shell statements. The commit sends their values to the server as they are, without running the text as JavaScript, so odd field names and the order of fields survive:
 
 - Insert: `db.customers.insertOne({"_id": ObjectId("…"), "email": "…", …})`. A new `_id` is generated when you leave it empty.
 - Update: `db.customers.updateOne({"_id": …}, {"$set": {"country": "CA"}})`. A cell set to DEFAULT goes into `$unset` instead.
 - Delete: `db.customers.deleteOne({"_id": …})`.
 
-Values are converted to the field's sampled type, so a number stays a number and `_id` keeps its BSON type (`{"$numberLong": "1"}` in the preview). A collection whose name is not a plain identifier, or clashes with a `db` method, is written `db.getCollection("name")`.
+Before planning an update or a delete, manydb reads the documents by `_id`, so the statement carries the stored `_id` (`1` and `"1"` are different documents) and a changed value keeps the type it has in that document: an int64 stays an int64, a string of digits stays a string, binary data keeps its subtype. Only a field the document does not have yet takes the sampled type. A document that is gone is refused (`customers has no document with _id 7 any more: reload the table`), also when it goes between the preview and the commit. A duplicated document keeps the types of the original too, nested values included. A UUID shows and is typed as `00112233-4455-6677-8899-aabbccddeeff`. A field whose name has a dot or starts with `$` is written with `$setField` (MongoDB 5.0 or later). A collection whose name is not a plain identifier, or clashes with a `db` method, is written `db.getCollection("name")`.
 
 {{< ui tui="engines-mongodb-preview" web="engines-mongodb-preview" >}}One edited field becomes an `updateOne` with `$set`. The web dialog adds that MongoDB applies statements one at a time.{{< /ui >}}
 
@@ -91,13 +93,17 @@ The editor evaluates MongoDB shell JavaScript in an embedded JavaScript engine (
 - On a collection: `find`, `findOne`, `aggregate`, `countDocuments` (also `count`), `estimatedDocumentCount`, `distinct`, `insertOne`, `insertMany` (also `insert`), `updateOne`, `updateMany`, `replaceOne`, `deleteOne`, `deleteMany` (also `remove`), `createIndex`, `dropIndex`, `getIndexes`, `drop`, `renameCollection`.
 - On a cursor: `sort`, `limit`, `skip`, `project`/`projection`, `pretty`, `toArray`, `forEach`, `map`, `hasNext`, `next`, `itcount`, `count`.
 - `use db`, `show dbs`, `show databases`, `show collections` and `show tables`, as in `mongosh`.
+- `updateOne` and `updateMany` need update operators (`$set`, …) or a pipeline, and `replaceOne` refuses them, as in `mongosh`.
+- `Long("…")`, `Int32()`, `Double()` and `Decimal128("…")` work as well as `NumberLong`, `NumberInt` and `NumberDecimal`. An int64 beyond 2^53 reaches a script as `{"$numberLong": "…"}`, so it is not rounded; smaller ones are plain numbers.
+- A `;` inside brackets or a function body does not end the statement. A statement that does not parse is sent as a whole and fails as a whole, together with what follows it: close its brackets first. Each statement runs on its own: a variable set in one is not there in the next.
+- Other methods answer with their name and what to use instead, usually `db.runCommand({...})`.
 - `print()` output is shown. A raw command document, `{"listCollections": 1}`, is sent as `runCommand`, and the cursor's further batches are read up to the row limit and then closed on the server.
 
 Completion offers these methods after `db.<collection>.` and after a closing `)`: `find`, `findOne`, `aggregate`, `count`, `insertOne`, `insertMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`, `sort`, `limit`, `skip` and `project`. Write results read like `insertedId: …`, `inserted 3 documents`, `matched 1, modified 1` or `deleted 2`.
 
 ## Safe mode
 
-A shell statement counts as read-only only when it starts with `db` and every call in it is on the allow-list: `find`, `findOne`, `countDocuments`, `count`, `estimatedDocumentCount`, `distinct`, `aggregate`, `getIndexes`, `getCollectionNames`, `getCollectionInfos`, `getCollection`, `getName`, `stats`, the cursor methods (`sort`, `limit`, `skip`, `project`, `toArray`, `explain`, `hint`, `batchSize`, …) and the BSON helpers. The allow-list fails safe. `runCommand`, `eval`, `forEach` with a function, `deleteMany`, and member access by string (`db.c["deleteMany"]()`) all ask first. So does any text with a backtick, `=>`, `function`, `for`, `while`, `eval`, `$out`, `$merge`, `$where`, `$function` or `$accumulator`, even inside a string. `use db` and `show …` are reads. A command document is read-only when its first key is `find`, `aggregate`, `count`, `distinct`, `listCollections`, `listDatabases`, `ping`, `buildInfo`, `serverStatus`, `dbStats`, `collStats`, `listIndexes`, `hello` or `isMaster`.
+manydb parses a shell statement with the engine that runs it. It counts as read-only only when it is a chain of allowed methods on `db` and every argument is literal data (values, arithmetic on them, and the BSON helpers). The allowed methods are `find`, `findOne`, `countDocuments`, `count`, `estimatedDocumentCount`, `distinct`, `aggregate`, `getIndexes`, `getCollectionNames`, `getCollectionInfos`, `getCollection`, `getSiblingDB`, `getName`, `stats`, the cursor methods (`sort`, `limit`, `skip`, `project`, `toArray`, `explain`, `hint`, `batchSize`, …), and `runCommand` or `adminCommand` with a command document that is a read. The allow-list fails safe: `forEach` with a function, `deleteMany`, a variable, a template string, member access by string (`db.c["deleteMany"]()`), a computed key, and a document with a `$out`, `$merge`, `$where`, `$function` or `$accumulator` key all ask first. `use db` and `show …` are reads. A command document is read-only when its first key is `find`, `aggregate`, `count`, `distinct`, `listCollections`, `listDatabases`, `ping`, `buildInfo`, `serverStatus`, `dbStats`, `collStats`, `listIndexes`, `hello` or `isMaster`.
 
 ## Tools
 
@@ -109,4 +115,5 @@ A shell statement counts as read-only only when it starts with `db` and every ca
 
 - `toArray()` and `forEach()` stop at 50,000 documents.
 - Columns come from the first 100 documents. Fields that appear only later can be filtered by name or seen in the Json view.
+- A cancelled `updateMany` or `deleteMany` stops, but the documents it had changed by then stay changed.
 - A commit is not a transaction.

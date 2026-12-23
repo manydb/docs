@@ -13,6 +13,7 @@ Every place you can be in the web UI has an address, so you can bookmark it, pas
 | `/` | The start page. |
 | `/s/<session>` | The workspace of an open session, with whatever tabs that browser tab had open. |
 | `/s/<session>/t/<schema>/<table>` | A table tab in that workspace. |
+| `/s/<session>/t/<schema>/<table>?db=<database>` | The same, and the database the table is in. |
 | `/s/<session>/t/<schema>/<table>?filter=<json>` | The same table with filters applied. |
 | `/s/<session>/q/<path>` | A saved query, in a new editor tab. |
 | `/sql` | The read-only SQL file viewer (see [the start page](../browser-app/#the-start-page)). |
@@ -21,13 +22,15 @@ Every place you can be in the web UI has an address, so you can bookmark it, pas
 
 **Tables.** `<schema>` and `<table>` are URL-encoded names. An engine without schemas (MySQL, Redis, MongoDB and others) uses `-` in the schema position: `/s/ab12…/t/-/orders`. The link opens the object the way a click in the sidebar does: if that table is already open in the pane it is shown, otherwise a new tab opens (or the current table tab is replaced when it has no unsent changes).
 
+**Database.** `db` is the database the link was made on. When the session is on another one by now, the page asks **Switch to *database*?** and opens nothing until you agree: another database may have a table of the same name. A link without `db` opens the table of the database that is open.
+
 **Filters.** `filter` is a JSON filter set, the same shape the API uses:
 
 ```json
 {"Filters":[{"Column":"status","Op":"=","Value":"paid","Enabled":true}],"Or":false}
 ```
 
-`Or` true means a row matches when any enabled filter matches. `Enabled` defaults to true when left out. A link with a filter always opens a **new** tab, so a tab with unsent edits is never replaced. Once applied, the link's filters are that table's filters like any others: they are saved in `state.json` and come back the next time you open the table, in the browser and in the terminal. **Clear all** in the filter bar removes them. The `Op` is one of the engine's filter operators (`=`, `<>`, `Contains`, `IN`, `IS NULL`, `Has prefix` and so on; see [Filters](../../browsing-data/)). A `filter` value that is not JSON, is not an object with a `Filters` list, or whose entries lack a `Column` and an `Op` is ignored, and the table opens unfiltered: a hand-edited link never breaks the page.
+`Or` true means a row matches when any enabled filter matches. `Enabled` defaults to true when left out. A link with a filter always opens a **new** tab, so a tab with unsent edits is never replaced; reloading the page does not open it again. Once applied, the link's filters are that table's filters like any others: they are saved in `state.json` and come back the next time you open the table, in the browser and in the terminal. **Clear all** in the filter bar removes them. The `Op` is one of the engine's filter operators (`=`, `<>`, `Contains`, `IN`, `IS NULL`, `Has prefix` and so on; see [Filters](../../browsing-data/)). A `filter` value that is not JSON, is not an object with a `Filters` list, or whose entries lack a `Column` and an `Op` is ignored, and the table opens unfiltered: a hand-edited link never breaks the page.
 
 **Saved queries.** `<path>` is the query's path under the queries folder with its slashes kept: `/s/ab12…/q/reports/top-customers.sql`. The editor tab opens with the query's text (it is not run) and remembers where it came from, so the tab's own **Copy link** gives this address back. If no saved query has that path, a toast says `No saved query <path>`.
 
@@ -37,7 +40,7 @@ The tab menu has **Copy link** (right-click a tab, use its **▾**, or press the
 
 | Tab | Link |
 |---|---|
-| A table tab | `/s/<session>/t/<schema>/<table>`, with `?filter=` holding the filters **applied right now**, not the ones the tab opened with. |
+| A table tab | `/s/<session>/t/<schema>/<table>?db=<database>`, with `filter=` holding the filters **applied right now**, not the ones the tab opened with. |
 | An editor tab opened from a saved query | `/s/<session>/q/<path>`. |
 | Any other tab | `/s/<session>`. |
 
@@ -57,9 +60,9 @@ When you paste a link over the address of a browser tab that already shows that 
 
 ## How the token is carried
 
-Every API call needs the access token. A link without it can show nothing, so the app keeps the token in the tab and moves it only through places that never reach a server log:
+Without `--secure`, `--token` or a password there is no token, and a link opens in any browser on the machine. When the server uses an [access token](../serving/#the-access-token), every API call needs it: a link without it can show nothing, so the app keeps the token in the tab and moves it only through places that never reach a server log:
 
-1. **The fragment.** The address printed at start ends with `#token=…`. On load the app copies the token into this browser tab's `sessionStorage` and rewrites the address without the fragment (the path and the `?filter=` stay).
+1. **The fragment.** With `--secure` the address printed at start ends with `#token=…`. On load the app copies the token into this browser tab's `sessionStorage` and rewrites the address without the fragment (the path and the `?filter=` stay).
 2. **The hand-off.** When the app opens a new browser tab itself (**Open workspace in a new browser tab**), it writes the token to `localStorage` under `manydb-handoff` with a timestamp, opens the tab, and the new tab takes the entry out (and deletes it) if it is younger than 15 seconds and the tab has no token yet. The token is never in the new tab's address. If the browser blocks storage, the token is appended as `#token=` instead.
 3. **Your hands.** In a browser tab that already runs the app, paste a deep link over the address: the tab's `sessionStorage` survives the navigation, so the link signs in. In any other tab, add the token yourself: `…/t/public/orders#token=<token>`.
 
@@ -75,7 +78,7 @@ With `[web] password` set, the sign-in cookie covers every tab of that browser: 
 
 The session id in a link names a live server-side session. It lasts until you disconnect, until the session is idle for an hour, or until the server restarts. Any browser that has the token can open a link to a live session, and then shares that session with every other tab that has it.
 
-When the session no longer exists, the page does not guess. It shows **This session has ended**, the server's words (`no such session (it was closed or the server restarted)`) and a **Back to connections** button; the filter or saved-query path in the link is dropped. Connect again from the start page and open the table by hand, or copy a fresh link.
+When the session no longer exists, the page does not guess. It shows **This session has ended**, the server's words (`no such session (it was closed or the server restarted)`) and a **Back to connections** button; the filter or saved-query path in the link is dropped. A browser tab that had the workspace open also gets **Connect to … again**, which brings back its tabs and their SQL. Otherwise connect again from the start page and open the table by hand, or copy a fresh link.
 
 {{< ui web="web-ui-session-ended" >}}
 A link to a session that no longer exists.

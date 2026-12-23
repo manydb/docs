@@ -101,10 +101,10 @@ The classifier reads each statement with the lexical rules of its engine, so tha
 hide a write from it, and answers "read-only" only when it is sure. Anything it cannot decide counts as a
 write, which means you are asked once more, never once less.
 
-{{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB" >}}
+{{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB,Elasticsearch,InfluxDB" >}}
 
 {{< tab >}}
-PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore) and ClickHouse:
+PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore), ClickHouse, SQLite, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena and InfluxDB 3:
 
 | Statement | Read-only? |
 |---|---|
@@ -190,6 +190,21 @@ allowed). `INSERT`, `UPDATE`, `DELETE`, `EXISTS` (it only exists inside transact
 `CREATE`/`ALTER`/`DROP`/`TRUNCATE TABLE` are writes.
 {{< /tab >}}
 
+{{< tab >}}
+Elasticsearch: SQL is read like the SQL engines. Of the raw requests, these are read-only:
+
+- `HEAD`, and `GET` except to `_refresh`, `_flush`, `_forcemerge`, `_cache` and `_upgrade`;
+- `POST` to the endpoints that only search or query, such as `_search`, `_count`, `_mget`, `_sql` and `_query`, on their own or
+  after an index name. `POST /orders/_doc/_search` stores a document, so it is a write.
+
+Every other request is a write, and so is a path with an escape, `//` or `..` in it.
+{{< /tab >}}
+
+{{< tab >}}
+InfluxQL: `SELECT` without `INTO`, `SHOW` and `EXPLAIN` are read-only. `INSERT` with line protocol, `DROP`, `DELETE`,
+`CREATE`, `ALTER`, `GRANT`, `REVOKE` and `KILL QUERY` are writes.
+{{< /tab >}}
+
 {{< /tabs >}}
 
 The reads manydb makes on its own to fill the grid, the sidebar and the structure views (row pages, counts,
@@ -218,7 +233,8 @@ What safe mode does not cover:
   side-effecting functions and runs it inside a read-only transaction that is rolled back (or on a
   `read_only` PostgreSQL/MySQL connection). Without either, the query is refused.
 - **MCP clients** do not see safe mode at all. They are limited by their token's scope and, with
-  `[mcp] approval_for_unsafe = true`, every statement that is not read-only waits for the approval sheet:
+  `[mcp] approval_for_unsafe = true`, every statement that
+  [may write](../../automation/mcp-server/#what-may-write-means) waits for the approval sheet:
   "MCP wants to run a statement" in the terminal and "MCP client wants to run a statement" in the browser,
   naming the token and the connection. **Deny** has the focus and keys and clicks are ignored for the first
   700 ms, so a keystroke meant for the editor cannot approve a write. The web server gives up after 5
@@ -259,9 +275,8 @@ See the [configuration reference](../../configuration/) for the rest of both fil
 - The prompt is per batch, not per statement. A cancelled prompt sends nothing; there is no partial send.
 - The web server repeats the check on every write request and answers 409 until the confirmation or the right
   password arrives, so a script talking to the API meets the same rule as the page.
-- The level is checked before the statement reaches the driver. On a `read_only` connection the terminal can
-  therefore ask "send to the server?" for a write that the connection then refuses; the browser refuses
-  such a write before asking. See [read-only connections](../destructive-confirmations/#read-only-connections).
+- The level is checked before the statement reaches the driver. On a `read_only` connection both UIs
+  refuse a write before asking. See [read-only connections](../destructive-confirmations/#read-only-connections).
 - The password check compares exactly what was used to connect. When `password_cmd` returns a new value
   later (a rotated secret), the session keeps the one it connected with.
 - The classifier is a keyword pre-filter, not a parser (marked as a known shortcut in the code). Treat Alert

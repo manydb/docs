@@ -11,11 +11,12 @@ The table menu opens with {{< key "m" >}} or a right-click on a table in the sid
 | Open, open in new tab | the data grid |
 | Structure, Index, DDL | the structure views ({{< key "C-d )" >}}, {{< key "C-d M-i" >}}, {{< key "C-d M-d" >}}) |
 | Truncate ({{< key "C-d M-Delete" >}} in the sidebar) | empties the table; you type its name to confirm |
-| Drop | drops it; typed-name confirmation; several marked tables ask for the count |
+| Drop | drops it, with what depends on it when you choose *Cascade* (PostgreSQL and CockroachDB; Oracle for tables); typed-name confirmation; several marked tables ask for the count |
 | Rename | renames the table (the web asks you to reopen the tab) |
-| Duplicate | clones the table, with or without its rows |
+| Duplicate | clones the table, with or without its rows; the dialog says what is left out: foreign keys, triggers, policies and grants on PostgreSQL, foreign keys and triggers on MySQL, MariaDB and SQLite, everything but the columns on SQL Server, Oracle and DuckDB |
 | Import into this table… | the [import wizard](../../import-export/import/) with the target fixed |
 | Export… ({{< key "C-d E" >}}) | the [export dialog](../../import-export/export/) for this table |
+| Build a query… | the [query builder](../../sql-editor/query-builder/) with this table |
 | Diagram ({{< key "C-d d" >}}) | the [ER diagram](../../tools/er-diagram/) centred on this table |
 | Edit triggers ({{< key "C-d M-t" >}}) | see [Views, functions and triggers](../views-functions-triggers/) |
 | Copy name, copy DDL | to the clipboard |

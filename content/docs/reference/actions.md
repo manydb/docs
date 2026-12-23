@@ -29,6 +29,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `assistant_clear` | {{< key "C-d M-X" >}} | global | Assistant: clear chat | Both | [AI and automation](../../automation/) |
 | `assistant_history` | {{< key "C-d M-Y" >}} | global | Assistant: chat history | Both | [AI and automation](../../automation/) |
 | `assistant_new` | {{< key "C-d M-N" >}} | global | Assistant: new chat | Both | [AI and automation](../../automation/) |
+| `audit_log` | (Open anything) | Open anything | Show the audit log of this connection or of all | Both | [Safety](../../safety/audit-and-masking/) |
 | `backup` | {{< key "C-d b" >}} | global | Backup database | Both | [Import, export](../../import-export/) |
 | `beautify` | {{< key "C-d i" >}} | editor | Beautify SQL | Both | [SQL editor](../../sql-editor/) |
 | `block_comment` | {{< key "C-d M-/" >}} | editor | Toggle block comment | Both | [SQL editor](../../sql-editor/) |
@@ -83,7 +84,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `data_diff` | (Open anything) | Open anything | Compare the rows of two tables | Both | [Tools](../../tools/) |
 | `delete_item` | {{< key "C-d Delete" >}} | sidebar | Delete item | Both | [Structure](../../structure/) |
 | `delete_rows` | {{< key "C-d Delete" >}} | grid | Delete rows | Both | [Editing data](../../editing-data/) |
-| `delete_rows` | {{< key "C-d Delete" >}} | results | Delete rows (editable result) | Both. The web acts on the selected row only (no multi-select in results). | [SQL editor](../../sql-editor/) |
+| `delete_rows` | {{< key "C-d Delete" >}} | results | Delete rows (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `delete_rows` | {{< key "C-d Delete" >}} | structure | Delete column / index | Both | [Structure](../../structure/) |
 | `diagram` | {{< key "C-d d" >}} | global | ER diagram | Both | [Tools](../../tools/) |
 | `discard` | {{< key "C-d Backspace" >}} | global | Discard changes | Both | [Editing data](../../editing-data/) |
@@ -93,7 +94,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `drop_schema` | (menu only) | menu: sidebar object | Drop a schema (the name typed twice, CASCADE asked separately) | Both | [Structure](../../structure/) |
 | `duplicate` | (menu only) | menu: connection | Copy the saved connection under a new name | Both | [Connections](../../connections/) |
 | `duplicate_rows` | {{< key "C-d D" >}} | grid | Duplicate rows | Both | [Editing data](../../editing-data/) |
-| `duplicate_rows` | {{< key "C-d D" >}} | results | Duplicate rows (editable result) | Both. The web acts on the selected row only. | [SQL editor](../../sql-editor/) |
+| `duplicate_rows` | {{< key "C-d D" >}} | results | Duplicate rows (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `edit` | (menu only) | menu: connection | Edit the saved connection | Both | [Connections](../../connections/) |
 | `edit_definition` | (menu only) | menu: sidebar object | Open the view, materialized view, function or procedure definition in an editor tab | Both | [Structure](../../structure/) |
 | `errors_only` | (menu only) | menu: console | Show only failed statements in the console | Both | [Workspace](../../workspace/) |
@@ -144,8 +145,8 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `jump_to_selection` | {{< key "C-d M-;" >}} | editor | Jump to selection | Both | [SQL editor](../../sql-editor/) |
 | `kill` | (menu only) | menu: process | Kill the marked server processes, after a confirmation | Both | [Tools](../../tools/) |
 | `last_row` | {{< key "C-d Down" >}} | grid | Last row | Both | [Browsing data](../../browsing-data/) |
-| `load_more` | {{< key "C-d M-m" >}} | results | Load more rows | Both. In the web a result that grew by Load more is no longer editable. | [SQL editor](../../sql-editor/) |
-| `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web the access token stays in the tab while locked: it keeps a bystander out of the page, not out of the API. | [Safety](../../safety/) |
+| `load_more` | {{< key "C-d M-m" >}} | results | Load more rows | Both. The result stays editable. | [SQL editor](../../sql-editor/) |
+| `lock` | {{< key "C-d M-L" >}} | global | Lock with the passcode | Both. In the web it locks the whole server, every open tab included. | [Safety](../../safety/) |
 | `lower_case` | {{< key "C-d u" >}} | editor | Selection to lower case | Both | [SQL editor](../../sql-editor/) |
 | `mark` | {{< key "C-d Space" >}} | sidebar | Mark / unmark item (multi-select) | Both | [Workspace](../../workspace/) |
 | `mcp_log` | (Open anything) | Open anything | Show what MCP clients ran (MCP activity) | Both | [AI and automation](../../automation/) |
@@ -170,6 +171,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `next_pane` | {{< key "C-d M-]" >}} | global | Next pane | Both | [Workspace](../../workspace/) |
 | `next_tab` | {{< key "C-d ]" >}} | global | Next tab | Both | [Workspace](../../workspace/) |
 | `next_workspace` | {{< key "C-d }" >}} | global | Next workspace | Both | [Workspace](../../workspace/) |
+| `notebook` | (Open anything) | Open anything | Run the editor's text as a notebook and save the report | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
 | `open` | (menu only) | menu: database, saved query, sidebar object | Open the object, saved query or database in the current tab | Both | [Workspace](../../workspace/) |
 | `open_anything` | {{< key "C-d p" >}} | global | Open anything | Both | [Workspace](../../workspace/) |
 | `open_connection` | {{< key "C-d K" >}} | global | Open connection | Both | [Connections](../../connections/) |
@@ -192,6 +194,8 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `prev_workspace` | {{< key "C-d {" >}} | global | Previous workspace | Both | [Workspace](../../workspace/) |
 | `preview` | {{< key "C-d P" >}} | global | Preview changes as SQL | Both | [Editing data](../../editing-data/) |
 | `process_list` | {{< key "C-d ." >}} | global | Process list | Both | [Tools](../../tools/) |
+| `publish_notebook` | (Open anything) | Open anything | Copy the notebook (the SQL) to a shared folder | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
+| `query_builder` | {{< key "C-d Q" >}} | global | Query builder; from a table's menu with that table | Both | [Query builder](../../sql-editor/query-builder/) |
 | `quick_filter` | {{< key "C-d x" >}} | grid | Quick filter on this cell | Both. The terminal asks for the mode (=, <>, Contains, Has prefix, IN, IS NULL, IS NOT NULL); the web applies = (IS NULL for a NULL cell) at once. | [Browsing data](../../browsing-data/) |
 | `quick_look` | {{< key "C-d Enter" >}} | grid | Quick look | Both | [Browsing data](../../browsing-data/) |
 | `quit` | {{< key "C-d q" >}} | global | Quit | Both | [Workspace](../../workspace/) |
@@ -207,6 +211,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `run_current` | {{< key "C-d Enter" >}} | editor | Run current statement/selection | Both | [SQL editor](../../sql-editor/) |
 | `safe_mode` | {{< key "C-d S" >}} | global | Change safe mode | Both | [Safety](../../safety/) |
 | `save_sql_as` | {{< key "C-d W" >}} | editor | Save SQL to file | Both | [SQL editor](../../sql-editor/) |
+| `schedules` | (Open anything) | Open anything | List the scheduled queries, their last run and alerts | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
 | `schema_diff` | (Open anything) | Open anything | Compare two schemas and generate the migration SQL | Both | [Tools](../../tools/) |
 | `script_create` | (menu only) | menu: sidebar object | Copy the CREATE statement of the object | Both | [Structure](../../structure/) |
 | `script_drop` | (menu only) | menu: sidebar object | Copy a DROP statement for the object | Both | [Structure](../../structure/) |
@@ -220,16 +225,17 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `set_color` | (menu only) | menu: sidebar object | Give a table, view or materialized view a colour in the sidebar and the ER diagram | Both | [Workspace](../../workspace/) |
 | `set_limit` | {{< key "C-d L" >}} | editor | Set row limit | Both | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | grid | Set value (NULL/DEFAULT/...) | Both | [Editing data](../../editing-data/) |
-| `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. The web acts on the selected row only. | [SQL editor](../../sql-editor/) |
+| `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | structure | Set value / toggle | Both | [Structure](../../structure/) |
 | `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; most changes apply after a restart. | [Configuration](../../configuration/) |
+| `shared_folders` | (Open anything) | Open anything | Pull and push the shared query folders | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
 | `show_all_columns` | {{< key "C-d +" >}} | grid | Show all columns | Both | [Browsing data](../../browsing-data/) |
 | `show_data` | {{< key "C-d (" >}} | global | Show table data | Both | [Structure](../../structure/) |
 | `show_ddl` | {{< key "C-d M-d" >}} | global | Show DDL | Both | [Structure](../../structure/) |
 | `show_index` | {{< key "C-d M-i" >}} | global | Show indexes | Both | [Structure](../../structure/) |
-| `show_json` | {{< key "C-d J" >}} | global | Show Json view (MongoDB, Redis) | Both | [Browsing data](../../browsing-data/) |
+| `show_json` | {{< key "C-d J" >}} | global | Show Json view (MongoDB, Redis, DynamoDB, Elasticsearch) | Both | [Browsing data](../../browsing-data/) |
 | `show_structure` | {{< key "C-d )" >}} | global | Show table structure | Both | [Structure](../../structure/) |
-| `show_tree` | {{< key "C-d T" >}} | global | Show Tree view (MongoDB, Redis) | Both | [Browsing data](../../browsing-data/) |
+| `show_tree` | {{< key "C-d T" >}} | global | Show Tree view (MongoDB, Redis, DynamoDB, Elasticsearch) | Both | [Browsing data](../../browsing-data/) |
 | `sidebar_search` | {{< key "C-d F" >}} | sidebar | Search sidebar | Both | [Workspace](../../workspace/) |
 | `sort` | (menu only) | menu: connection | Sort the connection list by name, tag, driver or recent use | Both | [Connections](../../connections/) |
 | `sort_asc` | (menu only) | menu: column header | Sort by this column, ascending | Both | [Browsing data](../../browsing-data/) |
@@ -261,6 +267,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `truncate` | {{< key "C-d M-Delete" >}} | sidebar | Truncate table | Both | [Structure](../../structure/) |
 | `uglify` | {{< key "C-d I" >}} | editor | Uglify SQL | Both | [SQL editor](../../sql-editor/) |
 | `undo` | {{< key "C-d z" >}} | global | Undo | Both | [Editing data](../../editing-data/) |
+| `undo_commit` | (menu only) | menu: history entry | Preview and send the statements that reverse a committed change | Both | [SQL editor](../../sql-editor/) |
 | `upper_case` | {{< key "C-d U" >}} | editor | Selection to upper case | Both | [SQL editor](../../sql-editor/) |
 | `use_selection_find` | {{< key "C-d M-e" >}} | editor | Use selection for find | Both | [SQL editor](../../sql-editor/) |
 | `users` | {{< key "C-d u" >}} | global | User management | Both | [Tools](../../tools/) |
@@ -284,4 +291,4 @@ An installed plugin adds an action named `plugin:<name>`. It has no default key 
 | Keyed actions (distinct names in the keymap) | 162 |
 | Bindings (an action can have several keys or contexts) | 183 |
 | Menu-only action ids | 56 |
-| Open anything features without a key | 10 |
+| Open anything features without a key | 15 |
