@@ -59,6 +59,7 @@ A request is a method and a path on one line, with a JSON body below it. The pat
 - **OpenSearch and API keys with restricted rights are tested against a recorded protocol**; Elasticsearch 8 is tested against a real server.
 - Aliases and data streams are read only in the grid. Edit the index behind them.
 - Fields that are not in the mapping are not columns; you see them in the Json view.
-- A text that is itself a JSON list, such as `[1,2]`, is stored as a list. Use a raw request to store it as text.
+- A text that is itself a JSON list, such as `[1,2]`, is stored as a list when it is typed into a cell. Use a raw request or a JSON import to store it as text.
+- A JSON [export](../../import-export/export/) holds whole documents, and the [import](../../import-export/import/) reads them back, with fields the mapping does not have yet.
 - On a connection with masked columns a raw search shows its documents only, without aggregations, suggestions or highlights, and other answers that could show a masked value under another name are refused. For an alias, a data stream or a pattern a rule counts by its column name alone, whatever table it names.
 - Mappings and indices are changed with raw requests. There is no structure editor, bulk update, schema diff, explain, process list, user management or backup.
