@@ -45,7 +45,7 @@ CockroachDB runs most schema changes as background jobs, and some of them cannot
 
 ## Safe mode and MCP
 
-The read-only check knows CockroachDB's `SELECT … FROM [statement]` form. It treats the bracketed statement as a write unless that statement is a read. MCP sessions run in `READ ONLY` transactions and refuse `crdb_internal` function calls.
+The read-only check knows CockroachDB's `SELECT … FROM [statement]` and `TABLE [statement]` forms, and any statement inside a `WITH`. It treats such a statement as a write unless that statement is a read. MCP sessions run in `READ ONLY` transactions and refuse `crdb_internal` function calls.
 
 ## Limits
 

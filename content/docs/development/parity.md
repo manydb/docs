@@ -80,7 +80,7 @@ A menu item that only one UI can do carries `UI: "web"` or `UI: "tui"` and a `Wh
 
 The welcome screen is covered by the `welcome` menu above and by `TestParityBootstrapRunsOnce` in `internal/web`: the driver runs a connection's bootstrap statements while it opens the connection, neither UI runs them again, and a failing one refuses the connection in both.
 
-### 5. Dialogs: 31 pairs
+### 5. Dialogs: 32 pairs
 
 `internal/menus/dialogs.go` lists `menus.Dialogs`, one `{Name, TUI, Web}` entry per dialog, 32 today: Set Value, quick filter modes, page settings, count exactly, clone, truncate options, delete with the typed name, the safe-mode gate and level picker, the "server is taking too long" prompt, import, export, backup, restore, users, process list, search in database, variables, find and replace, settings, keymap editor, jobs centre, passcode lock, assistant chat history, foreign key form, new database with engine options, new table, column header menu, Open Anything, shared folders, publishing to one, and the key bindings help.
 

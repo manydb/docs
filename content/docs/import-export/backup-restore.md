@@ -174,7 +174,7 @@ A dump is written to `<file>.part` (mode 0600, created before the tool starts) a
 The options you used last are remembered per connection and per direction (backup / restore) in the shared UI state, so the next dialog opens with them, in either UI:
 
 - The terminal remembers **File**, **File-name pattern**, **Extra options**, **Gzip**, **Format**, **Data only** and **Schema only**. A **File** left at its dated default is remembered as empty, so tomorrow's default carries tomorrow's date.
-- The browser remembers the backup file's name, gzip, format, data only and schema only (for a restore: gzip and format), and fills in those it finds, including a file name the terminal remembered.
+- The browser remembers the backup file's name, gzip, format, data only and schema only (for a restore: gzip and format), and fills in those it finds, including a plain file name the terminal remembered. A path from the terminal (`/tmp/dumps/shop.sql`) is left out, because the browser takes only names in the [backups folder](#where-backups-go): the field stays empty.
 
 ## Gates and safe mode
 
