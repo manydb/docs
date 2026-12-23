@@ -187,7 +187,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
-| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` runs nothing but may hold a transaction open: send `Ends: true` to end its session. `ends`, or `note` for another process, is the text that says what the kill does. |
+| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` runs nothing but may hold a transaction open: send `Ends: true` to end its session. `ends`, or `note` for another process, is the text that says what the kill does. `idle` marks one that runs no statement. |
 | `GET /api/sessions/{id}/users`, `POST …/users/plan` | Database users and their grants; plan a change (the statements go through `/apply`). |
 
 ### Rows, queries and edits
