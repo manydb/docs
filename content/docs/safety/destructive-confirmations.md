@@ -91,7 +91,7 @@ Other questions in the browser, such as **Disconnect**, **Switch** and **Reconne
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | "Reconnect *name*?"; unsent edits are kept | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
-| Reload a table, change its filter or page | "Discard pending changes?" / "Reload and discard pending changes?" | — |
+| Reload a table, change its filter, sorting, page or visible columns | "Discard pending changes?"; for a reload "Reload and discard pending changes?" | "Discard pending changes?" |
 | Run a query again over edited results | "Discard pending result edits?" | — |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |
 | Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "A statement is still running. Quit and cancel it?"; "*tab* has an open transaction. Quit and roll back?"; the lines below name everything that is lost | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |

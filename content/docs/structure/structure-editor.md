@@ -26,7 +26,7 @@ collections and keys of MongoDB and Redis are shown read-only.
 | Edit the whole column in a form | {{< key "Space" >}} on the row | {{< key "C-d Space" >}} (`toggle_row_detail`) on the row |
 | Add a column (Structure) or index (Index) | {{< key "i" >}} or {{< key "C-d i" >}} (`add_row`) | **Add column**, **Add index**, **Add foreign key**, or {{< key "C-d i" >}} (adds to the section you last clicked in) |
 | Drop a column or index | {{< key "Delete" >}}, {{< key "Backspace" >}} or {{< key "C-d Delete" >}} (`delete_rows`) | **Delete** at the end of the row, or {{< key "C-d Delete" >}}; **Keep** brings it back |
-| Move a column (MySQL, MariaDB, ClickHouse) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
+| Move a column (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
 | Row menu | {{< key "m" >}} | right click a row |
 | Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** or {{< key "C-d P" >}} |
 | Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | {{< key "C-d s" >}} opens the preview dialog, **Send changes** there sends them |
@@ -148,11 +148,12 @@ identity cannot.
 
 ### Move a column
 
-On engines that can place columns (MySQL, MariaDB, ClickHouse; capability `ReorderColumns`) you can change the order:
+On engines that can place columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB; capability `ReorderColumns`) you can change the order:
 {{< key "M-Up" >}} / {{< key "M-Down" >}} or **Move up** / **Move down** in the row menu in the terminal, the ▲ ▼ buttons
 or the ⠿ drag handle in the web. Several moves and other edits are planned together; the plan adds `FIRST` or
-`AFTER col` only to the columns whose position really changed. PostgreSQL and the other engines have no such clause, so
-the arrows are not offered there.
+`AFTER col` only to the columns whose position really changed. CockroachDB has no such clause, so there manydb
+[rebuilds the table](../../engines/cockroachdb/) in the transaction. PostgreSQL and the other engines cannot move
+columns, and the arrows are not offered there.
 
 ### Drop a column
 
@@ -272,7 +273,7 @@ Both UIs build it from the same list (`menus.Structure`):
 | Add | `add_row`: a new column (or index). |
 | Delete | `delete_rows`: mark the row for dropping. |
 | Set value / toggle | `set_value`: in the terminal the type or default picker, the toggle, or the foreign key form, depending on the cell; in the web it toggles Null on a column row. |
-| Move up, Move down | Only with `ReorderColumns` (MySQL, MariaDB, ClickHouse). |
+| Move up, Move down | Only with `ReorderColumns` (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB). |
 | Copy as… | Copy the definitions; see [Copy the structure](../structure-view/#copy-the-structure). |
 
 ## From edits to a plan
