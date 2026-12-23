@@ -42,7 +42,7 @@ described in [Document views](../document-views/).
 
 | What you see | Terminal | Web |
 | --- | --- | --- |
-| Row numbers | gutter on the left, counting on across pages (page 2 starts at 301) | sticky `#` column; the number restarts at 1 on every page |
+| Row numbers | gutter on the left, counting on across pages (page 2 starts at 301) | sticky `#` column; the number restarts at 1 on every page. A box before it [marks the row](../../editing-data/editing-cells-and-rows/#mark-rows-in-the-browser) when the rows can be changed |
 | Primary key column | `⚷` before the name, in the warning colour | `◆` before the name, in the accent colour |
 | `NULL` | the word `NULL`, dim italic | `NULL`, dim italic |
 | Empty string | `''`, dim italic | `''`, dim italic |
@@ -97,7 +97,8 @@ The grid keys are plain keys, active while the grid has the focus.
 | {{< key "g" >}} / {{< key "G" >}} | first / last loaded row | — (use {{< key "C-d Up" >}} / {{< key "C-d Down" >}}) |
 | {{< key "C-d Up" >}} / {{< key "C-d Down" >}} | first / last row of the page (`first_row`, `last_row`) | the same |
 | {{< key "S-Down" >}}, {{< key "S-Right" >}}… | extend a rectangular selection | extend a rectangular selection |
-| {{< key "Esc" >}} | drop the selection | drop the selection, then the row selection |
+| {{< key "Esc" >}} | drop the selection | drop the selection, then the row marks, then the row selection |
+| {{< key "x" >}} | — | mark or unmark the cursor's row (editable tables) |
 | {{< key "Space" >}} | show or hide the row detail pane | show or hide the row detail pane |
 | {{< key "Enter" >}} | edit the cell in a popover (quick look when the grid is read-only) | open the cell popover (read-only when the grid is) |
 | {{< key "/" >}}, {{< key "n" >}}, {{< key "N" >}} | [find](../find/), next, previous | the same |
@@ -124,6 +125,7 @@ moves one column. There is no "go to row number" command; page with the keys bel
 | Right-click a cell | cell menu | cell menu |
 | Right-click the filter bar | filter bar menu | — (the bar's buttons) |
 | Click a row number | — | selects the row |
+| Click the box before a row number | — | marks the row; a shift-click marks every row from the last one marked, the box in the header the whole page (editable tables) |
 | Double-click below the last row | — | adds a row (editable tables) |
 | Double-click beside the last header | — | adds a column in the structure editor (SQL tables) |
 
