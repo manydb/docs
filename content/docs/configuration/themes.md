@@ -117,6 +117,8 @@ A value is `#rgb`, `#rrggbb` or an ANSI colour number `0`–`255`. The keys:
 
 The last eight surface keys (`editor_bg` to `cell_selection`) are the newest; a theme written before them still works, because they fall back to the palette.
 
+The terminal changes a text colour only where it could not be read: on the selection, the cursor line, the status line, a new or deleted row and the like, a colour with a contrast below 4.5:1 is mixed with the text colour until it reaches that. It counts with the colours your terminal draws, so a 256-colour terminal can get another shade than a truecolor one. Text on the plain page has exactly the colour you set.
+
 An unknown key or a value that is not a colour does nothing. The terminal UI says so at start in its status line, for example `[theme.colors]: accent = "blue" is not a color (#rrggbb or 0-255); nope is not a theme color`; a theme file that does not parse is reported the same way (`theme file <path>: …`). `tag.*` and `driver.*` accept any name.
 
 {{< callout type="info" >}}
@@ -173,6 +175,8 @@ On a terminal without 256-colour or truecolor support, the terminal UI maps ever
 | `16` | always use the 16-colour palette |
 | any other value (`truecolor`, `256`) | never use it |
 | unset | decide from the terminal |
+
+Some states would become the same grey, so they have fixed colours there unless `[theme.colors]` sets them: the selection is blue (cyan in a light theme), an edited value yellow and underlined, a new row green and a deleted row red. The marks `*`, `+` and `-` after the row number are shown as well, as described below.
 
 ## Terminals without colours
 
