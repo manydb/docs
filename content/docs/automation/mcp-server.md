@@ -179,9 +179,9 @@ plugin queries and the approval sheet use the same check, and a `read_only` conn
 - Names are matched in every schema. A harmless function with the same name as one that is refused is refused too.
 - A definition is remembered for 30 seconds, and dropped at once when this connection changes an object. A change made elsewhere can
   take that long to be seen.
-- When a definition cannot be read, the statements that use that object are refused and the message names it; others
-  still run. When the names cannot be looked up at all, within 5 seconds, or the definitions go more than 8 steps deep, the
-  statement is refused.
+- When a definition cannot be read, the statements that use that object are refused and the message names an object
+  it could not read; others still run. When the names cannot be looked up at all, or following the definitions takes
+  more than 5 seconds, more than 8 steps or more than 2,000 definitions, the statement is refused.
 
 Not seen:
 

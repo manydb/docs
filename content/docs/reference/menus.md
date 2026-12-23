@@ -51,7 +51,7 @@ MongoDB collections and Redis keys are shown as tables in the sidebar, so they g
 
 ## Sidebar object
 
-The menu on a table, view, materialized view, function, procedure, sequence or type in the sidebar (`sidebar_object`).
+The menu on a table, view, materialized view, function, procedure, sequence, package, trigger or type in the sidebar (`sidebar_object`).
 
 | # | Entry | Action | Shown | UI |
 |---|---|---|---|---|
@@ -64,25 +64,25 @@ The menu on a table, view, materialized view, function, procedure, sequence or t
 | 7 | Show DDL | `show_ddl` | always | Both |
 | 8 | Copy name | `copy_name` | always | Both |
 | 9 | Copy script: CREATE | `script_create` | always | Both |
-| 10 | Copy script: DROP | `script_drop` | always | Both |
+| 10 | Copy script: DROP | `script_drop` | only when the engine can drop the object: not on Oracle packages, triggers and types | Both |
 | 11 | Copy script: TRUNCATE | `script_truncate` | only on tables | Both |
 | 12 | Copy script: SELECT top 100 | `script_select100` | only on tables | Both |
-| 13 | Export… | `export` | always | Both |
+| 13 | Export… | `export` | not on packages, triggers and types, which hold no rows | Both |
 | 14 | Export several tables… | `export_many` | only on tables, views and materialized views | Both |
 | 15 | Import into this table… | `import` | only on tables | Both |
 | 16 | Clone… | `clone` | only on tables | Both |
 | 17 | Rename… | `rename` | only on tables | Both |
 | 18 | Truncate… | `truncate` | only on tables | Both |
-| 19 | Delete… | `delete_item` | always | Both |
+| 19 | Delete… | `delete_item` | only when the engine can drop the object: not on Oracle packages, triggers and types | Both |
 | 20 | Pin / unpin | `pin` | always | Both |
-| 21 | Mark / unmark | `mark` | always | Both |
+| 21 | Mark / unmark | `mark` | not on a kind the engine cannot drop (Oracle packages, triggers and types) | Both |
 | 22 | Add to group… | `group_add` | always | Both |
 | 23 | Remove from group | `group_remove` | only when the item is in a custom group (one entry per group) | Both |
 | 24 | Build a query… | `query_builder` | only on tables, views and materialized views; only when the engine's SQL has joins | Both |
 | 25 | Diagram | `diagram` | only on tables, views and materialized views | Both |
 | 26 | Set colour… | `set_color` | only on tables, views and materialized views | Both |
-| 27 | New schema… | `new_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
-| 28 | Drop schema… | `drop_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
+| 27 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
+| 28 | Drop schema… | `drop_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
 
 ### By object kind
 
@@ -96,7 +96,9 @@ What the menu holds for each kind of object, in order. A name in brackets after 
 | Functions | Open, Open in new tab, New table…, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
 | Procedures | Open, Open in new tab, New table…, Edit definition, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
 | Sequences | Open, Open in new tab, New table…, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
-| Types | Open, Open in new tab, New table…, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP, Export…, Delete…, Pin / unpin, Mark / unmark, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
+| Packages *(Oracle)* | Open, Open in new tab, New table…, Show DDL, Copy name, Copy script: CREATE, Pin / unpin, Add to group…, Remove from group *(in a group)* |
+| Triggers *(Oracle)* | Open, Open in new tab, New table…, Show DDL, Copy name, Copy script: CREATE, Pin / unpin, Add to group…, Remove from group *(in a group)* |
+| Types | Open, Open in new tab, New table…, Show DDL, Copy name, Copy script: CREATE, Copy script: DROP *(not on Oracle)*, Delete… *(not on Oracle)*, Pin / unpin, Mark / unmark *(not on Oracle)*, Add to group…, Remove from group *(in a group)*, New schema… *(Schemas)*, Drop schema… *(Schemas)* |
 
 ### Read-only connections
 
@@ -146,7 +148,7 @@ The **+** menu of the sidebar (`sidebar_new`). New view…, New materialized vie
 | 2 | New view… | `new_view` | only when the engine has views | Both |
 | 3 | New materialized view… | `new_matview` | only when the engine has materialized views | Both |
 | 4 | New function / procedure… | `new_function` | only when the engine has functions and procedures | Both |
-| 5 | New schema… | `new_schema` | only when the connection has schemas (PostgreSQL and its relatives) | Both |
+| 5 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
 | 6 | New database… | `new_database` | always | Both |
 | 7 | New item group… | `new_group` | always | Both |
 
