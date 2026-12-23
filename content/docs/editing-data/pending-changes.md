@@ -24,7 +24,7 @@ When the connection breaks or the time runs out after the commit was sent, nobod
 
 ## What survives
 
-Marks stay attached to their rows by primary key, so sorting, paging, filtering, hiding columns or switching the schema does not lose them. Closing the tab, disconnecting or switching the database asks first when marks are pending. Reconnecting keeps them; in the browser the ones in a query result or a table structure are lost, and the question before it says how many. One commit runs at a time per tab; while it is in flight the grid is read-only.
+Marks belong to the rows that are loaded. Sorting, going to another page, changing the page size, filtering, hiding or showing columns and reloading load the rows again, so with marks pending they ask **Discard pending changes?** first (the terminal's reload asks **Reload and discard pending changes?**). When you agree, the marks are dropped; when you cancel, nothing changes. To keep the edits, commit them first. Switching the schema keeps them, and so does going to another tab. Closing the tab, disconnecting or switching the database asks first when marks are pending. Reconnecting keeps them; in the browser the ones in a query result or a table structure are lost, and the question before it says how many. One commit runs at a time per tab; while it is in flight the grid is read-only.
 
 ## Tables without a primary key
 

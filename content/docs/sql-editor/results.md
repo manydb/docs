@@ -112,7 +112,7 @@ viewer: long text wrapped, JSON as a tree, binary as a hex dump, geometry as WKT
 browser. On a read-only result it only shows the value; on an [editable result](../../editing-data/editable-results/)
 the same key edits the cell. Quick look itself is described in [Browsing data](../../browsing-data/).
 
-{{< ui tui="results-quick-look" web="results-quick-look" >}}Quick look on a `revenue` cell of the read-only "By status" result.{{< /ui >}}
+{{< ui tui="results-quick-look" web="results-quick-look" >}}Quick look on an `avg_total` cell of the read-only "By status" result.{{< /ui >}}
 
 The "Latest orders" result in the same file reads one table with its key, so it is editable: there
 {{< key "Enter" >}} opens the **Edit placed_at** editor instead (the footer then shows `C-d s commit`).
