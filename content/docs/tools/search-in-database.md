@@ -58,8 +58,7 @@ How each operator is written for the engine:
   on MySQL, but it also means the value must be spelled the way the database prints it: `10.50`, not `10.5`, for
   a `numeric(10,2)`.
 - Each column is cast to text for the `LIKE` operators, so numbers, dates, UUIDs, enums and JSON are searched too.
-- **Not contains** on SQL engines counts a row when *at least one* of its columns does not contain the value, so it
-  matches almost every row. On MongoDB it counts the documents where *no* field contains it.
+- **Not contains** finds the rows in which no column contains the value; a NULL does not contain it either.
 
 Not every engine has every operator: the search uses the same operator list as the
 [filter bar](../../browsing-data/filter-bar/). Cassandra has only `=` of the five (CQL has no substring match),

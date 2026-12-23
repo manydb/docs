@@ -50,7 +50,7 @@ In the web form, the **Connection URL** field stays in step with the fields. Whe
 
 A token given as an option (`authToken=`, `token=`, `api_key=`, or `session_token=` for Athena) moves to the password, so it is kept like one.
 
-Add `+ssh` to any of them except SQLite and DuckDB (`postgresql+ssh://`) to describe an SSH tunnel in the query (below). `mongodb+srv://` is refused: DNS seed lists are not supported, use `mongodb://host:port`. Any other scheme gives `unsupported URL scheme "ftp"`; the web adds **That doesn't look like a database URL. It should start with postgresql://, mysql://, mongodb://, redis://…**
+Add `+ssh` to any of them except SQLite and DuckDB (`postgresql+ssh://`) to describe an SSH tunnel in the query (below). `mongodb+srv://` is refused: DNS seed lists are not supported, use `mongodb://host:port`. A `mongodb://` URL with several hosts is refused too: manydb connects to one server, so keep one `host:port`. Any other scheme gives `unsupported URL scheme "ftp"`; the web adds **That doesn't look like a database URL. It should start with postgresql://, mysql://, mongodb://, redis://…**
 
 The parts of the URL map to fields: `user:password@` to User and Password, `host:port` to Host and Port (no port means the driver's default), the path to Database. Percent-encode special characters in the password (`@` is `%40`, `%` is `%25`). A URL the parser cannot read is reported as `bad URL (not shown: it may contain a password; percent-encode special characters such as % @ in it)`: error messages never repeat the URL, because it may hold a password.
 
