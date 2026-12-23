@@ -170,7 +170,7 @@ POST /api/sessions/{id}/apply  {planId, confirmed, password}
      │   a failed gate puts the plan back
      ▼
 Session.Apply(ctx, stmts)   one transaction when Capabilities.Transactions, detached from the request's cancellation
-     │   error ─► 400 {error, partial, unknown}   (partial: DDL or no transactions, so some statements may have run;
+     │   error ─► 400 {error, partial, unknown}   (partial: db.MayBePartial, no transactions or DDL that commits by itself;
      │            unknown: db.OutcomeUnknown, no answer to the COMMIT; the history entry is marked, the plan is not kept)
      ▼
 ss.record(sql, "gui", duration, original)  ──► store.History (JSONL) and the console ring
