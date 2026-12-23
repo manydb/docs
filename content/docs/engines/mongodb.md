@@ -100,6 +100,7 @@ The editor evaluates MongoDB shell JavaScript in an embedded JavaScript engine (
 - `NaN`, `Infinity` and `-0` are sent as those doubles. `undefined` is sent as `null`, as in `mongosh`, so `deleteMany({_id: undefined})` does not match every document. A function, a `Map`, a `Set` or an invalid date in an argument is refused.
 - A `;` inside brackets or a function body does not end the statement. A statement that does not parse is sent as a whole and fails as a whole, together with what follows it: close its brackets first. Each statement runs on its own: a variable set in one is not there in the next.
 - Other methods answer with their name and what to use instead, usually `db.runCommand({...})`.
+- On a connection with [masked columns](../../safety/audit-and-masking/#column-masking) the result and the `print()` output of a script are hidden, because the fields cannot be followed through JavaScript.
 - `print()` output is shown. A raw command document, `{"listCollections": 1}`, is sent as `runCommand`, and the cursor's further batches are read up to the row limit and then closed on the server.
 
 Completion offers these methods after `db.<collection>.` and after a closing `)`: `find`, `findOne`, `aggregate`, `count`, `insertOne`, `insertMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`, `sort`, `limit`, `skip` and `project`. Write results read like `insertedId: …`, `inserted 3 documents`, `matched 1, modified 1` or `deleted 2`.
