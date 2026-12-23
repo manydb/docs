@@ -45,7 +45,7 @@ Tables, materialized views, functions and aggregates (listed as `name(arg types)
 
 ## Browsing, paging and counting
 
-Rows come from `SELECT … LIMIT n`, with double-quoted identifiers and `?` parameters. CQL has no `OFFSET`: page 3 reads the rows of pages 1 and 2 and drops them, so deep pages cost as much as everything before them. Sort works only on clustering columns inside one partition, and the server's error says so.
+Rows come from `SELECT … LIMIT n`, with double-quoted identifiers and `?` parameters. CQL has no `OFFSET`: page 3 reads the rows of pages 1 and 2 and drops them, so deep pages cost as much as everything before them. Exporting a whole table does not page this way: it is one read from start to end. Sort works only on clustering columns inside one partition, and the server's error says so.
 
 Filters must suit CQL:
 
@@ -110,5 +110,5 @@ CQL is classified with an allow-list. Only `SELECT`, `DESCRIBE`/`DESC` and `LIST
 ## Limits
 
 - No process list, user management, backup, plain views or explain.
-- In the web UI, **Load more** says `load more is not available for this engine`: a page would be a subquery, which CQL does not have. Raise the editor's row limit ({{< key "C-d L" >}}) instead. The terminal re-runs the statement with a doubled limit and is not affected.
+- No result stays open, so **Load more** runs the statement again with a higher limit.
 - Two inserts of the same key in one commit tie on the batch timestamp. The grid never produces this.
