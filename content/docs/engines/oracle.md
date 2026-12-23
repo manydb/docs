@@ -38,3 +38,4 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 - There is no `INSERT ... DEFAULT VALUES`: a new row needs at least one value. An empty string is NULL, as always in Oracle.
 - No plan view, process list or user management yet; a schema is a user (`CREATE USER`), so there is no create/drop schema.
 - A whole number is shown as a number; a `NUMBER` with decimals or too many digits for 64 bits is shown as exact text.
+- A write you run in the editor is sent in a transaction of its own and committed when it has answered, so a cancelled one is rolled back. The server may take a moment to notice the cancel, for example in `DBMS_SESSION.SLEEP`.

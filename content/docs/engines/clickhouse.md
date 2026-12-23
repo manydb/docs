@@ -97,3 +97,4 @@ The tokenizer follows ClickHouse: a backslash escapes inside quotes and inside b
 
 - `bootstrap` statements other than `SET` and `USE` run once per session, not on every pooled connection, because the native client has no per-connection hook.
 - Backup needs a server disk named `backups`; there is no client-side dump.
+- Cancelling a write takes nothing back: a mutation (`ALTER TABLE … UPDATE` or `DELETE`, which is also how edited cells are saved) goes on in the background until `KILL MUTATION`, and an `INSERT` keeps the blocks it has written. The message says so.

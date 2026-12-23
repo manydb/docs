@@ -81,6 +81,8 @@ that the server has to be started with `--ssh-log`: a page cannot switch it on.
 
 ## Details
 
+- On a Redis db with more than 10,000 keys the server is asked for the keys that match, as in the
+  [sidebar's search](../sidebar/#redis-keys); up to 100 of them are added to the list.
 - Picking a database is the same as choosing it in the database picker: the workspace's tabs close (you are
   asked first when some have pending edits). See [Sessions and databases](../../connections/sessions-and-databases/).
 - A feature runs exactly as its key or menu entry would, in the pane that had the focus before Open Anything
