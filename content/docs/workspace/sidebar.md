@@ -234,7 +234,7 @@ belong to the connection and are stored in `state.json`, so both UIs show the sa
 | New materialized view… | the engine has materialized views | A SQL editor with a `CREATE MATERIALIZED VIEW` template. |
 | New function / procedure… | the engine has functions | A SQL editor with a `CREATE FUNCTION` template. |
 | New schema… | the engine has schemas | See below. |
-| New database… | always | See [Databases](#databases). |
+| New database… | the engine creates databases from here (not SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB, Athena) | See [Databases](#databases). |
 | New item group… | always | See [Custom groups](#custom-groups). |
 
 The templates are written for the connection's dialect and name the object in the current schema, for example
@@ -282,7 +282,7 @@ database`.
 {{< ui tui="workspace-database-picker" web="workspace-database-picker" >}}The database picker ({{< key "C-d k" >}}) on the demo server.{{< /ui >}}
 
 `open_database` ({{< key "C-d k" >}}) lists the server's databases (the engine's word is used: database,
-keyspace…). In the terminal the first entry is **＋ New database…**, the open one is marked `current`, typing
+keyspace…). In the terminal the first entry is **＋ New database…** where the engine can create one, the open one is marked `current`, typing
 filters, {{< key "Enter" >}} switches to the database and {{< key "C-Enter" >}} or {{< key "M-Enter" >}} opens
 its menu. In the web the database name near the top of the sidebar (`shop ▾`, shown only when there is more than one)
 opens the list; each row has a **⋯** button, and right click or {{< key "Shift+F10" >}} opens the menu. With a
@@ -295,9 +295,9 @@ single database the key says `Only one database here`.
 | Open in current tab | always | Switches this workspace to it (all tabs close; you are asked first when some have pending edits). |
 | Open in new workspace | always | Opens the same connection again, on that database, as a second workspace. |
 | Copy database name | always | Copies the name. |
-| New database… | always | **New database**: *Name*; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
+| New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
 | Rename… | the engine can rename databases | Asks the new name. The open database cannot be renamed (`the open database cannot be renamed; open another one first`). |
-| Drop… | always | You type the name to confirm. The open database cannot be dropped. |
+| Drop… | the engine drops databases from here: as New database…, and Redis | You type the name to confirm. The open database cannot be dropped. |
 
 All three changes go through the safe-mode gate. What switching does to sessions and tabs is described in
 [Sessions and databases](../../connections/sessions-and-databases/).
