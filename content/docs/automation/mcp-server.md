@@ -107,12 +107,16 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `open_connection` | `connection`: saved connection name | `"opened PostgreSQL 16.15"`, or `"already open"` | the token's `connections` |
 | `disconnect` | `connection` | `"closed"`; waits for tools still running on it | not `read-only` |
 | `execute_read_query` | `connection`: an open connection; `sql`: one or more statements | the last statement's result | all, with the read-only checks below |
-| `execute_query` | `connection`, `sql` | the last statement's result | `read-write` (no DDL) or `full`; approval below |
+| `execute_query` | `connection`, `sql` | the last statement's result; when it answers with several, the ones after the first in `more_results` | `read-write` (no DDL) or `full`; approval below |
 | `list_saved_queries` | — | `[{"path","name","keywords"}]` | all |
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
 | `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+
+Each tool carries the hints of the MCP specification, which a client can use to decide what it asks you about: `readOnlyHint` on
+every tool except `open_connection`, `disconnect` and `execute_query`; `destructiveHint: true` on `execute_query` only. They are hints:
+the checks below hold whatever the client makes of them. The server names itself `manydb` with the version of the program (`manydb --version`).
 
 A query result is JSON: `{"columns":["status","n"],"rows":[["delivered",450],…],"affected":6,"message":"","truncated":false}`.
 Binary data is text such as `"\\x6162"`, and a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
