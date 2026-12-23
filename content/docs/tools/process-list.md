@@ -29,11 +29,12 @@ Anything.
 | PostgreSQL, Greenplum | `pg_stat_activity`, sessions whose state is not `idle`, your own session left out, oldest query first | `pid`, `usename`, `datname`, `state`, time since `query_start`, `query` | `pg_cancel_backend(pid)`: cancels the running query, the session stays connected |
 | CockroachDB | `SHOW CLUSTER QUERIES` (running queries on every node, your own session left out) | `query_id`, `user_name`, `phase`, time since `start`, `query` | `CANCEL QUERY id`: stops the statement, not the session |
 | MySQL, MariaDB, SingleStore | `SHOW FULL PROCESSLIST` (every connection, idle `Sleep` ones too) | `Id`, `User`, `db`, `State` (or `Command` when the state is empty), `Time`, `Info` | `KILL QUERY id`: stops the statement, not the connection |
+| SQL Server | `sys.dm_exec_sessions` and `sys.dm_exec_requests` (every user session, idle ones too) | `session_id`, `login_name`, the database, the request's `status` (or the session's), `total_elapsed_time`, the text of the running batch | `KILL id` (ends the session and rolls back its open transaction) |
 | ClickHouse | `system.processes` without the listing query itself | `query_id`, `user`, `current_database`, `Running` / `Cancelled`, `elapsed`, `query` | `KILL QUERY WHERE query_id = … SYNC` |
 | MongoDB | `currentOp` on `admin` | `opid`, the first effective user, the database part of `ns`, `op` (or `desc`), `secs_running`, the `command` as JSON | `killOp` with that `opid` (string ids such as `shard:123` on mongos are kept) |
 | Redis | `CLIENT LIST` | `id`, `user`, `db`, `addr` plus the client `name`, `age`, the last `cmd` | `CLIENT KILL ID id` (disconnects the client) |
 
-Redshift, Vertica, Cassandra, DynamoDB and the engines reached over HTTP (libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB) have no process list: the terminal says
+SQLite, DuckDB, Oracle, Snowflake, BigQuery, Redshift, Vertica, Cassandra, DynamoDB and the engines reached over HTTP (libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB) have no process list: the terminal says
 `the process list is not supported by redshift`, the web dialog says
 `The process list is not supported by redshift.`
 
