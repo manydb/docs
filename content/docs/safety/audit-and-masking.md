@@ -19,7 +19,7 @@ With `audit = true`, every statement that reaches a server is appended to the lo
 - **A write that cannot be logged is not run.** If the log cannot be written, statements that change data are refused with the reason.
 - The `bootstrap` statements of a connection are logged once, when it opens. When the log cannot be written, a connection that has some is refused before they run.
 - A commit the server did not confirm has `ok: false` and `unknown: true` (`UNKNOWN` in the shell output): it may or may not have been saved.
-- The file is created with mode 0600, rotated to `audit.log.1` at 64 MB, and statements longer than 64 KB are cut.
+- The file is created with mode 0600, rotated to `audit.log.1` at 64 MB, and statements and errors longer than 64 KB are cut.
 - `audit` and `audit_file` can be changed in the file or in the terminal's settings, not from the browser.
 - Read it with **Open anything → Audit log** (this connection, or all with `a` / the checkbox; {{< key "/" >}} in the terminal or the search field in the web keeps the entries with a text in the statement, user, connection or error). It shows a page of the newest entries, up to 2,000 and fewer when their statements are long (1 MB of text in all); **Load older** ({{< key "o" >}} in the terminal) adds the page before it. Or read it from a shell:
 

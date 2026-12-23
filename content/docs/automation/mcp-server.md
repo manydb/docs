@@ -132,6 +132,7 @@ An answer also has a limited size, so that one `SELECT *` on a table with large 
 
 `notice` says how many rows are missing and how to read the rest: with `LIMIT` and `OFFSET` or a condition, fewer columns, or a long value in parts with a function such as `substr()`.
 The database still reads up to `row_limit` rows for it, so a smaller `LIMIT` is also faster.
+An error is cut at 64 KB too: a server can quote a whole value in one.
 
 Open connections belong to the server process, not to a client: one client's `open_connection` is visible to the others.
 
@@ -285,7 +286,7 @@ matters.
 | Export | {{< key "e" >}}: form **Export the MCP log as CSV** with **File** (`mcp-log.csv`), then `saved 20 requests to mcp-log.csv` | **Export log as CSV** downloads `mcp-log.csv` |
 | Clients | {{< key "c" >}}: **MCP clients**, every token in the log with its request count, last time and connection | **Connected clients**: each token that called a tool in the last 10 minutes, with **Requests** and **Last seen** |
 
-The log keeps the last 200 tool calls in memory, for the running process only; it is not written to disk. String
+The log keeps the last 200 tool calls in memory, for the running process only; it is not written to disk. Of a long statement or error it keeps the first 2 KB and the full length. String
 literals in the SQL and in errors are shown as `'…'` (so a password in `ALTER ROLE … PASSWORD '…'` is not
 logged); backslash-escaped and `$tag$` strings are not recognised. The CSV has the columns
 `time,token,tool,connection,sql,error`, with the time in RFC 3339. A stdio client has no log in any UI, and its
