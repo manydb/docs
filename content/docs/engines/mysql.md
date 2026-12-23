@@ -96,7 +96,7 @@ The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` an
 
 ## Tools
 
-- **Process list**: `SHOW FULL PROCESSLIST`. Kill sends `KILL QUERY <id>`, which stops the statement and keeps the connection. Refused on `read_only`.
+- **Process list**: `SHOW FULL PROCESSLIST`. Kill sends `KILL QUERY <id>`, which stops the statement and keeps the connection, or `KILL CONNECTION <id>` for a connection that is asleep, which ends it and rolls its open transaction back. The question says [which of the two](../../tools/process-list/#killing). Refused on `read_only`.
 - **Users**: accounts with host, global privileges, database and table grants (parsed from `SHOW GRANTS`), and the limits `MAX_QUERIES_PER_HOUR`, `MAX_UPDATES_PER_HOUR`, `MAX_CONNECTIONS_PER_HOUR` and `MAX_USER_CONNECTIONS`.
 - **Backup / restore**: `mysqldump` and `mysql`.
 - **Import**: on-conflict `update` and `replace` both become `INSERT … ON DUPLICATE KEY UPDATE` over the mapped columns. MySQL's `REPLACE` would delete the row first, wiping unmapped columns and firing cascades. The rows of a file go into one transaction. A new table is created before the transaction opens, because MySQL commits `CREATE TABLE`: after a failure the error ends with `(rolled back; the new table stays, MySQL commits CREATE TABLE)`.
