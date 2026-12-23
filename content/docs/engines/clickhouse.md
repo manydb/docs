@@ -67,6 +67,8 @@ The structure editor can add, drop, rename and move columns (`ADD COLUMN … AFT
 - editing or creating data-skipping indexes: `ClickHouse indexes cannot be edited here`;
 - foreign keys: `ClickHouse has no foreign keys`.
 
+ClickHouse changes a column's type in the table's definition first and converts the data afterwards. When one value does not fit, such as a `NULL` in a column that becomes `Int32`, the table can no longer be read. So on `MergeTree` tables manydb first tries the conversion on every value of the column. When one fails, nothing is sent, and the message says `nothing was changed` with ClickHouse's reason. When a change fails all the same, because such a value was written in between, manydb gives the column its old type back. An `ALTER TABLE` you type in the SQL editor is not checked.
+
 A new table is created as `ENGINE = MergeTree ORDER BY (the key columns)`, or `ORDER BY tuple()` without a key. **DDL** is `SHOW CREATE TABLE`, which works for views and materialized views too.
 
 | Operation | Statement |
