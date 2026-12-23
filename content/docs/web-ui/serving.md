@@ -35,7 +35,7 @@ The terminal UI and `--frontend` are separate modes. You cannot combine `--front
 | `--open` | off | Open the printed address in your default browser. |
 | `--secure` | off | Ask for an access token. manydb makes a random one (32 hex characters) at every start and prints it once, in the address. |
 | `--token t` | none | Ask for this token instead of a random one. Turns `--secure` on. |
-| `--config path` | `~/.config/manydb/config.toml` | The config file. The server also reads `connections.toml` from the same folder. |
+| `--config path` | `~/.config/manydb/config.toml` | The config file. `connections.toml` is still read from the config folder; to move both, set `XDG_CONFIG_HOME`. |
 | `--ssh-log file` | none | Write an SSH tunnel debug log. The browser cannot switch this on later, so you set it when the server starts. |
 
 `--listen`, `--open`, `--secure`, `--token` and `--insecure-listen` without `--frontend` are an error: `--listen only works together with --frontend`.

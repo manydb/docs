@@ -128,7 +128,8 @@ crash between them leaves both files.
 **Move** differs between the UIs:
 
 - The terminal (form **Move** with **Folder**, empty for the top level) moves the file and keeps its name.
-  A file with the same name in the target folder is replaced without asking.
+  When the target folder has a file of that name, the move is refused and both files stay:
+  `a query with the file name same.sql already exists in that folder`.
 - The browser (and dragging, below) saves the query again in the target folder under its *file* name and
   deletes the old file. A query whose `-- name:` differs from its file name (the demo's
   `monthly-revenue.sql` is "Monthly revenue") comes out named after the file (`monthly-revenue`). A name

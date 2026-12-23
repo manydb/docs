@@ -28,15 +28,14 @@ collections and keys of MongoDB and Redis are shown read-only.
 | Drop a column or index | {{< key "Delete" >}}, {{< key "Backspace" >}} or {{< key "C-d Delete" >}} (`delete_rows`) | **Delete** at the end of the row, or {{< key "C-d Delete" >}}; **Keep** brings it back |
 | Move a column (MySQL, MariaDB, ClickHouse) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
 | Row menu | {{< key "m" >}} | right click a row |
-| Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** |
-| Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | **Send changes** in the preview dialog |
-| Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** |
+| Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** or {{< key "C-d P" >}} |
+| Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | {{< key "C-d s" >}} opens the preview dialog, **Send changes** there sends them |
+| Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** or {{< key "C-d Backspace" >}} |
 | Undo, redo | {{< key "C-d z" >}}, {{< key "C-d Z" >}} | (undo the input itself with the browser's own undo) |
 
 {{< callout type="info" >}}
-In the web, {{< key "C-d s" >}}, {{< key "C-d P" >}}, {{< key "C-d Backspace" >}} and {{< key "C-d z" >}} act on the data
-grid's staged row edits, not on the structure draft: use the **Preview changes** and **Discard** buttons above the
-columns. The terminal keys act on whichever view is showing.
+The keys act on the view that is showing, in both UIs: row edits staged in the Data view stay as they are and are sent
+from there. The web has no {{< key "C-d z" >}} for the structure draft; pressed here it says so and changes nothing.
 {{< /callout >}}
 
 ## The terminal grid
@@ -317,11 +316,15 @@ Every statement is written to the console and to the connection's history. See [
 `ALTER`, `DROP`, `RENAME` and `TRUNCATE`, so manydb sends a batch that holds DDL one statement at a time and stops at
 the first error. The statements before it stay applied, and the error says so:
 `statement 2 (…): … (1 of 3 statements were already applied and stay applied: mysql cannot roll back DDL)`. The
-terminal's error dialog is titled `Statement failed (earlier statements in the batch may have been applied)`. On
-PostgreSQL a structure plan runs in one transaction and a failure leaves the table as it was (the terminal still uses
-the cautious title for any batch with DDL, because some PostgreSQL DDL, such as `CREATE DATABASE` or `CONCURRENTLY`,
-runs outside a transaction). ClickHouse, Cassandra and DynamoDB have no transactions; the web's send
-dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
+terminal's error dialog is titled `Statement failed (earlier statements in the batch may have been applied)`, the web
+says `A part of the changes may have been saved`. When the server refuses the first statement, nothing was changed, and
+both say that instead. Oracle and Snowflake commit DDL by themselves too.
+
+On PostgreSQL, SQLite, DuckDB and SQL Server a structure plan runs in one transaction: a failure leaves the table as it
+was, both UIs say that nothing was saved, and the same plan can be sent again. The exceptions are statements that
+cannot run in a transaction, such as `CREATE DATABASE` or, on PostgreSQL, `CREATE INDEX CONCURRENTLY`. For CockroachDB,
+which finishes some schema changes after the commit, both UIs keep the warning. ClickHouse, Cassandra and DynamoDB have
+no transactions; the web's send dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
 {{< /callout >}}
 
 ## Engine differences

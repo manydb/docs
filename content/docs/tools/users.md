@@ -171,5 +171,4 @@ the terminal the user list reopens afterwards with the change in it.
 - PostgreSQL roles are listed with their table grants read from `pg_class` / `pg_attribute` ACLs (fast on big
   catalogs); default privileges, sequence and schema grants are not listed.
 - MySQL accounts the current login may not inspect are listed without grants.
-- In the web the PostgreSQL form is chosen by the driver name `postgres`; on Greenplum and Redshift connections
-  the dialog shows the MySQL fields (host, global privileges), so use the terminal for those.
+- CockroachDB, Greenplum and Redshift use the PostgreSQL form (attributes, no host) in both UIs.

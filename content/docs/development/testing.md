@@ -145,15 +145,16 @@ go test -fuzz=FuzzIsReadOnly -fuzztime=60s ./internal/db
 
 Each code repository has its own `.github/workflows/ci.yml`, with one job on `ubuntu-latest`.
 
-**engine**, on every push and every pull request:
+**engine**, on every pull request, on pushes to `main` and `dev`, and on tags:
 
 1. `make web && test -s internal/web/dist/index.html`: the pinned web app downloads and is not empty.
 2. Check out the web source for the parity tests: on `main` and tags the pinned release, elsewhere the branch of the same name in `manydb/web` when there is one, else its `dev`.
 3. `go vet ./... && test -z "$(gofmt -l .)"`: vet, and every file must be `gofmt`-clean.
 4. `make parity`.
 5. `go test -race ./...`: everything, with the race detector.
-6. `make up`, then `make smoke`: the integration and end-to-end tests against the Compose databases.
-7. `make down`, also when a step failed.
+6. `go test ./internal/ui -run TestNoKeyWaitsForTheServer`: on its own, because it is too slow under the race detector.
+7. `make up`, then `make smoke`: the integration and end-to-end tests against the Compose databases.
+8. `make down`, also when a step failed.
 
 **web**, on every pull request and on pushes to `main` and `dev`:
 
@@ -164,7 +165,7 @@ Each code repository has its own `.github/workflows/ci.yml`, with one job on `ub
 
 So a feature with a half in each repository uses the same branch name in both, and each CI run tests the two halves together.
 
-Neither runs goreleaser or `make docker`. The docs repository has no workflow; build the site by hand before you open a pull request (see [Documentation]({{< relref "documentation" >}})).
+Neither runs goreleaser or `make docker`. The docs repository has only `pages.yml`, which builds and publishes the site on pushes to `main`. Nothing checks a pull request there: build the site by hand before you open one (see [Documentation]({{< relref "documentation" >}})).
 
 ## Engines without a container
 

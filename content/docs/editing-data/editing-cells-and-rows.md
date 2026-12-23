@@ -21,11 +21,13 @@ Typing over a cell replaces its value. Boolean and enum columns offer their valu
 |---|---|---|
 | Add a row | {{< key "C-d i" >}} | the **Add row** button or {{< key "C-d i" >}} |
 | Duplicate / delete | {{< key "C-d D" >}} / {{< key "C-d Delete" >}} (in a table tab also plain {{< key "Delete" >}}), or the row menu ({{< key "m" >}} or right-click) | the same prefixed keys, the **Duplicate** and **Delete** buttons, or right-click |
-| Select a range | hold Shift with the arrow keys or `H` `J` `K` `L` | hold Shift with the arrow keys, or shift-click |
+| Select a range | hold Shift with the arrow keys | hold Shift with the arrow keys, or shift-click |
 | Mark rows, also ones that are not next to each other | — | the box before the row number, or {{< key "x" >}}; see [Mark rows in the browser](#mark-rows-in-the-browser) |
 | Duplicate, delete or Set Value on several rows | select a range first | select a range or mark the rows first; the toolbar says how many rows are meant |
 | Paste rows from the clipboard | {{< key "C-d v" >}} (`paste_rows`) | the same |
 | Paste into the selected cells | {{< key "C-d V" >}} (`paste_cells`) | the same |
+
+In the terminal your terminal's own paste key (Cmd+V, Ctrl+Shift+V) works in the grid too: it adds rows, or fills the cells from the top left of the selection on when you have selected a range. Use it when the terminal does not let programs read the clipboard; see [Troubleshooting](../../reference/troubleshooting/#pasting-does-nothing).
 
 Text copied from a grid pastes back cell for cell in the same program or browser tab (as Plain, CSV or a whole column), with its commas, line breaks and empty values. Other text is split at tabs, and every line is a row; a value in double quotes may hold tabs and line breaks, as spreadsheets and the browser's own copy write it. Without a tab, Paste rows in the terminal reads it as CSV with the `[csv]` settings, and Paste into cells puts one line in one cell. The terminal removes the `'` that its own copy put before a leading `=`, `+`, `-` or `@`. In the browser the word `NULL` in other text becomes a real NULL, while in the terminal it stays text. A duplicated row leaves a key that the server makes by itself (auto increment, identity, a default such as `gen_random_uuid()`) to the server. Any other key is copied: change it before you commit, or the server refuses the row. On MongoDB and DynamoDB a field that the document does not have stays out of the copy; a field that is null is copied as null. A new row shows the column defaults in place; a column you leave untouched is sent as `DEFAULT`.
 
