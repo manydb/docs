@@ -87,7 +87,7 @@ client with the header `Authorization: Bearer <value>`, for example
 | --- | --- |
 | Authentication | every request needs `Authorization: Bearer <value>` matching a token; otherwise `401 invalid token`. With no `[[mcp.token]]` no client can connect |
 | A client that goes away | when it closes the connection before it has the answer, or ends its session with `DELETE`, its call stops: a running statement is cancelled in the database, and a statement that waits for approval is not run. **MCP activity** and the audit log say why |
-| Sessions | an idle session closes after 30 minutes; one token can hold at most 20 sessions at once |
+| Sessions | an idle session closes after 30 minutes; one token can hold at most 20 at once. A new one over that takes the place of the one that has been idle the longest, whose client gets `404 session not found` and starts another. With a running call or an open stream in all 20 the answer is `429`: `token "reporting" has 20 sessions in use: close one, or use another token` |
 | Address | `listen` when set, else `127.0.0.1:<port>` (`port` defaults to 51003) |
 | TLS | `tls_cert` and `tls_key` must be set together (`mcp.tls_cert and mcp.tls_key must be set together` at start); then the listener is HTTPS |
 | Plain HTTP off loopback | the web server prints `manydb: WARNING: MCP is served as plain HTTP on …; bearer tokens cross the network unencrypted (set [mcp] tls_cert and tls_key)`; the terminal does not warn |
