@@ -317,11 +317,15 @@ Every statement is written to the console and to the connection's history. See [
 `ALTER`, `DROP`, `RENAME` and `TRUNCATE`, so manydb sends a batch that holds DDL one statement at a time and stops at
 the first error. The statements before it stay applied, and the error says so:
 `statement 2 (…): … (1 of 3 statements were already applied and stay applied: mysql cannot roll back DDL)`. The
-terminal's error dialog is titled `Statement failed (earlier statements in the batch may have been applied)`. On
-PostgreSQL a structure plan runs in one transaction and a failure leaves the table as it was (the terminal still uses
-the cautious title for any batch with DDL, because some PostgreSQL DDL, such as `CREATE DATABASE` or `CONCURRENTLY`,
-runs outside a transaction). ClickHouse, Cassandra and DynamoDB have no transactions; the web's send
-dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
+terminal's error dialog is titled `Statement failed (earlier statements in the batch may have been applied)`, the web
+says `A part of the changes may have been saved`. When the server refuses the first statement, nothing was changed, and
+both say that instead. Oracle and Snowflake commit DDL by themselves too.
+
+On PostgreSQL, SQLite, DuckDB and SQL Server a structure plan runs in one transaction: a failure leaves the table as it
+was, both UIs say that nothing was saved, and the same plan can be sent again. The exceptions are statements that
+cannot run in a transaction, such as `CREATE DATABASE` or, on PostgreSQL, `CREATE INDEX CONCURRENTLY`. For CockroachDB,
+which finishes some schema changes after the commit, both UIs keep the warning. ClickHouse, Cassandra and DynamoDB have
+no transactions; the web's send dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
 {{< /callout >}}
 
 ## Engine differences
