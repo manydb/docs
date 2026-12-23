@@ -14,13 +14,13 @@ Connect, then press {{< key "Enter" >}} on `orders` in the sidebar (or click it)
 
 ## 2. Sort and page
 
-Move to the `total` column and press {{< key "s" >}} to sort by it; press again to flip the direction. In the browser click the column header. {{< key "L" >}} (`page_settings`) sets the row limit and offset; {{< key "#" >}} counts the rows exactly. See [Sorting](../../browsing-data/sorting/).
+Move to the `total` column and press {{< key "s" >}} to sort by it; press again to flip the direction. In the browser click the column header. {{< key "C-d L" >}} (`page_settings`) sets the row limit and offset; {{< key "C-d #" >}} (`count_exact`) counts the rows exactly. See [Sorting](../../browsing-data/sorting/).
 
 {{< ui tui="browsing-sort" >}}Sorted by total.{{< /ui >}}
 
 ## 3. Filter
 
-{{< key "C-d f" >}} opens the filter bar. Pick a column, an operator and a value (`status = paid`), and apply. {{< key "C-d x" >}} is the quick filter: it filters on the value under the cursor in one keystroke. The filter bar's SQL popover shows the `WHERE` clause that was generated. See [Filter bar](../../browsing-data/filter-bar/).
+{{< key "C-d f" >}} opens the filter bar. Pick a column, an operator and a value (`status = paid`), and apply. {{< key "C-d x" >}} is the quick filter on the value under the cursor: the terminal lists filters made from that value (`= paid`, `<> paid`, `Contains paid`…) and {{< key "Enter" >}} takes the first, `=`; the browser applies `=` at once. The filter bar's SQL popover shows the `WHERE` clause that was generated. See [Filter bar](../../browsing-data/filter-bar/).
 
 ## 4. Edit a cell, then look before you send
 
@@ -40,7 +40,7 @@ SELECT date_trunc('month', placed_at)::date AS month, sum(total) AS revenue
 FROM orders WHERE status <> 'cancelled' GROUP BY 1 ORDER BY 1;
 ```
 
-{{< key "M-Enter" >}} runs everything in the tab; the result opens in its own tab under the editor, and the `-- barchart` comment turns it into a chart. See [SQL editor](../../sql-editor/).
+{{< key "C-d M-Enter" >}} (`run_all`) runs everything in the tab; the result opens in its own tab under the editor, and the `-- barchart` comment turns it into a chart. See [SQL editor](../../sql-editor/).
 
 ## 6. Look at the structure
 
