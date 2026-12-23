@@ -156,6 +156,11 @@ the arrows are not offered there.
 Mark the row (terminal {{< key "Delete" >}}, web **Delete**). The plan drops it with `DROP COLUMN`, after dropping the
 indexes, keys and constraints that depend on it, so the order is valid.
 
+Some things go with a column without a statement of their own. The preview names them in a comment behind the
+`DROP COLUMN`: on PostgreSQL the indexes and constraints the server drops along with it
+(`/* the server drops with it: index orders_note_idx */`), on MySQL and MariaDB the indexes it is taken out of. There an
+index on `(a, b)` stays as one on `(b)` when `a` is dropped, and a unique key gets stricter that way.
+
 {{< callout type="warning" >}}
 Dropping a column deletes its data. Preview the plan and keep a backup ([Backup](../../import-export/)) before you send it
 on anything that matters.
@@ -196,11 +201,14 @@ empty referenced column list is refused with `name the referenced column(s)`. Th
 `→ customers(id)  upd:NO ACTION del:CASCADE` and the change is pending.
 
 **Web**: the **Foreign keys** section lists every key with Name, Columns, References (suggests the tables of the
-schema), Ref. columns, On update and On delete, and **Add foreign key**. Multi-column keys are typed as `a, b`. Before
+schema; write `schema.table` for one elsewhere), Ref. columns, On update and On delete, and **Add foreign key**.
+Multi-column keys are typed as `a, b`; a column name that holds a comma goes in double quotes or backticks. Before
 planning, the web checks that every key has columns, a referenced table and referenced columns
 (`Every foreign key needs columns, a referenced table and referenced columns`), that the counts match
 (`Foreign key fk_x: 2 column(s) cannot reference 1`) and that the columns exist
 (`Foreign key fk_x names a column that is not in the table`). A key without a name gets one from the server.
+
+PostgreSQL's `ON DELETE SET NULL (column)`, which clears only some columns of the key, is kept when the key is edited.
 
 A changed key is dropped and added again (on MySQL the drop is its own `ALTER TABLE`, since a key cannot be dropped
 and re-added under the same name in one statement). You can also add a key by dragging between tables in the
@@ -269,12 +277,15 @@ re-reads the table from the catalog instead of trusting the browser's copy of "o
 the terminal calls. When a column, an index or a foreign key was added, removed or given another type since the page
 loaded the table, the server refuses the plan and names the difference: press **Reload** and make the change again.
 
+In the web the inputs stay locked until the columns, indexes, keys and triggers have been read. When a part of them could
+not be read, a message names it.
+
 Before planning, both UIs check the draft:
 
 | Message | Cause |
 |---|---|
 | `every column needs a name and a data type` | an empty name or type |
-| `duplicate column name "x"` | two columns with the same name (case-insensitive) |
+| `duplicate column name "x"` | two columns with exactly the same name; on a server that ignores case, `ID` next to `id` is refused by the server |
 | `a table needs at least one column` | every column marked for dropping |
 | `every index needs a name and at least one column` | an empty index row |
 | `invalid data type "…" for column "…"` | web only: the server accepts a type name of letters, digits, `_` and spaces, an optional `(n)` or `(n,m)` and an optional `[]`, at most 64 characters, so a type cannot carry SQL |

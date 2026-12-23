@@ -89,7 +89,8 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | PostgreSQL users | Sequence and schema privileges are not listed (tables, views and foreign tables only); a schema name with a dot confuses column grants. | Grant those with SQL. |
 | MySQL users | Privileges come from `SHOW GRANTS`, one query per account; roles are skipped. | |
 | Sidebar groups | A group with no items is not kept, so a group is created from marked items. | Mark items first (`space`). |
-| ER diagram | In the terminal, "copy column" is a filtered list of `table.column` rather than a cursor in the drawing; a box wider than the screen scrolls sideways. | |
+| What a dropped column takes along | The preview names indexes and constraints on PostgreSQL and indexes on MySQL and MariaDB. It does not name MySQL check constraints, nor anything on CockroachDB and the other engines. | Compare the DDL view before and after. |
+| ER diagram | Columns and keys are read table by table, so several hundred tables take a while on a far server. On the web canvas a key is added with the mouse only. In the terminal, "copy column" is a filtered list of `table.column` rather than a cursor in the drawing; a box wider than the screen scrolls sideways. | |
 
 ## Import, export and backup
 
