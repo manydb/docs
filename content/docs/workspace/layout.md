@@ -22,12 +22,12 @@ that shows key hints on its bottom edge, so one set of hints is on screen at a t
 | Main pane | The tab bar on its top edge (`1 ≡ SQL 1   2 ▦ customers   3 ▦ orders`), the active tab inside, and that tab's key hints on the bottom edge. When the tabs do not all fit, `‹` and `…` mark the ones left out; the active tab always shows. A tab that is loading adds a spinner and `loading…` after the tab bar. See [Tabs](../tabs/). |
 | Row details | Optional pane on the right ({{< key "C-d Space" >}}). In a terminal too narrow for both it takes the sidebar's place. See [Panes](../panes/). |
 | Console | Optional pane across the bottom ({{< key "C-d C-c" >}}). See [Console](../console/). |
-| Status line (last line) | On the left, a pill naming the pane that has the keys (`OBJECTS`, `SAVED QUERIES`, `HISTORY`, `DATA`, `EDITOR`, `RESULTS`, `STRUCTURE`, `FILTER`, `CONSOLE`, `ROW DETAILS`), or `PREFIX` while the prefix is pressed, then where you are: `Ln 3, Col 12` in an editor, the sort columns (`total ▼`) and `2 filter(s)` on a data grid. On the right, key hints, or the latest message (`✓` in green, `✗` in red). An error that is too long for the line is shown in full over the last lines above it. |
+| Status line (last line) | On the left, a pill naming the pane that has the keys (`OBJECTS`, `SAVED QUERIES`, `HISTORY`, `DATA`, `EDITOR`, `RESULTS`, `STRUCTURE`, `FILTER`, `CONSOLE`, `ROW DETAILS`), or `PREFIX` while the prefix is pressed, then where you are: `Ln 3, Col 12` in an editor, the sort columns (`total ▼`) and `2 filter(s)` on a data grid. On the right, key hints, or the latest message: `✓` in green for something that was done, `✗` in red for an error, `•` for everything else, such as why a command does nothing here. A message that is too long for the line is shown in full over the last lines above it. |
 
 ### The status dot and the safe-mode badge
 
 The dot before the connection name is green while the connection is fine, turns into a yellow spinner while
-a query, a load or a commit is running, and turns red when the keep-alive ping fails. A failed ping also
+a query, a load or a commit is running, and turns into a red `✗` when the keep-alive ping fails. A failed ping also
 says `lost connection to <name> (...): press C-d R to reconnect`; the next good ping says
 `<name> is reachable again`. The web shows **no answer** beside the red dot.
 
@@ -115,7 +115,8 @@ The web shows *Pick a table from the list, or start a new query.* with **New que
 The terminal needs at least 20 × 6 cells; smaller, it says `manydb needs at least 20×6 cells (this
 terminal is W×H)`. The sidebar takes a quarter of the width (24 to 40 cells), the row-detail pane a quarter
 (30 to 46 cells) and the console a quarter of the height (5 to 12 lines). The console is only drawn when the
-body is at least 14 lines tall; when the main pane would be narrower than 20 cells the side panes are not drawn.
+body is at least 14 lines tall; when the main pane would be narrower than 20 cells only one pane is
+drawn: the sidebar while it has the keys, else the main pane.
 
 Drag a pane's edge with the mouse to resize it: the sidebar's right edge, the row-detail pane's left edge, or the
 console's top edge. Double-click an edge to put that pane back to its default size. The sizes are kept in
