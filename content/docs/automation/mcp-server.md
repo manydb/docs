@@ -108,7 +108,7 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `open_connection` | `connection`: saved connection name | `"opened PostgreSQL 16.15"`, or `"already open"` | the token's `connections` |
 | `disconnect` | `connection` | `"closed"`; waits for tools still running on it | not `read-only` |
 | `execute_read_query` | `connection`: an open connection; `sql`: one or more statements | the last statement's result | all, with the read-only checks below |
-| `execute_query` | `connection`, `sql` | the last statement's result | `read-write` (no DDL) or `full`; approval below |
+| `execute_query` | `connection`, `sql` | the last statement's result; when it answers with several, the ones after the first in `more_results` | `read-write` (no DDL) or `full`; approval below |
 | `list_saved_queries` | — | `[{"path","name","keywords"}]` | all |
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |

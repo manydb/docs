@@ -285,7 +285,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 Three endpoints answer with `text/event-stream` (Server-Sent Events). They are plain HTTP responses, but `EventSource` cannot send an `Authorization` header, so a script reads the body itself (`curl -N`, or `fetch` and a reader). A failure before the stream starts is the usual JSON error.
 
-**`POST /api/sessions/{id}/exec/stream`** takes the same body as `/exec`, runs the same gate, and sends, per statement `i`:
+**`POST /api/sessions/{id}/exec/stream`** takes the same body as `/exec`, runs the same gate, and sends, per result `i` (a statement that answers with several results has several):
 
 | Event | Data |
 |---|---|
