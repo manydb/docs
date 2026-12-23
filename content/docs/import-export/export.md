@@ -174,8 +174,8 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 
   | Engines | How | Rows written meanwhile |
   |---|---|---|
-  | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica, MySQL, MariaDB, SingleStore, Cassandra | one statement | On PostgreSQL, CockroachDB and InnoDB tables, the file is the table as it was when the export began. |
-  | SQLite, libSQL, Cloudflare D1, DuckDB | in short steps by `rowid`, so that writers never wait | Every row that is there from beginning to end is in the file once. |
+  | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica, MySQL, MariaDB, SingleStore, SQL Server, Oracle, Cassandra | one statement | On PostgreSQL, CockroachDB, Oracle, InnoDB tables, and SQL Server with `READ_COMMITTED_SNAPSHOT`, the file is the table as it was when the export began. |
+  | SQLite, libSQL, Cloudflare D1, DuckDB | in short steps by `rowid`, so that writers never wait (a view in one statement) | Every row that is there from beginning to end is in the file once. |
   | the others, with a primary key of one integer column | in pages by key | the same |
   | the others | in pages by `OFFSET` | Rows can be left out or written twice. |
 
