@@ -107,9 +107,14 @@ What gets planned:
 
 Objects:
 
+- A part whose name holds a dot goes into quotes: `"my.schema".orders` on PostgreSQL, `` `my.db`.orders `` on MySQL.
 - **PostgreSQL**: `schema.table`; a name without a dot means `public.table`. Always `ON TABLE`, so views and
   foreign tables work too; sequence, schema and database privileges are not offered.
-- **MySQL**: `db.table`, `db.*` or `*.*`; a bare name means `name.*`.
+- **MySQL**: `db.table`, `db.*` or `*.*`; a bare name means `name.*`. The server reads `_` and `%` in
+  `db.*` as wildcards, so a grant on `my_db.*` would hold for `myxdb` too. When a database has exactly the name you
+  typed, manydb escapes it (`my\_db.*`) and the grant is for that one only; the preview shows it. A pattern such as
+  `app_%` that is no database's name stays a pattern. With `partial_revokes` on there are no wildcards and nothing is
+  escaped.
 
 With columns, every privilege applies to just those columns:
 ``GRANT SELECT (`email`, `city`), UPDATE (`email`, `city`) ON `shop`.`customers` TO 'manydb'@'%'``. Column
@@ -122,12 +127,11 @@ CREATE CONNECT TEMPORARY EXECUTE ALL`; on MySQL every static privilege (`ALTER R
 outside the list fails with `bad keyword "FOO"` (PostgreSQL) or `bad privilege "FOO"` (MySQL).
 
 **Revoke.** In the terminal, **Revoke privileges…** lists the account's grants; picking one fills the revoke form
-with its object, privileges and columns, which you can trim before applying (`manydb@% has no table grants to revoke` when there are none). In the web, **Revoke** opens an empty form like **Grant**.
+with its object, privileges and columns, which you can trim before applying (`manydb@% has no table grants to revoke` when there are none). In the web, **Revoke** opens the same form as
+**Grant** with a list of the account's grants on top; picking one fills the form.
 
-{{< callout type="warning" >}}
-PostgreSQL objects are split at the **first** dot, so a schema whose name contains a dot is mis-read:
-`my.schema.orders` becomes schema `my`, table `schema.orders`. Grant on such a schema in the SQL editor instead.
-{{< /callout >}}
+`GRANT OPTION` (MySQL: the account may pass its rights on) is listed as a privilege of its own. Revoking the others
+leaves it, so revoke it too when the account should have nothing left.
 
 ## Limits
 

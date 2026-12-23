@@ -33,7 +33,12 @@ Redis has no opportunistic TLS: `ssl_mode = prefer` (and an empty `ssl_mode`) co
 
 ## Sidebar: keys and folders
 
-Keys are listed with `SCAN … COUNT 1000`, sorted by name, at most 10,000 of them, each with its `TYPE` and, when it expires, its TTL in seconds. Names are split at every `:` into folders (`shop:product:1` sits in `shop` › `product`, labelled `1`). A folder shows how many keys it holds. A folder with a single key inside is merged into one line (`events:stream`), and a name that is both a key and a folder prefix shows both.
+Keys are listed with `SCAN … COUNT 1000`, sorted by name, at most 10,000 of them, each with its `TYPE` and, when it expires, its TTL in seconds. A key whose type the ACL user may not read is listed as `no access`. Names are split at every `:` into folders (`shop:product:1` sits in `shop` › `product`, labelled `1`). A folder shows how many keys it holds. A folder with a single key inside is merged into one line (`events:stream`), and a name that is both a key and a folder prefix shows both.
+
+With more than 10,000 keys the sidebar says how many it lists and how many there are (`10,000 of 500,006 keys`), and the count of a folder gets a `+`: the folder can hold more keys than the list shows. **The filter then searches the whole db**, not only the list. The same goes for Open Anything and for the completion in the editor. manydb asks the server with `SCAN … MATCH`, never with `KEYS`, in small steps that other clients can run between. A new letter stops the search for the text before it. A search shows at most 1,000 matches and ends after 10 seconds, and says so when it did; type more of the name then. What was found stays in the list until you reload it.
+
+- Text without a `*` finds keys that contain it, in upper or lower case (`^text` and `text$` anchor it). `?`, `[` and `\` are ordinary characters.
+- Text with a `*` is a pattern for the whole name, as `MATCH` reads it: `user:*:name`, `session:4?:*`, `log:[ab]*`. Upper and lower case are the same here, too. Patterns work on a short list as well.
 
 In the terminal, `l` or Right opens a folder, `h` or Left closes it, Space toggles it and `Enter` opens a key. In the web, click a folder to open or close it.
 
@@ -46,7 +51,7 @@ In the terminal, `l` or Right opens a folder, `h` or Left closes it, Space toggl
 | `list` | `index`, `value` | `LRANGE` | `index` is the element's position. |
 | `set` | `member` | `SSCAN` | |
 | `zset` | `member`, `score` | `ZRANGE … WITHSCORES` | Ordered by score. |
-| `stream` | `id`, `fields` | `XRANGE` | `fields` is the entry as JSON. Read-only. |
+| `stream` | `id`, `fields` | `XRANGE` | `fields` is the entry as JSON, its fields in the order they were added. A field that was added more than once shows its values as a list (`XADD st * a 1 a 2` shows `{"a":["1","2"]}`), and bytes that are not text show as `\x…`. Read-only. |
 | `ReJSON-RL` (RedisJSON) | `value` | `JSON.GET` | Read-only. |
 
 Other types (`vectorset`, module types) fail with `unsupported redis type "x"`. A key that has gone says `key "x" does not exist`. Values that are not valid UTF-8 are kept as bytes and show as `\x` and their hex digits; editing one in that form writes bytes again. A key whose name is not valid UTF-8, or starts with a double quote, is listed quoted, as in a command (`"k\xff"`). The Json and Tree views ({{< key "C-d J" >}}, {{< key "C-d T" >}}) show each row as a document.
@@ -123,7 +128,7 @@ Redis commands are classified with an allow-list of read commands: `GET`, `MGET`
 
 ## Limits
 
-- The sidebar stops at 10,000 keys, in the order `SCAN` returns them, and its filter searches only those. Use `SCAN 0 MATCH prefix:* COUNT 1000` in the editor to find other keys.
+- The sidebar lists 10,000 keys, in the order `SCAN` returns them; the filter finds the others (see [Sidebar](#sidebar-keys-and-folders)). On a very large db a search can end after 10 seconds before it has seen every key; the whole name of a key is always found. **Search in database** looks into the listed keys and into those you name.
 - Filtering, sorting and the create script load at most 100,000 elements of one key.
 - On Redis 6, deleting an entry in the middle of a stream (`XDEL`) is not noticed by the stream marks. Reloading from the first page resets them.
 - `json:doc` in the demo data is a plain `string` because the test server has no RedisJSON module; JSON keys need the module loaded.
