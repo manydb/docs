@@ -107,4 +107,6 @@ the chart view.
   cut.
 - The browser sends the cells as the text the grid shows, so numbers stored as text chart as numbers in
   both UIs.
+- With a negative value a bar or line chart has a zero line: its bar goes to the left of it in the terminal
+  and below it in the browser, on the scale of the other values.
 - A pie with negative values draws them as empty bars; their share counts as zero.

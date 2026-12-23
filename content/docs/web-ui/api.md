@@ -58,7 +58,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 
 | Status | Used for | Extra fields |
 |---|---|---|
-| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL on an engine that commits it by itself, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
+| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL on an engine that commits it by itself, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `cancelled` on `/apply`: true when `/apply/cancel` stopped it. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
 | `403` | The connection is read only and the statement writes. | |
 | `404` | No such session, job or endpoint. | |
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
@@ -187,14 +187,14 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
-| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` runs nothing but may hold a transaction open: send `Ends: true` to end its session. `ends`, or `note` for another process, is the text that says what the kill does. |
+| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` runs nothing but may hold a transaction open: send `Ends: true` to end its session. `ends`, or `note` for another process, is the text that says what the kill does. `idle` marks one that runs no statement. |
 | `GET /api/sessions/{id}/users`, `POST …/users/plan` | Database users and their grants; plan a change (the statements go through `/apply`). |
 
 ### Rows, queries and edits
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. |
+| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. `pageSort` is one too: the page is in the asked order only by itself. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
 | `POST /api/sessions/{id}/builder/tables` | What the query builder shows about its tables: `query` (the model, whose `tables` have `schema`, `name`, `alias`, `join` and `on`) and, to add one, `add` (`Schema`, `Name`, `Kind`). Returns the `query`, the `columns` and the suggested `joins` per alias, and the `kinds`, `aggregates` and `operators` of the engine. |
@@ -215,6 +215,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/plan/table` | Plan one structure edit of a table (add a foreign key, move a column). |
 | `POST /api/sessions/{id}/structure/plan` | Plan a whole table definition change (`Old` null creates). `Old` is the table as you read it, with all fields: the plan is refused when the table has changed since. |
 | `POST /api/sessions/{id}/apply` | Run a stored plan (`PlanID`, plus `Confirmed` or `Password` for the gate). Only SQL the server planned can run here. Edits of a result that came from `/exec` run on the connection of its `Tab` while that is pinned. |
+| `POST /api/sessions/{id}/apply/cancel` | Stop the plan `/apply` is sending (`PlanID`). `409` when it is not being sent any more, and, with `partial: true`, when a part of it could stay: send it again with `Confirmed`. What became of the change is the answer of `/apply`. |
 | `POST /api/sessions/{id}/tools/schema-diff`, `…/data-diff`, `…/bulk-update`, `…/fake-rows` | Plan a schema diff, a data diff, a bulk `UPDATE` or generated rows; each returns a plan for `/apply`. `GET …/tools/schema-diff` lists the saved connections a schema can be compared with (`With`). |
 | `POST /api/sessions/{id}/tools/migration` | Preview the up and down scripts of a schema diff (`From`, `To`, `With`, `Drops`). Writes nothing. |
 | `POST /api/sessions/{id}/tools/migration/save` | Save a preview (`ID`, `Name`, `Style` `numbered` or `timestamp`) in the migrations folder; returns both paths. |
