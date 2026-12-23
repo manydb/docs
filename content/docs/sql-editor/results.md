@@ -215,6 +215,7 @@ case for:
 | MySQL, MariaDB | when every table on the server that you can see is InnoDB (readers of a MyISAM table would block its writers) |
 | SQLite | for a file in WAL mode (in the other modes an open read blocks every write) |
 | SQL Server | when the database has `READ_COMMITTED_SNAPSHOT` on (otherwise an open read keeps locks) |
+| ClickHouse | always, when the statement starts with `SELECT` or `WITH` |
 | the others | no |
 
 It must also be one plain `SELECT` or `WITH` that locks nothing, outside a transaction or pinned connection.
@@ -226,15 +227,19 @@ Without an open result the statement runs again:
 
 | | Terminal | Web |
 | --- | --- | --- |
-| How | with twice the limit (1000, then 2000, 4000…), and the result is swapped in place | as a page when it can be one: the statement runs inside a subquery, `SELECT * FROM (<statement>) AS "manydb_page" LIMIT n OFFSET m`, and the rows are appended. Otherwise (a top-level `ORDER BY`, say) it runs again from the start with a higher limit and the rows after the ones you have are appended |
-| Which statements | read-only ones | read-only ones; a subquery page needs a single plain `SELECT` or `WITH` without `LIMIT`, `OFFSET`, `FETCH`, `INTO`, `FOR`, `LOCK` or a top-level `ORDER BY` |
+| How | from the start with twice the limit (1000, then 2000, 4000…), and the result is replaced | from the start with a limit one page higher, and the result is replaced |
+| Which statements | read-only ones | read-only ones |
 
 An editable result stays editable, and its pending edits, marks and undo steps stay with their rows. When the
-statement has to run again, only rows whose primary key is not in the result yet are added below the ones you
-see; rows that were deleted meanwhile stay on screen until the next run.
+statement has to run again, only rows that are not in the result yet (by primary key, or by all their values
+when there is none) are added below the ones you see; rows that were deleted meanwhile stay on screen until the
+next run.
 
 When a result was open and is not any more, manydb says so: `The statement ran again (it was not used for a
-minute), so rows that changed in between may differ`.
+minute), so rows that changed in between may differ`. Without an `ORDER BY` a server may answer a second run in
+another order. The new rows then replace the old ones, so that none is there twice or missing, and manydb says
+`The statement ran again and its rows came in another order, so the whole result was replaced`. If the second run
+fails, the rows you have stay.
 
 The tab keeps its title, pin, chart and find state. Messages you may meet: `this result is complete` /
 `Nothing more to load` (it was not cut), `a query is already running; cancel it first`,
@@ -242,8 +247,7 @@ The tab keeps its title, pin, chart and find state. Messages you may meet: `this
 it cannot be re-run to load more` when safe mode would have to ask.
 
 {{< callout type="info" >}}
-On an engine that keeps no results open, a slow query is slow once per Load more, and rows that changed in
-between can appear twice or not at all.
+On an engine that keeps no results open, a slow query is slow once per Load more.
 {{< /callout >}}
 
 ## The Message view
