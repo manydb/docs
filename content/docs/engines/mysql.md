@@ -104,5 +104,5 @@ The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` an
 ## Limits
 
 - **Users** reads `SHOW GRANTS` once per account and skips roles.
-- A cancel opens a second connection and sends `KILL <id>`, because the server does not notice a closed connection while it works. Behind a proxy or load balancer that hands out another server, the statement goes on until it ends; the process list shows it.
+- A cancel opens a second connection and sends `KILL <id>`, because the server does not notice a closed connection while it works. It first checks that this connection still runs the statement. When a proxy or load balancer hands out another server, or no connection is free, the statement goes on until it ends; the process list shows it.
 - A truncated result on a pinned connection is drained to the end rather than cancelled, since cancelling would end the transaction.
