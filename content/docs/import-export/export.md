@@ -144,7 +144,7 @@ Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Serv
 
 ### Excel (xlsx)
 
-One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. Whole numbers of more than 15 digits are written as text, because Excel would round them. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
+One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. `NUMERIC` and `DECIMAL` values are numbers too and show the decimals they have (`20.00`). A number of more than 15 digits is written as text, because Excel would round it. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
 
 ## File names
 
