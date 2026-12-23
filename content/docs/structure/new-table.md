@@ -121,12 +121,12 @@ Both UIs list the same entries (`menus.SidebarNew`):
 
 | Entry | Shown when | Does |
 |---|---|---|
-| New table… | always | the table designer |
+| New table… | always, except on Elasticsearch, InfluxDB and Athena | the table designer |
 | New view… | the engine has views | a query tab with a `CREATE VIEW` template |
 | New materialized view… | the engine has materialized views | a query tab with a `CREATE MATERIALIZED VIEW` template |
 | New function / procedure… | the engine has functions | a query tab with a `CREATE FUNCTION` template |
 | New schema… | the engine has schemas | see [Schemas and databases](../schemas-and-databases/) |
-| New database… | always | see [Schemas and databases](../schemas-and-databases/) |
+| New database… | the engine creates databases from here: not on SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB and Athena | see [Schemas and databases](../schemas-and-databases/) |
 | New item group… | always | a custom sidebar group made from the marked items (see [Workspace](../../workspace/)) |
 
 The view, materialized view and function entries open a template you finish and run; see
