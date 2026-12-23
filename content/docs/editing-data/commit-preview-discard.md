@@ -19,5 +19,5 @@ weight: 40
 **Discard** drops every mark in the tab at once, after a confirmation when there is more than one. **Undo** steps back through edits one at a time; **Redo** brings back what you undid, until you make a new edit. Each result tab has its own steps.
 
 {{< callout type="warning" >}}
-On engines with transactions (PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, DuckDB and others) a commit of data changes runs in one transaction: when one statement fails, none of them is applied. On engines without transactions, and for structure changes on MySQL and MariaDB (DDL there commits by itself), a commit that fails half-way can leave the earlier statements applied. The [capability matrix](../../engines/capabilities/) and each engine's page say which applies.
+On engines with transactions (PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, DuckDB and others) a commit of data changes runs in one transaction: when one statement fails, none of them is applied. On engines without transactions, and for structure changes on MySQL, MariaDB, Oracle and Snowflake (DDL there commits by itself), a commit that fails half-way can leave the earlier statements applied. The [capability matrix](../../engines/capabilities/) and each engine's page say which applies.
 {{< /callout >}}

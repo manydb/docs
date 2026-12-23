@@ -26,7 +26,7 @@ Anything.
 
 | Engine | Source | Columns filled from | Kill sends |
 | --- | --- | --- | --- |
-| PostgreSQL, Greenplum | `pg_stat_activity`, sessions whose state is not `idle`, your own session left out, oldest query first | `pid`, `usename`, `datname`, `state`, time since `query_start`, `query` | `pg_cancel_backend(pid)`: cancels the running query, the session stays connected |
+| PostgreSQL, Greenplum | `pg_stat_activity`, sessions whose state is not `idle`, your own session left out, oldest query first | `pid`, `usename`, `datname`, `state`, time since `query_start`, `query` | `pg_cancel_backend(pid)`: cancels the running query, the session stays connected. For a session that is `idle in transaction`, `pg_terminate_backend(pid)`: ends the session |
 | CockroachDB | `SHOW CLUSTER QUERIES` (running queries on every node, your own session left out) | `query_id`, `user_name`, `phase`, time since `start`, `query` | `CANCEL QUERY id`: stops the statement, not the session |
 | MySQL, MariaDB, SingleStore | `SHOW FULL PROCESSLIST` (every connection, idle `Sleep` ones too) | `Id`, `User`, `db`, `State` (or `Command` when the state is empty), `Time`, `Info` | `KILL QUERY id`: stops the statement, not the connection |
 | SQL Server | `sys.dm_exec_sessions` and `sys.dm_exec_requests` (every user session, idle ones too) | `session_id`, `login_name`, the database, the request's `status` (or the session's), `total_elapsed_time`, the text of the running batch | `KILL id` (ends the session and rolls back its open transaction) |
@@ -100,6 +100,11 @@ Killing asks first: `Kill process 12883?` or `Kill 2 processes?` with each victi
 {{< key "Esc" >}} or {{< key "n" >}} cancel; in the web, **Kill** confirms.
 
 {{< ui tui="tools-processes-kill" >}}Two marked sessions and the kill confirmation.{{< /ui >}}
+
+On PostgreSQL a session that is `idle in transaction` runs nothing that could be cancelled, but it holds its locks and
+blocks others. Killing it ends the session and rolls its transaction back, and the question says so:
+`4415  runs nothing: Kill ends the session and rolls its transaction back`. When the session does something else by
+the time you confirm, nothing is ended and the message asks you to read the list again.
 
 The kill then goes through the connection's [safe mode](../../safety/) like a write: each process is a
 `KILL <id>` statement for the gate, so a safe mode that confirms writes asks again, and one that wants the
