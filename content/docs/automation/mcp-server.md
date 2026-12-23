@@ -155,6 +155,9 @@ Three layers, all of which must pass:
    - ClickHouse table functions: `file`, `url`, `urlCluster`, `s3`, `s3Cluster`, `remote`, `remoteSecure`, `hdfs`,
      `hdfsCluster`, `executable`, `azureBlobStorage`, `gcs`, `mysql`, `postgresql`, `mongodb`, `odbc`, `jdbc`,
      `sqlite`, `input`, `cluster`, `clusterAllReplicas`, `deltaLake`, `iceberg`, `hudi`.
+
+   On PostgreSQL and Greenplum the same check [looks inside the views and functions](#inside-views-and-functions) the
+   statement uses.
 3. **Read-only transaction**: the statements run on one pinned connection inside `BEGIN READ ONLY` (PostgreSQL) or
    `START TRANSACTION READ ONLY` (MySQL, MariaDB), rolled back afterwards, or with `PRAGMA query_only` on (SQLite files).
    A connection saved with `read_only = true` on one of these engines is already read-only and runs without that.
@@ -165,6 +168,30 @@ Engines without a server-side read-only transaction cannot pass layer 3, so `exe
 That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB, Vertica, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch and InfluxDB. Use `execute_query` with a
 `read-write` or `full` token there (non-read-only commands then go through the approval sheet).
 {{< /callout >}}
+
+### Inside views and functions
+
+On PostgreSQL and Greenplum a statement is also checked one step away. manydb reads the definitions of the views,
+functions, aggregates and operators it names from the catalog, then of those that they name, and refuses the statement when one of
+them calls a refused function: `dblink_exec (called in view public.v) is not allowed in a read-only query; …`. `run_board`,
+plugin queries and the approval sheet use the same check, and a `read_only` connection does so in every front end.
+
+- Names are matched in every schema. A harmless function with the same name as one that is refused is refused too.
+- A definition is remembered for 30 seconds, and dropped at once when this connection changes an object. A change made elsewhere can
+  take that long to be seen.
+- When a definition cannot be read, the statements that use that object are refused and the message names it; others
+  still run. When the names cannot be looked up at all, within 5 seconds, or the definitions go more than 8 steps deep, the
+  statement is refused.
+
+Not seen:
+
+- SQL that a function puts together while it runs, or a name it is given as text (a string written out in its body is read);
+- what a function written in C does, other than those refused by name;
+- code that runs without being named in the statement: casts, checks of a domain, row-level security policies, rules and triggers;
+- what a foreign table does on its own server;
+- views and functions of every other engine, CockroachDB, Redshift and Vertica included.
+
+Give the connection a database role without write access when that matters.
 
 ### Transactions in `execute_query`
 
@@ -213,7 +240,8 @@ A `SELECT` can change data through a function it calls, so the keywords of a sta
 opens for:
 
 - every statement that is not read-only by its keywords, `BEGIN` and `COMMIT` included;
-- a statement that uses one of the side-effect functions above, or on SQL Server `OPENQUERY`, `OPENROWSET` and
+- a statement that uses one of the side-effect functions above, also [inside a view or function](#inside-views-and-functions) on
+  PostgreSQL and Greenplum, or one for which that cannot be found out; or on SQL Server `OPENQUERY`, `OPENROWSET` and
   `NEXT VALUE FOR`, on SQLite `load_extension`, on Oracle `NEXTVAL`, `UTL_*` and some `DBMS_*` packages, on Snowflake
   `NEXTVAL` and `SYSTEM$*`;
 - on PostgreSQL and its relatives except Vertica, a statement that calls a function declared `VOLATILE` (the default
@@ -224,9 +252,9 @@ opens for:
   runs again from the start once you approve;
 - on the same engines, every other statement of a call that writes, plain `SELECT`s too.
 
-Not found, so not asked: a function that reaches outside the database although it is declared `STABLE` or `IMMUTABLE`,
-or that is hidden in a view; and on the other engines, any function that is not in the lists. Give the connection a
-database role without write access when that matters.
+Not found, so not asked: what the check of [views and functions](#inside-views-and-functions) does not see; and on the
+other engines, any function that is not in the lists. Give the connection a database role without write access when that
+matters.
 
 ## MCP activity and clients
 
