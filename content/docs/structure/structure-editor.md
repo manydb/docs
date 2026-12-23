@@ -142,6 +142,10 @@ its generated expression survive a `MODIFY` or `CHANGE`. On PostgreSQL identity 
 altered here: changing their `extra` stops the plan with
 `column "id": editing identity/generated attributes is not supported`.
 
+On SQL Server `extra` also shows a collation other than the database's (`COLLATE …`), `SPARSE` and a data mask
+(`MASKED WITH (FUNCTION = '…')`). They stay when the type or NULL of the column changes, and can be edited there; an
+identity cannot.
+
 ### Move a column
 
 On engines that can place columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB; capability `ReorderColumns`) you can change the order:
@@ -196,6 +200,9 @@ The terminal form's hint reminds you that the foreign key is edited with {{< key
 | Referenced columns | comma-separated, `id` by default |
 | On update, On delete | `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL`, `SET DEFAULT` |
 | Delete this key | shown when the column already has a key; ticked, the key is dropped |
+
+A column can be part of several keys. The cell then starts with their number (`2 keys: …`) and {{< key "Enter" >}} asks
+which one to edit, or whether to add a new one. Only the key you choose changes.
 
 A new key covers the one column the cursor is on. Editing an existing multi-column key keeps its columns and name. An
 empty referenced column list is refused with `name the referenced column(s)`. The cell then shows
