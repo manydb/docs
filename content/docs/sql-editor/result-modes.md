@@ -23,6 +23,9 @@ In `tabs` mode, [pin](../results/#pinning-a-result) a result to keep it through 
 By default every statement of a run is tried, and the tab of a failed one is shown when the run ends. Set
 `return_on_error = true` to stop at the first error; the statements after it are not run.
 
+A `USE`, `SET ROLE` or `SET search_path` that fails always stops the run, because the rest would go to the wrong tables.
+The message says how many statements were not run.
+
 {{< callout type="info" >}}
 Neither value undoes what ran before the error. Put `BEGIN` and `COMMIT` in the script when it must be all
 or nothing (see [One connection for a transaction](../query-tab/#one-connection-for-a-transaction)).

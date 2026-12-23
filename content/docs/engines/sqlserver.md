@@ -26,6 +26,7 @@ options = { instance = "SQLEXPRESS" }   # a named instance, when there is one
 - Browsing with `OFFSET ... FETCH` paging (a table without a key pages on `ORDER BY (SELECT NULL)`), filters, row estimates from `sys.partitions`.
 - Editing rows in one transaction; the structure editor (add, rename, drop and alter columns, defaults, primary key, indexes, foreign keys, rename table).
 - Process list and `KILL`; create, rename and drop database; clone with `SELECT ... INTO`; a pinned connection for transactions.
+- `USE db` in the editor switches the whole session and answers `Database changed`; in a pinned tab it moves only that tab's connection.
 - A script with `GO` lines is split into batches, and a `CREATE PROCEDURE` body is kept whole up to the next `GO`.
 
 ## Details and limits

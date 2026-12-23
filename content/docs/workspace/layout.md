@@ -32,7 +32,7 @@ says `lost connection to <name> (...): press C-d R to reconnect`; the next good 
 `<name> is reachable again`. The web shows **no answer** beside the red dot.
 
 `reconnect` ({{< key "C-d R" >}}) asks **Reconnect Shop (Postgres)?** (*The connection is reopened; tabs stay,
-unsent edits are kept.*) and reopens the connection on the database that is open now. The web does the same from
+unsent edits are kept.*) and reopens the connection on the database and schema that are open now. The web does the same from
 the status bar, see below; the details are in
 [Sessions and databases](../../connections/sessions-and-databases/).
 

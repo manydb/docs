@@ -47,7 +47,7 @@ When a ping fails, the terminal's status dot turns red and the status line says 
 
 ## Reconnect
 
-{{< action "reconnect" >}} closes the connection and opens it again, on the database that is open now. Use it after a network change or a server restart.
+{{< action "reconnect" >}} closes the connection and opens it again, on the database and schema that are open now. If they cannot be opened, the reconnect fails; it never lands on another database. Use it after a network change or a server restart.
 
 | | Terminal | Web |
 |---|---|---|
@@ -57,6 +57,8 @@ When a ping fails, the terminal's status dot turns red and the status line says 
 | When it fails | **Reconnect failed**, the old connection is kept | `Could not reconnect: …`, the old one is kept |
 
 {{< action "cancel_queries" >}} stops a reconnect that takes too long in the terminal. A pinned query tab stays on the old connection there: unpin and pin it again. Open transactions, temporary tables and `SET` values end with the old connection.
+
+When the connection was edited meanwhile and goes to another server, the browser asks before it moves there, and unsent changes do not come along. The terminal reconnects to the server it was on; disconnect and connect again to use the new settings. The same holds for the safe mode and the read-only mark: an open workspace keeps the ones it was opened with.
 
 ## Slow queries
 
