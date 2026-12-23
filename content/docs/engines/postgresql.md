@@ -49,7 +49,7 @@ Switching the schema changes the session's `search_path` to that schema, then `p
 
 ## Browsing, paging and counting
 
-A table opens with `SELECT … LIMIT n OFFSET m`. With no sort chosen, rows are ordered by the primary key, so pages do not overlap. A table without a primary key stays in server order.
+A table opens with `SELECT … LIMIT n OFFSET m`. With no sort chosen, rows are ordered by the primary key, so pages do not overlap. A table without a primary key is read in the order its rows are stored in; an update moves a row to another place.
 
 The row count in the footer is an estimate from `pg_class.reltuples` (shown as `≈1,200` in the web). When the table was never analyzed (`-1`), or the statistics say `0`, the count is exact instead. **Count exactly** in the web, or {{< key "C-d #" >}} in the terminal grid, runs `SELECT count(*)` with the current filters. With a filter the count is always exact.
 

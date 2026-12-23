@@ -23,7 +23,7 @@ options = { instance = "SQLEXPRESS" }   # a named instance, when there is one
 ## What works
 
 - Databases (switching reconnects), schemas, tables, views, procedures, functions and sequences; columns with identity and computed columns, indexes with their filter, triggers, foreign keys.
-- Browsing with `OFFSET ... FETCH` paging (a table without a key pages on `ORDER BY (SELECT NULL)`), filters, row estimates from `sys.partitions`.
+- Browsing with `OFFSET ... FETCH` paging (a table without a key pages in the order it is stored in, and with a sort or a filter by `%%physloc%%`), filters, row estimates from `sys.partitions`.
 - Editing rows in one transaction; the structure editor (add, rename, drop and alter columns, defaults, primary key, indexes, foreign keys, rename table).
 - Process list and `KILL`; create, rename and drop database; clone with `SELECT ... INTO`; a pinned connection for transactions.
 - `USE db` in the editor switches the whole session and answers `Database changed`; in a pinned tab it moves only that tab's connection.
