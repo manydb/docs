@@ -61,8 +61,8 @@ The unfiltered count is the partition estimate. When that is 0, and for every fi
 
 Values are bound in their CQL types. Collections, tuples, user types and vectors are written with `fromJson(?)`, so the JSON text the grid shows can be edited and sent back. **Preview** shows the values inlined.
 
-- Insert: `INSERT INTO "ks"."events" ("tenant", "ts", "kind") VALUES (?, ?, ?)`. NULL and DEFAULT cells are left out; CQL has no column defaults. A counter column cannot be inserted: `cannot insert into counter column hits: counters are only changed with UPDATE`.
-- Update: `UPDATE … SET "kind" = ? WHERE "tenant" = ? AND "ts" = ?`. The full primary key is required, and a key column cannot change in place: `primary key column ts of events cannot be changed in place: insert a new row and delete the old one`.
+- Insert: `INSERT INTO "ks"."events" ("tenant", "ts", "kind") VALUES (?, ?, ?)`. NULL and DEFAULT cells are left out; CQL has no column defaults. In Cassandra an `INSERT` is an upsert: a row with the same key is overwritten without a warning. A counter column cannot be inserted: `cannot insert into counter column hits: counters are only changed with UPDATE`.
+- Update: `UPDATE … SET "kind" = ? WHERE "tenant" = ? AND "ts" = ?`. The full primary key is required, except when only `static` columns change: those belong to the partition, so the `WHERE` names the partition key alone and every row of the partition shows the new value. A key column cannot change in place: `primary key column ts of events cannot be changed in place: insert a new row and delete the old one`.
 - Counter columns change by a delta: enter `+5` or `-3`, which becomes `"hits" = "hits" + ?`. A plain number is refused: `counter column hits can only be incremented: enter +5 or -3 (Cassandra cannot set a counter to a value)`.
 - Delete: `DELETE FROM … WHERE <full primary key>`.
 - The grid's `NOW()` becomes `toTimestamp(now())` for a `timestamp` column and `toDate(now())` for a `date`.
@@ -112,4 +112,3 @@ CQL is classified with an allow-list. Only `SELECT`, `DESCRIBE`/`DESC` and `LIST
 - No process list, user management, backup, plain views or explain.
 - In the web UI, **Load more** says `load more is not available for this engine`: a page would be a subquery, which CQL does not have. Raise the editor's row limit ({{< key "C-d L" >}}) instead. The terminal re-runs the statement with a doubled limit and is not affected.
 - Two inserts of the same key in one commit tie on the batch timestamp. The grid never produces this.
-- In a user type value, a zero number or zero UUID cannot be told apart from NULL and stays as the value.

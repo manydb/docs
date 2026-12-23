@@ -46,7 +46,7 @@ Items have no fixed schema. The grid's columns are the key attributes first, the
 
 - **Query or Scan**: when the filters pin the partition key with `=` (plus at most one condition on the sort key, and no **Match any**), the table is read with `Query`. Otherwise it is read with `Scan`. Every filter becomes a native `KeyConditionExpression` or `FilterExpression`, with every attribute behind a `#name` placeholder, so reserved words and odd characters never break it.
 - **Sort**: a `Query` sorted by the sort key is ordered by the server. Any other sort orders only the rows of the fetched page.
-- **Paging**: there is no `OFFSET`. Page 3 reads and discards the items of pages 1 and 2, which costs their read capacity.
+- **Paging**: there is no `OFFSET`. manydb remembers the key where each page ended, so the next page, and a whole-table export, continue from there. A jump to a page that was not reached yet reads and discards the items in between, which costs their read capacity.
 - **Count**: the estimate is `DescribeTable`'s `ItemCount`. When that is 0, and for every filtered count, the table is counted exactly with a `Select = COUNT` Scan or Query, which reads every item.
 - A read with no row limit stops at 50,000 items.
 
@@ -57,12 +57,12 @@ Filter operators: `=`, `<>`, `<`, `>`, `<=`, `>=`, `IN`, `NOT IN`, `IS NULL`, `I
 Pending edits become PartiQL statements with bound parameters, so numbers, binary values, sets and nested documents keep their DynamoDB types. **Preview** shows the values inlined:
 
 - Insert: `INSERT INTO "docs_engines_sessions" VALUE {'user': ?, 'started': ?, 'device': ?}`. Every key attribute must have a value: `insert into t needs a value for key attribute "started"`.
-- Update: `UPDATE "t" SET "device" = ? WHERE "user" = ? AND "started" = ?`. A cell set to DEFAULT removes the attribute (`REMOVE "device"`). Key attributes cannot change in place: `key attribute "user" of t cannot be changed in place: insert a new item and delete the old one`.
+- Update: `UPDATE "t" SET "device" = ? WHERE "user" = ? AND "started" = ?`. A cell set to DEFAULT removes the attribute (`REMOVE "device"`). An edited attribute keeps the type it has in that item, which is read before planning: `'77'` stays a string even when other items hold a number there. Only a value that does not fit (text for a number) changes the type of a `mixed` attribute. That read needs `dynamodb:GetItem`; without it an edit of a `mixed` attribute is refused, the others work. Key attributes cannot change in place: `key attribute "user" of t cannot be changed in place: insert a new item and delete the old one`.
 - Delete: `DELETE FROM "t" WHERE <full key>`.
 
 {{< ui tui="engines-dynamodb-preview" >}}Preview of one edited attribute and one deleted item. Both go to the server in one `ExecuteTransaction`.{{< /ui >}}
 
-A commit runs consecutive PartiQL statements in one **ExecuteTransaction**: all or nothing. DynamoDB allows at most 100 statements in a transaction, so a larger commit is refused before anything is sent: `120 statements in one commit exceed DynamoDB's limit of 100 per transaction; commit fewer rows at a time (nothing was applied)`. A cancelled transaction names each statement and its reason, for example `ConditionalCheckFailed`, and says `nothing was applied`.
+A commit runs consecutive PartiQL statements in one **ExecuteTransaction**: all or nothing. DynamoDB allows at most 100 statements in a transaction, so a larger commit is refused before anything is sent: `120 statements in one commit exceed DynamoDB's limit of 100 per transaction; commit fewer rows at a time (nothing was applied)`. An import splits itself: every 100 rows of the file are one transaction. A cancelled transaction names each statement and its reason, for example `ConditionalCheckFailed`, and says `nothing was applied`.
 
 ## Tables, keys and indexes
 
@@ -97,5 +97,5 @@ Only `SELECT` is read-only. `INSERT`, `UPDATE`, `DELETE`, `EXISTS` (transaction-
 ## Limits
 
 - Columns come from sampling. An attribute that appears only in items you have not loaded yet is missing from the grid until a page brings one in.
-- Deep pages and exact counts read, and pay for, every item before them.
+- Exact counts, and a jump deep into a table, read and pay for every item up to there.
 - Commits of more than 100 changed items must be split, because of the transaction limit.

@@ -132,6 +132,8 @@ An array with one object per row, one row per line:
 
 NULL is `null`, booleans and integers stay JSON values, `NaN` and infinities become `null`, other values (dates, decimals, UUIDs) are strings. A `json` / `jsonb` column is written as nested JSON, not as a string. When a query returns two columns of one name, the second key gets a number: `id`, `id_2`. The [import wizard](../import/) reads this format back.
 
+MongoDB and DynamoDB write each document whole, in the form of the Json view, unless you choose columns: extended JSON on MongoDB (`{"$oid": "…"}`, `{"$date": "…"}`), and on DynamoDB `{"$ss": […]}`, `{"$ns": […]}`, `{"$bs": […]}` for sets and `{"$binary": "…"}` for bytes. A field a document does not have is left out. An int64 is written `{"$numberLong": "5"}`, so it does not come back as an int32. Such a file imports again without loss. The terminal's **Current page only** writes the page's documents too, except while the grid holds unsent edits: those are only in the cells, so the page is then written as cell text.
+
 ### SQL INSERTs
 
 One `INSERT INTO "schema"."table" (columns) VALUES (…);` per row, quoted for the connection's dialect. With **Drop table first** the file starts with `DROP TABLE IF EXISTS`, then with **Include structure** the table's DDL, as the [structure view](../../structure/structure-view/) shows it. On PostgreSQL a whole-table export ends with a `SELECT setval(pg_get_serial_sequence(…))` for each `serial` / identity column, so inserting after a reload does not collide with the copied ids (as `pg_dump` does).
