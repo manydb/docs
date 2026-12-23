@@ -66,7 +66,7 @@ A TSV file is a CSV file with a tab delimiter. Neither UI switches the delimiter
 ### What the reader accepts
 
 - **CSV**: a UTF-8 byte-order mark is skipped. Quotes follow `[csv] quote` (default `"`), which must be one printable ASCII character that is not the delimiter. Quoting is strict: a stray quote stops the import with its line number instead of swallowing the rest of the file into one cell. Every row must have as many fields as the header: "line 7 has 4 fields, expected 5". A header cell that is empty stops the preview with "column 3 has no name; give it a name in the file". The line break is whatever the file uses; the `[csv] line_break` setting only applies to export.
-- **JSON**: either an array of objects (`[{...}, {...}]`) or objects one after another (newline-delimited JSON). The keys of the **first** object are the columns, in their order. A later object may leave keys out (they become NULL) but may not add one: "unexpected key "x" (not in the first object)". `null` is NULL, `true` / `false` stay booleans, numbers are passed as their exact text, and nested objects or arrays are stored as JSON text.
+- **JSON**: either an array of objects (`[{...}, {...}]`) or objects one after another (newline-delimited JSON). The keys of the **first** object are the columns, in their order. A later object may leave keys out (they become NULL) but may not add one: "unexpected key "x" (not in the first object)". On MongoDB and DynamoDB every object keeps its own keys, a string stays a string (`"0150"`), and the forms the export writes (`{"$oid": …}`, `{"$ss": …}`) are read as what they stand for. A file that ends before its closing `]` is an error. `null` is NULL, `true` / `false` stay booleans, numbers are passed as their exact text, and nested objects or arrays are stored as JSON text.
 - **SQL**: a script of statements; see [SQL dumps](#sql-dumps).
 - **Compressed files**: a gzip file, such as an export with **Gzip**, is unpacked while it is read, whatever its name.
 - **Other kinds of files** are refused by their content, before anything is sent: an Excel workbook or a zip archive, a Parquet file read as text, a `pg_dump` archive, a UTF-16 file read as UTF-8, and anything else that is not text. An empty file ("the file is empty"), a SQL file without a statement ("the file holds no statements") and a file with column names but no rows are refused too; with **Create the table** the last one makes an empty table.
@@ -86,11 +86,15 @@ The preview applies the same transformations as the import (NULL as, empty is NU
 
   There is no fuzzy matching in either UI: names match exactly, ignoring case. Both list the file columns that no table column is named after ("Skipped, customers has no column of that name: foo, bar"), so a file for another table is noticed before it loads.
 
+On MongoDB and DynamoDB a field the table does not show yet is a new field, not a column to skip: every field of the file starts on its own name (names are case-sensitive there) and is imported as it is, and **skip** leaves one out. A field that first appears after the 100 previewed rows is imported under its own name too. The browser has no **Match columns by** there.
+
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
 Skipped columns are not sent at all, so the table's default applies to the columns nobody maps.
 
 ## Creating the table
+
+MongoDB creates a collection with its first document: in the terminal, type the new name in the **Table** field; in the browser, tick **Create the table** and give the name. A name that is taken is refused there. DynamoDB does not offer it, because a table needs its key: create the table first.
 
 With **Create the table** ticked the new table gets one column per file column, all nullable and of type `TEXT`, and the mapping offers the file's own column names. A repeated header name gets a numeric suffix (`name`, `name_2`), and **skip** leaves a column out of the new table. Change the types afterwards in the [structure editor](../../structure/structure-editor/), or send typed columns through the API (`column_types`, see [API](#api)).
 
@@ -115,7 +119,7 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 {{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batch." and a toast says "Processed 8 rows".{{< /ui >}}
 
 - Rows are sent in batches of 500. Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
-- On **PostgreSQL**, **MySQL / MariaDB**, **SQLite** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
+- On **PostgreSQL**, **MySQL / MariaDB**, **SQLite**, **Oracle** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
 - On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)".
 - The count says *processed*, not *inserted*: the database reports no per-row count back, so with an upsert that skips rows the number can be higher than what really changed.
 - When it is done, the terminal reloads every open tab of that table (and the sidebar when a table was created or a SQL file ran); the browser refreshes the grid or the sidebar.
