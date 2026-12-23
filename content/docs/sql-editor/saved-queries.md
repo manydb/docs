@@ -120,20 +120,17 @@ lasts while the list is open.
 | Delete… | asks "Delete saved query X?" (terminal) / "Delete the saved query X?" (web), then deletes the file |
 
 **Rename** reads the file again, saves it under the new name (keeping keywords and SQL) and then deletes
-the old file, so the file name follows the new name. An existing name is refused: the terminal says
-`a saved query named "x" already exists`, the browser `a saved query with this name already exists`.
+the old file, so the file name follows the new name. The name of another query is refused: the terminal says
+`a saved query named "x" already exists`, the browser `a saved query with this name already exists`. So is a
+name that makes another query's file name. When the query's own file fits the new name ("top: customers" to
+"top customers", or only another case on a disk that ignores it), the file stays and gets the new name.
 Open terminal tabs that auto-save into the old file follow the rename. The two steps are not atomic: a
 crash between them leaves both files.
 
-**Move** differs between the UIs:
-
-- The terminal (form **Move** with **Folder**, empty for the top level) moves the file and keeps its name.
-  When the target folder has a file of that name, the move is refused and both files stay:
-  `a query with the file name same.sql already exists in that folder`.
-- The browser (and dragging, below) saves the query again in the target folder under its *file* name and
-  deletes the old file. A query whose `-- name:` differs from its file name (the demo's
-  `monthly-revenue.sql` is "Monthly revenue") comes out named after the file (`monthly-revenue`). A name
-  that already exists there is refused.
+**Move** (and dragging, below) moves the file and keeps the query's name. When the target folder has a file of
+that name, the move is refused and both files stay: the terminal says
+`a query with the file name same.sql already exists in that folder`, the browser
+`a saved query with this name already exists`.
 
 **Reveal** in the browser opens the folder only when the browser runs on the same machine as the server;
 from another machine it copies the file's path instead and says so. The browser also has a **Reveal**
@@ -232,7 +229,7 @@ The browser talks to these endpoints (useful for scripts): `GET /api/queries` li
 `etag`; `GET /api/queries/<path>` returns one with an `ETag` header; `PUT /api/queries/<path>` with
 `{"sql": …}` rewrites the SQL and keeps the name and keywords, and when it carries `If-Match: <etag>` it
 fails with 409 (`this saved query changed elsewhere; reload it before saving`) if the file changed since; `POST /api/queries` saves a new one (409 `{exists: true}` unless
-`overwrite`); `POST /api/queries/rename` renames or moves; `DELETE /api/queries/<path>` deletes one file
+`overwrite`); `POST /api/queries/rename` renames (`{"from": "reports/a.sql", "name": "New name"}`) or moves (`{"from": "reports/a.sql", "to": "archive/a.sql"}`); `DELETE /api/queries/<path>` deletes one file
 (never a folder); `GET /api/queries/export` downloads all your own queries as `queries.json`. See the
 [API reference](../../reference/).
 
