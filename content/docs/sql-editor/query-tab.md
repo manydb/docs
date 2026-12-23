@@ -57,6 +57,16 @@ refuses statements that write, and a safe mode may ask you to confirm them. See
 The statement that runs is cancelled and the ones after it are not started. What had already finished
 keeps its results. The terminal says `query cancelled`, the browser `Cancelled after 1240 ms.`
 
+manydb asks the server to stop the statement, and a write that was stopped is not saved. Two things can still
+happen, and then both UIs say so as soon as the server has answered:
+
+- The statement had finished before the cancel arrived. `The statement had finished before the cancel reached the
+  server: what it changed is saved.` A `COMMIT` that had finished is named the same way: the transaction is saved.
+- The server gave no answer, or was already saving. `The statement may have been saved all the same`: look at the
+  table before you run it again. On ClickHouse this is so for every cancelled write: a mutation (`ALTER TABLE …
+  UPDATE` or `DELETE`) goes on in the background, and an `INSERT` keeps the blocks it has written. On SQL Server it is so for
+  every cancelled write outside a transaction, because the server gives the same answer whether it saved it or not.
+
 ### Slow queries
 
 When a statement runs longer than `[general] query_timeout_secs` (300 seconds by default),
