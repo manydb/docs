@@ -122,6 +122,11 @@ The web server releases a pinned connection that has been idle for 10 minutes. A
 is rolled back.
 {{< /callout >}}
 
+When the server or the network ends a pinned connection, its transaction is gone too. The next statement fails and the
+message says so: `the connection is lost, and the open transaction with it: it is rolled back`. Nothing after it in that
+run is sent. A tab that `BEGIN` had pinned is released, so your next run uses a new connection; start again from `BEGIN`.
+A tab you pinned yourself stays pinned and refuses every statement until you unpin it.
+
 ## Change the database or the schema from the editor
 
 `USE other` moves the whole workspace to that database, as the [database picker](../../connections/sessions-and-databases/)
