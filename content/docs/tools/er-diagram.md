@@ -63,6 +63,7 @@ The title shows the schema, the number of tables, the sort and the filter:
 | Do | How |
 | --- | --- |
 | Pan | drag the background, or scroll (two fingers on a trackpad; Shift+wheel goes sideways). Panning stops at the tables' edges |
+| Pan by keyboard | the arrow keys with the canvas focused |
 | Zoom | pinch, or Ctrl/Cmd+wheel (around the pointer); **−** and **+** at the bottom right; or {{< key "+" >}} / {{< key "-" >}} with the canvas focused. 20 % to 250 % |
 | Back to 100 % | the percentage between **−** and **+**, or {{< key "0" >}} |
 | Fit everything | **Fit** |
@@ -146,4 +147,8 @@ Deleting a table from the diagram drops it with its data. Safe mode decides whet
 - Terminal: a box wider than the window overflows and is reached by scrolling sideways; the column to copy is
   picked from a list rather than a cursor inside the box.
 - The terminal's load times out after 60 seconds.
+- Web: dragging is the only way to add a key on the canvas. By keyboard, use the **Foreign keys** section of the
+  [structure editor](../../structure/structure-editor/); **List** shows the diagram as text, with a **Structure** button
+  per table.
+- The columns and keys are read table by table, so a schema of several hundred tables takes a while on a far server.
 - Web: positions and colours are per browser, not shared with the terminal or other machines.

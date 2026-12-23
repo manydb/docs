@@ -181,7 +181,9 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/database` | Switch database (`Name`); clears the session's caches. `409` while an import, a restore or a write of the browser app is still running on the current one. |
 | `GET /api/sessions/{id}/schemas` | The schemas and the current one. |
 | `POST /api/sessions/{id}/schema` | Switch the current schema (`Name`). |
-| `GET /api/sessions/{id}/objects` | The objects of a schema (`?schema=`): tables, views, functions, sequences and so on. |
+| `GET /api/sessions/{id}/objects` | The objects of a schema (`?schema=`): tables, views, functions, sequences and so on. On Redis at most 10,000 keys (`caps.ObjectLimit` of the session). |
+| `GET /api/sessions/{id}/objects/total` | How many objects there are, for an engine with an `ObjectLimit`: `{"total": 500006}`. `400` on the others, which list everything. |
+| `GET /api/sessions/{id}/objects/find` | Search every object by name on such an engine (`?text=&limit=`, at most 1000): `Objects`, `More` (stopped at the limit) and `Partial` (stopped before every name was looked at). Text with a `*` is a pattern for the whole name. Closing the request stops the search. |
 | `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
@@ -199,6 +201,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/builder/sql` | The `SELECT` of a builder `query`: `sql`, `warnings` (a cross join), and `error` with what is still missing. Nothing runs. |
 | `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement, and the `database` and `schema` the session is on afterwards, and `objects: true` when a statement may have changed the lists of tables or columns; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
+| `GET /api/sessions/{id}/exec/late?tab=` | After you closed the request of a run: `{note}`, a sentence when the cancelled write is saved or may be, else `""`. It waits for the server's answer, 10 seconds at most. |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor`, `Tab` and `ResultID` (the cached copy of an editable result, which grows by the same rows). Reads on in the open cursor, and the answer is the next rows. Without one the statement runs again from the start: the answer is the whole result so far with the next rows (`replace: true`), or, with a `ResultID`, only the rows the cached copy does not have. `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |
 | `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
 | `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
@@ -210,7 +213,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/plan/admin` | Plan an administrative operation (drop, truncate, rename, create database and so on) for one or several objects. |
 | `POST /api/sessions/{id}/plan/undo` | Plan the reverse of a commit in the history (`{historyId}`). The answer is a plan like the others plus `warnings`, one line for each row that is no longer as the commit left it. |
 | `POST /api/sessions/{id}/plan/table` | Plan one structure edit of a table (add a foreign key, move a column). |
-| `POST /api/sessions/{id}/structure/plan` | Plan a whole table definition change (`Old` null creates). |
+| `POST /api/sessions/{id}/structure/plan` | Plan a whole table definition change (`Old` null creates). `Old` is the table as you read it, with all fields: the plan is refused when the table has changed since. |
 | `POST /api/sessions/{id}/apply` | Run a stored plan (`PlanID`, plus `Confirmed` or `Password` for the gate). Only SQL the server planned can run here. Edits of a result that came from `/exec` run on the connection of its `Tab` while that is pinned. |
 | `POST /api/sessions/{id}/tools/schema-diff`, `…/data-diff`, `…/bulk-update`, `…/fake-rows` | Plan a schema diff, a data diff, a bulk `UPDATE` or generated rows; each returns a plan for `/apply`. `GET …/tools/schema-diff` lists the saved connections a schema can be compared with (`With`). |
 | `POST /api/sessions/{id}/tools/migration` | Preview the up and down scripts of a schema diff (`From`, `To`, `With`, `Drops`). Writes nothing. |
@@ -299,7 +302,7 @@ The rows of a statement are fetched whole and then sent in batches, so the strea
 
 ## Cancelling
 
-Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, then opens the process list on PostgreSQL and MySQL when the server is still running something.
+Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, asks `GET /api/sessions/{id}/exec/late?tab=` (the `tab` of the request) what became of it, then opens the process list on PostgreSQL and MySQL when the server is still running something.
 
 ## Example: list the tables
 

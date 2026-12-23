@@ -77,8 +77,11 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | A save whose row is gone | On PostgreSQL, CockroachDB, MySQL, MariaDB, SQL Server, Oracle and SQLite the save fails (`no row matches the key`) and is rolled back; on ClickHouse it is checked first and nothing is sent. The other engines report it as saved. A table with a `BEFORE` or `INSTEAD OF` trigger or a rewrite rule, SQL Server with `SET NOCOUNT ON`, and a second delete in the same save are not checked, because no changed row can be normal there. | Reload the table to see what is there. |
 | Temporary tables made by a function | On a pinned connection, manydb sees a temporary table or a changed search path only when your own statement makes it. When a function or procedure does, a result of a temporary table can look editable although the edit goes to the real table of the same name. | Check the preview, or name the schema in the query. |
 | MySQL batches on a pinned connection | A pinned MySQL connection runs a batch without its own transaction (a `BEGIN` would commit yours), so a failure midway leaves the earlier statements applied or in your open transaction. A pinned MySQL query is drained, not cancelled, when stopped. | |
+| A MySQL or MariaDB write cancelled as it is saved | Before and after its `KILL` manydb looks whether the server is committing. A commit that begins and ends between the two looks is reported as cancelled only. | Look at the table before you run the write again. |
+| A MySQL `CALL` that commits | A `COMMIT` or DDL inside a procedure is not seen, so the tab may still show an open transaction after it. | Run `COMMIT` or `ROLLBACK`. |
 | MySQL DDL commits implicitly | A failed multi-statement structure change can be partly applied; each statement's result is reported. | Review the preview before committing. |
 | Cassandra | Two inserts of the same key in one save tie on the timestamp. | |
+| Redis with more than 10,000 keys | The sidebar lists 10,000 keys and says so; its filter, Open Anything and the completion search all of them, for at most 10 seconds and 1,000 matches. | Type more of the name, or the whole name. |
 | Redis streams | After an `XDEL` in the middle of a stream on Redis 6, row marks can shift. Filtering or sorting loads at most 100,000 elements of one key, and hash / set pages cannot start deeper than that. | Reload from the first page. |
 | MongoDB sort with equal values | When an index starts with the sort field, the sort carries no tie-breaker, so that the index serves it (7 ms instead of 410 ms for the first page of 750,000 matches). The index keeps documents with equal values in one order. If the server picks another index for a selective filter, it sorts in memory, and documents with equal values can then move between pages: one may show twice and another not at all. | Add a second sort column with different values, such as `_id`. |
 
@@ -92,7 +95,9 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | PostgreSQL users | Sequence and schema privileges are not listed (tables, views and foreign tables only); a schema name with a dot confuses column grants. | Grant those with SQL. |
 | MySQL users | Privileges come from `SHOW GRANTS`, one query per account; roles are skipped. | |
 | Sidebar groups | A group with no items is not kept, so a group is created from marked items. | Mark items first (`space`). |
-| ER diagram | In the terminal, "copy column" is a filtered list of `table.column` rather than a cursor in the drawing; a box wider than the screen scrolls sideways. | |
+| What a dropped column takes along | The preview names indexes and constraints on PostgreSQL and indexes on MySQL and MariaDB. It does not name MySQL check constraints, nor anything on CockroachDB and the other engines. | Compare the DDL view before and after. |
+| `CHECK` of a column on old MariaDB | Before 10.5.10 the server does not say which checks belong to a column, so changing the column there drops its `CHECK`. | Add it again with SQL. |
+| ER diagram | Columns and keys are read table by table, so several hundred tables take a while on a far server. On the web canvas a key is added with the mouse only. In the terminal, "copy column" is a filtered list of `table.column` rather than a cursor in the drawing; a box wider than the screen scrolls sideways. | |
 
 ## Import, export and backup
 
