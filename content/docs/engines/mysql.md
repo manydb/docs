@@ -92,7 +92,7 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 
 ## Safe mode
 
-The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` and `-- ` start comments, and `/*! … */` is executable code, not a comment. So `SELECT 1 /*! ; DROP TABLE t */` is a write. `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH` without a write keyword are reads. A `SELECT` that calls `NEXTVAL()`, `SETVAL()` or `NEXT VALUE FOR` counts as a write, because it moves a MariaDB sequence.
+The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` and `-- ` start comments, and `/*! … */` is executable code, not a comment. So `SELECT 1 /*! ; DROP TABLE t */` is a write. A comment with a version (`/*!80000 … */`) counts as code and as a comment: the statement is a read only when both are. `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH` without a write keyword are reads. A `SELECT` that calls `NEXTVAL()`, `SETVAL()` or `NEXT VALUE FOR` counts as a write, because it moves a MariaDB sequence.
 
 ## Tools
 
