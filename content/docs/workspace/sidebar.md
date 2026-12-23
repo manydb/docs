@@ -297,7 +297,7 @@ single database the key says `Only one database here`.
 | Copy database name | always | Copies the name. |
 | New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *First collection* on MongoDB, which makes a database with its first collection; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
 | Rename… | the engine can rename databases | Asks the new name. The open database cannot be renamed (`the open database cannot be renamed; open another one first`). |
-| Drop… | the engine drops databases from here: as New database…, and Redis | You type the name to confirm. The open database cannot be dropped. |
+| Drop… | the engine drops databases from here: as New database…, and Redis | You type the name to confirm. The open database cannot be dropped (`the open database cannot be dropped; open another one first`). Redis is the other way round: only the open db index can be dropped, which deletes everything in it (`FLUSHDB`) and keeps it open. |
 
 All three changes go through the safe-mode gate. What switching does to sessions and tabs is described in
 [Sessions and databases](../../connections/sessions-and-databases/).
