@@ -204,7 +204,7 @@ run as well. In the demo, **Recount** runs **Orders**, and **Revenue** (`refresh
   and runs the board again when it is done. In the terminal an import panel refuses to run when the board is bound
   to another connection (`this board runs on X, but import writes into Y: open the board from X`).
 - **Export**: the terminal runs the query (up to 100 000 rows) and opens the export form on the rows, with the
-  panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs, Excel) beside the button,
+  panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs where the engine has them, Excel) beside the button,
   runs the export as a background job capped at the connection's row limit, and downloads the file.
 
 ## Connection
