@@ -31,7 +31,7 @@ Built-in names are forgiving: `"Silver Dark"` and `"silver_dark"` both mean `sil
 
 ### Ghostty themes
 
-A Ghostty theme is a background, a text colour and the 16 terminal colours. manydb turns that into its full palette the same way for both UIs: the background paints the window and the editor, the text colour is the text, blue (or bright blue, whichever stands out more on the background) is the accent, magenta the keywords, green the strings and new rows, red errors and deleted rows, yellow warnings and edited rows. The grid, borders, status line and sidebar are mixed from the background and the text. A theme with a light background makes the web UI light. `[theme.colors]` still overrides single colours on top.
+A Ghostty theme is a background, a text colour and the 16 terminal colours. manydb turns that into its full palette the same way for both UIs: the background paints the window and the editor, the text colour is the text, blue (or bright blue, whichever stands out more on the background) is the accent, magenta the keywords, green the strings and new rows, red errors and deleted rows, yellow warnings and edited rows. The grid, borders, status line and sidebar are mixed from the background and the text. So are the labels, hints, comments and `NULL` marks, with as much of the text colour as a contrast of 4.5:1 takes; where the text itself has less, they take its colour. A theme with a light background makes the web UI light. `[theme.colors]` still overrides single colours on top.
 
 ### Colours that follow the theme
 
