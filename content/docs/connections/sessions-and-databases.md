@@ -53,7 +53,7 @@ When a ping fails, the terminal's status dot turns red and the status line says 
 |---|---|---|
 | Also | — | click the connection's name in the status bar |
 | Tabs | stay | stay |
-| Unsent edits | **stay** | **are lost**; it asks first |
+| Unsent edits | **stay** | **stay** in table tabs; the ones in query results and in a table structure are lost, and it says how many first |
 | When it fails | **Reconnect failed**, the old connection is kept | `Could not reconnect: …`, the old one is kept |
 
 {{< action "cancel_queries" >}} stops a reconnect that takes too long in the terminal. A pinned query tab stays on the old connection there: unpin and pin it again. Open transactions, temporary tables and `SET` values end with the old connection.

@@ -71,6 +71,9 @@ back.
 values back, deleted rows are inserted again and inserted rows are deleted. It needs the rows as they were, so turn on
 `[general] log_original_values` first; commits made before that cannot be undone.
 
+A commit the server did not confirm (the connection broke before the answer) is marked in the list: `?` in the terminal,
+*may or may not be saved* in the browser. It cannot be undone, because nobody knows whether there is something to undo.
+
 1. Pick **Undo this commit…** on any statement of the commit. The whole commit is undone, not one statement of it.
 2. Check the preview. It lists the statements and a warning for every row that is no longer as the commit left it:
 
@@ -139,6 +142,7 @@ is percent-encoded, so "Shop (Postgres)" is `Shop%20%28Postgres%29.jsonl`. Every
 | `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; `dur` is 0), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
 | `orig` | with `log_original_values` on, the changed rows of the commit (below) |
 | `commit` | an id shared by the statements of a commit whose rows were logged |
+| `unknown` | `true` when the server did not confirm the commit, so it may or may not have been saved |
 
 The history is bounded: it keeps the newest 5000 entries, and a file that grows past 16 MiB is trimmed to
 about half of that. Writes are locked, so the terminal and the browser can append at the same time.

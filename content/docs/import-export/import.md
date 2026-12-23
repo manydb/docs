@@ -30,7 +30,7 @@ The terminal wizard is a form. {{< key "Tab" >}} or the arrow keys move between 
 
 | Field | Shown for | What it does |
 |---|---|---|
-| **File** | always | Path of the file on this machine. Relative paths are read from the folder you started `manydb` in. Typing a path ending in `.json` or `.sql` switches **Format**; `.csv`, `.tsv` and `.txt` switch it to `csv`. |
+| **File** | always | Path of the file on this machine. Relative paths are read from the folder you started `manydb` in. A leading `~/` is your home folder. Typing a path ending in `.json` or `.sql` (or `.json.gz`, `.sql.gz`) switches **Format**; `.csv`, `.tsv` and `.txt` switch it to `csv`. |
 | **Format** | always | `csv`, `json` or `sql`. |
 | **First row is the header** | csv | On (default): the first row names the columns. Off: the columns are called `column1`, `column2`… and the first row is data. |
 | **Delimiter** | csv | One character. Starts with `[csv] delimiter` from `config.toml` (`,` by default). |
@@ -57,7 +57,7 @@ Pick the file with **Choose File** (or drop it). The format follows the file nam
 | **NULL as**, **Empty is NULL**, **Keep formula apostrophe** | CSV, JSON | Same as in the terminal. |
 | **Match columns by** | CSV, JSON, existing table | How the file columns find table columns, see [Step 2](#step-2-preview-and-column-mapping). |
 
-The preview refreshes a quarter of a second after each change. For a CSV file larger than 1 MiB only the first MiB is sent for the preview (cut at its last line break), so the preview is quick on a big file; the import itself reads the whole file.
+The preview refreshes a quarter of a second after each change. For a CSV or SQL file larger than 1 MiB only the first MiB is sent for the preview (cut at its last line break), so the preview is quick on a big file; the import itself reads the whole file.
 
 ### TSV and other delimiters
 
@@ -68,6 +68,8 @@ A TSV file is a CSV file with a tab delimiter. Neither UI switches the delimiter
 - **CSV**: a UTF-8 byte-order mark is skipped. Quotes follow `[csv] quote` (default `"`), which must be one printable ASCII character that is not the delimiter. Quoting is strict: a stray quote stops the import with its line number instead of swallowing the rest of the file into one cell. Every row must have as many fields as the header: "line 7 has 4 fields, expected 5". A header cell that is empty stops the preview with "column 3 has no name; give it a name in the file". The line break is whatever the file uses; the `[csv] line_break` setting only applies to export.
 - **JSON**: either an array of objects (`[{...}, {...}]`) or objects one after another (newline-delimited JSON). The keys of the **first** object are the columns, in their order. A later object may leave keys out (they become NULL) but may not add one: "unexpected key "x" (not in the first object)". `null` is NULL, `true` / `false` stay booleans, numbers are passed as their exact text, and nested objects or arrays are stored as JSON text.
 - **SQL**: a script of statements; see [SQL dumps](#sql-dumps).
+- **Compressed files**: a gzip file, such as an export with **Gzip**, is unpacked while it is read, whatever its name.
+- **Other kinds of files** are refused by their content, before anything is sent: an Excel workbook or a zip archive, a Parquet file read as text, a `pg_dump` archive, a UTF-16 file read as UTF-8, and anything else that is not text. An empty file ("the file is empty"), a SQL file without a statement ("the file holds no statements") and a file with column names but no rows are refused too; with **Create the table** the last one makes an empty table.
 - **Encodings**: a file read with the wrong encoding is refused ("the file is not valid utf-16le: some bytes cannot be decoded, pick another encoding") instead of loading garbled rows.
 
 ## Step 2: preview and column mapping
@@ -76,13 +78,13 @@ A TSV file is a CSV file with a tab delimiter. Neither UI switches the delimiter
 
 The preview applies the same transformations as the import (NULL as, empty is NULL, the formula apostrophe), so what you see is what the table gets. Then every file column gets a target:
 
-- **Terminal**: a second form, **Import *file***, headed **Preview (*n* rows read)** with up to five rows, then **Column mapping: file column → *table***. Each file column is a choice of `(skip)` or one of the table's columns; it starts on the table column with the same name, ignoring case, or `(skip)` when there is none. {{< key "Enter" >}} starts the import.
+- **Terminal**: a second form, **Import *file***, headed **Preview (*n* rows read)** with up to five rows, then **Column mapping: file column → *table***. Each file column is a choice of `(skip)` or one of the table's columns; it starts on the table column with the same name, ignoring case, or `(skip)` when there is none. {{< key "Enter" >}} starts the import; with every column on `(skip)` it stays open.
 - **Web**: a drop-down above each column of the preview table, with **skip** and the table's columns. **Match columns by** fills them in:
-  - **Name, then order** (default): same name ignoring case first, then the file columns left over take the table columns left over, in order.
-  - **Name (ignore case)**: only same-name matches; the rest is skipped.
-  - **Order**: the first file column goes to the first table column, and so on.
+  - **Name (ignore case)**: only same-name matches; the rest is skipped. The default for a file with column names.
+  - **Order**: the first file column goes to the first table column, and so on. The default without **Header row**.
+  - **Name, then order**: same name ignoring case first, then the file columns left over take the table columns left over, in order.
 
-  There is no fuzzy matching in either UI: names match exactly, ignoring case.
+  There is no fuzzy matching in either UI: names match exactly, ignoring case. Both list the file columns that no table column is named after ("Skipped, customers has no column of that name: foo, bar"), so a file for another table is noticed before it loads.
 
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
@@ -92,23 +94,9 @@ Skipped columns are not sent at all, so the table's default applies to the colum
 
 With **Create the table** ticked the new table gets one column per file column, all nullable and of type `TEXT`, and the mapping offers the file's own column names. A repeated header name gets a numeric suffix (`name`, `name_2`), and **skip** leaves a column out of the new table. Change the types afterwards in the [structure editor](../../structure/structure-editor/), or send typed columns through the API (`column_types`, see [API](#api)).
 
-{{< ui tui="io-import-create" web="io-import-create" >}}**Create the table** with a JSON file. In the terminal the new name goes in the **Table** field; the browser dialog has no name field.{{< /ui >}}
-
-{{< callout type="warning" >}}
-In the browser, **Create the table** creates a table with the name of the table the dialog was opened on, because the dialog has no field for a new name. Opened from the sidebar or a table tab, that table already exists, so the import stops with "relation … already exists" (PostgreSQL) or "Table … already exists" (MySQL) and nothing is imported. Create a new table from a file in the terminal for now, or create an empty table first and import into it.
-{{< /callout >}}
+{{< ui tui="io-import-create" web="io-import-create" >}}**Create the table** with a JSON file. In the terminal the new name goes in the **Table** field; the browser asks for it under **New table** once the box is ticked.{{< /ui >}}
 
 On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL and MariaDB commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
-
-### How values fit the column
-
-When the table exists, its column types decide how a cell is read, so a file written by the [export](../export/) goes back in unchanged:
-
-- `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text.
-- With `[csv] decimal` set to another character, a number with that character (`1,5`) is read as `1.5` in a numeric column. A number written with a point is accepted too.
-- Columns the server computes itself (generated columns, a SQL Server `rowversion`) are skipped when the file has them. The values of an identity column that is always generated are kept.
-
-The preview shows the cells before these steps, because it does not know the table.
 
 ### How values fit the column
 
@@ -124,14 +112,14 @@ The preview shows the cells before these steps, because it does not know the tab
 
 Importing writes, so it passes the connection's [safe mode](../../safety/safe-mode/) first. The terminal shows the statement `IMPORT <file> INTO <table>` in the confirmation (or asks for the database password, depending on the level). The browser checks the statement kinds the import will run (`INSERT`, plus `UPDATE` for an upsert and `CREATE TABLE` when creating) and shows the confirmation or password field inside the import dialog. On a `read_only` connection the import is refused: the browser before any of the file is uploaded ("this connection is read-only; data-changing statements are refused"), the terminal when the first batch reaches the driver.
 
-{{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batches." and a toast says "Processed 8 rows".{{< /ui >}}
+{{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batch." and a toast says "Processed 8 rows".{{< /ui >}}
 
 - Rows are sent in batches of 500. Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
 - On **PostgreSQL**, **MySQL / MariaDB**, **SQLite** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
 - On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)".
 - The count says *processed*, not *inserted*: the database reports no per-row count back, so with an upsert that skips rows the number can be higher than what really changed.
-- When it is done, the terminal reloads every open tab of that table (and the sidebar when a table was created); the browser refreshes the grid or the sidebar.
-- The import runs in the background. In the terminal one background job runs at a time per workspace ("another export, import or search is still running (cancel it first)"); cancel it with {{< key "C-d M-x" >}} (`cancel_queries`) or {{< key "s" >}} in the jobs centre. The browser runs up to four jobs per connection; stop one from the jobs centre. While an import runs, the browser dialog cannot be closed.
+- When it is done, the terminal reloads every open tab of that table (and the sidebar when a table was created or a SQL file ran); the browser refreshes the grid or the sidebar.
+- The import runs in the background. In the terminal one background job runs at a time per workspace ("another export, import or search is still running (cancel it first)"); cancel it with {{< key "C-d M-x" >}} (`cancel_queries`) or {{< key "s" >}} in the jobs centre. The browser runs up to four jobs per connection; stop one with **Stop** in the import dialog or from the jobs centre. While an import runs, the browser dialog cannot be closed. A stopped import says what is left: "stopped (rolled back, no rows were imported)", or how many rows or statements stay where the engine commits batch by batch.
 
 ### Errors and row numbers
 

@@ -134,7 +134,7 @@ each.
 | Staged changes tray | When a table tab has pending edits, a tray opens above its footer: `N staged changes`, **Hide list / Show list**, **Preview SQL**, **Discard all**, **Send changes**, and one line per change with its own **Undo**. See [Editing data](../../editing-data/). |
 | Side drawers | History, Saved queries and Jobs open as drawers on the right. |
 | Console | A pane across the bottom ({{< key "C-d C-c" >}}). See [Console](../console/). |
-| Status bar | `● <connection>` (click to reconnect: it asks `Reconnect to <name>? Unsent changes in open tabs are lost.`, opens a fresh session, carries the open tabs over and closes the old one), **details** (connection details), `database.schema`, and on the right **Jobs** with a count: the running jobs in the accent colour, else all listed jobs. |
+| Status bar | `● <connection>` (click to reconnect: it asks first and says how many unsent changes are kept and how many are lost, opens a fresh session, carries the open tabs over and closes the old one), **details** (connection details), `database.schema`, and on the right **Jobs** with a count: the running jobs in the accent colour, else all listed jobs. |
 
 Messages appear as a toast at the bottom centre for 3.5 seconds. A message longer than 140 characters, or one
 with several lines, keeps only its first line in the toast and stays until dismissed, with a **Details**
