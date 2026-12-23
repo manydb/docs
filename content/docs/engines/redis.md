@@ -21,7 +21,7 @@ Redis (`driver = "redis"`) uses go-redis. In manydb every **key is a table**. Th
 | `read_only` | off | Checked by manydb, not by the server; see the [capability matrix](../capabilities/#safety-and-transport). |
 | `encoding`, `options` | — | Not used. |
 
-The URL is `redis://user:password@host:6379/2` (db index 2) or `rediss://…`, which sets `ssl_mode = require`. The pool holds eight connections; the dial timeout is five seconds.
+The URL is `redis://user:password@host:6379/2` (db index 2) or `rediss://…`, which sets `ssl_mode = require`. The pool holds eight connections; a dial times out after five seconds and connecting gives up after ten (`no answer from host:6379 within 10s`).
 
 {{< callout type="info" >}}
 Redis has no opportunistic TLS: `ssl_mode = prefer` (and an empty `ssl_mode`) connect in **plain text**. Use `require` for TLS without certificate checks, `verify-ca` to check the chain against `ssl_ca`, `verify-full` or `verify-identity` to check the host name too.
@@ -29,7 +29,7 @@ Redis has no opportunistic TLS: `ssl_mode = prefer` (and an empty `ssl_mode`) co
 
 ## Db indexes
 
-{{< key "C-d k" >}} lists the db indexes `0` to `databases - 1`, from `CONFIG GET databases`, or 16 when the server does not answer. Opening one reconnects to it. In the editor, `SELECT 3` switches the whole session and answers `OK, now using db 3`. **Drop database** runs `FLUSHDB`, and only on the db index you are in: `switch to db 3 first: FLUSHDB only empties the current db`.
+{{< key "C-d k" >}} lists the db indexes `0` to `databases - 1`, from `CONFIG GET databases`, or 16 when the server does not answer. Opening one reconnects to it. In the editor, `SELECT 3` switches the whole session and answers `OK, now using db 3`. Edits staged before that belong to the other db: the web drops them, and the terminal refuses to send them until you switch back (`these rows are from 0, but the connection is now on 3: switch back to send the changes`). **Drop database** runs `FLUSHDB`, and only on the db index you are in: `switch to db 3 first: FLUSHDB only empties the current db`.
 
 ## Sidebar: keys and folders
 
@@ -100,7 +100,7 @@ Redis keys have no structure to edit: the structure editor answers `redis keys h
 
 Each statement is one command line, split like `redis-cli` does: `"double quotes"` with `\n`, `\t` and `\xHH` escapes, `'single quotes'` taken literally, and a closing quote must be followed by a space (`closing quote must be followed by a space`). Command names are highlighted.
 
-Every command runs on its own single-connection client. Cancel ({{< key "C-d ." >}}) closes it, which is the only way to stop a blocking command such as `BLPOP` or `SUBSCRIBE`. Replies are rendered by shape:
+Every command runs on its own single-connection client. Cancel ({{< key "C-d ." >}}) closes it, which is the only way to stop a blocking command such as `BLPOP` or `SUBSCRIBE`. For the same reason `MULTI`, `EXEC`, `DISCARD`, `WATCH` and `UNWATCH` are refused: they could not hold for the next command. Use `EVAL` to run several commands in one step. A command is sent once and never retried. Replies are rendered by shape:
 
 - `OK` and nil (`(nil)`) as a message;
 - a string as one `value` row;
@@ -111,7 +111,7 @@ Replies are bounded: an array or map longer than the row limit ({{< key "C-d L" 
 
 ## Safe mode
 
-Redis commands are classified with an allow-list of read commands: `GET`, `MGET`, `GETRANGE`, `STRLEN`, `EXISTS`, `TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, the `H*`, `L*`, `S*` and `Z*` readers (`HGETALL`, `LRANGE`, `SMEMBERS`, `ZRANGE`, `ZSCORE`, …), `XLEN`, `XRANGE`, `XREVRANGE`, `XINFO`, `PING`, `INFO`, `TIME`, `ECHO`, `BITCOUNT`, `BITPOS`, `GETBIT`, `PFCOUNT`, `GEODIST`, `GEOPOS`, `GEOSEARCH`, `JSON.GET` and `LASTSAVE`. `CONFIG`, `CLIENT`, `MEMORY` and `OBJECT` count as reads only with a reading subcommand (`GET`, `LIST`, `INFO`, `USAGE`, `ENCODING`, `FREQ`, `IDLETIME`). Every other command asks under Alert Mode 2 and Safe Mode 2.
+Redis commands are classified with an allow-list of read commands: `GET`, `MGET`, `GETRANGE`, `STRLEN`, `EXISTS`, `TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, the `H*`, `L*`, `S*` and `Z*` readers (`HGETALL`, `LRANGE`, `SMEMBERS`, `ZRANGE`, `ZSCORE`, …), `XLEN`, `XRANGE`, `XREVRANGE`, `XINFO`, `PING`, `INFO`, `TIME`, `ECHO`, `BITCOUNT`, `BITPOS`, `GETBIT`, `PFCOUNT`, `GEODIST`, `GEOPOS`, `GEOSEARCH`, `JSON.GET`, `LASTSAVE`, `SELECT`, `DUMP`, `XREAD`, `XPENDING`, `COMMAND`, `PUBSUB`, `ROLE` and the `_RO` forms (`SORT_RO`, `EVAL_RO`, …). `CONFIG`, `CLIENT`, `MEMORY`, `OBJECT`, `SLOWLOG`, `LATENCY` and `ACL` count as reads only with a reading subcommand (`CONFIG GET`, `CLIENT LIST`, `MEMORY USAGE`, `OBJECT ENCODING`, `SLOWLOG GET`, `ACL WHOAMI`, …). Every other command asks under Alert Mode 2 and Safe Mode 2.
 
 ## Tools
 
@@ -121,7 +121,7 @@ Redis commands are classified with an allow-list of read commands: `GET`, `MGET`
 
 ## Limits
 
-- The sidebar stops at 10,000 keys. Use the sidebar filter or `SCAN 0 MATCH prefix:* COUNT 1000` in the editor for larger keyspaces.
+- The sidebar stops at 10,000 keys, in the order `SCAN` returns them, and its filter searches only those. Use `SCAN 0 MATCH prefix:* COUNT 1000` in the editor to find other keys.
 - Filtering, sorting and the create script load at most 100,000 elements of one key.
 - On Redis 6, deleting an entry in the middle of a stream (`XDEL`) is not noticed by the stream marks. Reloading from the first page resets them.
 - `json:doc` in the demo data is a plain `string` because the test server has no RedisJSON module; JSON keys need the module loaded.
