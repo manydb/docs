@@ -196,7 +196,7 @@ open("", "customers")
 | `query()` statements | one read-only statement. Refusals: `plugins may only run read-only statements` (terminal), `query(): only a single read-only statement is allowed` (browser), and the side-effect functions of the [MCP read-only check](../mcp-server/#how-execute_read_query-stays-read-only): `nextval is not allowed in a plugin query` |
 
 `query()` runs inside a read-only transaction, like the MCP server's `execute_read_query`, so it works on
-PostgreSQL, MySQL and MariaDB, and refuses engines without one
+PostgreSQL, MySQL, MariaDB and SQLite files, and refuses engines without one
 (`read-only queries cannot be enforced read-only on this redis connection …`). A null value is `NULL` and
 binary data is `\x…`, as in the grids.
 
