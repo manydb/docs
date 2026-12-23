@@ -73,6 +73,12 @@ Opening a saved query ties the tab to the file, in both UIs: with `[editor] auto
 keeping the name and keywords. A shared query is read-only: its tab has its name, and nothing is written back. When you save the
 whole buffer with {{< key "C-d a" >}}, that tab keeps auto-saving to the new query too.
 
+When the file has another text than the tab opened or saved last (a `git pull`, another editor, a second
+manydb), a save does not replace it: both UIs ask `The saved query X has another text now. Overwrite it?`.
+**Overwrite** writes the tab's text. **Cancel** leaves the file alone, and with auto-save on the tab stops
+writing to it; save its text under another name to keep it. `:w!` in the terminal's Vim mode overwrites
+without asking.
+
 In the browser the tab has the query's name, and **Save query** offers it (`:w` in Vim mode writes to it
 without asking). When the file was renamed, moved or deleted in the meantime, a message says so once and
 the tab no longer writes to it. A tab that `auto_save_tabs` brings back on a new connection has the text only.
@@ -227,7 +233,7 @@ link holds no token; whoever opens it still needs access to the server. See [Web
 
 The browser talks to these endpoints (useful for scripts): `GET /api/queries` lists every query with an
 `etag`; `GET /api/queries/<path>` returns one with an `ETag` header; `PUT /api/queries/<path>` with
-`{"sql": …}` rewrites the SQL and keeps the name and keywords, and when it carries `If-Match: <etag>` it
+`{"sql": …}` rewrites the SQL and keeps the name and keywords (with `"was": …`, the text you read last, a file that has another one is a 409 with `changed: true`), and when it carries `If-Match: <etag>` it
 fails with 409 (`this saved query changed elsewhere; reload it before saving`) if the file changed since; `POST /api/queries` saves a new one (409 `{exists: true}` unless
 `overwrite`); `POST /api/queries/rename` renames (`{"from": "reports/a.sql", "name": "New name"}`) or moves (`{"from": "reports/a.sql", "to": "archive/a.sql"}`); `DELETE /api/queries/<path>` deletes one file
 (never a folder); `GET /api/queries/export` downloads all your own queries as `queries.json`. See the
