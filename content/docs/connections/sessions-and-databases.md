@@ -56,9 +56,9 @@ When a ping fails, the terminal's status dot turns red and the status line says 
 | Unsent edits | **stay** | **stay** in table tabs; the ones in query results and in a table structure are lost, and it says how many first |
 | When it fails | **Reconnect failed**, the old connection is kept | `Could not reconnect: …`, the old one is kept |
 
-{{< action "cancel_queries" >}} stops a reconnect that takes too long in the terminal. A pinned query tab stays on the old connection there: unpin and pin it again. Open transactions, temporary tables and `SET` values end with the old connection.
+{{< action "cancel_queries" >}} stops a reconnect that takes too long in the terminal. A pinned query tab stays on the old connection there: unpin and pin it again. Open transactions, temporary tables and `SET` values end with the old connection. In the browser a running statement or job ends too, and the question names it.
 
-When the connection was edited meanwhile and goes to another server, the browser asks before it moves there, and unsent changes do not come along. The terminal reconnects to the server it was on; disconnect and connect again to use the new settings. The same holds for the safe mode and the read-only mark: an open workspace keeps the ones it was opened with.
+When the connection was edited meanwhile and goes to another server, the browser asks before it moves there, and unsent changes do not come along. Another SSH host, proxy, database file or cloud account counts as another server. The terminal reconnects to the server it was on; disconnect and connect again to use the new settings. The same holds for the safe mode and the read-only mark: an open workspace keeps the ones it was opened with.
 
 ## Slow queries
 
@@ -76,7 +76,7 @@ The driver runs the statements, and neither UI runs them again. Both list them i
 
 - The web server keeps a session open when you switch away or reload the page, so coming back is instant. It closes a session nobody has used for an hour, unless a background job is running in it.
 - At most 32 sessions can be open on one web server. When all are in use, those idle for ten minutes are closed first; after that you see `too many open sessions (32); disconnect one first`.
-- Pages that were open when the server restarts answer `no such session (it was closed or the server restarted)`. Connect again.
+- Pages that were open when the server restarts say that the connection was closed on the server, and show **closed** in the status bar. Reconnect: tabs and unsent changes in table tabs stay.
 - Closing a browser tab does not disconnect at once; use **Disconnect** for that.
 
 ## Settings

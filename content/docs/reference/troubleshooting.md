@@ -115,9 +115,19 @@ This warning appears only when the file is not readable by others anyway or its 
 manydb: /…/state.json was not valid JSON and was moved to /…/state.json.corrupt
 ```
 
-manydb starts with empty UI state (pins, recent items, table filters, open tabs). Nothing else is lost; delete the `.corrupt` file when you no longer need it.
+manydb starts with empty UI state (pins, recent items, table filters, open tabs). Nothing else is lost; delete the `.corrupt` file when you no longer need it. A second broken file does not replace the first: it gets the date and time in its name.
+
+### not written to the history, could not remember the open tabs
+
+The disk is full, or manydb may not write to its [data folder](../../configuration/files-and-folders/). The statement itself did run: only its history entry, with the original rows of a save, is missing. manydb says it once, and again when it has worked in between.
 
 ## Web UI
+
+### The manydb server does not answer
+
+The status bar shows **server stopped**. The `manydb --frontend` process has ended, or the network to it is down. Leave the page open: tabs and unsent changes stay in it. Start the server again.
+
+After a restart the status bar shows **closed**, because the server has forgotten the connection. Click the name of the connection to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
 
 ### The page says "This link needs the access token"
 

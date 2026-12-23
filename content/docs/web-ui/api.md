@@ -104,7 +104,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
  "caps": {"Schemas": true, "Transactions": true, "Dialect": "postgres", "Editor": "sql", "...": "..."}}
 ```
 
-`Name` is a saved connection; `Password` is needed for a connection whose password is `ask` (otherwise `422 passwordRequired`). `caps` says what the engine supports (schemas, indexes, transactions, process list, users, document model …) and is what the app uses to hide features.
+`Name` is a saved connection; `Password` is needed for a connection whose password is `ask` (otherwise `422 passwordRequired`). `caps` says what the engine supports (schemas, indexes, transactions, process list, users, document model …) and is what the app uses to hide features. `place` is a mark of the server, account or file the connection leads to, tunnel included: two sessions with the same mark reach the same one.
 
 ### Reading data
 
@@ -288,7 +288,7 @@ Three endpoints answer with `text/event-stream` (Server-Sent Events). They are p
 | `columns` | `{i, stmt, label, columns}` |
 | `rows` | `{i, cells}`: batches of up to 100 rows. |
 | `done` | `{i, stmt, label, error, affected, message, noticeId, durationMs, truncated, hasRows, docs, editable, table, resultId}` |
-| `end` | `{pinned, inTx, autoPinned, database, schema, objects}`: once, after the last statement (also after a cancel). |
+| `end` | `{pinned, inTx, autoPinned, database, schema, objects}`: once, after the last statement (also after a cancel). `trouble` is there when the statements ran but could not be written to the history; `/exec` and `/apply` have it too. |
 
 The rows of a statement are fetched whole and then sent in batches, so the stream shows structure early but is not a database cursor.
 
