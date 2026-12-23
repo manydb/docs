@@ -119,6 +119,7 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 {{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batch." and a toast says "Processed 8 rows".{{< /ui >}}
 
 - Rows are sent in batches of 500. Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
+- On **PostgreSQL** (10 and later), **MySQL / MariaDB** and **SQLite** up to 100 rows go into one `INSERT`, which makes a large file several times faster on a server. When such a statement fails, its batch is taken back to a savepoint and sent again row by row, so the error still names the row, and the outcome is that of one `INSERT` for each row. A table where it could differ gets one `INSERT` for each row: one with triggers or a foreign key to itself (MySQL only looks for triggers), on PostgreSQL also one with rules, partitions that are foreign tables, or row security, on MySQL one that is not InnoDB or a session without strict mode, and on SQLite one whose constraints roll back. The other engines, and databases that only speak the protocol of one of these, get one `INSERT` for each row.
 - On **PostgreSQL**, **MySQL / MariaDB**, **SQLite**, **Oracle** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
 - On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)".
 - The count says *processed*, not *inserted*: the database reports no per-row count back, so with an upsert that skips rows the number can be higher than what really changed.
@@ -158,6 +159,7 @@ A MySQL `DELIMITER` stays in effect until the next `DELIMITER` line, in a file o
 | Limit | Value |
 |---|---|
 | Rows per batch | 500 |
+| Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); 1 elsewhere |
 | Preview | 100 rows read (the terminal shows 5 of them), 30 s in the terminal |
 | Browser upload | 512 MiB per file (multipart upload, streamed to a temporary file on the server) |
 | Browser temporary disk | 1 GiB per connection for upload spools and finished, not yet downloaded exports together; older finished exports are deleted to make room, and an import that still does not fit is refused with "this session's temporary files are over their 1024 MB budget; download or delete finished exports and retry" |
