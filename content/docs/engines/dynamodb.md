@@ -57,12 +57,12 @@ Filter operators: `=`, `<>`, `<`, `>`, `<=`, `>=`, `IN`, `NOT IN`, `IS NULL`, `I
 Pending edits become PartiQL statements with bound parameters, so numbers, binary values, sets and nested documents keep their DynamoDB types. **Preview** shows the values inlined:
 
 - Insert: `INSERT INTO "docs_engines_sessions" VALUE {'user': ?, 'started': ?, 'device': ?}`. Every key attribute must have a value: `insert into t needs a value for key attribute "started"`.
-- Update: `UPDATE "t" SET "device" = ? WHERE "user" = ? AND "started" = ?`. A cell set to DEFAULT removes the attribute (`REMOVE "device"`). Key attributes cannot change in place: `key attribute "user" of t cannot be changed in place: insert a new item and delete the old one`.
+- Update: `UPDATE "t" SET "device" = ? WHERE "user" = ? AND "started" = ?`. A cell set to DEFAULT removes the attribute (`REMOVE "device"`). An edited attribute keeps the type it has in that item, which is read before planning: `'77'` stays a string even when other items hold a number there. Only a value that does not fit (text for a number) changes the type of a `mixed` attribute. That read needs `dynamodb:GetItem`; without it an edit of a `mixed` attribute is refused, the others work. Key attributes cannot change in place: `key attribute "user" of t cannot be changed in place: insert a new item and delete the old one`.
 - Delete: `DELETE FROM "t" WHERE <full key>`.
 
 {{< ui tui="engines-dynamodb-preview" >}}Preview of one edited attribute and one deleted item. Both go to the server in one `ExecuteTransaction`.{{< /ui >}}
 
-A commit runs consecutive PartiQL statements in one **ExecuteTransaction**: all or nothing. DynamoDB allows at most 100 statements in a transaction, so a larger commit is refused before anything is sent: `120 statements in one commit exceed DynamoDB's limit of 100 per transaction; commit fewer rows at a time (nothing was applied)`. A cancelled transaction names each statement and its reason, for example `ConditionalCheckFailed`, and says `nothing was applied`.
+A commit runs consecutive PartiQL statements in one **ExecuteTransaction**: all or nothing. DynamoDB allows at most 100 statements in a transaction, so a larger commit is refused before anything is sent: `120 statements in one commit exceed DynamoDB's limit of 100 per transaction; commit fewer rows at a time (nothing was applied)`. An import splits itself: every 100 rows of the file are one transaction. A cancelled transaction names each statement and its reason, for example `ConditionalCheckFailed`, and says `nothing was applied`.
 
 ## Tables, keys and indexes
 
