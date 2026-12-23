@@ -277,7 +277,7 @@ Before planning, both UIs check the draft:
 | `duplicate column name "x"` | two columns with the same name (case-insensitive) |
 | `a table needs at least one column` | every column marked for dropping |
 | `every index needs a name and at least one column` | an empty index row |
-| `invalid data type "…" for column "…"` | web only: the server accepts a type name of letters, digits, `_` and spaces, an optional `(n)` or `(n,m)` and an optional `[]`, at most 64 characters, so a type cannot carry SQL |
+| `invalid data type "…" for column "…"` | web only: the text is more than one type, so it could carry other SQL. Nested and long types are accepted, with strings and quoted names in them: `timestamp(3) with time zone`, `Enum8('it\'s' = 1)`, `STRUCT<a INT64>`, `int[]`. Refused even where the engine would take them: any other clause (`NOT NULL`, `DEFAULT`, `NOT VISIBLE`), a line break or tab, a string that is not an argument or a collation (`JSON(SKIP REGEXP 'x')`), `\'` inside a string on engines other than ClickHouse, BigQuery and Snowflake (write `''`), `''` on BigQuery (write `\'`), and on MySQL a backslash right after a non-ASCII character. Use the SQL editor for those |
 | `no structure changes` | nothing differs from the table as loaded |
 
 On PostgreSQL the statements come in an order that is always valid: changed foreign keys, the primary key and changed
