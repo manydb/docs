@@ -53,6 +53,10 @@ keys is a folder you can open as a key too: {{< key "Enter" >}} opens it, {{< ke
 fold and unfold it. In the browser {{< key "Tab" >}} reaches the rows, the arrow keys move between them, and
 {{< key "Enter" >}} opens a key or folds a folder. A search lists matching keys flat.
 
+The list holds at most 10,000 keys. When there are more, a line above it says so (`10,000 of 500,006 keys`), folder
+counts end in `+`, and the search asks the server for every key that matches. A `*` in the search makes it a
+pattern (`user:*:name`). See [Redis](../../engines/redis/#sidebar-keys-and-folders).
+
 {{< ui tui="workspace-sidebar-redis" web="workspace-sidebar-redis" >}}The "Cache (Redis)" connection: keys grouped into folders by `:`.{{< /ui >}}
 
 ### Columns under a table

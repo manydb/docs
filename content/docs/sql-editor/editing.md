@@ -29,7 +29,8 @@ It offers, best match first and at most 50 at a time:
   schema;
 - the keywords of your [saved queries](../saved-queries/), which insert the whole query. A keyword written
   as `snippet:top` is offered as `top`;
-- SQL keywords. On Redis, its commands; on MongoDB, the collections after `db.` and the methods after
+- SQL keywords. On Redis, its commands and its keys (a key with blanks or quotes in it is written in quotes);
+  on MongoDB, the collections after `db.` and the methods after
   `db.orders.`
 
 You do not need to type the start of a name: `ordit` finds `order_items`.
