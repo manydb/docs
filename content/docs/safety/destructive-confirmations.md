@@ -148,8 +148,10 @@ slips, not against a crafted statement. Use a database account without write per
 Some functions change something even in the server's read-only mode, because they use a connection of their own, write
 files on the server or change the mode itself. manydb refuses these by name on a `read_only` connection: `dblink*`,
 `set_config`, `pg_file_*` and the writing `lo_*` functions on PostgreSQL and its relatives, `sys_exec` and `sys_eval` on
-MySQL and MariaDB, `OPENQUERY` and `OPENROWSET` on SQL Server. A function of your own that does the same is not recognised:
-use a database role that cannot write when that matters.
+MySQL and MariaDB, `OPENQUERY` and `OPENROWSET` on SQL Server. On PostgreSQL and Greenplum it also finds them inside the
+views and functions that a statement, a browsed view or a raw SQL filter uses, with
+[these limits](../../automation/mcp-server/#inside-views-and-functions). On the other engines a view or function of your
+own that does the same is not recognised: use a database role that cannot write when that matters.
 
 Elsewhere `read_only` also:
 
