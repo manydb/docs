@@ -30,12 +30,12 @@ terminal; the schema picker in the web). Then, in this order:
 | **★ Pinned** | Items you pinned, for this connection. |
 | **Recent** | The objects you opened last, newest first (the last 10 per connection; the web shows the first 8). Pinned items are not repeated here. `[sidebar] show_recent = false` hides the section. |
 | Your groups (**▣ name · count**) | Custom item groups, see below. |
-| **Tables · N**, **Views**, **Materialized views**, **Functions**, **Procedures**, **Sequences**, **Types** | Every object of the current schema by kind, sorted by name, with a count. The web calls the tables of MongoDB **Collections**. |
+| **Tables · N**, **Views**, **Materialized views**, **Functions**, **Procedures**, **Sequences**, **Packages**, **Triggers**, **Types** | Every object of the current schema by kind, sorted by name, with a count. The web calls the tables of MongoDB **Collections**. |
 
 The table the focused tab shows is marked as open: an accent bar at the left of its row and its name in bold
 (the web also tints the row), in every section it appears in.
 
-Each row has an icon by kind (`▦` table, `◫` view, `◩` materialized view, `ƒ` function or procedure, `#`
+Each row has an icon by kind (`▦` table, `◫` view, `◩` materialized view, `ƒ` function, procedure, package or trigger, `#`
 sequence, `T` type) and, dimmed after the name, the detail the driver reports: a table's size on disk
 (`orders 312 kB`), a function's arguments (`customer_order_count (p_customer_id integer)`), a type's kind
 (`order_status enum`). In the terminal a pinned item has `★` before it and a marked item `✓`; in the web a
@@ -135,7 +135,7 @@ from the same place.
 
 | Entry | Shows for | What it does |
 |---|---|---|
-| Open | every object | Opens it, replacing the current table tab when it has no pending edits ([tab reuse](../tabs/#tab-reuse)). A function or procedure opens its definition in a SQL editor; a sequence or type shows its DDL. |
+| Open | every object | Opens it, replacing the current table tab when it has no pending edits ([tab reuse](../tabs/#tab-reuse)). A function or procedure opens its definition in a SQL editor; a sequence, type, package or trigger shows its DDL. |
 | Open in new tab | every object | Always a new tab. |
 | New table… | every object | The new-table designer ([Structure](../../structure/)). |
 | Open structure | tables, views, materialized views | The table tab on its Structure view. |
@@ -143,23 +143,23 @@ from the same place.
 | Triggers… | tables, on engines with triggers | The table's triggers. |
 | Show DDL | every object | Terminal: a text window with the DDL (`c` copies). Web: the DDL in a new SQL editor. |
 | Copy name | every object | Copies the name (the web copies `schema.name`). |
-| Copy script: CREATE / DROP | every object | Copies the statement. |
+| Copy script: CREATE / DROP | every object; DROP not for Oracle packages, triggers and types | Copies the statement. |
 | Copy script: TRUNCATE, Copy script: SELECT top 100 | tables | Copies the statement. |
-| Export… | every object | The export dialog for this object ([Import, export](../../import-export/)). |
+| Export… | every object except packages, triggers and types, which hold no rows | The export dialog for this object ([Import, export](../../import-export/)). |
 | Export several tables… | tables, views, materialized views | A checklist of the tables of every schema, this one ticked; each ticked table goes to its own file. |
 | Import into this table… | tables | The import wizard on this table. |
 | Clone… | tables | Terminal form **Clone orders**: *New name* (default `orders_clone`) and *Duplicate content* (on, off on Cassandra, which cannot copy rows). Web: asks the name, then `Copy the rows too, or only the structure?`. On SQLite, MySQL and PostgreSQL the copy keeps the primary key, defaults and indexes but not the foreign keys, so deleting a parent row never deletes rows of the copy. |
 | Rename… | tables | Asks the new name. In the terminal, open tabs of the table close; it asks first when one has pending edits. |
 | Truncate… | tables | See [Delete and truncate](#delete-and-truncate). |
-| Delete… | every object | See [Delete and truncate](#delete-and-truncate). |
+| Delete… | every object except Oracle packages, triggers and types | See [Delete and truncate](#delete-and-truncate). |
 | Pin / unpin | every object | Adds it to or removes it from **★ Pinned**. |
-| Mark / unmark | every object | Multi-select, see below. |
+| Mark / unmark | every object except Oracle packages, triggers and types | Multi-select, see below. |
 | Add to group… | every object | Puts it in a custom group. |
 | Remove from group | items in a group | Takes it out of the group (when it is in several: the terminal asks which, the web lists one entry per group). |
 | Build a query… | tables, views, materialized views, on engines whose SQL has joins | Opens the [query builder](../../sql-editor/query-builder/) with it. |
 | Diagram | tables, views, materialized views | Opens the ER diagram focused on it ([Tools](../../tools/)). |
 | Set colour… | tables, views, materialized views | Gives the item a colour. |
-| New schema… / Drop schema… | engines with schemas | See [Schemas](#schemas). |
+| New schema… / Drop schema… | engines with schemas, except Oracle, where a schema is a user | See [Schemas](#schemas). |
 
 Every change these entries make goes through the safe-mode gate of the connection before it is sent. In the
 web, a read-only connection leaves out New table, New schema, Drop schema, Import, Clone, Rename, Truncate and
