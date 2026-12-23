@@ -14,7 +14,7 @@ The web app is the repository [manydb/web](https://github.com/manydb/web). The s
 | React 19 and TypeScript | The components. |
 | TanStack Router | The routes: `/`, `/s/$sessionId`, the deep links and `/sql` (`src/main.tsx`). |
 | TanStack Query | Every API call and its cache. |
-| TanStack Table and Virtual | The data grid (large results scroll without rendering every row). |
+| TanStack Table and Virtual | The data grid and the object list of the sidebar (large results and schemas scroll without rendering every row). |
 | CodeMirror 6 (`@uiw/react-codemirror`, `@codemirror/lang-sql`, `@replit/codemirror-vim`) | The SQL editor and read-only viewers. |
 | Tailwind CSS v4 (`@tailwindcss/vite`) | Styling, as utility classes in the components. |
 | Martian Mono, Bricolage Grotesque, simple-icons | Fonts and engine marks, bundled (nothing loads from a CDN). |
