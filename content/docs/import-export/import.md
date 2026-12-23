@@ -119,7 +119,7 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 {{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batch." and a toast says "Processed 8 rows".{{< /ui >}}
 
 - Rows are sent in batches of 500. Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
-- On **PostgreSQL**, **MySQL / MariaDB**, **SQLite** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
+- On **PostgreSQL**, **MySQL / MariaDB**, **SQLite**, **Oracle** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
 - On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)".
 - The count says *processed*, not *inserted*: the database reports no per-row count back, so with an upsert that skips rows the number can be higher than what really changed.
 - When it is done, the terminal reloads every open tab of that table (and the sidebar when a table was created or a SQL file ran); the browser refreshes the grid or the sidebar.
