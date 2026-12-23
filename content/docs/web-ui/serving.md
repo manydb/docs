@@ -201,7 +201,8 @@ Connecting from the browser opens a **session**: a server-side connection pool w
 
 - Each browser tab keeps its own list of open sessions, so two browser tabs can have different workspaces open, or the same connection twice.
 - Opening a workspace in a second browser tab (tab menu, **Open workspace in a new browser tab**) shows the same session in both. They share one pool and one set of caches; each tab has its own open table and editor tabs. They also share the current database: when one tab switches it, a request of the other is refused, and that tab says where the workspace is now and asks before it closes the tables of the old database.
-- Disconnecting closes the session on the server. Closing the browser tab does not: the server keeps it for an hour of no requests and then closes it (a running job keeps it alive). A session also stops if the server restarts, and the page then says "This session has ended".
+- Disconnecting closes the session on the server. Closing the browser tab does not: the server keeps it for an hour of no requests and then closes it (a running job keeps it alive). A session also stops if the server restarts, and the page then says that the connection was closed on the server and offers to reconnect.
+- Ctrl+C, `kill` and a closed terminal window stop the server: it waits up to three seconds for requests, then cancels what runs and rolls back open transactions. Under `nohup` it goes on when the window is closed.
 - At most 32 sessions are open per server. The 33rd connect fails with `too many open sessions (32); disconnect one first`.
 - With `[general] keep_alive` (the default) every session pings its database every 30 seconds.
 

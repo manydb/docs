@@ -90,8 +90,10 @@ last line says `… N more: C-d ? lists them all`. {{< key "Esc" >}} cancels; pr
 
 {{< callout type="info" >}}
 {{< key "C-c" >}} on its own does not quit (it is passed to the pane, outside the editor the status line says
-`Quit with C-d q`). Quit is {{< key "C-d q" >}}; it asks first when a commit is running, a `.sql` file
+`Quit with C-d q`). Quit is {{< key "C-d q" >}}; it asks first when a commit, a statement or a job is running, a `.sql` file
 has unsaved changes, a tab holds an open transaction, or a tab has pending edits. One question lists everything that would be lost.
+Running statements are cancelled, and manydb waits up to three seconds until the server has ended them. Closing the terminal
+window does the same without a question, and the tabs are remembered.
 {{< /callout >}}
 
 ### The empty workspace

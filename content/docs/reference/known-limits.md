@@ -44,6 +44,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Opening a file from the connection list | The terminal shows it in a read-only viewer, because the welcome screen has no tabs. | Connect, then open the file ({{< key "C-d O" >}}) to edit or run it. |
 | AI assistant | ACP custom agents and Copilot / Codex sign-in are not available. | |
 | Reconnecting in the browser | Unsent changes in table tabs are kept. The ones in a query result and in a table structure are lost, because they belong to what the old session had read; the question before it says how many. | Send them first. |
+| Reconnecting after an edit | The check for another server compares the connection's own settings. A changed alias in `~/.ssh/config`, a changed DNS name or a file replaced at the same path is not noticed. | Disconnect first, then connect again. |
 | Query builder | It writes one `SELECT` without subqueries, `UNION`, window functions or expressions; its table list is the schema in the sidebar; changes made in the editor do not go back; its tabs are not opened again after a reconnect. | Open the query in the editor and go on there. |
 
 ## Results and paging

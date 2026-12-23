@@ -109,4 +109,5 @@ A shell statement counts as read-only only when it starts with `db` and every ca
 
 - `toArray()` and `forEach()` stop at 50,000 documents.
 - Columns come from the first 100 documents. Fields that appear only later can be filtered by name or seen in the Json view.
+- A cancelled `updateMany` or `deleteMany` stops, but the documents it had changed by then stay changed.
 - A commit is not a transaction.
