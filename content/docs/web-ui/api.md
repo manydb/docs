@@ -198,6 +198,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/builder/sql` | The `SELECT` of a builder `query`: `sql`, `warnings` (a cross join), and `error` with what is still missing. Nothing runs. |
 | `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement, and the `database` and `schema` the session is on afterwards, and `objects: true` when a statement may have changed the lists of tables or columns; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
+| `GET /api/sessions/{id}/exec/late?tab=` | After you closed the request of a run: `{note}`, a sentence when the cancelled write is saved or may be, else `""`. It waits for the server's answer, 10 seconds at most. |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor`, `Tab` and `ResultID` (the cached copy of an editable result, which grows by the same rows). Reads on in the open cursor, else runs one page of the `SELECT`; when neither is possible the statement runs again and the answer is the new rows, or the whole result (`replace: true`) when an open cursor or the cached copy was lost. `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |
 | `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
 | `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
@@ -298,7 +299,7 @@ The rows of a statement are fetched whole and then sent in batches, so the strea
 
 ## Cancelling
 
-Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, then opens the process list on PostgreSQL and MySQL when the server is still running something.
+Closing the connection cancels a running statement: abort the HTTP request. The app's **Cancel** does exactly that, asks `GET /api/sessions/{id}/exec/late?tab=` (the `tab` of the request) what became of it, then opens the process list on PostgreSQL and MySQL when the server is still running something.
 
 ## Example: list the tables
 
