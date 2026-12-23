@@ -142,8 +142,9 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - A table renamed between the two schemas shows up as one drop and one create.
 - Columns are matched by name, so a renamed column shows up as a drop and an add.
 - The order of columns, the names of primary keys, and whether a unique index belongs to a constraint are not compared.
-  After up and down, a column that was dropped sits at the end of its table, and on PostgreSQL a unique constraint has become
-  a unique index.
+  After up and down, a column that was dropped sits at the end of its table, and on PostgreSQL a unique constraint that
+  the up script dropped has become a unique index. One whose columns changed stays a constraint, and a changed primary
+  key keeps its name.
 - Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
-  constraints, grants, comments on tables, table options, and index details such as `DESC` or `INCLUDE`.
+  constraints, grants, comments on tables, table options, and what a primary key carries with `INCLUDE`.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.

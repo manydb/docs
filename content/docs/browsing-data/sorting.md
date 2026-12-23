@@ -6,8 +6,10 @@ weight: 20
 
 Sorting a table tab asks the database for the rows in that order (`ORDER BY` on SQL engines), so the
 sort covers the whole table, not just the page on screen, and paging walks through the sorted rows. Rows that sort alike follow the primary key, so each row is on
-exactly one page. A table without a primary key, a ClickHouse table and a MongoDB collection have no such last key: there,
-rows with equal values can move between pages, unless you add a unique column to the sort.
+exactly one page. In a table without a primary key the place of the row on disk decides instead (PostgreSQL, SQL Server,
+Oracle, SQLite, DuckDB), or the other columns (MySQL, MariaDB). Where nothing does, as in a view, the footer says
+`no fixed order`: rows with equal values can then move between pages, unless you add a unique column to the sort. See
+[Known limits](../../reference/known-limits/#results-and-paging).
 
 {{< ui tui="browsing-sort" web="browsing-sort" >}}`orders` sorted by `total`, descending. The sorted column's name turns to the accent colour with `▼`.{{< /ui >}}
 
@@ -85,8 +87,8 @@ entry, so a sort chosen in one shows up in the other.
   unsorted.
 - The browser saves only a sort you chose; the primary-key default is not written back. When you remove
   the sort in the browser it records that, so `default_sort` does not bring the key sort back next time.
-- Without any sort, PostgreSQL and MySQL still page in primary-key order, so a row does not show up twice
-  or go missing between pages.
+- Without any sort, a table is paged in the order of its primary key, or without a key in the order it is
+  stored in, so a row does not show up twice or go missing between pages.
 
 ## Sorting with pending changes
 

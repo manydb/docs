@@ -138,7 +138,7 @@ MongoDB and DynamoDB write each document whole, in the form of the Json view, un
 
 One `INSERT INTO "schema"."table" (columns) VALUES (…);` per row, quoted for the connection's dialect. With **Drop table first** the file starts with `DROP TABLE IF EXISTS`, then with **Include structure** the table's DDL, as the [structure view](../../structure/structure-view/) shows it. On PostgreSQL a whole-table export ends with a `SELECT setval(pg_get_serial_sequence(…))` for each `serial` / identity column, so inserting after a reload does not collide with the copied ids (as `pg_dump` does).
 
-Values are written the way the engine reads them back: binary data as a binary literal (`'\x00ff'` on PostgreSQL, `X'00ff'` on MySQL and SQLite, `0x00ff` on SQL Server, `HEXTORAW('00ff')` on Oracle), dates and times as `2024-01-02` and `2024-01-02 03:04:05` on MySQL, SQLite and ClickHouse and in ISO form with their offset elsewhere, `NaN` / `Infinity` in quotes. A repeated column name gets a number, as in JSON.
+Values are written the way the engine reads them back: binary data as a binary literal (`'\x00ff'` on PostgreSQL, `X'00ff'` on MySQL and SQLite, `0x00ff` on SQL Server, `HEXTORAW('00ff')` on Oracle), dates and times as `2024-01-02` and `2024-01-02 03:04:05` on MySQL, SQLite and ClickHouse and in ISO form with their offset elsewhere, `NaN` / `Infinity` in quotes. On Cassandra, numbers, UUIDs and durations are written bare and collections, tuples, user types and vectors with `fromJson('…')`. A repeated column name gets a number, as in JSON.
 
 Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Server `rowversion`) are left out, since an `INSERT` cannot set them. The values of an identity column that is always generated are kept: the statements say `OVERRIDING SYSTEM VALUE` on PostgreSQL and turn `IDENTITY_INSERT` on and off around each row on SQL Server.
 
@@ -170,7 +170,18 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 
 - An export only reads; it does not pass the [safe mode](../../safety/safe-mode/) gate and works on `read_only` connections.
 - The terminal runs one background job (export, import, backup, search) at a time per workspace: "another export, import or search is still running (cancel it first)". Cancel it with {{< key "C-d M-x" >}} (`cancel_queries`) or {{< key "s" >}} in the jobs centre. The browser runs up to four per connection: "4 background jobs are already running on this session; wait or stop one".
-- A table whose primary key is one integer column is read by key, so rows inserted or deleted while a long export runs do not shift the pages. Any other table is paged with `LIMIT`/`OFFSET`: there, rows can be skipped or written twice when the table changes during the export.
+- How a whole table is read, and what is in the file when others write to it meanwhile:
+
+  | Engines | How | Rows written meanwhile |
+  |---|---|---|
+  | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica, MySQL, MariaDB, SingleStore, SQL Server, Oracle, Cassandra | one statement | On PostgreSQL, CockroachDB, Oracle, InnoDB tables, and SQL Server with `READ_COMMITTED_SNAPSHOT`, the file is the table as it was when the export began. |
+  | SQLite, libSQL, Cloudflare D1, DuckDB | in short steps by `rowid`, so that writers never wait (a view in one statement) | Every row that is there from beginning to end is in the file once. |
+  | the others, with a primary key of one integer column | in pages by key | the same |
+  | the others | in pages by `OFFSET` | Rows can be left out or written twice. |
+
+- A time limit the server sets for statements (`statement_timeout`, `max_execution_time`, `max_statement_time`) does not end an export on PostgreSQL, CockroachDB, MySQL and MariaDB; cancelling the export stops the statement on the server.
+- The file holds the rows in the order of the primary key; without one, in most engines, as they are stored. The grid's sort does not apply to a whole-table export; to have the rows sorted, export a query.
+- A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.`
 - The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows, and the dialog says so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
 
 ### Copy as versus export

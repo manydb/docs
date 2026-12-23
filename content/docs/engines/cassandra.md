@@ -45,7 +45,7 @@ Tables, materialized views, functions and aggregates (listed as `name(arg types)
 
 ## Browsing, paging and counting
 
-Rows come from `SELECT … LIMIT n`, with double-quoted identifiers and `?` parameters. CQL has no `OFFSET`: page 3 reads the rows of pages 1 and 2 and drops them, so deep pages cost as much as everything before them. Sort works only on clustering columns inside one partition, and the server's error says so.
+Rows come from `SELECT … LIMIT n`, with double-quoted identifiers and `?` parameters. CQL has no `OFFSET`: page 3 reads the rows of pages 1 and 2 and drops them, so deep pages cost as much as everything before them. Exporting a whole table does not page this way: it is one read from start to end. Sort works only on clustering columns inside one partition, and the server's error says so.
 
 Filters must suit CQL:
 
@@ -53,13 +53,14 @@ Filters must suit CQL:
 - **Match any** (OR) with more than one filter is refused: `CQL has no OR: use one filter, or an IN filter`.
 - The **Any column** filter is refused: `CQL cannot search every column at once: pick a column for the filter`. For the same reason, search in database reports every Cassandra table as an error.
 - When no key or index covers the filter, the server wants `ALLOW FILTERING`. manydb adds it and runs the query again, and the result message says so: `ALLOW FILTERING was added: no key or index covers this filter, so Cassandra reads the rows and filters them server-side (slow on big tables)`.
+- A frozen collection, tuple, user type or vector is filtered by the JSON text that the grid shows, such as `["a", "b"]`, and a duration by `1mo2d3h`.
 - Filter values are converted to the column's CQL type first. A bad value fails before anything is sent: `filter on id: "x" is not a uuid`.
 
 The unfiltered count is the partition estimate. When that is 0, and for every filtered count, `SELECT COUNT(*)` runs. It reads the whole table, or every matching row.
 
 ## How edits become statements
 
-Values are bound in their CQL types. Collections, tuples, user types and vectors are written with `fromJson(?)`, so the JSON text the grid shows can be edited and sent back. **Preview** shows the values inlined.
+Values are bound in their CQL types. Collections, tuples, user types and vectors are written with `fromJson(?)`, so the JSON text the grid shows can be edited and sent back. A field of a user type whose name is not all lower case keeps its quotes there, as in the server's own JSON: `{"\"Zip Code\"": 9}`. **Preview** shows the values inlined.
 
 - Insert: `INSERT INTO "ks"."events" ("tenant", "ts", "kind") VALUES (?, ?, ?)`. NULL and DEFAULT cells are left out; CQL has no column defaults. In Cassandra an `INSERT` is an upsert: a row with the same key is overwritten without a warning. A counter column cannot be inserted: `cannot insert into counter column hits: counters are only changed with UPDATE`.
 - Update: `UPDATE … SET "kind" = ? WHERE "tenant" = ? AND "ts" = ?`. The full primary key is required, except when only `static` columns change: those belong to the partition, so the `WHERE` names the partition key alone and every row of the partition shows the new value. A key column cannot change in place: `primary key column ts of events cannot be changed in place: insert a new row and delete the old one`.
@@ -67,7 +68,7 @@ Values are bound in their CQL types. Collections, tuples, user types and vectors
 - Delete: `DELETE FROM … WHERE <full primary key>`.
 - The grid's `NOW()` becomes `toTimestamp(now())` for a `timestamp` column and `toDate(now())` for a `date`.
 
-Cassandra has no transactions. When a commit holds 2 to 100 `INSERT`, `UPDATE` and `DELETE` statements, and none is a counter update, they go in one **LOGGED BATCH**, which the cluster applies all or nothing. A failure says `(a logged batch is all-or-nothing, nothing was applied)`. A timeout says `the batch may still be applied, verify the data before retrying`. Any other commit runs statement by statement and stops at the first error: `(2 of 5 statements were already applied and stay applied: Cassandra cannot roll back)`. A delete that shares a table with another statement of the same commit always runs one by one. A batch has a single write timestamp, so the delete would swallow the insert.
+Cassandra has no transactions. When a commit holds 2 to 100 `INSERT`, `UPDATE` and `DELETE` statements, and none is a counter update, they go in one **LOGGED BATCH**, which the cluster applies all or nothing. A failure says `(a logged batch is all-or-nothing, nothing was applied)`. A timeout says `the batch may still be applied, verify the data before retrying`. Any other commit, and one that the server refuses as `Batch too large` (50 KiB by default, `batch_size_fail_threshold`), runs statement by statement and stops at the first error: `(2 of 5 statements were already applied and stay applied: Cassandra cannot roll back)`. A delete that shares a table with another statement of the same commit always runs one by one. A batch has a single write timestamp, so the delete would swallow the insert.
 
 ## Structure
 
@@ -110,5 +111,8 @@ CQL is classified with an allow-list. Only `SELECT`, `DESCRIBE`/`DESC` and `LIST
 ## Limits
 
 - No process list, user management, backup, plain views or explain.
-- In the web UI, **Load more** says `load more is not available for this engine`: a page would be a subquery, which CQL does not have. Raise the editor's row limit ({{< key "C-d L" >}}) instead. The terminal re-runs the statement with a doubled limit and is not affected.
+- No result stays open, so **Load more** runs the statement again with a higher limit.
+- An edited value is written without a time to live, whatever the old value had.
+- A partition that has only `static` values shows as a row without clustering values. Its static columns can be edited, but the row cannot be deleted from the grid: use `DELETE` in the editor.
+- An SQL export of a counter table cannot be read back in: Cassandra has no `INSERT` for counters.
 - Two inserts of the same key in one commit tie on the batch timestamp. The grid never produces this.

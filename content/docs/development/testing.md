@@ -192,6 +192,8 @@ npm run test:e2e
 `MANYDB_LATENCY=1 go test -run TestLatency -v .` times connect, object list, first page and count on every
 engine against the test containers, prints a table, and fails a step that takes over three seconds.
 
-A whole-table export walks a table with one integer key by key rather than by `OFFSET`, and the Excel format is
-streamed to a temp file. `TestExportWalksByKeyOnEveryEngine` (with `MANYDB_INTEGRATION=1`) checks the walk on
+A whole-table export reads the table in one go where the driver can (`db.RowStreamer`), else walks a table with one
+integer key by key rather than by `OFFSET`, and the Excel format is streamed to a temp file.
+`TestTablePagesHoldEveryRow`, `TestTableExportWhileWritten` and `TestTableExportThatIsHeldUp` count the different rows of
+a big table without a key over all its pages and in its export, on every server a `MANYDB_TEST_URL_*` variable names. `TestExportWalksByKeyOnEveryEngine` (with `MANYDB_INTEGRATION=1`) checks the walk on
 every SQL engine.

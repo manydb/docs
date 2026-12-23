@@ -37,6 +37,9 @@ The terminal shows a form; the browser shows a dialog with the same choices.
 | Tables | **Tables**: empty for every table, or `a, b, c` | **All tables** / **Selected tables** with a checkbox per table | Limits the search to the named tables. The web's **Search** button stays disabled until at least one table is ticked. |
 | All schemas | **All schemas** checkbox (only on engines with schemas) | not offered | Walks every schema instead of the one shown in the sidebar. See [All schemas](#all-schemas). |
 
+On a Redis db with more than 10,000 keys only the keys the sidebar lists are searched, and the dialog says so. In the
+terminal, name other keys under **Tables** to search them.
+
 ### Operators
 
 | Operator | Matches a column when |

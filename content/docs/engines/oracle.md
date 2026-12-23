@@ -21,7 +21,7 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 ## What works
 
 - Schemas (users), tables, views, materialized views, procedures, functions and sequences; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
-- Browsing with `OFFSET ... FETCH` paging, filters, row estimates from the statistics.
+- Browsing with `OFFSET ... FETCH` paging (`ROWID` settles the order of a table without a key), filters, row estimates from the statistics.
 - Editing rows in one transaction; the structure editor (add, rename, drop and `MODIFY` columns, primary key, indexes, foreign keys, rename table).
 - PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` or a query that starts with `WITH FUNCTION` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
 
@@ -38,3 +38,4 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 - There is no `INSERT ... DEFAULT VALUES`: a new row needs at least one value. An empty string is NULL, as always in Oracle.
 - No plan view, process list or user management yet; a schema is a user (`CREATE USER`), so there is no create/drop schema.
 - A whole number is shown as a number; a `NUMBER` with decimals or too many digits for 64 bits is shown as exact text.
+- A write you run in the editor is sent in a transaction of its own and committed when it has answered, so a cancelled one is rolled back. The server may take a moment to notice the cancel, for example in `DBMS_SESSION.SLEEP`.
