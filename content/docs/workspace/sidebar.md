@@ -295,7 +295,7 @@ single database the key says `Only one database here`.
 | Open in current tab | always | Switches this workspace to it (all tabs close; you are asked first when some have pending edits). |
 | Open in new workspace | always | Opens the same connection again, on that database, as a second workspace. |
 | Copy database name | always | Copies the name. |
-| New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
+| New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *First collection* on MongoDB, which makes a database with its first collection; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
 | Rename… | the engine can rename databases | Asks the new name. The open database cannot be renamed (`the open database cannot be renamed; open another one first`). |
 | Drop… | the engine drops databases from here: as New database…, and Redis | You type the name to confirm. The open database cannot be dropped. |
 
