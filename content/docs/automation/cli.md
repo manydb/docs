@@ -141,22 +141,28 @@ Without a config file the last part is `(no config file)`.
 
 ## Shell completion
 
-The scripts complete the flags, the values of `-mcp-config` and `-completion`, file names for `-config` and
-`-ssh-log`, and saved connection names for the argument (by running `manydb -list-connections`).
+The scripts complete the flags, the values of `-mcp-config` and `-completion`, file names for `-config`,
+`-ssh-log`, `-notebook` and `-notebook-out`, and saved connection names for the argument and for
+`-notebook-connection` (by running `manydb -list-connections`).
 
 {{< tabs items="bash,zsh,fish" >}}
 {{< tab >}}
 ```sh
-# current shell
-source <(manydb -completion bash)
-# every new shell
+# current shell; put the line in ~/.bashrc for every new one
+eval "$(manydb -completion bash)"
+# or, with the bash-completion package installed, a file it loads
 manydb -completion bash > ~/.local/share/bash-completion/completions/manydb
 ```
+The `eval` line also works in the bash 3.2 of macOS, where `source <(...)` does nothing. That bash runs as a login shell in
+Terminal and reads `~/.bash_profile`, not `~/.bashrc`.
+
 bash inserts a connection name that contains spaces without quotes; quote it by hand.
 {{< /tab >}}
 {{< tab >}}
 ```sh
-# a folder on $fpath, before compinit runs
+# current shell, or in ~/.zshrc after compinit has run
+source <(manydb -completion zsh)
+# or a file in a folder on $fpath, before compinit runs
 manydb -completion zsh > "${fpath[1]}/_manydb"
 ```
 {{< /tab >}}
