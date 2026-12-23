@@ -151,7 +151,7 @@ The **+** menu of the sidebar (`sidebar_new`). New view…, New materialized vie
 | 3 | New materialized view… | `new_matview` | only when the engine has materialized views | Both |
 | 4 | New function / procedure… | `new_function` | only when the engine has functions and procedures | Both |
 | 5 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
-| 6 | New database… | `new_database` | always | Both |
+| 6 | New database… | `new_database` | only when the engine creates databases from here (not SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB, Athena) | Both |
 | 7 | New item group… | `new_group` | always | Both |
 
 ## Database
@@ -163,9 +163,9 @@ The menu on a database in the database picker (`database`).
 | 1 | Open in current tab | `open` | always | Both |
 | 2 | Open in new workspace | `open_workspace` | always | Both |
 | 3 | Copy database name | `copy_name` | always | Both |
-| 4 | New database… | `new_database` | always | Both |
+| 4 | New database… | `new_database` | as in the + menu above | Both |
 | 5 | Rename… | `rename` | only when the engine can rename a database | Both |
-| 6 | Drop… | `drop` | always | Both |
+| 6 | Drop… | `drop` | as New database…, and on Redis | Both |
 
 ## Grid cell and row
 

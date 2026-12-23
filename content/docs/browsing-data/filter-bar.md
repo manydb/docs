@@ -100,6 +100,12 @@ The operator list depends on the engine. PostgreSQL has the longest list:
   elsewhere (on MySQL and MariaDB case follows the column's collation).
 - On PostgreSQL, ClickHouse and DuckDB the `LIKE` family casts a non-text column to text first, so
   `Contains 12` works on a number column.
+- On a `json` or `jsonb` column (PostgreSQL, CockroachDB, MySQL) the operators that compare values (`=`, `<>`, `<`, `IN`,
+  `BETWEEN`…) read the value as JSON: `{"a":1}` finds `{"a": 1}`, `5` finds the number and `"5"` the string. Text that is
+  not JSON stands for a string, so `abc` finds `"abc"`. In an `IN` list, put a document with commas in single quotes:
+  `'{"a": 1, "b": 2}', 5`. MariaDB keeps JSON as text, and there the text of the cell is compared.
+- On MySQL and MariaDB `true` and `false` are 1 and 0 on a `BOOLEAN` (`tinyint(1)`) or `BIT` column. Other text on a
+  numeric column is refused: `"x" is not a number: the column is decimal(6,2)`.
 - `BETWEEN` without the `AND` fails with `BETWEEN needs two values: low AND high`.
 - An empty value is a value: `= ` with nothing typed compares with the empty string. In the browser a
   row with an empty value is left out when you apply.
