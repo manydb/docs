@@ -43,6 +43,7 @@ pinned item has a filled star on hover and a marked item a `●` and an accent s
 
 Which kinds show depends on the engine and the settings: functions and procedures need an engine that has them
 and `show_functions`, sequences need `show_sequences`, types need `show_types`. All three default to on.
+Packages and triggers have groups of their own on Oracle; elsewhere triggers are listed with their table.
 
 ### Redis keys
 
