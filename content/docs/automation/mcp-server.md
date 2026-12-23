@@ -86,6 +86,7 @@ client with the header `Authorization: Bearer <value>`, for example
 | Rule | Detail |
 | --- | --- |
 | Authentication | every request needs `Authorization: Bearer <value>` matching a token; otherwise `401 invalid token`. With no `[[mcp.token]]` no client can connect |
+| A client that goes away | when it closes the connection before it has the answer, or ends its session with `DELETE`, its call stops: a running statement is cancelled in the database, and a statement that waits for approval is not run. **MCP activity** and the audit log say why |
 | Sessions | an idle session closes after 30 minutes; one token can hold at most 20 sessions at once |
 | Address | `listen` when set, else `127.0.0.1:<port>` (`port` defaults to 51003) |
 | TLS | `tls_cert` and `tls_key` must be set together (`mcp.tls_cert and mcp.tls_key must be set together` at start); then the listener is HTTPS |
@@ -112,7 +113,7 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
-| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number` (null for `NULL` or no row), `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
 
 Each tool carries the hints of the MCP specification, which a client can use to decide what it asks you about: `readOnlyHint` on
 every tool except `open_connection`, `disconnect` and `execute_query`; `destructiveHint: true` on `execute_query` only. They are hints:
@@ -243,7 +244,7 @@ write and waits for you in the UI that runs the server, before anything of the c
 | Approve | {{< key "y" >}} (**Approve**) | **Approve** |
 | Deny | {{< key "Enter" >}}, {{< key "Esc" >}} or {{< key "n" >}} (**Cancel**) | **Deny** (has the focus), **✕** or {{< key "Esc" >}} |
 | Stray keys | keys in the first 700 ms are ignored | clicks and keys on **Approve** in the first 700 ms are ignored |
-| Waits | until you answer or the client gives up | up to 5 minutes, then `approval timed out after 5 minutes` |
+| Waits | until you answer; when the client has gone the sheet stays, but an answer does nothing | until you answer or the client gives up, at most 5 minutes; then `approval timed out after 5 minutes` |
 | Several waiting | one sheet at a time | one sheet at a time, oldest first; every open browser tab of the server shows it and any of them can answer |
 
 Denying returns `denied by the user: "<first 60 characters>"` to the client and runs nothing of that call. A
