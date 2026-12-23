@@ -58,7 +58,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 
 | Status | Used for | Extra fields |
 |---|---|---|
-| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
+| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL on an engine that commits it by itself, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
 | `403` | The connection is read only and the statement writes. | |
 | `404` | No such session, job or endpoint. | |
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
@@ -285,7 +285,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 Three endpoints answer with `text/event-stream` (Server-Sent Events). They are plain HTTP responses, but `EventSource` cannot send an `Authorization` header, so a script reads the body itself (`curl -N`, or `fetch` and a reader). A failure before the stream starts is the usual JSON error.
 
-**`POST /api/sessions/{id}/exec/stream`** takes the same body as `/exec`, runs the same gate, and sends, per statement `i`:
+**`POST /api/sessions/{id}/exec/stream`** takes the same body as `/exec`, runs the same gate, and sends, per result `i` (a statement that answers with several results has several):
 
 | Event | Data |
 |---|---|

@@ -21,7 +21,7 @@ Typing over a cell replaces its value. Boolean and enum columns offer their valu
 |---|---|---|
 | Add a row | {{< key "C-d i" >}} | the **Add row** button or {{< key "C-d i" >}} |
 | Duplicate / delete | {{< key "C-d D" >}} / {{< key "C-d Delete" >}} (in a table tab also plain {{< key "Delete" >}}), or the row menu ({{< key "m" >}} or right-click) | the same prefixed keys, the **Duplicate** and **Delete** buttons, or right-click |
-| Select a range | hold Shift with the arrow keys or `H` `J` `K` `L` | hold Shift with the arrow keys, or shift-click |
+| Select a range | hold Shift with the arrow keys | hold Shift with the arrow keys, or shift-click |
 | Mark rows, also ones that are not next to each other | — | the box before the row number, or {{< key "x" >}}; see [Mark rows in the browser](#mark-rows-in-the-browser) |
 | Duplicate, delete or Set Value on several rows | select a range first | select a range or mark the rows first; the toolbar says how many rows are meant |
 | Paste rows from the clipboard | {{< key "C-d v" >}} (`paste_rows`) | the same |
