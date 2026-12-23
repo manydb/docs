@@ -77,7 +77,7 @@ These work while the sidebar has the keys.
 | {{< key "Space" >}} | Fold / unfold a Redis folder, or the columns of a table (`show_columns`) |
 | {{< key "/" >}} | Search by name |
 | {{< key "Esc" >}} | Clear the search and the marks |
-| {{< key "1" >}} {{< key "2" >}} {{< key "3" >}}, {{< key "Tab" >}} | Objects, Queries, History tab (Tab cycles) |
+| {{< key "1" >}} {{< key "2" >}} {{< key "3" >}}, {{< key "Tab" >}} | Objects, Queries, History tab (Tab cycles); a click on the tab works, too |
 | {{< key "m" >}} | Item menu |
 | {{< key "+" >}} | Create menu |
 | {{< key "p" >}} | Pin / unpin (`pinned orders`, `unpinned orders`) |
