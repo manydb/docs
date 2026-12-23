@@ -46,8 +46,17 @@ Inside the container manydb listens on `0.0.0.0` over plain HTTP, so it refuses 
 
 ## Completions and man page
 
+Add the line for your shell to its startup file:
+
 ```bash
-source <(manydb -completion bash)        # or zsh; fish: manydb -completion fish | source
+eval "$(manydb -completion bash)"        # bash: ~/.bashrc (macOS: ~/.bash_profile)
+source <(manydb -completion zsh)         # zsh: ~/.zshrc, after compinit
+manydb -completion fish | source         # fish: ~/.config/fish/config.fish
+```
+
+The man page:
+
+```bash
 manydb -man | sudo tee /usr/local/share/man/man1/manydb.1
 ```
 

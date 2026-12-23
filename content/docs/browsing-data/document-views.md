@@ -14,6 +14,6 @@ Engines without fixed columns get two extra views of a collection, key or item s
 
 **Elasticsearch**: the documents of an index are the rows, the top-level fields of its mapping the columns. The Json and Tree views show the whole document, with fields the mapping does not know. An edit sends only the changed fields and is refused when someone else changed the document first.
 
-**Cassandra**: tables are relational enough for the ordinary grid; the sidebar is organised by keyspace and the preview shows CQL. Paging a query result further is not available on Cassandra, DynamoDB and Elasticsearch, which have no subqueries.
+**Cassandra**: tables are relational enough for the ordinary grid; the sidebar is organised by keyspace and the preview shows CQL. On Cassandra, DynamoDB and Elasticsearch, which have no subqueries, [**Load more**](../../sql-editor/results/#load-more) runs the statement again to get further rows of a query result.
 
 Engine specifics are collected under [Engines](../../engines/).
