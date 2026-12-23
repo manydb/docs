@@ -253,7 +253,8 @@ On an engine that keeps no results open, a slow query is slow once per Load more
 ## The Message view
 
 The Message view shows what the server said besides rows: the command tag or the affected-row count, the
-PostgreSQL notices raised by `RAISE NOTICE` (and `WARNING`, `INFO`, `LOG`, `DEBUG`), and the time.
+PostgreSQL notices raised by `RAISE NOTICE` (and `WARNING`, `INFO`, `LOG`, `DEBUG`), what an
+Oracle statement printed with `DBMS_OUTPUT`, and the time.
 
 {{< ui tui="results-message" web="results-message" >}}A `DO` block that raises two notices, in the Message view.{{< /ui >}}
 

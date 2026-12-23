@@ -20,9 +20,10 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 
 ## What works
 
-- Schemas (users), tables, views, materialized views, procedures, functions and sequences; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
+- Schemas (users), tables, views, materialized views, procedures, functions, sequences, packages, triggers and types; columns with identity and virtual columns, indexes, triggers, foreign keys; DDL from `DBMS_METADATA`.
 - Browsing with `OFFSET ... FETCH` paging (`ROWID` settles the order of a table without a key), filters, row estimates from the statistics.
 - Editing rows in one transaction; the structure editor (add, rename, drop and `MODIFY` columns, primary key, indexes, foreign keys, rename table).
+- Packages, triggers and types open as their source, a package or type with its body after it, each ending in the `/` that runs it. They are not edited, renamed or dropped from the sidebar: copy the source into the SQL editor, or write the `DROP` there.
 - PL/SQL: an anonymous block or a `CREATE PROCEDURE / FUNCTION / TRIGGER / PACKAGE` or a query that starts with `WITH FUNCTION` runs to a line holding only `/`, and `q'[...]'` literals are understood by the statement splitter and the safe-mode check.
 
 ## Details and limits
@@ -35,6 +36,7 @@ As a URL: `oracle://user:password@host:1521/SERVICE`.
 - DDL commits whatever came before it, so a batch holding DDL is applied statement by statement and the error says what stayed applied.
 - Every statement commits by itself, as on the other engines. For a transaction pin the connection to the tab: a `BEGIN`, `COMMIT` or `ROLLBACK` that stands alone opens or ends one there, and any other text is sent as it is written. Without a pinned connection `SELECT ... FOR UPDATE` gives its locks back with the result.
 - A cancelled statement that the server does not answer within five seconds (one that waits for a lock, behind a proxy or a forwarded port) ends with its connection, and the server takes it back. Inside a transaction that you opened manydb waits for the statement instead, because closing the connection would lose the earlier changes: closing the tab ends both.
+- What a statement prints with `DBMS_OUTPUT` is in its result's message, below the row count; a query's message holds what its functions print. The message of a block that fails ends with what it printed before the error. This costs one more round trip per statement. About 131,000 characters are shown, and the lines after that are counted. What a browsed view or a saved edit prints is not shown.
 - A routine that does not compile is stored all the same: the message lists the compilation errors.
 - There is no `INSERT ... DEFAULT VALUES`: a new row needs at least one value. An empty string is NULL, as always in Oracle.
 - No plan view, process list or user management yet; a schema is a user (`CREATE USER`), so there is no create/drop schema.

@@ -150,7 +150,7 @@ The profile drivers inherit the transport column of their base driver. Vertica h
 
 ## How the UIs use capabilities
 
-- The sidebar shows a group (Views, Materialized views, Functions, Procedures, Sequences, Types) only when the engine has it; `[sidebar] show_functions`, `show_sequences` and `show_types` hide them on engines that do.
+- The sidebar shows a group (Views, Materialized views, Functions, Procedures, Sequences, Packages, Triggers, Types) only when the engine has it; `[sidebar] show_functions`, `show_sequences` and `show_types` hide them on engines that do.
 - The table tab shows the **Index** view ({{< key "C-d M-i" >}}) and the structure editor's index and foreign key sections only where the engine has indexes and foreign keys.
 - A context-menu entry with a `cap:` condition (for example **Rename database**) appears only where it holds. The menus come from one list shared by both UIs, so the terminal pickers and the web right-click menus always match.
 - **User management** and **Explain** answer with a short message where the engine lacks them: "explain is not available for cassandra", "user management is not supported by redis".
