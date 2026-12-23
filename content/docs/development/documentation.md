@@ -12,7 +12,7 @@ The repository used to be the `docs` folder of the engine, and the screenshot to
 
 - **Generator and theme.** [Hugo](https://gohugo.io) (extended, 0.169.0 or newer) with the [Hextra](https://imfing.github.io/hextra/) theme (v0.13.0). Hextra is a Hugo module imported in `docs/hugo.yaml` (`module.imports: github.com/imfing/hextra`) and **vendored** in `docs/_vendor` (with `_vendor/modules.txt`), so a build needs no network and no Go module download. `docs/go.mod` and `go.sum` pin the version.
 - **Layout.** `docs/content/docs/<section>/<page>.md`, one folder per section (Getting started, Connections, Workspace … Development), each with an `_index.md` that holds the section's intro and a `{{</* cards */>}}` grid. The section order comes from the `weight` in each `_index.md`; the page order inside a section from each page's `weight` (10, 20, 30 …).
-- **Site settings** are in `docs/hugo.yaml`: the base URL (`https://manydb.github.io/docs/`), the navigation bar, dark mode by default with a toggle, wide pages, syntax highlighting (Tokyo Night), copy buttons on code, and `enableGitInfo` (each page shows its last-updated date and an "edit this page" link built from Git history).
+- **Site settings** are in `docs/hugo.yaml`: the base URL (`https://manydb.github.io/docs/`), the navigation bar, dark mode without a toggle, wide pages, syntax highlighting (Tokyo Night), copy buttons on code, `editURL` (the "edit this page" link) and `enableGitInfo`. Pages show no last-updated date (`displayUpdatedDate: false`).
 - **Custom parts.** `docs/layouts/shortcodes/` (below), `docs/assets/css/custom.css` (screenshot frames and keycaps) and `docs/static/img/` (screenshots).
 - **Generated data.** `docs/data/keymap.json`, `menus.json` and `meta.json`, written by `docs/tools/export-meta.sh` (below).
 
@@ -142,7 +142,7 @@ docs/tools/serve.sh &
 docs/tools/export-meta.sh
 ```
 
-The script calls `GET /api/meta` on the docs server and writes `docs/data/keymap.json` (prefix, bindings, and a per-action summary used by the `action` shortcode), `docs/data/menus.json` (the context-menu lists from `internal/menus`) and `docs/data/meta.json` (drivers, safe modes, SSL modes, operators per dialect, password-command presets, export defaults, tags, themes, version). Pages read them with `site.Data`; that is how the shortcuts table always matches the binary.
+The script calls `GET /api/meta` on the docs server and writes `docs/data/keymap.json` (prefix, bindings, and a per-action summary used by the `action` shortcode), `docs/data/menus.json` (the context-menu lists from `internal/menus`) and `docs/data/meta.json` (drivers, safe modes, SSL modes, operators per dialect, password-command presets, export defaults, tags, themes, version). The shortcodes read `keymap.json` with `hugo.Data`, which needs Hugo 0.156.0 or newer; that is how the shortcuts table always matches the binary.
 
 ## Search
 
@@ -150,6 +150,8 @@ Search is FlexSearch, built into the theme (`params.search` in `hugo.yaml`: `typ
 
 ## Publishing
 
-The base URL in `hugo.yaml` is `https://manydb.github.io/docs/`. The repository has no workflow that builds and publishes the site yet, so a merge does not publish anything. Until it has one, the pages can be read [on GitHub](https://github.com/manydb/docs/tree/main/content/docs). A workflow has to check out the full history, because `enableGitInfo` reads the edit links and dates from it.
+The base URL in `hugo.yaml` is `https://manydb.github.io/docs/`. `.github/workflows/pages.yml` builds the site and publishes it to GitHub Pages on every push to `main`, or when it is started by hand; a merge into `dev` publishes nothing. It needs **Settings > Pages > Source** set to "GitHub Actions" once. The pages can also be read [on GitHub](https://github.com/manydb/docs/tree/main/content/docs).
+
+The workflow installs the Hugo version in its `HUGO_VERSION`. That is 0.146.0 today, older than the `action` and `keymap-table` shortcodes need, so the build cannot succeed until it is raised ([issue 143](https://github.com/manydb/docs/issues/143)).
 
 To update Hextra, use the standard Hugo module commands from `docs/` (`hugo mod get -u github.com/imfing/hextra`, then `hugo mod vendor`) and rebuild.
