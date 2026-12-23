@@ -120,9 +120,9 @@ Everything the UIs remember between runs, as one indented JSON object. You never
 | `last_connected` | When each connection last connected (for `connection_sort = "recent"`). |
 | `diagram_colors` | Table colours you set in the terminal ER diagram. |
 
-Every change re-reads the file under a lock, applies the change and writes it back, so a terminal UI and a web server never lose each other's changes. Keys written by a newer version are kept.
+Every change re-reads the file under a lock, applies the change and writes it back, so a terminal UI and a web server never lose each other's changes. Before it uses a value, each of them also looks whether the other has written the file. Keys written by a newer version are kept.
 
-If `state.json` is not valid JSON at start, it is renamed to `state.json.corrupt` and manydb starts with empty state, printing `manydb: <path> was not valid JSON and was moved to <path>.corrupt`. If it cannot be moved either, the start fails with `<path> is not valid JSON (…) and could not be moved aside`.
+If `state.json` is not valid JSON at start, it is renamed to `state.json.corrupt` and manydb starts with empty state, printing `manydb: <path> was not valid JSON and was moved to <path>.corrupt`. When there is a `.corrupt` file already, the new one gets the date and time in its name. If only one key has an unexpected value, that key is left out and the rest is used. An empty file is a fresh start without a message. If it cannot be moved either, the start fails with `<path> is not valid JSON (…) and could not be moved aside`.
 
 ### `boards/*.toml`
 

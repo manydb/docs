@@ -71,8 +71,8 @@ Right click a tab (terminal and web), use the **▾** on a tab (web), or pick **
 | A modified `.sql` file | `Save changes to report.sql?` **Save** / **Don't save** / **Cancel** | (files are not written back in the web) |
 
 Closing several tabs at once asks once: `Close 2 tabs with unsaved changes?` and then reports `closed 3 tabs`.
-Quitting, switching database and disconnecting ask the same questions. In the web, reloading or closing the
-browser tab while a tab has pending edits or an open transaction brings up the browser's own "leave site?"
+Quitting, switching database and disconnecting ask the same questions. Quitting and disconnecting also ask while a statement or a job runs. In the web, reloading or closing the
+browser tab while a tab has pending edits, an open transaction or a running statement brings up the browser's own "leave site?"
 warning.
 
 ## Tab reuse

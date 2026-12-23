@@ -139,7 +139,7 @@ The console log: every statement sent to the database, newest last.
 
 ### The status bar
 
-A 24 px bar along the bottom: a green dot and the connection name, **details**, the database and schema, and on the right **Jobs** with a count of running jobs (or of all jobs when none runs). Click the name to **reconnect**: the page asks first and says how many unsent changes are kept; then it opens a fresh session for the same connection, carries the open tabs over, and closes the old session. **details** opens the connection details dialog. **Jobs** toggles the drawer of background imports, exports, backups, restores and searches; a finished export has a **Download** entry (the terminal has **Open folder** instead).
+A 24 px bar along the bottom: a green dot and the connection name, **details**, the database and schema, and on the right **Jobs** with a count of running jobs (or of all jobs when none runs). Click the name to **reconnect**: the page asks first and says how many unsent changes are kept and what is stopped; then it opens a fresh session for the same connection, carries the open tabs over, and closes the old session. The dot is red with **no answer** when the database does not answer, **server stopped** when manydb itself does not, and **closed** when the server no longer has the session. **details** opens the connection details dialog. **Jobs** toggles the drawer of background imports, exports, backups, restores and searches; a finished export has a **Download** entry (the terminal has **Open folder** instead).
 
 {{< ui web="web-ui-reconnect" >}}
 Clicking the connection name in the status bar.

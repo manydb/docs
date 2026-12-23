@@ -114,4 +114,5 @@ manydb parses a shell statement with the engine that runs it. It counts as read-
 
 - `toArray()` and `forEach()` stop at 50,000 documents.
 - Columns come from the first 100 documents. Fields that appear only later can be filtered by name or seen in the Json view.
+- A cancelled `updateMany` or `deleteMany` stops, but the documents it had changed by then stay changed.
 - A commit is not a transaction.
