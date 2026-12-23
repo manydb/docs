@@ -49,7 +49,7 @@ The terminal groups the fields under **Server**, **Workspace**, **Transport** an
 | **Password cmd** / **Password command** | `password_cmd` | a program whose output is the password (below) |
 | **Database** | `database` | the database to open; empty is the server's default. Its meaning changes per driver (table below) |
 | **Tag** | `tag` | `local`, `testing`, `development`, `staging`, `production`, or a `[[tag]]` of yours. See [Tags, colours and groups](../tags-colours-groups/) |
-| **Status color** / **Color** | `color` | `#rrggbb`; colours the tag badge, the list stripe and the web accent. The web also takes a CSS colour name such as `teal` and saves its hex code |
+| **Status color** / **Color** | `color` | `#rrggbb`; colours the tag badge, the list stripe and the web accent. Both take a colour name and save its hex code: the web any CSS name, the terminal `red`, `orange`, `amber`, `green`, `teal`, `cyan`, `blue`, `purple`, `pink` and `grey` |
 | **Safe mode** | `safe_mode` | `silent`, `alert1`, `alert2`, `safe1` or `safe2`. The terminal pre-fills `[general] default_safe_mode` for a new connection; the web's **default** leaves the key out so the setting applies. See [Safe mode](../../safety/safe-mode/) |
 | **Group** | `group` | the folder in the connection list; `A/B` nests. Leading and trailing `/` are trimmed |
 | **Encoding** | `encoding` | client encoding override: MySQL / MariaDB / SingleStore `charset`; PostgreSQL accepts only UTF-8 (anything else is refused, because the client does not transcode). Letters, digits, `_` and `-` only |
@@ -204,7 +204,6 @@ A connection whose driver this build does not have (a typo such as `postgress`, 
 ## Details and limits
 
 - In the terminal form, removing a `key=value` from **Options** does not delete that option from a saved connection: options you type are added or changed, but existing ones stay. Delete an option in the file.
-- The terminal's **Status color** hint mentions colour names, but only a hex code works there: a name is saved with a `#` in front and is not a colour. Use `#rrggbb`, or the web form, which converts names.
 - The web form checks a changed tool path under `[connection.tools]` (it must be an absolute path to a file named like the tool, such as `/opt/pg16/bin/pg_dump`). See [Backup and restore](../../import-export/).
 
 ## Settings
