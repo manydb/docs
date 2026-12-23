@@ -101,7 +101,7 @@ The command is run directly, not through a shell, so a shared `connections.toml`
 | `oracle` | 1521 | service name | Option `sid` connects by SID instead. |
 | `snowflake` | none | database name | `host` is the account identifier. Options: `warehouse`, `role`, `schema`, `account`. `ssl_key` is the private key of key-pair login, not a TLS key. |
 | `bigquery` | none | Google Cloud project id | `host` only for an emulator or a private endpoint. Options: `dataset`, `location`, `credentials`. |
-| `libsql` | 8080 | not used | `password` is the auth token, if the server wants one. |
+| `libsql` | 8080 on this machine or without TLS, else 443 | not used | `password` is the auth token, if the server wants one. |
 | `turso` | none | not used | `host` is `name-org.turso.io`, `password` the database token. |
 | `d1` | none | database name or id | `host` is the Cloudflare account id, `password` an API token. Option: `endpoint`. |
 | `athena` | none | Glue database (default `default`) | `user` / `password` are an AWS access key and secret (`secret:session-token` for temporary ones); neither = the default AWS credential chain. Options: `region`, `workgroup`, `output_location`, `catalog`, `profile`. |
@@ -179,4 +179,4 @@ An error in a source file stops the load with `source <file>: <error>`.
 
 ## Sharing connections
 
-The connection list can export a portable file and import one. A file exported with a passphrase starts with `WTDB1` and is sealed with AES-256-GCM under a scrypt key of the passphrase; without a passphrase it is plain `connections.toml` format. Passwords are blanked unless you choose to include them (`password = "ask"` is kept). On import, `password_cmd`, `bootstrap`, `tools`, `ssh.key` and `ssh.password` are dropped unless you allow commands, because a shared file must not run programs or pick key files on your machine. Details: [Import and export connections](../../connections/import-export-connections/).
+The connection list can export a portable file and import one. A file exported with a passphrase starts with `WTDB1` and is sealed with AES-256-GCM under a scrypt key of the passphrase; without a passphrase it is plain `connections.toml` format. Passwords are blanked unless you choose to include them (`password = "ask"` is kept). On import, `password_cmd`, `bootstrap`, `tools`, `ssh.key`, `ssh.password` and `keychain` are always dropped, because a shared file must not run programs, pick key files or read the keychain on your machine; add them again by hand. Details: [Import and export connections](../../connections/import-export-connections/).

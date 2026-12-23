@@ -36,5 +36,7 @@ Authentication, first match wins:
 - **No transactions.** A batch is applied statement by statement; when one fails the error says how many were already applied.
 - Queries cost money: every statement in the editor is a query job. Browsing a table is a `SELECT` with a `LIMIT`, which BigQuery still bills for the columns read.
 - A filter value is typed text. When BigQuery refuses to compare it with a numeric column, manydb retries once with number-looking values sent as numbers.
-- `ARRAY` and `STRUCT` cells are shown as JSON and cannot be edited in the grid.
+- `ARRAY` and `STRUCT` cells are shown as JSON and cannot be edited in the grid. A new row and an [import](../../import-export/import/) take the same JSON.
+- An [export](../../import-export/export/) reads a table with one query. A JSON file holds `ARRAY`, `STRUCT` and `JSON` values as nested JSON, a SQL file as literals of their type.
+- **Any column** and Search in database leave out `BYTES`, `ARRAY`, `STRUCT`, `GEOGRAPHY` and `JSON` columns.
 - No indexes, triggers, process list or user management; an existing column cannot be made REQUIRED.
