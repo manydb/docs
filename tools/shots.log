@@ -425,10 +425,8 @@ tui	-s 110x30 -o docs/static/img/tui/tools-users-menu.png -c Shop\ \(MySQL\) -- 
 web	--out /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/probe.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/probe.mjs
 tui	-d 0.2 -o docs/static/img/tui/io-backup-confirm.png -c Cache\ \(Redis\) -- sleep:3 C-d b sleep:1 BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:/private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/io/cache.rdb Enter sleep:1 
 tui	-s 110x30 -o docs/static/img/tui/safety-export-connections.png -- sleep:1.5 x sleep:0.5 Down Down type:secret sleep:0.4 
-tui	-o docs/static/img/tui/engines-dynamodb-endpoint-error.png -c Sessions\ \(DynamoDB\ local\) -- sleep:4 
 web	--out docs/static/img/web/automation-plugins-sql.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":3500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=grid] >> nth=0"},{"keys":["Control+d","Alt+p"]},{"wait":800},{"click":"text=select-star"},{"wait":1500}]' --text
 tui	-s 110x30 -o docs/static/img/tui/tools-users-attrs.png -c Shop\ \(MySQL\) -- sleep:2 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Enter sleep:1 
-web	--out docs/static/img/web/engines-dynamodb-endpoint-error.png --steps '[{"click":"role=button[name=\"Connect\"] >> nth=3"},{"wait":2500}]' --text
 tui	-o docs/static/img/tui/safety-export-connections.png -- sleep:1.5 x sleep:0.5 Down Down type:secret sleep:0.4 
 tui	-b 4 -o docs/static/img/tui/results-load-more.png -c Shop\ \(Postgres\) -- sleep:3 C-d O sleep:0.5 type:/private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/289256a6-f346-49eb-a45c-d45de5eaa4fe/scratchpad/sql/all-orders.sql Enter sleep:1 C-d Enter sleep:3 C-d M-j 
 tui	-d 0.2 -o docs/static/img/tui/io-backup-confirm.png -c Cache\ \(Redis\) -- sleep:3 C-d b sleep:1 End C-u type:/private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/io/cache.rdb Enter sleep:1 
@@ -976,7 +974,6 @@ tui	-o docs/static/img/tui/browsing-sort-multi-result.png -c Shop\ \(Postgres\) 
 tui	-d 0.2 -o docs/static/img/tui/io-backup-confirm.png -c Cache\ \(Redis\) -- sleep:3 C-d b sleep:1 End C-u type:/private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/io/cache.rdb Enter sleep:1 
 tui	-o docs/static/img/tui/safety-export-connections.png -- sleep:1.5 x sleep:0.5 Down Down type:secret sleep:0.4 
 tui	-s 110x30 -o docs/static/img/tui/tools-users-menu.png -c Shop\ \(MySQL\) -- sleep:2 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 
-tui	-o docs/static/img/tui/engines-dynamodb-endpoint-error.png -c Sessions\ \(DynamoDB\ local\) -- sleep:4 
 tui	-s 110x30 -o docs/static/img/tui/tools-users-attrs.png -c Shop\ \(MySQL\) -- sleep:2 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Enter sleep:1 
 tui	-s 110x30 -o docs/static/img/tui/tools-users-limits.png -c Shop\ \(MySQL\) -- sleep:2 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Down Enter sleep:1 
 tui	-d 0.2 -o docs/static/img/tui/io-backup-run.png -c Cache\ \(Redis\) -- sleep:3 C-d b sleep:1 End C-u type:/private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/io/cache.rdb Enter sleep:1 Enter sleep:4 

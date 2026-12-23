@@ -40,6 +40,10 @@ tab for the whole statement).
 | Pinned | `◆` before the name | `pin` |
 | Pending edits in an editable result | — | `●` |
 
+A procedure or a batch can answer with several results (`EXEC sp_help 't'` on SQL Server, a `CALL` on
+MySQL). Each gets a tab of its own, up to 50 after the first; the message of the first says how many
+more there were. A name from a comment is followed by `(2)`, `(3)`…
+
 When a statement fails, the failed tab is the one shown after the run, not whatever ran after it. A run
 of more than 100 statements keeps one **Summary** tab instead of a tab per statement (see
 [Result modes](../result-modes/)).
