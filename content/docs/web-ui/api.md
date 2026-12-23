@@ -181,7 +181,9 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/database` | Switch database (`Name`); clears the session's caches. `409` while an import, a restore or a write of the browser app is still running on the current one. |
 | `GET /api/sessions/{id}/schemas` | The schemas and the current one. |
 | `POST /api/sessions/{id}/schema` | Switch the current schema (`Name`). |
-| `GET /api/sessions/{id}/objects` | The objects of a schema (`?schema=`): tables, views, functions, sequences and so on. |
+| `GET /api/sessions/{id}/objects` | The objects of a schema (`?schema=`): tables, views, functions, sequences and so on. On Redis at most 10,000 keys (`caps.ObjectLimit` of the session). |
+| `GET /api/sessions/{id}/objects/total` | How many objects there are, for an engine with an `ObjectLimit`: `{"total": 500006}`. `400` on the others, which list everything. |
+| `GET /api/sessions/{id}/objects/find` | Search every object by name on such an engine (`?text=&limit=`, at most 1000): `Objects`, `More` (stopped at the limit) and `Partial` (stopped before every name was looked at). Text with a `*` is a pattern for the whole name. Closing the request stops the search. |
 | `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
