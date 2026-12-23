@@ -210,6 +210,10 @@ The terminal copies three ways, in order:
 
 `Could not copy (no clipboard available)` means no tool was found and the terminal is known to ignore OSC 52 (Apple Terminal, `TERM=dumb`). Fixes: in tmux, `set -g set-clipboard on` (and `allow-passthrough on` for nested sessions); in iTerm2, enable "Applications in terminal may access clipboard"; on Linux, install `wl-clipboard` or `xclip`; over SSH from Apple Terminal, switch to a terminal that supports OSC 52. Some terminals drop OSC 52 copies near 100 KB: export large results instead.
 
+### Pasting does nothing
+
+{{< key "C-d v" >}}, {{< key "C-d V" >}} and {{< key "C-v" >}} in the SQL editor read the clipboard with the system tool (`pbpaste`, `wl-paste`, `xclip`, `xsel`, PowerShell on Windows). Over SSH, with `MANYDB_OSC52=1` or without a tool, manydb asks the terminal with OSC 52 instead. Many terminals do not answer, or ask you first, because any program could read your clipboard that way. After a second without an answer you see `the terminal did not hand over the clipboard: paste with its own key (Cmd+V or Ctrl+Shift+V)`. That key works in every terminal, in the grid as well as in the editor. An answer that comes later is still pasted.
+
 ## Crashes and bug reports
 
 When manydb crashes it prints
