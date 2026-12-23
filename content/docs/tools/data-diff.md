@@ -36,7 +36,8 @@ The terminal labels tables `schema.table`; picking the same table twice says `pi
 ## What is compared
 
 - **Columns**: the columns both tables have, by name, in FROM's order. Columns only on one side are ignored. No
-  column in common: `the tables have no column in common`.
+  column in common: `the tables have no column in common`. MongoDB, DynamoDB and Elasticsearch compare
+  [whole documents](#documents) instead.
 - **Key**: the key columns you typed, else FROM's primary key. When FROM has no primary key, or a key column is
   missing on either side, every common column becomes the key, so a changed value shows up as one delete plus one
   insert instead of an update.
@@ -45,11 +46,23 @@ The terminal labels tables `schema.table`; picking the same table twice says `pi
 - **Duplicates**: two rows of one side with the same key (or two identical rows when every column is the key) would
   collapse into one, so the diff stops: `duplicate rows share a key, so they cannot be compared; choose a unique key`.
 
+### Documents
+
+On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole documents are compared and copied:
+
+- Every field that either side has counts, whether or not the grid shows a column for it. A field that only FROM has is
+  removed (`$unset`, `REMOVE`), one that only TO has is added.
+- Values are compared with their type: `1` and `"1"` differ, and so do a date and its text. The order of the fields
+  in a document does not count; the order inside a nested MongoDB document does.
+- A copied value keeps its type and everything nested in it.
+- A key field that you name has to be in every document: `a document has no field "email", so it cannot be compared`.
+  The statements find a document by its primary key (`_id` on MongoDB), whatever key matched it.
+
 The result is a list of changes on FROM:
 
 | Change | When | Statement |
 | --- | --- | --- |
-| insert | the key is only in TO | `INSERT` with every common column of the TO row |
+| insert | the key is only in TO | `INSERT` with every common column of the TO row, or the whole document |
 | update | the key is in both and a value differs | `UPDATE … SET` only the changed columns `WHERE` the key |
 | delete | the key is only in FROM | `DELETE … WHERE` the key |
 
