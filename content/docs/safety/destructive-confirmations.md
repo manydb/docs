@@ -6,12 +6,12 @@ weight: 20
 
 Some actions cannot be undone: dropping a table, truncating it, dropping a schema or a database, throwing
 away edits you have not sent. manydb makes you type the name of the thing (or a count) before any of them,
-and in the terminal a reflexive {{< key "Enter" >}} never says yes to them. These prompts come before
+and a reflexive {{< key "Enter" >}} does not say yes to them. These prompts come before
 [safe mode](../safe-mode/): you type the name first, then the planned statements still pass the safe mode
 check of the connection. Edits committed from a grid are different: with `[general] log_original_values = true` they
 [can be undone](../../sql-editor/history/#undo-a-commit).
 
-{{< ui tui="safety-typed-name" web="safety-typed-name" >}}Deleting `customers`: the name is typed only partly, so the terminal shows "type “customers” to confirm" and the web OK button would refuse it.{{< /ui >}}
+{{< ui tui="safety-typed-name" web="safety-typed-name" >}}Deleting `customers`: the name is typed only partly, so the terminal shows "type “customers” to confirm" and the web **OK** button stays disabled.{{< /ui >}}
 
 ## Where it goes
 
@@ -25,11 +25,11 @@ schema. For a tab with a connection of its own it is the database of that connec
 |---|---|---|
 | Delete one table, view or other object (`delete_item`, {{< key "C-d Delete" >}} in the sidebar) | form "Delete *name*?" with **Cascade**, the line "This cannot be undone. Type the name to confirm." and the field **Type its name**, which has the focus; the footer says "↵ delete" | prompt "Delete *name*? This cannot be undone. Type its name to confirm" |
 | Truncate one table (`truncate`, {{< key "C-d M-Delete" >}}) | the same form titled "Truncate *name*?"; on PostgreSQL it adds **Restart identity** | the same prompt with "Truncate" |
-| Delete or truncate several marked tables | form "Delete 3 tables?" listing the names, **Cascade**, and "Type 3 (the number of tables) to confirm." | no typed confirmation: the statements go straight to the "Send N statements?" preview |
+| Delete or truncate several marked tables | form "Delete 3 tables?" listing the names, **Cascade**, and "Type 3 (the number of tables) to confirm." | prompt "Delete 3 tables? This cannot be undone. Type 3 (the number of tables) to confirm", with the names |
 | Drop a schema | picker "Drop which schema?", then form "Drop schema *name*?" with **Cascade (drops what is in it)** and **Type its name** | prompt "Type the name of the schema to drop (*current* is the one shown)", then "Type *name* again to drop schema *name* and everything in it", then a choice **Drop with its contents** / **Drop only if empty** |
 | Drop a database (database list, `drop`) | form "Drop *name*?" with "This deletes the database and everything in it." and **Type its name** | prompt "Type *name* to drop it" |
 | Drop a user or role | "This cannot be undone. Type the name to confirm." | see [Users and roles](../../tools/users/) |
-| Delete a connection group with its connections | **Type its name**; refused while one of them is still sending a change | prompt "Type *group* to delete this group and its N connections"; a mismatch says "The name did not match; nothing deleted."; refused when the group holds connections from a `[[source]]` file |
+| Delete a connection group with its connections | **Type its name**; refused while one of them is still sending a change | prompt "Type *group* to delete this group and its N connections"; refused when the group holds connections from a `[[source]]` file |
 | Delete a metrics board | form "Delete board *name*?", "This removes *path*.", **Type its name** | see [Metrics boards](../../tools/metrics-boards/) |
 | Apply a data diff, bulk update or fake rows batch | when the batch has a `DELETE`, `DROP` or `TRUNCATE`, or more than 100 statements: form "Apply N statements?" with "Type N to confirm" | the server's "Send N statements?" preview |
 
@@ -37,8 +37,9 @@ What happens when the text does not match:
 
 - Terminal: the form stays open with a red "✗ type “*name*” to confirm" (or "type 3 to confirm") and nothing
   is planned. The comparison is exact and case-sensitive. {{< key "Esc" >}} cancels.
-- Web: the prompt closes and a notice says `Type "name" to confirm; nothing changed.` (or "The names did not
-  match; nothing dropped." for schemas and databases). Nothing is sent.
+- Web: **OK** is disabled and {{< key "Enter" >}} does nothing until the text matches exactly. {{< key "Esc" >}}
+  cancels. Only **Drop schema** differs: when the second name is not the first one, the prompt closes, a notice says
+  "The names did not match; nothing dropped." and nothing is sent.
 
 After a matching name, the web asks two more questions for an object on a SQL engine: "Also drop everything that
 depends on *name*?" (**Drop with dependents** / **Drop only this**) and, for a PostgreSQL truncate, "Also reset
@@ -49,9 +50,9 @@ appear in the preview and pass the safe mode gate.
 The open database cannot be dropped in the terminal: "the open database cannot be dropped; open another one
 first".
 
-## Enter never confirms in the terminal
+## What Enter does in a confirmation
 
-Confirmation dialogs that lose something (red frame and a ⚠ in the title) answer only to `y`:
+In the terminal Enter never confirms a loss: dialogs that lose something (red frame and a ⚠ in the title) answer only to `y`:
 
 | Key | Ordinary dialog | Destructive dialog |
 |---|---|---|
@@ -63,11 +64,21 @@ Confirmation dialogs that lose something (red frame and a ⚠ in the title) answ
 The buttons show it: "Disconnect  y" and "Cancel  ↵/Esc/n". The MCP approval sheet additionally ignores every
 key for the first 700 ms after it opens.
 
+The browser follows the same rule with the focus. When the button names something destructive (**Delete**, **Drop**,
+**Truncate**, **Discard**, **Kill**, **Clear**, **Roll back**, **Overwrite**, **Replace**, **Close**, **Remove**,
+**Open and run**…), the focus is on the other button, **Cancel** or the milder choice such as **Drop only this**, so
+{{< key "Enter" >}} does not lose anything. {{< key "Esc" >}}, ✕ and a click outside the dialog cancel too. The previews
+"Send N statements?" and "Run these statements?" open with the focus on ✕, so Enter closes them; in the password field
+of Safe Mode 1 and 2, Enter sends.
+
+{{< callout type="info" >}}
+Other questions in the browser, such as **Disconnect**, **Switch** and **Reconnect**, have the focus on their button, so
+{{< key "Enter" >}} answers yes.
+{{< /callout >}}
+
 {{< callout type="warning" >}}
-The browser does not have this rule. A web confirmation puts the focus on its primary button (**Discard**,
-**Delete**, **Run**…), so {{< key "Enter" >}} presses it. Only {{< key "Esc" >}}, ✕, **Cancel** or a click
-outside the dialog cancel. Typed-name prompts are not affected: Enter submits what you typed, and a wrong name
-changes nothing.
+**Restore database** in the browser is an exception: with the focus in the **File** field, the first
+{{< key "Enter" >}} reviews the command and the second one runs the restore.
 {{< /callout >}}
 
 ## Closing and disconnecting with unsent changes
@@ -182,5 +193,3 @@ connect, without safe mode and without a prompt. They are meant for session sett
 - A batch of several marked tables on MySQL runs statement by statement; when one fails, the earlier ones stay
   applied and the sidebar reloads to show what is there now.
 - The data tools' "Type N to confirm" counts `DELETE`, `DROP` and `TRUNCATE` by the first word of each statement.
-- Web and terminal differ in two places: the web has no typed count for several marked tables, and Enter can
-  confirm a web dialog.
