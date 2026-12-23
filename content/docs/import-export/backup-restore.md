@@ -97,6 +97,8 @@ The `CREATE DATABASE` runs first, through the same gate, and the restore runs in
 - **Terminal**: after the failure it asks **Drop the new database *name*?** with the `DROP DATABASE` statement; **Drop** sends it through the safe-mode gate.
 - **Web**: the error ends with "(database *name* was created before the restore and is still there; drop it if you do not want it)". Drop it yourself from the sidebar or the editor.
 
+MongoDB needs no statement before the restore: `mongorestore` makes the database, with `--nsFrom` and `--nsTo`, whatever the name of the database in the archive. A name that is taken is refused: "the database *name* is already there: give the name of a new one". An archive of several databases puts the collections of all of them into the new one.
+
 {{< callout type="warning" >}}
 A restore into the current database writes over its data: what happens to existing objects is up to the dump (for example `--clean` drops them first). With PostgreSQL's `psql` and MySQL's `mysql`, statements before a failure stay applied unless you add `--single-transaction` (PostgreSQL); `mysql --force` goes on after errors.
 {{< /callout >}}
