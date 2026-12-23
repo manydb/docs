@@ -50,6 +50,8 @@ How the stdio server behaves:
   Set `approval_for_unsafe = false` to let a `read-write` or `full` scope write over stdio without asking.
 - **Input.** A line that is not JSON gets a JSON-RPC `Parse error` (id `null`) and the session goes on. Requests
   are answered as they finish, not in order: wait for `open_connection` to answer before you query it.
+- **Stopping.** At the end of its input the server answers what it has read and exits. On SIGTERM or Ctrl-C it
+  cancels the statements still running, closes its connections and exits.
 - **Data.** Connections, saved queries, history and boards come from the same files as the UIs. The connections are
   read once at start.
 
@@ -110,7 +112,7 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
-| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows` or `error`. Button and import panels are skipped | all; runs read-only like `execute_read_query` |
+| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
 
 A query result is JSON: `{"columns":["status","n"],"rows":[["delivered",450],…],"affected":6,"message":"","truncated":false}`.
 Binary data is text such as `"\\x6162"`, and a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
@@ -142,9 +144,11 @@ Three layers, all of which must pass:
 2. **Side-effect check**: functions that change state or reach outside the database are refused even inside a
    `SELECT`. The check runs on a copy of the statement with comments and string literals removed and quoted
    identifiers unquoted, so `SELECT 'copy(this)'` passes while `SELECT "dblink_exec"(…)` does not. Refused:
-   - every dialect: `dblink*` (`dblink_exec`, `dblink_connect` …), `lo_*`, `pg_terminate_backend`, `pg_cancel_backend`,
-     `pg_read_file`, `pg_read_binary_file`, `pg_ls_dir`, `pg_switch_wal`, `pg_create_restore_point`, `pg_reload_conf`,
-     `pg_rotate_logfile`, `pg_promote`, `pg_notify`, `pg_logical_emit_message`, `pg_file_*`, `set_config`, `pg_advisory_*`, `query_to_xml*`, `cursor_to_xml*`, `setval`, `nextval`, `copy(…)`, a
+   - every dialect: `dblink*` (`dblink_exec`, `dblink_connect` …), `lo_*`, `lowrite`, `pg_terminate_backend`, `pg_cancel_backend`,
+     `pg_read_file`, `pg_read_binary_file`, `pg_stat_file`, `pg_ls_*`, `pg_switch_wal`, `pg_create_restore_point`, `pg_reload_conf`,
+     `pg_rotate_logfile`, `pg_promote`, `pg_notify`, `pg_logical_emit_message`, `pg_file_*`, `set_config`, `pg_advisory_*`, `pg_try_advisory_*`, `pg_stat_reset*`, `pg_import_system_collations`,
+     the functions that create, copy, drop, advance or read replication slots, `pg_replication_origin_*`, `pg_backup_*`,
+     `pg_wal_replay_pause`, `pg_wal_replay_resume`, `pg_log_backend_memory_contexts`, every `crdb_internal.` function (CockroachDB), `query_to_xml*`, `cursor_to_xml*`, `setval`, `nextval`, `copy(…)`, a
      statement starting with `COPY`, and a Postgres `U&"…"` identifier (`a unicode-escaped identifier`);
    - MySQL and MariaDB: `LOAD_FILE`, `GET_LOCK`, `RELEASE_LOCK`, `RELEASE_ALL_LOCKS`, `SLEEP`, `BENCHMARK`,
      `SYS_EXEC`, `SYS_EVAL`, `INTO OUTFILE`, `INTO DUMPFILE`, `LOAD DATA`;
@@ -152,13 +156,13 @@ Three layers, all of which must pass:
      `hdfsCluster`, `executable`, `azureBlobStorage`, `gcs`, `mysql`, `postgresql`, `mongodb`, `odbc`, `jdbc`,
      `sqlite`, `input`, `cluster`, `clusterAllReplicas`, `deltaLake`, `iceberg`, `hudi`.
 3. **Read-only transaction**: the statements run on one pinned connection inside `BEGIN READ ONLY` (PostgreSQL) or
-   `START TRANSACTION READ ONLY` (MySQL, MariaDB), rolled back afterwards. A connection saved with `read_only = true`
-   on PostgreSQL, MySQL or MariaDB is already read-only on the server and runs without the extra transaction.
+   `START TRANSACTION READ ONLY` (MySQL, MariaDB), rolled back afterwards, or with `PRAGMA query_only` on (SQLite files).
+   A connection saved with `read_only = true` on one of these engines is already read-only and runs without that.
 
 {{< callout type="info" >}}
 Engines without a server-side read-only transaction cannot pass layer 3, so `execute_read_query` and
 `run_board` refuse them: `read-only queries cannot be enforced read-only on this redis connection (no server-side read-only mode or transaction)`.
-That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB, Vertica, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch and InfluxDB. Use `execute_query` with a
+That covers Redis, MongoDB, ClickHouse, Cassandra, DynamoDB, Vertica, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena, Elasticsearch and InfluxDB. Use `execute_query` with a
 `read-write` or `full` token there (non-read-only commands then go through the approval sheet).
 {{< /callout >}}
 
@@ -170,6 +174,9 @@ the same call: one that is still open at the end, also after an error or a timeo
 `"notice":"the call ended with a transaction still open, so it was rolled back: …"`, or the error text says so.
 MySQL does not report open transactions, so there the notice follows the statements of the call: what a stored
 procedure opened is rolled back without a notice.
+
+On a `read_only` connection to PostgreSQL, MySQL, MariaDB or SQLite each statement of a call stands alone, so that a
+function that turns the server's read-only setting off cannot reach the statement after it.
 
 On a connection that cannot keep one connection for a call, a call that opens a transaction is refused before
 anything runs: `this connection cannot hold a transaction open across statements, so nothing was run; …`.
