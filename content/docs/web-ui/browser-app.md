@@ -180,7 +180,7 @@ The web UI runs the same tmux-style state machine as the terminal (`web/src/util
 
 How the state machine treats keys:
 
-1. **Prefix, then a key.** The first press arms the prefix. A panel appears at the bottom right with the keys that are valid in the focused pane, sorted by key. The terminal's panel lists the focused pane's keys and then the global ones sorted by description, ends with `… N more: C-d ? lists them all` when they do not fit, and shows `PREFIX` in the mode box of its status line.
+1. **Prefix, then a key.** The first press arms the prefix. A panel appears at the bottom right with the focused pane's keys and then the global ones, each sorted by description, as in the terminal. When they do not fit in the window it ends with `… N more: C-d ? lists them all`. The terminal also shows `PREFIX` in the mode box of its status line.
 2. **The focused pane decides.** Each pane (sidebar, grid, editor, results, structure, filter bar, console) is a region marked with a context. The keys of the focused context are searched first, then the global ones. The focus is the element that has it, or the last thing you clicked: grid cells cannot take focus, so a click on a cell is what puts you in the grid.
 3. **{{< key "Esc" >}}** cancels the armed prefix; a click anywhere cancels it; a key that is bound to nothing closes the panel and does nothing.
 4. **The prefix twice** sends the prefix itself to the page, like tmux. In a browser that is the key's own meaning: {{< key "C-d C-d" >}} bookmarks the page in most browsers.
