@@ -108,6 +108,8 @@ When the table exists, its column types decide how a cell is read, so a file wri
 
 - `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text.
 - With `[csv] decimal` set to another character, a number with that character (`1,5`) is read as `1.5` in a numeric column. A number written with a point is accepted too.
+- From a JSON file, a value goes into a JSON column as the file has it: the string `"123"` stays a string, `true` stays a boolean, and an object keeps the order of its keys where the column does. A string that holds a JSON document (`"{\"a\":1}"`, the way some tools write JSON columns) therefore stays a string. On MariaDB, whose JSON is text, such a string is stored as the document. A JSON `null` becomes NULL, because the file does not tell the two apart.
+- `true` and `false` from a JSON file are those words in a text column.
 - Columns the server computes itself (generated columns, a SQL Server `rowversion`) are skipped when the file has them. The values of an identity column that is always generated are kept.
 
 The preview shows the cells before these steps, because it does not know the table.
