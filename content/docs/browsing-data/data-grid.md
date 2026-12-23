@@ -137,11 +137,12 @@ exactly, Export…, Import…. Every entry is also an action with its own key.
 
 ## Column widths
 
-A column starts as wide as its name and the longest value among the first rows, within limits:
+A column starts as wide as its name and the longest value among the first rows, within limits. In the terminal
+it grows when a later page or another sort order brings longer values, unless you set its width yourself:
 
 | | Terminal | Web |
 | --- | --- | --- |
-| Automatic width | name + 2 or the widest of the first 100 values, at most 40 cells, at least 4 | name or the widest of the first 200 values, 64 to 360 px |
+| Automatic width | name + 2 or the widest of the page's first 1000 values, at most 40 cells, at least 4 | name or the widest of the first 200 values, 64 to 360 px |
 | Keyboard | {{< key ">" >}} / {{< key "<" >}}: ±2 cells, 4 to 120 (not saved) | — |
 | Mouse | drag the separator right of a header (4 to 120 cells) | drag the header edge (40 to 960 px); double-click it to reset |
 | Saved | a drag is saved when you let go | a drag is saved half a second after you let go |
