@@ -174,6 +174,10 @@ On a terminal without 256-colour or truecolor support, the terminal UI maps ever
 | any other value (`truecolor`, `256`) | never use it |
 | unset | decide from the terminal |
 
+## Terminals without colours
+
+With `NO_COLOR` set, or `TERM=dumb`, the terminal UI draws no colours and says with other means what they say elsewhere: the cursor, the selection and the active tab are in reverse video, an edited value is underlined, and a mark after the row number tells what happens to the row at the next commit: `*` changed, `+` new, `-` deleted.
+
 ## How the web maps the palette
 
 The web UI does not copy the terminal palette one to one. Its own design (`web/DESIGN.md`) keeps a few rules:
