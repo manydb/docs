@@ -105,6 +105,8 @@ A sort reloads the rows, so unsent edits would be lost. When the grid has pendin
 - **MongoDB** sorts with a sort document (`{status: 1, total: -1}`).
 - **Redis** has no server-side order: a sorted key is read whole (up to 100,000 elements) and sorted in
   memory, numbers numerically and everything else as text. Bigger keys are cut at that cap.
+- **DynamoDB** sorts only by the sort key, and only when a filter pins the partition key. Any other sort orders the rows
+  of the page, not the table, and the footer says `only this page sorted`; see [DynamoDB](../../engines/dynamodb/#browsing-paging-and-counting).
 - **Query results** in the SQL editor sort the loaded rows locally (NULLs first, numbers numerically,
   text case-insensitively), one column at a time; see [Results](../../sql-editor/results/).
 {{< /callout >}}
