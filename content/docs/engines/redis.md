@@ -49,7 +49,7 @@ In the terminal, `l` or Right opens a folder, `h` or Left closes it, Space toggl
 | `stream` | `id`, `fields` | `XRANGE` | `fields` is the entry as JSON. Read-only. |
 | `ReJSON-RL` (RedisJSON) | `value` | `JSON.GET` | Read-only. |
 
-Other types (`vectorset`, module types) fail with `unsupported redis type "x"`. A key that has gone says `key "x" does not exist`. Values that are not valid UTF-8 are kept as bytes. The Json and Tree views ({{< key "C-d J" >}}, {{< key "C-d T" >}}) show each row as a document.
+Other types (`vectorset`, module types) fail with `unsupported redis type "x"`. A key that has gone says `key "x" does not exist`. Values that are not valid UTF-8 are kept as bytes and show as `\x` and their hex digits; editing one in that form writes bytes again. A key whose name is not valid UTF-8, or starts with a double quote, is listed quoted, as in a command (`"k\xff"`). The Json and Tree views ({{< key "C-d J" >}}, {{< key "C-d T" >}}) show each row as a document.
 
 ## Paging, filtering and counting
 
@@ -66,10 +66,12 @@ Each change becomes one or more commands. **Preview** ({{< key "C-d P" >}}) show
 | Type | Insert | Update | Delete |
 |---|---|---|---|
 | `string` | `SET key value` | `SET key value KEEPTTL` (the TTL stays) | `DEL key` |
-| `hash` | `HSET key field value` | `HSET key field value`; a renamed field is `HDEL key old` + `HSET key new value` (refused when `new` exists) | `HDEL key field` |
+| `hash` | `HSET key field value` | `HSET key field value`; a renamed field is `HSET key new value` + `HDEL key old` | `HDEL key field` |
 | `list` | `RPUSH key value` | `LSET key index value` (the index itself cannot change) | `LSET key index <marker>` + `LREM key 1 <marker>` |
-| `set` | `SADD key member` | `SREM key old` + `SADD key new` | `SREM key member` |
-| `zset` | `ZADD key score member` (score 0 when empty) | `ZADD key score member`; a renamed member is `ZREM` + `ZADD`, keeping its score | `ZREM key member` |
+| `set` | `SADD key member` | `SADD key new` + `SREM key old` | `SREM key member` |
+| `zset` | `ZADD key score member` (score 0 when empty) | `ZADD key score member`; a renamed member is `ZADD` + `ZREM`, keeping its score | `ZREM key member` |
+
+A new or renamed field or member that already exists is refused (`field "a" already exists`), and so is a second row in a string key. The new name is written before the old one is removed, so a key with one element keeps its TTL. In a commit with several list changes every `LREM` comes last, because a removal moves the elements after it. A list index is checked before planning: when another client has moved the element, the edit is refused (`the list changed since it was loaded: element 3 is not the one shown; reload it`).
 
 Redis has no NULL and no DEFAULT. Setting a cell to either fails with `redis has no NULL` / `redis has no DEFAULT`. Editing a stream or a JSON key fails with `a stream key is read-only`.
 
