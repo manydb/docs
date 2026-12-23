@@ -36,7 +36,8 @@ On SQL Server and MariaDB, statements that belong together are sent as one: see
 
 Several statements run one after another, each with its own [result tab](../results/). When one fails,
 the rest still run, unless `return_on_error` is on. After a `USE`, or a `SET` of the role or the `search_path`, that
-failed the rest is never run: it would work on the wrong tables. A run of more than 100 statements keeps one summary
+failed the rest is never run: it would work on the wrong tables. The same goes for the copy step of an [SQLite schema
+diff](../../tools/schema-diff/#sqlite), after which the table is dropped. A run of more than 100 statements keeps one summary
 (see [Result modes](../result-modes/)).
 
 A tab runs one thing at a time: a second run says `a query is already running; cancel it first`. When

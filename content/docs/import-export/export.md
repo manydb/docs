@@ -144,7 +144,7 @@ Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Serv
 
 ### Excel (xlsx)
 
-One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. Whole numbers of more than 15 digits are written as text, because Excel would round them. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
+One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. `NUMERIC` and `DECIMAL` values are numbers too and show the decimals they have (`20.00`). A number of more than 15 digits is written as text, because Excel would round it. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
 
 ## File names
 
@@ -174,12 +174,12 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 
   | Engines | How | Rows written meanwhile |
   |---|---|---|
-  | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica, MySQL, MariaDB, SingleStore, SQL Server, Oracle, Cassandra | one statement | On PostgreSQL, CockroachDB, Oracle, InnoDB tables, and SQL Server with `READ_COMMITTED_SNAPSHOT`, the file is the table as it was when the export began. |
+  | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica, MySQL, MariaDB, SingleStore, SQL Server, Oracle, Cassandra, ClickHouse, MongoDB, BigQuery | one statement | On PostgreSQL, CockroachDB, Oracle, ClickHouse, InnoDB tables, and SQL Server with `READ_COMMITTED_SNAPSHOT`, the file is the table as it was when the export began. On MongoDB every document that is there from beginning to end is in the file once. |
   | SQLite, libSQL, Cloudflare D1, DuckDB | in short steps by `rowid`, so that writers never wait (a view in one statement) | Every row that is there from beginning to end is in the file once. |
   | the others, with a primary key of one integer column | in pages by key | the same |
   | the others | in pages by `OFFSET` | Rows can be left out or written twice. |
 
-- A time limit the server sets for statements (`statement_timeout`, `max_execution_time`, `max_statement_time`) does not end an export on PostgreSQL, CockroachDB, MySQL and MariaDB; cancelling the export stops the statement on the server.
+- A time limit the server sets for statements (`statement_timeout`, `max_execution_time`, `max_statement_time`) does not end an export on PostgreSQL, CockroachDB, MySQL, MariaDB and ClickHouse (there the limits on the size of a result, `max_result_rows` and `max_result_bytes`, do not either; for an account that has such a limit and may not change it, the table is read in pages by `OFFSET`); cancelling the export stops the statement on the server.
 - The file holds the rows in the order of the primary key; without one, in most engines, as they are stored. The grid's sort does not apply to a whole-table export; to have the rows sorted, export a query.
 - A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.`
 - The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows, and the dialog says so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
