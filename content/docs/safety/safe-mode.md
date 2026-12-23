@@ -9,7 +9,7 @@ confirmation, or the database password. Each connection has its own level, so a 
 ask before every write while your local database sends queries straight away. Both UIs apply the same
 level, and the web server checks it again on its side, so the browser cannot skip it.
 
-{{< ui tui="safety-safe-mode-alert" web="safety-safe-mode-alert" >}}Alert Mode 2 stops an `UPDATE` before it is sent. Terminal: the read-only production replica; web: Shop (Postgres) set to Alert Mode 2.{{< /ui >}}
+{{< ui tui="safety-safe-mode-alert" web="safety-safe-mode-alert" >}}Alert Mode 2 stops an `UPDATE` before it is sent. Terminal: a production connection that is not `read_only`; web: Shop (Postgres) set to Alert Mode 2.{{< /ui >}}
 
 ## The five levels
 

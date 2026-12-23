@@ -30,7 +30,7 @@ Without a region and without a custom endpoint the connection fails with `no reg
 
 The URL form is `dynamodb://ACCESSKEY:SECRET@host:port/?region=us-east-1`, or `dynamodb:///?region=eu-west-1&profile=work` for AWS.
 
-{{< ui tui="engines-dynamodb-endpoint-error" web="engines-dynamodb-endpoint-error" >}}The mistake to avoid: `host = "http://127.0.0.1:58000"` becomes the endpoint `http://http://127.0.0.1:58000`. Use `host = "127.0.0.1"` with `port = 58000`, or `options.endpoint = "http://127.0.0.1:58000"`.{{< /ui >}}
+A scheme and a port typed into `host` are understood: `host = "http://127.0.0.1:58000"` with no `port` is the same as `host = "127.0.0.1"` with `port = 58000`. When `host` carries one port and `port` says another, the connect is refused (`host has port 8000 but the port field says 58000`).
 
 ## Regions as databases
 
