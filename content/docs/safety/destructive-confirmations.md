@@ -124,8 +124,8 @@ offered:
 ## Read-only connections
 
 `read_only = true` on a connection (the **Read only** checkbox in the connection form) means "this connection
-must never write". The terminal shows **READ-ONLY** in the status bar and **RO** next to the name in the
-connection list; the web shows a red **read only** chip in the top bar.
+must never write". The terminal shows **READ-ONLY** in the top bar and **RO** next to the name in the
+connection list; the web shows a red **read only** chip at the top of the sidebar.
 
 {{< ui tui="safety-read-only-refused" web="safety-read-only-refused" >}}An `UPDATE` on the read-only production replica. Both refuse it.{{< /ui >}}
 

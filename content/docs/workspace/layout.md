@@ -1,12 +1,13 @@
 ---
 title: Layout
-description: The frame around your data in the terminal and in the browser, the top bar, the status line, zen mode and the mouse.
+description: The frame around your data in the terminal and in the browser, the top bar, the sidebar, the status line, zen mode and the mouse.
 weight: 10
 ---
 
-A workspace is one open connection. Both UIs draw it the same way: a bar across the top that says where
-you are, the object sidebar on the left, the tabs and the focused pane in the middle, optional panes for
-row details and the console, and a status line at the bottom.
+A workspace is one open connection. Both UIs have the same parts: a place that says where you are, the
+object sidebar on the left, the tabs and the focused pane in the middle, optional panes for row details and
+the console, and a status line. The terminal says where you are in a bar across the top; the browser says it
+at the top of the sidebar.
 
 {{< ui tui="workspace-layout" web="workspace-layout" >}}A workspace on the demo database: the sidebar with Recent and Tables, two table tabs (`customers`, `orders`) and the console open below.{{< /ui >}}
 
@@ -33,7 +34,7 @@ says `lost connection to <name> (...): press C-d R to reconnect`; the next good 
 
 `reconnect` ({{< key "C-d R" >}}) asks **Reconnect Shop (Postgres)?** (*The connection is reopened; tabs stay,
 unsent edits are kept.*) and reopens the connection on the database and schema that are open now. The web does the same from
-the status bar, see below; the details are in
+its status line, see below; the details are in
 [Sessions and databases](../../connections/sessions-and-databases/).
 
 The safe-mode badge reads `⚠ <level>` in the warning colour for every level that asks before a write. At the
@@ -46,7 +47,7 @@ A connection tagged `production` or `staging` tints every pane border with the t
 connection's own colour when it sets one): the focused pane in the full colour, the others faded toward the
 normal border colour. The warning is on the whole screen, not only in the top bar.
 
-{{< ui tui="workspace-production" web="workspace-production" >}}The "Shop prod replica" connection: tagged production, read only, safe mode `alert2`. The terminal tints every border; the web paints the accent and draws a thin bar across the top.{{< /ui >}}
+{{< ui tui="workspace-production" web="workspace-production" >}}The "Shop prod replica" connection: tagged production, read only, safe mode `alert2`. The terminal tints every border; the web paints the accent and draws a thicker line across the top.{{< /ui >}}
 
 ### Status-line hints
 
@@ -75,7 +76,7 @@ dropped from the end when the line is too narrow.
 hints = ["commit", "preview", "discard", "open_anything"]
 ```
 
-The web UI has no status-line hints; `[web] toolbar` plays that role there.
+The web UI has no status-line hints; `[web] toolbar` chooses its buttons instead.
 
 ### The prefix panel
 
@@ -126,25 +127,36 @@ each.
 
 ## The web frame
 
+With the sidebar on screen the browser has no bar across the page: the sidebar runs the full height and holds
+the connection.
+
 | Part | What it shows |
 |---|---|
-| Connection switcher | The coloured block at the top left: the driver logo and the connection name. Its colour is the connection's `color`, else its tag's colour. Click it for every saved connection (each with its colour bar; open ones show their database), **Close other connections**, **MCP activity** and **All connections** (back to the connection list). Picking a connection that is already open switches to its workspace; the session stays open on the server, so switching back is instant. |
-| Top bar | The server version and the connection's encoding, the safe-mode chip (click it to change the level), a `read only` chip, and the database switcher (`shop ▾`, only when the server has more than one database). On the right, the toolbar. |
-| Toolbar | `[web] toolbar` lists its buttons by action name, in order. The default is `new_query_tab`, `history`, `saved_queries`, `open_anything`, `help`, `disconnect`. Besides those, `jobs` is a known name, and any other action the web supports becomes a button labelled with its description; a name the web does not support is left out without a message. Below 980 px wide only **New query**, **Open anything** and **?** stay, and a `⋯` button appears; below 760 px those go too. The `⋯` menu always holds the same six entries (New query, History, Saved queries, Open anything, Key bindings, Disconnect), whatever `[web] toolbar` says. |
-| Sidebar | Filter box, **+** (create), **↻** (refresh), the schema picker, then Pinned, Recent, your groups and the objects by kind. See [Sidebar](../sidebar/). |
-| Tabs | One tab bar per pane, with a **▾** tab menu and **✕** on each tab and **+** for a new query at the end. See [Tabs](../tabs/). |
-| Tab toolbar | Each table tab has its own toolbar (Reload, Filters, Columns, the Data / Structure / Index / DDL view menu, Find, Export, `⋯`, Add row, Duplicate, Delete row) and a footer with paging. See [Browsing data](../../browsing-data/). |
+| Line across the top | The connection's `color`, else its tag's colour, across the whole window. |
+| Connection (top of the sidebar) | The engine's mark in that colour, the connection name, the server version and the connection's encoding. Click it for the connection switcher: every saved connection (each with its colour bar; open ones show their database), **Close other connections**, **MCP activity** and **All connections** (back to the connection list). Picking a connection that is already open switches to its workspace; the session stays open on the server, so switching back is instant. |
+| Below it | The safe-mode chip (click it to change the level), a `read only` chip, the database picker (`shop ▾`, only when the server has more than one database) and **Disconnect**. |
+| Objects | Filter box, **+** (create), **↻** (refresh), the schema picker, then Pinned, Recent, your groups and the objects by kind. See [Sidebar](../sidebar/). |
+| **History**, **Saved queries** | Under the objects. They open as drawers on the right, and so does **Jobs**. |
+| Status line (bottom of the sidebar) | `● database.schema` (click to reconnect: it asks first and says how many unsent changes are kept and how many are lost, opens a fresh session, carries the open tabs over and closes the old one), **details** (connection details), **Jobs** with a count (the running jobs in the accent colour, else all listed jobs) and **?** for the key bindings. |
+| Tabs | One tab bar per pane, with a **▾** tab menu (under the pointer) and **✕** on each tab and **+** for a new query at the end. **Open anything** and **New query** are at the right end of the row. See [Tabs](../tabs/). |
+| Tab toolbar | Each table tab has its own toolbar (Reload, Filters, Columns, the Data / Structure / DDL view menu, Find, Export, `⋯`, Add row, Duplicate, Delete row) and a footer with paging. See [Browsing data](../../browsing-data/). |
 | Staged changes tray | When a table tab has pending edits, a tray opens above its footer: `N staged changes`, **Hide list / Show list**, **Preview SQL**, **Discard all**, **Send changes**, and one line per change with its own **Undo**. See [Editing data](../../editing-data/). |
-| Side drawers | History, Saved queries and Jobs open as drawers on the right. |
-| Console | A pane across the bottom ({{< key "C-d C-c" >}}). See [Console](../console/). |
-| Status bar | `● <connection>` (click to reconnect: it asks first and says how many unsent changes are kept and how many are lost, opens a fresh session, carries the open tabs over and closes the old one), **details** (connection details), `database.schema`, and on the right **Jobs** with a count: the running jobs in the accent colour, else all listed jobs. |
+| Console | A pane under the tabs ({{< key "C-d C-c" >}}). See [Console](../console/). |
+
+With the sidebar hidden ({{< key "C-d 0" >}}), in zen mode and in a window under 760 px wide, a **top bar** above the
+tabs takes over: the connection switcher, the server version, the safe-mode chip, the `read only` chip, the database
+picker and the buttons of the toolbar. The status line then runs along the bottom of the window with the
+connection name beside the dot, except in zen mode, which hides it.
+
+`[web] toolbar` chooses the buttons of both forms. What each name does, and which buttons move into the `⋯` menu of a
+narrow window, is in [The browser app](../../web-ui/browser-app/#the-toolbar).
 
 Messages appear as a toast at the bottom centre for 3.5 seconds. A message longer than 140 characters, or one
 with several lines, keeps only its first line in the toast and stays until dismissed, with a **Details**
 button that shows the whole text (and **Copy**).
 
-A connection whose tag starts with `prod`, `production`, `live`, `staging` or `stage` also gets a 3 px bar
-in the accent colour across the top of the page. (The terminal tints borders only for the exact tags
+A connection whose tag starts with `prod`, `production`, `live`, `staging` or `stage` has a thicker line
+across the top of the page (3 px instead of 2). (The terminal tints borders only for the exact tags
 `production` and `staging`.)
 
 The prefix works in the browser as it does in the terminal: press {{< key "C-d" >}} and a panel at the bottom
@@ -167,15 +179,15 @@ shown before.
 
 | | Terminal | Web |
 |---|---|---|
-| Hidden | sidebar, console, row-detail pane, status line | sidebar, console, status bar |
-| Kept | tab bar, the tab, top bar | tab bars, the tab, top bar, row details |
+| Hidden | sidebar, console, row-detail pane, status line | sidebar, console, status line |
+| Kept | tab bar, the tab, top bar | tab bars, the tab, row details; the top bar appears in place of the sidebar |
 | Messages | take the right side of the top bar | toast, as usual (`Panels hidden: C-d M-0 brings them back`, then `Panels shown`) |
 
 The individual toggles still work while in zen: {{< key "C-d 0" >}} (`toggle_sidebar`),
 {{< key "C-d C-c" >}} (`toggle_console`) and {{< key "C-d Space" >}} (`toggle_row_detail`). In the terminal,
 leaving zen restores the panes as they were when you entered it.
 
-{{< ui tui="workspace-zen" web="workspace-zen" >}}Zen mode on the `orders` table: only the tab bar and the grid are left.{{< /ui >}}
+{{< ui tui="workspace-zen" web="workspace-zen" >}}Zen mode on the `orders` table: the top bar, the tab bar and the grid are left.{{< /ui >}}
 
 ## Mouse in the terminal
 
@@ -201,7 +213,7 @@ dragging to select text with your terminal as usual.
 Clicks do nothing while a dialog is open and on the connection list (the wheel still scrolls, since it is sent
 as arrow keys). Two clicks count as a double
 click when they land on the same cell within 450 ms. The web UI is a normal web page: every control is clickable, and right click opens
-the same menus.
+the same menus, with related entries of a long menu folded into submenus.
 
 ## Themes
 
@@ -218,7 +230,7 @@ the theme; a colour code you typed yourself stays as it is. See [Themes](../../c
 | Setting | Effect |
 |---|---|
 | `[general] hints` | The actions shown in the terminal status line, in order (terminal only). |
-| `[web] toolbar` | The buttons of the web toolbar, in order (web only). |
+| `[web] toolbar` | The buttons of the web top bar and sidebar (web only). |
 | `[general] show_connection_name`, `show_database_name` | What a workspace is called in the workspace list and the web switcher: the connection name, the database name, or both (the default when neither or both are set). |
 | `[theme]` | Colours; see above. |
 

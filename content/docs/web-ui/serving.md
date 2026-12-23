@@ -253,7 +253,7 @@ These `config.toml` keys change how the web UI is served or looks. The full list
 | `[web] line_height` | empty | CSS `line-height` value. |
 | `[web] notifications` | `false` | Desktop notification when a backup or import finishes (the browser asks permission when you start one). |
 | `[web] auto_hide_scrollbars` | `true` | Scrollbars show only while scrolling or hovering. |
-| `[web] toolbar` | `[]` | Buttons on the top bar, see [The browser app](../browser-app/#the-top-bar). |
+| `[web] toolbar` | `[]` | The buttons of the workspace, see [The browser app](../browser-app/#the-toolbar). |
 | `[general] reopen_workspaces` | `true` | Reopen the workspaces that were open last time, once per browser tab. |
 
 ## See also

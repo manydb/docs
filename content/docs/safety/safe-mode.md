@@ -38,12 +38,12 @@ Typing it is the confirmation; there is no separate "send?" step.
 
 | | Terminal | Web |
 |---|---|---|
-| Open the picker | {{< key "C-d S" >}} (`safe_mode`) | {{< key "C-d S" >}}, or click the level chip ("Alert Mode 2") in the top bar |
+| Open the picker | {{< key "C-d S" >}} (`safe_mode`) | {{< key "C-d S" >}}, or click the level chip ("Alert Mode 2") at the top of the sidebar |
 | Pick a level | `j`/`k` or arrows, {{< key "Enter" >}} | click the row |
 | Cancel | {{< key "Esc" >}} | {{< key "Esc" >}} or ✕ |
 
 The new level applies at once to the open connection and is written to that connection's `safe_mode` in
-`connections.toml`, so the toolbar, the config file and the next session agree. A connection that comes from
+`connections.toml`, so the chip, the config file and the next session agree. A connection that comes from
 a `[[source]]` folder lives in a file manydb does not write: the level changes for this session only. In the
 browser, if `connections.toml` no longer parses, the level also changes for the session only and the file is
 left alone.
@@ -246,11 +246,11 @@ What safe mode does not cover:
 
 Both UIs always show the level of the active connection:
 
-- Terminal: the right end of the status bar shows "⚠ Alert Mode 2" (any level but silent) in the warning
+- Terminal: the right end of the top bar shows "⚠ Alert Mode 2" (any level but silent) in the warning
   colour. Silent shows "safe mode off" in dim text, or in the warning colour when the connection is tagged
   `production`, because then nothing asks before a write on production. A `read_only` connection also shows
   "READ-ONLY" after its name.
-- Web: a chip in the top bar after the server version shows the label ("Alert Mode 2", "Silent Mode"); click
+- Web: a chip at the top of the sidebar, under the connection name, shows the label ("Alert Mode 2", "Silent Mode"); click
   it to change the level. A `read_only` connection gets a red "read only" chip next to it.
 
 ## Settings

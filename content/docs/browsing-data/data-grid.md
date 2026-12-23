@@ -42,7 +42,7 @@ described in [Document views](../document-views/).
 
 | What you see | Terminal | Web |
 | --- | --- | --- |
-| Row numbers | gutter on the left, counting on across pages (page 2 starts at 301) | sticky `#` column; the number restarts at 1 on every page |
+| Row numbers | gutter on the left, counting on across pages (page 2 starts at 301) | sticky `#` column; the number restarts at 1 on every page. A box before it [marks the row](../../editing-data/editing-cells-and-rows/#mark-rows-in-the-browser) when the rows can be changed |
 | Primary key column | `⚷` before the name, in the warning colour | `◆` before the name, in the accent colour |
 | `NULL` | the word `NULL`, dim italic | `NULL`, dim italic |
 | Empty string | `''`, dim italic | `''`, dim italic |
@@ -97,7 +97,8 @@ The grid keys are plain keys, active while the grid has the focus.
 | {{< key "g" >}} / {{< key "G" >}} | first / last loaded row | — (use {{< key "C-d Up" >}} / {{< key "C-d Down" >}}) |
 | {{< key "C-d Up" >}} / {{< key "C-d Down" >}} | first / last row of the page (`first_row`, `last_row`) | the same |
 | {{< key "S-Down" >}}, {{< key "S-Right" >}}… | extend a rectangular selection | extend a rectangular selection |
-| {{< key "Esc" >}} | drop the selection | drop the selection, then the row selection |
+| {{< key "Esc" >}} | drop the selection | drop the selection, then the row marks, then the row selection |
+| {{< key "x" >}} | — | mark or unmark the cursor's row (editable tables) |
 | {{< key "Space" >}} | show or hide the row detail pane | show or hide the row detail pane |
 | {{< key "Enter" >}} | edit the cell in a popover (quick look when the grid is read-only) | open the cell popover (read-only when the grid is) |
 | {{< key "/" >}}, {{< key "n" >}}, {{< key "N" >}} | [find](../find/), next, previous | the same |
@@ -124,16 +125,19 @@ moves one column. There is no "go to row number" command; page with the keys bel
 | Right-click a cell | cell menu | cell menu |
 | Right-click the filter bar | filter bar menu | — (the bar's buttons) |
 | Click a row number | — | selects the row |
+| Click the box before a row number | — | marks the row; a shift-click marks every row from the last one marked, the box in the header the whole page (editable tables) |
 | Double-click below the last row | — | adds a row (editable tables) |
 | Double-click beside the last header | — | adds a column in the structure editor (SQL tables) |
 
 {{< ui web="browsing-grid-cell-menu" >}}Right-click on a cell in the browser opens the cell menu; the terminal opens the same menu on a right-click.{{< /ui >}}
 
-The cell menu lists, in this order: Quick look, Set value…, Add row, Duplicate rows, Delete rows, Copy
+The entries of the cell menu are, in this order: Quick look, Set value…, Add row, Duplicate rows, Delete rows, Copy
 rows, Copy rows as…, Copy selected cells, Copy selected cells as…, Copy all column values, Paste rows,
 Paste into selected cells, Quick filter on this cell, Open the row a foreign key points to, Hide this
 column, Show all columns, Sort by several columns…, Bulk update…, Row limit and offset…, Count rows
 exactly, Export…, Import…. Every entry is also an action with its own key.
+The browser puts the copy and paste entries into a submenu **Copy & paste**, the ones from Hide this column to
+Count rows exactly into **View**, and the last two into **Export & import**.
 
 ## Column widths
 
@@ -179,9 +183,9 @@ The grid loads one page of rows. The page size is `[general] row_limit` (300 by 
 
 | What | Terminal | Web |
 | --- | --- | --- |
-| Next page | {{< key "C-d Right" >}} (`next_page`) | {{< key "C-d Right" >}} or **Next ›** |
-| Previous page | {{< key "C-d Left" >}} (`prev_page`) | {{< key "C-d Left" >}} or **‹ Prev** |
-| Limit and offset | {{< key "C-d L" >}}: the **Rows per page and offset** form | {{< key "C-d L" >}}: the **Row limit and offset** dialog, or **Rows per page** in the status bar |
+| Next page | {{< key "C-d Right" >}} (`next_page`) | {{< key "C-d Right" >}} or the **›** button in the footer |
+| Previous page | {{< key "C-d Left" >}} (`prev_page`) | {{< key "C-d Left" >}} or the **‹** button |
+| Limit and offset | {{< key "C-d L" >}}: the **Rows per page and offset** form | {{< key "C-d L" >}}: the **Row limit and offset** dialog, or **Rows per page** in the footer |
 
 - **Next page** does nothing when the page came back shorter than the limit (there is nothing after it);
   **Previous page** does nothing at offset 0.
@@ -189,7 +193,7 @@ The grid loads one page of rows. The page size is `[general] row_limit` (300 by 
   `limit must be 1 or more, offset 0 or more`; the browser disables **Apply**, and the **Rows per page**
   box says `Rows per page must be a whole number of 1 or more.`
 - The browser never fetches more than `row_limit` rows at once: a larger limit is cut to `row_limit` and
-  the status bar says `capped at 300 per page by row_limit`. The terminal fetches the limit you typed.
+  the footer says `capped at 300 per page by row_limit`. The terminal fetches the limit you typed.
 - Changing the page, the limit, the sort, the filters or the hidden columns reloads the rows. With
   pending changes on the grid you are asked first: **Discard pending changes?** (the edits are lost if
   you go on).
@@ -214,9 +218,9 @@ The terminal shows, at the bottom right of the tab:
 - `C-d L pages` when there is more than one page.
 - a spinner and `loading` while rows load.
 
-The browser's status bar shows **‹ Prev**, `1–300 of ≈1,200`, **Next ›**, **Count exactly** (when the
-total is an estimate), `page 1 of 4`, the **Rows per page** box, `Loading…` while it fetches, and a
-**stopped at the row limit** chip when `row_limit` cut the page short.
+The browser shows them in the footer of the table tab: **‹**, `1–300 of ≈1,200`, **›**, **Count exactly**
+(when the total is an estimate), `Page 1` (`Page 1 of 4` once the count is exact), the **Rows per page** box,
+`Loading…` while it fetches, and a **stopped at the row limit** chip when `row_limit` cut the page short.
 
 ### Estimated and exact counts
 
@@ -259,13 +263,13 @@ An empty page says `No rows match the filters` (terminal) / `No rows match these
 **Item overview** is a summary of the table: estimated rows, size, columns with their types and
 `PK` / `NOT NULL`, indexes and foreign keys.
 
-{{< ui tui="browsing-grid-overview" web="browsing-grid-overview" >}}Item overview of `orders`: a text window in the terminal; in the browser the Overview block at the top of the Structure view.{{< /ui >}}
+{{< ui tui="browsing-grid-overview" web="browsing-grid-overview" >}}Item overview of `orders`: a text window in the terminal; in the browser the Structure view.{{< /ui >}}
 
 - Terminal: {{< key "C-d p" >}} and pick **Item overview** (a feature entry). It describes the open table,
   or the table highlighted in the sidebar when the sidebar has the focus; with neither it says
   `select or open a table first`. Size is what the sidebar shows, or `not reported`.
-- Web: **Item overview** in Open Anything opens the Structure view, whose **Overview** block lists name,
-  kind, number of columns, primary key, foreign keys, indexes and rows.
+- Web: **Item overview** in Open Anything opens the Structure view. It starts with the name, the kind and
+  the number of rows; the columns, indexes and foreign keys follow as tables.
 
 ## What gets logged
 

@@ -22,10 +22,24 @@ Typing over a cell replaces its value. Boolean and enum columns offer their valu
 | Add a row | {{< key "C-d i" >}} | the **Add row** button or {{< key "C-d i" >}} |
 | Duplicate / delete | {{< key "C-d D" >}} / {{< key "C-d Delete" >}} (in a table tab also plain {{< key "Delete" >}}), or the row menu ({{< key "m" >}} or right-click) | the same prefixed keys, the **Duplicate** and **Delete** buttons, or right-click |
 | Select a range | hold Shift with the arrow keys or `H` `J` `K` `L` | hold Shift with the arrow keys, or shift-click |
-| Duplicate, delete or Set Value on several rows | select a range first | select a range first; the buttons say how many rows they cover |
+| Mark rows, also ones that are not next to each other | — | the box before the row number, or {{< key "x" >}}; see [Mark rows in the browser](#mark-rows-in-the-browser) |
+| Duplicate, delete or Set Value on several rows | select a range first | select a range or mark the rows first; the toolbar says how many rows are meant |
 | Paste rows from the clipboard | {{< key "C-d v" >}} (`paste_rows`) | the same |
 | Paste into the selected cells | {{< key "C-d V" >}} (`paste_cells`) | the same |
 
 Text copied from a grid pastes back cell for cell in the same program or browser tab (as Plain, CSV or a whole column), with its commas, line breaks and empty values. Other text is split at tabs, and every line is a row; a value in double quotes may hold tabs and line breaks, as spreadsheets and the browser's own copy write it. Without a tab, Paste rows in the terminal reads it as CSV with the `[csv]` settings, and Paste into cells puts one line in one cell. The terminal removes the `'` that its own copy put before a leading `=`, `+`, `-` or `@`. In the browser the word `NULL` in other text becomes a real NULL, while in the terminal it stays text. A duplicated row leaves a key that the server makes by itself (auto increment, identity, a default such as `gen_random_uuid()`) to the server. Any other key is copied: change it before you commit, or the server refuses the row. On MongoDB and DynamoDB a field that the document does not have stays out of the copy; a field that is null is copied as null. A new row shows the column defaults in place; a column you leave untouched is sent as `DEFAULT`.
+
+### Mark rows in the browser
+
+In a table whose rows can be changed, a box stands before each row number. It shows under the pointer, and once one row is marked all boxes show (on a touch screen they always do). The terminal and query results have no boxes: select a range there.
+
+| To | Do this |
+|---|---|
+| Mark or unmark a row | click its box, or press {{< key "x" >}} on the row with the cursor |
+| Mark every row from the last one marked | shift-click a box |
+| Mark all rows of the page | click the box in the header |
+| Clear the marks | {{< key "Esc" >}}, or **✕** beside `2 marked` in the toolbar |
+
+While rows are marked the toolbar shows how many, and **Set value…**, **Duplicate** and **Delete** work on exactly those rows. So do the keys and the cell menu, **Copy rows** included; a selected range counts again when no row is marked. The changes are staged like any others, and the rows stay marked. The marks are gone when the rows load again: after a reload, another page, a new sort or filter, and Send changes.
 
 The row detail pane ([Row detail](../../browsing-data/row-detail/)) edits one record as a form and can apply the same value to several selected rows.

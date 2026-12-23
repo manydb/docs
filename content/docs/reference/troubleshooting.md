@@ -125,9 +125,9 @@ The disk is full, or manydb may not write to its [data folder](../../configurati
 
 ### The manydb server does not answer
 
-The status bar shows **server stopped**. The `manydb --frontend` process has ended, or the network to it is down. Leave the page open: tabs and unsent changes stay in it. Start the server again.
+The status line shows **server stopped**. The `manydb --frontend` process has ended, or the network to it is down. Leave the page open: tabs and unsent changes stay in it. Start the server again.
 
-After a restart the status bar shows **closed**, because the server has forgotten the connection. Click the name of the connection to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
+After a restart the status line shows **closed**, because the server has forgotten the connection. Click the text beside the dot to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
 
 ### The page says "This link needs the access token"
 

@@ -14,7 +14,7 @@ Backup and restore run the database's own command-line tools (`pg_dump`, `mysqld
 |---|---|---|
 | Backup | {{< key "C-d b" >}} (`backup`) | the same {{< key "C-d b" >}} |
 | Restore | {{< key "C-d B" >}} (`restore`) | the same {{< key "C-d B" >}} |
-| Jobs centre | {{< key "C-d M-J" >}} (`jobs`) | the same, or **Jobs** in the status bar |
+| Jobs centre | {{< key "C-d M-J" >}} (`jobs`) | the same, or **Jobs** in the status line |
 
 Both work on the connection's current database. Switch database first to dump another one.
 

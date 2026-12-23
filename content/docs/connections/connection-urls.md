@@ -12,7 +12,7 @@ A connection URL such as `postgresql://app:secret@db.internal:5432/shop?name=Sho
 
 | | Terminal | Web |
 |---|---|---|
-| Open | {{< key "i" >}} on the connection list, or **Import URL…** in the connection menu ({{< key "m" >}}) | the **Paste a connection URL** box on the start page, or **Import URL…** in a row's **⋯** menu (focuses the box) |
+| Open | {{< key "i" >}} on the connection list, or **Import URL…** in the connection menu ({{< key "m" >}}) | the **Paste a connection URL** box in the **New connection** panel of the start page, or **Import URL…** in a row's **⋯** menu (focuses the box) |
 | Confirm | {{< key "Enter" >}} | {{< key "Enter" >}} or **Continue** |
 | Inside the form | | the **Connection URL** field, or **Paste URL…** |
 

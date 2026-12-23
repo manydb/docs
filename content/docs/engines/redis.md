@@ -84,10 +84,11 @@ Redis has no NULL and no DEFAULT. Setting a cell to either fails with `redis has
 
 ### Commit: MULTI/EXEC under WATCH
 
-A commit sends every command in one `MULTI`/`EXEC`, under `WATCH` of every key it touches. First it checks that each key still has the type the plan assumed. `MULTI` only aborts on errors found while queueing, so a wrong type would otherwise fail halfway:
+A commit sends every command in one `MULTI`/`EXEC`, under `WATCH` of every key it touches. First it checks that each key still has the type the plan assumed and that the edited rows are still there. `MULTI` only aborts on errors found while queueing, so a wrong type would otherwise fail halfway:
 
 - A key whose type changed: `key "k" is now a list, not a hash; nothing was applied`.
 - A key changed by someone else between the check and `EXEC`: `a key changed while applying; nothing was applied`.
+- A key, field or member that an edit or a delete names and that is not there any more, because its TTL ran out or another client removed it: `no row matches the key: it was changed or deleted by someone else; reload the table`. Nothing is applied, so an expired key does not come back without its TTL. The preview checks this too.
 - A command that fails inside `EXEC` (Redis runs the others anyway): `statement 2 (…): …; statements 1, 3 were applied and cannot be rolled back`.
 
 ## Key operations
