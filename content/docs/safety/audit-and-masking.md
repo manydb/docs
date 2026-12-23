@@ -21,7 +21,7 @@ With `audit = true`, every statement that reaches a server is appended to the lo
 - A commit the server did not confirm has `ok: false` and `unknown: true` (`UNKNOWN` in the shell output): it may or may not have been saved.
 - The file is created with mode 0600, rotated to `audit.log.1` at 64 MB, and statements longer than 64 KB are cut.
 - `audit` and `audit_file` can be changed in the file or in the terminal's settings, not from the browser.
-- Read it with **Open anything → Audit log** (this connection, or all with `a` / the checkbox; {{< key "/" >}} in the terminal or the search field in the web keeps the entries with a text in the statement, user, connection or error), or from a shell:
+- Read it with **Open anything → Audit log** (this connection, or all with `a` / the checkbox; {{< key "/" >}} in the terminal or the search field in the web keeps the entries with a text in the statement, user, connection or error). It shows the newest 2,000 entries; **Load older** ({{< key "o" >}} in the terminal) adds the 2,000 before them. Or read it from a shell:
 
 ```sh
 manydb -audit                         # the newest 200 entries, oldest first

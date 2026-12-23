@@ -165,7 +165,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/mcp/approvals/{id}` | Answer one: `{"Approve": true}`. |
 | `GET /api/schedules` | The [scheduled queries](../../automation/schedules-and-notebooks/) with their state and latest runs. `?alerts=1` also hands over the alerts not shown yet, once. |
 | `POST /api/schedules/run`, `POST /api/schedules/test` | Run a schedule now (`Name`); send a test alert to everything its alerts go to. |
-| `GET /api/audit` | The newest [audit log](../../safety/audit-and-masking/) entries, oldest first: `?connection=`, `?filter=` (text in the connection, statement, user or error), `?limit=` (500, at most 5000). `enabled` is false when auditing is off. |
+| `GET /api/audit` | The newest [audit log](../../safety/audit-and-masking/) entries, oldest first: `?connection=`, `?filter=` (text in the connection, statement, user or error), `?limit=` (500, at most 5000). `older` in the answer, passed as `?before=`, gives the entries before these; it is empty at the start of the log, and refused (400) once the log was rotated. `enabled` is false when auditing is off. |
 | `GET /api/assistant/models` | The models the configured AI provider lists. |
 
 ### Session
