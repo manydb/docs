@@ -81,7 +81,7 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 
 ## SQL editor
 
-- `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`.
+- `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`. Comments before `USE` are fine.
 - A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` with a `BEGIN … END` body runs as one statement, `;` inside the body included. Scripts may also change the statement terminator with `DELIMITER $$` lines, in the editor and in imported files. The `DELIMITER` lines themselves are not sent.
 - Editing a function or procedure opens its definition in an editor tab, wrapped in `DELIMITER $$`, in the terminal and in the browser. **Run all** creates the new body under the temporary name `<name>__manydb_new`, so a body the server rejects changes nothing, then drops the old routine, creates the same body under the original name and drops the temporary one.
 - Editing a trigger opens a script that drops the trigger and creates it again. MySQL cannot take the drop back: if the server rejects the new body, the trigger is gone until a corrected version runs.

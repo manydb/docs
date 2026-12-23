@@ -44,7 +44,7 @@ Keyboard: on the start page the prefix keys that make sense there work: {{< key 
 
 If a connection cannot open, a panel under the URL box says what to check in one sentence (for example "Nothing answered at that address. Check that the database server is running, and that the host and port are right."), with **Edit connection…**, **Try again** and a **Technical details** fold that holds the driver's own text. A connection whose password is set to ask opens a password prompt first.
 
-With `[general] reopen_workspaces` (the default), the first time a browser tab visits the start page it reopens the workspaces that were open the last time, each on the database it was showing, and lands on the last one. A workspace that fails to reopen is reported in the same panel.
+With `[general] reopen_workspaces` (the default), the first time a browser tab visits the start page it reopens the workspaces that were open the last time, each on the database it was showing, and lands on the last one. A workspace that fails to reopen, or whose database cannot be opened, is reported in the same panel.
 
 ## The workspace
 
@@ -139,7 +139,7 @@ The console log: every statement sent to the database, newest last.
 
 ### The status bar
 
-A 24 px bar along the bottom: a green dot and the connection name, **details**, the database and schema, and on the right **Jobs** with a count of running jobs (or of all jobs when none runs). Click the name to **reconnect**: the page asks first, because unsent changes are lost; then it opens a fresh session for the same connection, carries the open tabs over, and closes the old session. **details** opens the connection details dialog. **Jobs** toggles the drawer of background imports, exports, backups, restores and searches; a finished export has a **Download** entry (the terminal has **Open folder** instead).
+A 24 px bar along the bottom: a green dot and the connection name, **details**, the database and schema, and on the right **Jobs** with a count of running jobs (or of all jobs when none runs). Click the name to **reconnect**: the page asks first and says how many unsent changes are kept; then it opens a fresh session for the same connection, carries the open tabs over, and closes the old session. **details** opens the connection details dialog. **Jobs** toggles the drawer of background imports, exports, backups, restores and searches; a finished export has a **Download** entry (the terminal has **Open folder** instead).
 
 {{< ui web="web-ui-reconnect" >}}
 Clicking the connection name in the status bar.

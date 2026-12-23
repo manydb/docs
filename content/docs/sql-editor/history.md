@@ -93,6 +93,12 @@ server generated), it is refused and the message says which row and why. Rows th
 changed along with yours are not restored. The full list is under
 [Known limits](../../reference/known-limits/#editing-data).
 
+## Entries of another database
+
+The history belongs to the connection, not to one database. The browser shows the database under each statement, the terminal
+puts it before a statement that ran on another one than the one open now. In the browser **Run** asks first for such an
+entry, because the tables of the same names are other tables here. Opening an entry in a new tab runs nothing.
+
 ## Save As and Import
 
 | | Terminal | Web |
@@ -104,13 +110,15 @@ changed along with yours are not restored. The full list is under
 
 Save As writes the whole history of the connection, oldest first:
 
-- **CSV** has the header `time,database,sql,duration_ms,source`; the time is RFC 3339 with nanoseconds.
+- **CSV** has the header `time,database,sql,duration_ms,source,unknown`; the time is RFC 3339 with nanoseconds.
+  `unknown` is `true` for a commit the server did not confirm. Files of older versions, without that column, can still be
+  imported.
 - **JSON** is an array of the stored entries, with every field (including `orig`, below). Only this format keeps what
   an undo needs.
 
 Import reads either format; which one is told by the first byte (`[` is JSON). A CSV must start with the
 `time` header, otherwise it is refused with `not a history export: expected a JSON array or a CSV with the
-header [time database sql duration_ms source]`, and a short line names its line number.
+header [time database sql duration_ms source unknown]`, and a short line names its line number.
 
 Both UIs skip the entries that are already in the history, matched by their id or by their content, so importing the
 same file twice adds nothing. The entries are stored in time order, so the newest ones survive the size limit.

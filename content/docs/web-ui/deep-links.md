@@ -13,6 +13,7 @@ Every place you can be in the web UI has an address, so you can bookmark it, pas
 | `/` | The start page. |
 | `/s/<session>` | The workspace of an open session, with whatever tabs that browser tab had open. |
 | `/s/<session>/t/<schema>/<table>` | A table tab in that workspace. |
+| `/s/<session>/t/<schema>/<table>?db=<database>` | The same, and the database the table is in. |
 | `/s/<session>/t/<schema>/<table>?filter=<json>` | The same table with filters applied. |
 | `/s/<session>/q/<path>` | A saved query, in a new editor tab. |
 | `/sql` | The read-only SQL file viewer (see [the start page](../browser-app/#the-start-page)). |
@@ -20,6 +21,8 @@ Every place you can be in the web UI has an address, so you can bookmark it, pas
 `<session>` is the id of a session on the server (16 hex characters, for example `78b27992b82e537e`); it is what the address bar shows after you connect.
 
 **Tables.** `<schema>` and `<table>` are URL-encoded names. An engine without schemas (MySQL, Redis, MongoDB and others) uses `-` in the schema position: `/s/ab12…/t/-/orders`. The link opens the object the way a click in the sidebar does: if that table is already open in the pane it is shown, otherwise a new tab opens (or the current table tab is replaced when it has no unsent changes).
+
+**Database.** `db` is the database the link was made on. When the session is on another one by now, the page asks **Switch to *database*?** and opens nothing until you agree: another database may have a table of the same name. A link without `db` opens the table of the database that is open.
 
 **Filters.** `filter` is a JSON filter set, the same shape the API uses:
 
@@ -37,7 +40,7 @@ The tab menu has **Copy link** (right-click a tab, use its **▾**, or press the
 
 | Tab | Link |
 |---|---|
-| A table tab | `/s/<session>/t/<schema>/<table>`, with `?filter=` holding the filters **applied right now**, not the ones the tab opened with. |
+| A table tab | `/s/<session>/t/<schema>/<table>?db=<database>`, with `filter=` holding the filters **applied right now**, not the ones the tab opened with. |
 | An editor tab opened from a saved query | `/s/<session>/q/<path>`. |
 | Any other tab | `/s/<session>`. |
 

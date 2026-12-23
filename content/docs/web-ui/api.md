@@ -67,7 +67,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 | `500` | A server fault; the text names the crash log. | |
 | `507` | The session's temporary disk budget (1 GB for import spools and kept exports) is used up. | |
 
-**Safe mode applies to the API.** A statement that the connection's safe mode level gates is refused with `409` and `{"gate": {"confirm": true, "password": false}, "level": "Alert Mode 2", "statements": [...]}`. Repeat the same request with `"Confirmed": true` (alert levels) or `"Password": "…"` (safe levels). A read-only connection refuses every write with `403`. The browser cannot skip the gate and neither can a script.
+**Safe mode applies to the API.** A statement that the connection's safe mode level gates is refused with `409` and `{"gate": {"confirm": true, "password": false}, "level": "Alert Mode 2", "statements": [...]}`; a pinned tab also gets `on` with the `database` and `schema` of its connection. Repeat the same request with `"Confirmed": true` (alert levels) or `"Password": "…"` (safe levels). A read-only connection refuses every write with `403`. The browser cannot skip the gate and neither can a script.
 
 ## `GET /api/meta`
 
@@ -196,7 +196,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
 | `POST /api/sessions/{id}/builder/tables` | What the query builder shows about its tables: `query` (the model, whose `tables` have `schema`, `name`, `alias`, `join` and `on`) and, to add one, `add` (`Schema`, `Name`, `Kind`). Returns the `query`, the `columns` and the suggested `joins` per alias, and the `kinds`, `aggregates` and `operators` of the engine. |
 | `POST /api/sessions/{id}/builder/sql` | The `SELECT` of a builder `query`: `sql`, `warnings` (a cross join), and `error` with what is still missing. Nothing runs. |
-| `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement, and the `database` and `schema` the session is on afterwards; more than 100 statements return one summary. |
+| `POST /api/sessions/{id}/exec` | Run SQL (or the engine's language): `Text`, `Current` + `Offset` for one statement, `Limit` (`0` = the row limit, negative = none), `Vars` for query parameters, `Pin`/`Tab` for a pinned connection (with a `Tab`, a cut result may stay open and carries a `cursor`), `Syntax` for Mongo, `Confirmed`/`Password` for the gate. Returns one result per statement, and the `database` and `schema` the session is on afterwards, and `objects: true` when a statement may have changed the lists of tables or columns; more than 100 statements return one summary. |
 | `POST /api/sessions/{id}/exec/stream` | The same as an event stream (below). |
 | `POST /api/sessions/{id}/exec/page` | Rows `Offset`… of a result: `Text`, `Limit`, `Offset`, and the result's `Cursor`, `Tab` and `ResultID` (the cached copy of an editable result, which grows by the same rows). Reads on in the open cursor, else runs one page of the `SELECT`; when neither is possible the statement runs again and the answer is the new rows, or the whole result (`replace: true`) when an open cursor or the cached copy was lost. `notice` says why a cursor was gone, and `supported: false` comes with a `reason`. |
 | `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
@@ -288,7 +288,7 @@ Three endpoints answer with `text/event-stream` (Server-Sent Events). They are p
 | `columns` | `{i, stmt, label, columns}` |
 | `rows` | `{i, cells}`: batches of up to 100 rows. |
 | `done` | `{i, stmt, label, error, affected, message, noticeId, durationMs, truncated, hasRows, docs, editable, table, resultId}` |
-| `end` | `{pinned, inTx, autoPinned}`: once, after the last statement (also after a cancel). |
+| `end` | `{pinned, inTx, autoPinned, database, schema, objects}`: once, after the last statement (also after a cancel). |
 
 The rows of a statement are fetched whole and then sent in batches, so the stream shows structure early but is not a database cursor.
 

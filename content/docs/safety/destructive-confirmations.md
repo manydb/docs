@@ -13,6 +13,12 @@ check of the connection. Edits committed from a grid are different: with `[gener
 
 {{< ui tui="safety-typed-name" web="safety-typed-name" >}}Deleting `customers`: the name is typed only partly, so the terminal shows "type “customers” to confirm" and the web OK button would refuse it.{{< /ui >}}
 
+## Where it goes
+
+Another connection or database often has a table of the same name. So these prompts, the previews of statements and the safe
+mode questions start with the place, for example `On Shop · analytics.public`: the connection, then the database and the
+schema. For a tab with a connection of its own it is the database of that connection.
+
 ## Typed-name confirmations
 
 | What | Terminal | Web |
@@ -78,7 +84,7 @@ changes nothing.
 | Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
-| Reconnect | — | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
+| Reconnect | "Reconnect *name*?"; unsent edits are kept | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
 | Reload a table, change its filter or page | "Discard pending changes?" / "Reload and discard pending changes?" | — |
 | Run a query again over edited results | "Discard pending result edits?" | — |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |

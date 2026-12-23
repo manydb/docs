@@ -32,7 +32,8 @@ the way the database does, so a `;` inside a string, a comment or a routine body
 statement in two.
 
 Several statements run one after another, each with its own [result tab](../results/). When one fails,
-the rest still run, unless `return_on_error` is on. A run of more than 100 statements keeps one summary
+the rest still run, unless `return_on_error` is on. After a `USE`, or a `SET` of the role or the `search_path`, that
+failed the rest is never run: it would work on the wrong tables. A run of more than 100 statements keeps one summary
 (see [Result modes](../result-modes/)).
 
 A tab runs one thing at a time: a second run says `a query is already running; cancel it first`. When
@@ -108,6 +109,19 @@ The web server releases a pinned connection that has been idle for 10 minutes. A
 is rolled back.
 {{< /callout >}}
 
+## Change the database or the schema from the editor
+
+`USE other` moves the whole workspace to that database, as the [database picker](../../connections/sessions-and-databases/)
+does. It closes the table tabs, because their rows are of the old database, and results that are still open can be read but
+not edited any more. The terminal asks first when a tab has unsent changes; the browser asks before it closes the tabs, and
+**Not yet** keeps them (requests from them are refused until you continue). `USE` waits up to two seconds for a statement or a job that is still running, and is refused
+after that. In a pinned tab `USE` moves only the connection of that tab.
+
+`SET search_path TO app` on its own holds for that run only, and the result says so. Pick the schema above the sidebar
+instead, run the `SET` together with the statements that need it, or pin the tab.
+
+After a `CREATE`, `ALTER`, `DROP` or `RENAME` the sidebar and the completion list are read again.
+
 ## Save the text
 
 | Do | Terminal | Web |
@@ -119,7 +133,7 @@ After you save a query, or open a saved one, later edits in that tab are written
 (`auto_save_queries`).
 
 `auto_save_tabs` decides which tabs come back the next time you connect: the `first` one, `all` of them,
-or `none`.
+or `none`. The browser also keeps table tabs with `all`, and opens them again only on the database they were of.
 
 ## Details and limits
 
