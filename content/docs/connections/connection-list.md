@@ -222,6 +222,8 @@ Both let you change the connection's status colour from here: {{< key "o" >}} in
 ## Details and limits
 
 - Every change on the list (add, edit, duplicate, delete, rename or delete a group, sort) is written to `connections.toml` immediately, with mode 0600. There is no undo.
+- A connection you rename keeps its query history, open tabs, pinned and recent objects, sidebar groups, table layouts, row limit, backup options and assistant chats, also in a workspace that is open. Schedules, metrics boards and the folder of its migration files go by the name too: change those yourself.
+- A new connection starts empty, also under the name of a deleted one. What the deleted one had is not shown any more, but it stays in the data folder, under the name with `~` and the time added (`history/shop%7E20261224-101500.000.jsonl`).
 - The terminal reads `connections.toml` once at start. If another program (or the web UI) changes the file while it runs, a save from the terminal keeps those changes, and from then on its list shows them too; without a save they show after a restart. The web re-reads the file whenever it changed (see [connection sources](../tags-colours-groups/#connectionstoml-reload)).
 - Two browser tabs editing the list at once: the second save is refused and the page says **The connection list changed elsewhere. It was reloaded: make your change again.**
 - The web lists connections in the same groups, but it has no engine filter, search or keyboard shortcuts for the list itself; on the start page the prefix keys open only `open_file`, `open_recent`, `settings` and `help`.

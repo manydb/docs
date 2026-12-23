@@ -29,7 +29,7 @@ Redis has no opportunistic TLS: `ssl_mode = prefer` (and an empty `ssl_mode`) co
 
 ## Db indexes
 
-{{< key "C-d k" >}} lists the db indexes `0` to `databases - 1`, from `CONFIG GET databases`, or 16 when the server does not answer. Opening one reconnects to it. In the editor, `SELECT 3` switches the whole session and answers `OK, now using db 3`. Edits staged before that belong to the other db: the web drops them, and the terminal refuses to send them until you switch back (`these rows are from 0, but the connection is now on 3: switch back to send the changes`). **Drop database** runs `FLUSHDB`, and only on the db index you are in: `switch to db 3 first: FLUSHDB only empties the current db`.
+{{< key "C-d k" >}} lists the db indexes `0` to `databases - 1`, from `CONFIG GET databases`, or 16 when the server does not answer. Opening one reconnects to it. In the editor, `SELECT 3` switches the whole session and answers `OK, now using db 3`. Edits staged before that belong to the other db: the web drops them, and the terminal refuses to send them until you switch back (`these rows are from 0, but the connection is now on 3: switch back to send the changes`). **Drop…** in the menu of the open db index runs `FLUSHDB`, after you type its number: every key in it is deleted, and the db index stays open. The server empties only the db index you are in, so on another one the answer is `only the open db index can be emptied; open 3 first`.
 
 ## Sidebar: keys and folders
 
