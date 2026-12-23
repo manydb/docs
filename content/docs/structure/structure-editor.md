@@ -159,7 +159,8 @@ indexes, keys and constraints that depend on it, so the order is valid.
 Some things go with a column without a statement of their own. The preview names them in a comment behind the
 `DROP COLUMN`: on PostgreSQL the indexes and constraints the server drops along with it
 (`/* the server drops with it: index orders_note_idx */`), on MySQL and MariaDB the indexes it is taken out of. There an
-index on `(a, b)` stays as one on `(b)` when `a` is dropped, and a unique key gets stricter that way.
+index on `(a, b)` stays as one on `(b)` when `a` is dropped. A unique key gets stricter that way on MySQL; on MariaDB the
+plan is refused until you change or drop the key as well.
 
 {{< callout type="warning" >}}
 Dropping a column deletes its data. Preview the plan and keep a backup ([Backup](../../import-export/)) before you send it
@@ -333,7 +334,7 @@ planner; Redshift too, without indexes.
 {{< /tab >}}
 {{< tab >}}
 One `ALTER TABLE` per plan; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
-moves. Comments, collations, `on update` and generated expressions are kept. DDL is not transactional (see the warning
+moves. Comments, collations, `on update`, generated expressions and, on MariaDB, a column's own `CHECK` are kept. DDL is not transactional (see the warning
 above). SingleStore has no foreign keys.
 {{< /tab >}}
 {{< tab >}}

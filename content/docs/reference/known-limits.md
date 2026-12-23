@@ -90,6 +90,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | MySQL users | Privileges come from `SHOW GRANTS`, one query per account; roles are skipped. | |
 | Sidebar groups | A group with no items is not kept, so a group is created from marked items. | Mark items first (`space`). |
 | What a dropped column takes along | The preview names indexes and constraints on PostgreSQL and indexes on MySQL and MariaDB. It does not name MySQL check constraints, nor anything on CockroachDB and the other engines. | Compare the DDL view before and after. |
+| `CHECK` of a column on old MariaDB | Before 10.5.10 the server does not say which checks belong to a column, so changing the column there drops its `CHECK`. | Add it again with SQL. |
 | ER diagram | Columns and keys are read table by table, so several hundred tables take a while on a far server. On the web canvas a key is added with the mouse only. In the terminal, "copy column" is a filtered list of `table.column` rather than a cursor in the drawing; a box wider than the screen scrolls sideways. | |
 
 ## Import, export and backup
