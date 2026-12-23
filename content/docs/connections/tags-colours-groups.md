@@ -53,8 +53,10 @@ A tag never changes what manydb lets you do. To be asked before writes, set the 
 
 | Where | Terminal | Web |
 |---|---|---|
-| Connection form | **Status color**, as `#rrggbb` | **Color**: a swatch, a code such as `#7aa2f7`, or a CSS colour name such as `teal` (saved as its code) |
+| Connection form | **Status color**: a code such as `#7aa2f7`, or one of the ten names below (saved as its code) | **Color**: a list of the same ten colours, **none**, and **Custom…** for a code or any CSS colour name (saved as its code) |
 | While connected | {{< key "C-d M-K" >}} (`connection_details`), then {{< key "o" >}}: eight colours, **custom…** or **default** | **details** in the status line: swatches, a colour input, **Default**, **Save colour** |
+
+The ten names are `red`, `orange`, `amber`, `green`, `teal`, `cyan`, `blue`, `purple`, `pink` and `grey`.
 
 **default** clears the colour, so the tag's colour shows again.
 

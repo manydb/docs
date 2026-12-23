@@ -56,7 +56,7 @@ manydb: --version takes no connection or URL argument
 | `-changelog` | open the release notes in the browser and print their URL (`https://github.com/manydb/engine/releases`); prints `could not open a browser: …` first when that fails | `manydb -changelog` |
 | `-bugreport` | print version, OS, terminal, drivers in use and the config with secrets masked; sends nothing | `manydb -bugreport \| pbcopy` |
 | `-check-update` | ask GitHub for the latest release (one request, 5 second limit; the automatic update at start is `[general] auto_update`) | `manydb -check-update` |
-| `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode >> ~/.config/manydb/config.toml` |
+| `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode`, then paste the lines into `config.toml`. Append them with `>> ~/.config/manydb/config.toml` only when the file has no `[security]` table: a second one stops manydb at start |
 | `-set-alert-secret name` | read the webhook URL or SMTP password of an [`[[alert_target]]`](../schedules-and-notebooks/#slack-webhook-and-email) without echo (or from a pipe) and keep it in the system keychain | `manydb -set-alert-secret ops` |
 | `-audit` | print the [audit log](../../safety/audit-and-masking/), oldest first | `manydb -audit -audit-filter prod` |
 | `-notebook file` | run a SQL file as a [notebook](../schedules-and-notebooks/) on `-notebook-connection`, write the report and exit. Statements that change data are not run | `manydb -notebook report.sql -notebook-connection prod` |
