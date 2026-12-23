@@ -107,16 +107,31 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `open_connection` | `connection`: saved connection name | `"opened PostgreSQL 16.15"`, or `"already open"` | the token's `connections` |
 | `disconnect` | `connection` | `"closed"`; waits for tools still running on it | not `read-only` |
 | `execute_read_query` | `connection`: an open connection; `sql`: one or more statements | the last statement's result | all, with the read-only checks below |
-| `execute_query` | `connection`, `sql` | the last statement's result | `read-write` (no DDL) or `full`; approval below |
+| `execute_query` | `connection`, `sql` | the last statement's result; when it answers with several, the ones after the first in `more_results` | `read-write` (no DDL) or `full`; approval below |
 | `list_saved_queries` | — | `[{"path","name","keywords"}]` | all |
 | `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
 | `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
-| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+
+Each tool carries the hints of the MCP specification, which a client can use to decide what it asks you about: `readOnlyHint` on
+every tool except `open_connection`, `disconnect` and `execute_query`; `destructiveHint: true` on `execute_query` only. They are hints:
+the checks below hold whatever the client makes of them. The server names itself `manydb` with the version of the program (`manydb --version`).
 
 A query result is JSON: `{"columns":["status","n"],"rows":[["delivered",450],…],"affected":6,"message":"","truncated":false}`.
 Binary data is text such as `"\\x6162"`, and a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
 Rows stop at `[general] row_limit` (`truncated` is then true) and each call stops after `[general] query_timeout_secs`.
+
+An answer also has a limited size, so that one `SELECT *` on a table with large values does not fill the client. In each case `truncated` is true:
+
+| Limit | What the answer holds then |
+| --- | --- |
+| 64 KB of one value | its beginning, ending in `… [cut: 1048576 bytes in all]`. Binary data is written with two digits for each byte, so 32 KB of it are shown |
+| about 1 MB of rows | the rows that fit, at least one. The panels of a board share it in equal parts |
+
+`notice` says how many rows are missing and how to read the rest: with `LIMIT` and `OFFSET` or a condition, fewer columns, or a long value in parts with a function such as `substr()`.
+The database still reads up to `row_limit` rows for it, so a smaller `LIMIT` is also faster.
+
 Open connections belong to the server process, not to a client: one client's `open_connection` is visible to the others.
 
 ### Scopes and the checks on every statement
@@ -128,7 +143,7 @@ Open connections belong to the server process, not to a client: one client's `op
 | The token may use this connection | every tool with a connection | `token "claude-code" may not open "Shop (MySQL)"` / `may not use` |
 | The connection is open | the query and board tools | `"Shop (Postgres)" is not open; call open_connection first` |
 | `read-only` scope | `execute_query`, `disconnect`, `list_history` | `token "reporting" is read-only` (history: `…; history is not available to it`) |
-| `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE`, and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
+| `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE` (on SQL Server and in a block of MariaDB also behind the first word), and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
 | Read-only statement | `execute_read_query` | `not a read-only statement; use execute_query` |
 | Side-effect functions | `execute_read_query`, `run_board` | `nextval is not allowed in a read-only query; use execute_query` (below) |
 | Approval | `execute_query`, each statement that [may write](#what-may-write-means), when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |

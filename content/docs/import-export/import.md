@@ -4,7 +4,7 @@ description: Load a CSV, TSV, JSON or SQL dump file into a table, with a preview
 weight: 10
 ---
 
-The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite and SQL Server a CSV or JSON file goes in as one transaction: every row or none.
+The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite, Oracle and SQL Server a CSV or JSON file goes in as one transaction: every row or none.
 
 {{< ui tui="io-import-dialog" web="io-import-dialog" >}}The import wizard opened on `docs_io_suppliers`. The terminal asks for a file path first; the browser uploads the file and shows the preview and the column mapping in the same dialog.{{< /ui >}}
 
@@ -41,7 +41,7 @@ The terminal wizard is a form. {{< key "Tab" >}} or the arrow keys move between 
 | **Create the table** | csv, json | Create the table first, with one column per file column. See [Creating the table](#creating-the-table). |
 | **Table** | csv, json | The target table. Pre-filled with the table the wizard was opened on. |
 
-{{< key "Enter" >}} checks the form before moving on: "cannot read that file" when the path is missing or a folder, "table name required" for an empty **Table**, and any error the reader meets in the first 100 rows (a bad delimiter, a blank header, a wrong encoding). The form stays open with your answers, and the wizard remembers them for the next import in the same workspace (except **Table**, which follows the table you open it on). Reading the preview gives up after 30 seconds.
+{{< key "Enter" >}} checks the form before moving on: "cannot read that file" when the path is missing or a folder, "table name required" for an empty **Table**, and any error the reader meets in the first 100 rows (a bad delimiter, a blank header, a wrong encoding). The form stays open with your answers, and the wizard remembers them for the next import in the same workspace (except **Table**, which follows the table you open it on). Reading the preview gives up after a minute.
 
 ### Web
 
@@ -66,7 +66,7 @@ A TSV file is a CSV file with a tab delimiter. Neither UI switches the delimiter
 ### What the reader accepts
 
 - **CSV**: a UTF-8 byte-order mark is skipped. Quotes follow `[csv] quote` (default `"`), which must be one printable ASCII character that is not the delimiter. Quoting is strict: a stray quote stops the import with its line number instead of swallowing the rest of the file into one cell. Every row must have as many fields as the header: "line 7 has 4 fields, expected 5". A header cell that is empty stops the preview with "column 3 has no name; give it a name in the file". The line break is whatever the file uses; the `[csv] line_break` setting only applies to export.
-- **JSON**: either an array of objects (`[{...}, {...}]`) or objects one after another (newline-delimited JSON). The keys of the **first** object are the columns, in their order. A later object may leave keys out (they become NULL) but may not add one: "unexpected key "x" (not in the first object)". On MongoDB and DynamoDB every object keeps its own keys, a string stays a string (`"0150"`), and the forms the export writes (`{"$oid": …}`, `{"$ss": …}`) are read as what they stand for. A file that ends before its closing `]` is an error. `null` is NULL, `true` / `false` stay booleans, numbers are passed as their exact text, and nested objects or arrays are stored as JSON text.
+- **JSON**: either an array of objects (`[{...}, {...}]`) or objects one after another (newline-delimited JSON). The keys of the **first** object are the columns, in their order. A later object may leave keys out (they become NULL) but may not add one: "unexpected key "x" (not in the first object)". On MongoDB, DynamoDB and Elasticsearch every object keeps its own keys, a string stays a string (`"0150"`), and the forms the export writes (`{"$oid": …}`, `{"$ss": …}`) are read as what they stand for. A file that ends before its closing `]` is an error. `null` is NULL, `true` / `false` stay booleans, numbers are passed as their exact text, and nested objects or arrays are stored as JSON text.
 - **SQL**: a script of statements; see [SQL dumps](#sql-dumps).
 - **Compressed files**: a gzip file, such as an export with **Gzip**, is unpacked while it is read, whatever its name.
 - **Other kinds of files** are refused by their content, before anything is sent: an Excel workbook or a zip archive, a Parquet file read as text, a `pg_dump` archive, a UTF-16 file read as UTF-8, and anything else that is not text. An empty file ("the file is empty"), a SQL file without a statement ("the file holds no statements") and a file with column names but no rows are refused too; with **Create the table** the last one makes an empty table.
@@ -86,7 +86,7 @@ The preview applies the same transformations as the import (NULL as, empty is NU
 
   There is no fuzzy matching in either UI: names match exactly, ignoring case. Both list the file columns that no table column is named after ("Skipped, customers has no column of that name: foo, bar"), so a file for another table is noticed before it loads.
 
-On MongoDB and DynamoDB a field the table does not show yet is a new field, not a column to skip: every field of the file starts on its own name (names are case-sensitive there) and is imported as it is, and **skip** leaves one out. A field that first appears after the 100 previewed rows is imported under its own name too. The browser has no **Match columns by** there.
+On MongoDB and DynamoDB, and with a JSON file on Elasticsearch, a field the table does not show yet is a new field, not a column to skip: every field of the file starts on its own name (names are case-sensitive there) and is imported as it is, and **skip** leaves one out. A field that first appears after the 100 previewed rows is imported under its own name too. The browser has no **Match columns by** there.
 
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
@@ -94,13 +94,13 @@ Skipped columns are not sent at all, so the table's default applies to the colum
 
 ## Creating the table
 
-MongoDB creates a collection with its first document: in the terminal, type the new name in the **Table** field; in the browser, tick **Create the table** and give the name. A name that is taken is refused there. DynamoDB does not offer it, because a table needs its key: create the table first.
+MongoDB creates a collection with its first document: in the terminal, type the new name in the **Table** field; in the browser, tick **Create the table** and give the name. A name that is taken is refused there. DynamoDB does not offer it, because a table needs its key: create the table first. Elasticsearch does not offer it either: create the index with a raw request (`PUT /name`), which can give it a mapping.
 
 With **Create the table** ticked the new table gets one column per file column, all nullable and of type `TEXT`, and the mapping offers the file's own column names. A repeated header name gets a numeric suffix (`name`, `name_2`), and **skip** leaves a column out of the new table. Change the types afterwards in the [structure editor](../../structure/structure-editor/), or send typed columns through the API (`column_types`, see [API](#api)).
 
 {{< ui tui="io-import-create" web="io-import-create" >}}**Create the table** with a JSON file. In the terminal the new name goes in the **Table** field; the browser asks for it under **New table** once the box is ticked.{{< /ui >}}
 
-On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL and MariaDB commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
+On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL, MariaDB and Oracle commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
 
 ### How values fit the column
 
@@ -108,6 +108,8 @@ When the table exists, its column types decide how a cell is read, so a file wri
 
 - `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text.
 - With `[csv] decimal` set to another character, a number with that character (`1,5`) is read as `1.5` in a numeric column. A number written with a point is accepted too.
+- From a JSON file, a value goes into a JSON column as the file has it: the string `"123"` stays a string, `true` stays a boolean, and an object keeps the order of its keys where the column does. A string that holds a JSON document (`"{\"a\":1}"`, the way some tools write JSON columns) therefore stays a string. On MariaDB, whose JSON is text, such a string is stored as the document. A JSON `null` becomes NULL, because the file does not tell the two apart.
+- `true` and `false` from a JSON file are those words in a text column.
 - Columns the server computes itself (generated columns, a SQL Server `rowversion`) are skipped when the file has them. The values of an identity column that is always generated are kept.
 
 The preview shows the cells before these steps, because it does not know the table.
@@ -160,7 +162,7 @@ A MySQL `DELIMITER` stays in effect until the next `DELIMITER` line, in a file o
 |---|---|
 | Rows per batch | 500 |
 | Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); 1 elsewhere |
-| Preview | 100 rows read (the terminal shows 5 of them), 30 s in the terminal |
+| Preview | 100 rows read (the terminal shows 5 of them), one minute in the terminal |
 | Browser upload | 512 MiB per file (multipart upload, streamed to a temporary file on the server) |
 | Browser temporary disk | 1 GiB per connection for upload spools and finished, not yet downloaded exports together; older finished exports are deleted to make room, and an import that still does not fit is refused with "this session's temporary files are over their 1024 MB budget; download or delete finished exports and retry" |
 | Background jobs | terminal: one at a time per workspace; browser: four running per connection |
