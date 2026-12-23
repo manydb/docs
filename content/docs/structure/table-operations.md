@@ -4,7 +4,7 @@ description: Truncate, drop, rename, duplicate, import into, export, diagram and
 weight: 60
 ---
 
-The table menu opens with {{< key "m" >}} or a right-click on a table in the sidebar, and on the tab in the browser. The entries come from one list shared by both UIs (`internal/menus`), so the two menus match; entries an engine cannot do are greyed out with the reason.
+The table menu opens with {{< key "m" >}} or a right-click on a table in the sidebar, and on the tab in the browser. The entries come from one list shared by both UIs (`internal/menus`), so the two menus match. Entries an engine cannot do are left out.
 
 | Entry | What it does |
 |---|---|

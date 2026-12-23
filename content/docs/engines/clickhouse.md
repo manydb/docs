@@ -51,6 +51,8 @@ Every statement runs with `mutations_sync = 1`, so the grid shows the result as 
 
 Before anything is sent, manydb counts the rows each update and delete will match. When a row is not there any more with the values you see, nothing is sent and the commit says so. A mutation that fails on the server would stay there, be tried again and fail every later change of the table, so manydb ends it (`KILL MUTATION`). A mutation goes on when nobody waits for it any more: a save that is cancelled or runs into its timeout says that the change will still be applied.
 
+ClickHouse stores a number that is too big for its column as another number (300 in a `UInt8` becomes 44) and moves a date to the nearest one the type has, without an error. manydb refuses such a value before anything is sent and names the column and its range: `column "u8": 300 is out of range for UInt8 (0 to 255)`. This covers cells, new rows, file imports and bulk updates. A value typed as an expression goes to the server as it is, and so does a decimal with more digits after the point than the column has: the server cuts them off.
+
 `Array` and `Map` cells take JSON, the way the grid shows them, or ClickHouse's own spelling (`['a', 'b']`).
 
 {{< callout type="warning" >}}
