@@ -119,15 +119,20 @@ PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, 
 
 Lexical rules that decide what is code:
 
+- A `--` comment ends at a line feed, on some servers also at a carriage return alone (PostgreSQL, DuckDB, SQL Server,
+  Cassandra, BigQuery). When a text has a carriage return or another line separator without a line feed, manydb reads it
+  both ways, and it is read-only only when both are.
 - PostgreSQL: `''` doubles a quote, a backslash escapes only inside `E'…'` strings, `$$…$$` and `$tag$…$tag$`
   are strings, `/* */` comments nest, and `#` is an operator, not a comment. `SELECT 6 # 3 INTO t` is a
   write; `/* a /* b */ INTO */ SELECT 1` is read-only.
 - CockroachDB reads two things in another way: a backslash also escapes in `b'…'`, and only a line feed ends a `--`
   comment. manydb reads such a text both ways, and it is read-only only when both say so. A statement in brackets
   (`FROM [DELETE …]`, `TABLE [DELETE …]`) or in a `WITH` (`WITH a AS (RESTORE …)`) counts like one on its own.
-- MySQL / MariaDB: backslash escapes in strings, `#` comments, `--` is a comment only when followed by a space
-  (`--1` is arithmetic), and `/*! … */`, `/*!50000 … */` and MariaDB's `/*M! … */` are executed code, not
-  comments: `SELECT 1 /*! INTO @x */` is a write. On MariaDB, reading a sequence changes it, so
+- MySQL / MariaDB: backslash escapes in strings, `#` comments, and `--` is a comment only when followed by a space
+  (`--1` is arithmetic). `/*! … */` is executed code, not a comment: `SELECT 1 /*! INTO @x */` is a write. Whether
+  `/*!50000 … */` and MariaDB's `/*M! … */` run depends on the server's version, so manydb reads the statement with and
+  without them, and it is read-only only when it is so in every case. With more than four different versions in one
+  statement it is a write. On MariaDB, reading a sequence changes it, so
   `NEXTVAL(…)`, `SETVAL(…)` and `NEXT VALUE FOR …` make a `SELECT` a write (`LASTVAL` does not).
 - ClickHouse: backslash escapes everywhere (also in backticks), `#` and `--` comments.
 
