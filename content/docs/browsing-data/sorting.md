@@ -93,6 +93,14 @@ entry, so a sort chosen in one shows up in the other.
 - Without any sort, a table is paged in the order of its primary key, or without a key in the order it is
   stored in, so a row does not show up twice or go missing between pages.
 
+## When the server cannot sort by a column
+
+Some servers refuse a sort: InfluxQL sorts by `time` only, Cassandra by clustering columns inside one partition. The rows
+then stay in the order they had, and a message gives the reason: `Not sorted by usage: InfluxQL can only sort by time`.
+The refused sort is not kept. When a table opens with a saved sort that its server refuses, it opens without a sort and
+says the same. If the rows cannot be read without the sort either, the sort was not the reason: it stays saved, and the
+error of the first try is shown.
+
 ## Sorting with pending changes
 
 A sort reloads the rows, so unsent edits would be lost. When the grid has pending changes both UIs ask
