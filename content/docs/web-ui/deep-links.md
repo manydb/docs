@@ -78,7 +78,7 @@ With `[web] password` set, the sign-in cookie covers every tab of that browser: 
 
 The session id in a link names a live server-side session. It lasts until you disconnect, until the session is idle for an hour, or until the server restarts. Any browser that has the token can open a link to a live session, and then shares that session with every other tab that has it.
 
-When the session no longer exists, the page does not guess. It shows **This session has ended**, the server's words (`no such session (it was closed or the server restarted)`) and a **Back to connections** button; the filter or saved-query path in the link is dropped. Connect again from the start page and open the table by hand, or copy a fresh link.
+When the session no longer exists, the page does not guess. It shows **This session has ended**, the server's words (`no such session (it was closed or the server restarted)`) and a **Back to connections** button; the filter or saved-query path in the link is dropped. A browser tab that had the workspace open also gets **Connect to … again**, which brings back its tabs and their SQL. Otherwise connect again from the start page and open the table by hand, or copy a fresh link.
 
 {{< ui web="web-ui-session-ended" >}}
 A link to a session that no longer exists.
