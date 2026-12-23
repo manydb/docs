@@ -187,14 +187,14 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/object/{what}` | Metadata of one object (`?schema=&name=&kind=`); `{what}` is `columns`, `indexes`, `triggers`, `fks`, `ddl`, `definition` (the DDL as a script that replaces the object), `trigger` (the script that replaces the trigger `?trigger=`, or creates one without it) or `script` (with `?script=`). |
 | `GET /api/sessions/{id}/datatypes` | The column types the engine offers. |
 | `GET /api/sessions/{id}/diagram` | The ER diagram data of a schema (`?schema=`): tables, columns, foreign keys and cluster numbers. |
-| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` is idle in a transaction: send `Ends: true` to end its session. |
+| `GET /api/sessions/{id}/processes`, `POST …/processes/kill` | The server's process list; kill one (`ID`), gated like a write. A process with `ends` runs nothing but may hold a transaction open: send `Ends: true` to end its session. `ends`, or `note` for another process, is the text that says what the kill does. `idle` marks one that runs no statement. |
 | `GET /api/sessions/{id}/users`, `POST …/users/plan` | Database users and their grants; plan a change (the statements go through `/apply`). |
 
 ### Rows, queries and edits
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. |
+| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. `pageSort` is one too: the page is in the asked order only by itself. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
 | `POST /api/sessions/{id}/builder/tables` | What the query builder shows about its tables: `query` (the model, whose `tables` have `schema`, `name`, `alias`, `join` and `on`) and, to add one, `add` (`Schema`, `Name`, `Kind`). Returns the `query`, the `columns` and the suggested `joins` per alias, and the `kinds`, `aggregates` and `operators` of the engine. |
