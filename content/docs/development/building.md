@@ -115,7 +115,7 @@ Commit `release_keys.pub` and keep an offline copy of the private key. An instal
 The `Dockerfile` has two stages:
 
 1. `golang:1.27-alpine`: `go mod download`, copy the source, fetch the web app pinned in `web.lock`, then `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.Version=${VERSION}"`. `VERSION` is a build argument, default `dev`.
-2. `gcr.io/distroless/static-debian12:nonroot`: only the binary. `EXPOSE 7788`, and the entry point is `/manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`.
+2. The files of `gcr.io/distroless/static-debian12:nonroot` and the binary. `HOME` is `/home/nonroot`, a folder that every user may enter and write to, so that `--user $(id -u)` finds what you mount there. `EXPOSE 7788`, and the entry point is `/manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`.
 
 Because the container listens on all interfaces over plain HTTP, the server refuses to start unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (or you accept an open server with `MANYDB_INSECURE=1`). Serving the web UI, including the container, is covered on the [Web UI]({{< relref "/docs/web-ui" >}}) page.
 

@@ -128,7 +128,7 @@ Open connections belong to the server process, not to a client: one client's `op
 | The token may use this connection | every tool with a connection | `token "claude-code" may not open "Shop (MySQL)"` / `may not use` |
 | The connection is open | the query and board tools | `"Shop (Postgres)" is not open; call open_connection first` |
 | `read-only` scope | `execute_query`, `disconnect`, `list_history` | `token "reporting" is read-only` (history: `…; history is not available to it`) |
-| `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE`, and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
+| `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE` (on SQL Server and in a block of MariaDB also behind the first word), and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
 | Read-only statement | `execute_read_query` | `not a read-only statement; use execute_query` |
 | Side-effect functions | `execute_read_query`, `run_board` | `nextval is not allowed in a read-only query; use execute_query` (below) |
 | Approval | `execute_query`, each statement that [may write](#what-may-write-means), when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |
