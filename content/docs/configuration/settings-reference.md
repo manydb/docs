@@ -21,9 +21,9 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `prefix` | string | `"C-d"` | any key name (not `Esc`) | The prefix key, tmux style. Every prefixed action is this key, then the action's key. | both (the web reads the resolved prefix from `/api/meta`) |
 | `reopen_workspaces` | bool | `true` | | Reopen the tabs of the last session when you reconnect. | both |
 | `new_tab_opens` | enum | `"query"` | `query`, `empty` | What a new tab opens: a query editor or an empty tab. | both |
-| `query_timeout_secs` | int | `300` | `>= 0`; `0` = no limit | Cancel queries that run longer than this many seconds. | both |
+| `query_timeout_secs` | int | `300` | 0 to 2147483; `0` = no limit | Cancel queries that run longer than this many seconds. | both |
 | `keep_alive` | bool | `true` | | Ping idle connections so servers do not drop them. | both |
-| `row_limit` | int | `300` | `> 0` | Rows fetched per page in the grid. | both |
+| `row_limit` | int | `300` | 1 to 1000000000 | Rows fetched per page in the grid. | both |
 | `show_database_name` | bool | `false` | | Show the database name on the connection stack. | both |
 | `connection_sort` | enum | `"name"` | `name`, `tag`, `driver`, `recent` | Order of the connection list: by name, tag, driver, or most recently connected first. | both |
 | `recent_files` | int | `10` | | How many opened SQL files to remember for **Open a recent file** ({{< key "C-d M-O" >}}). | both |
@@ -44,7 +44,7 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `close_braces` | bool | `true` | | Insert the closing bracket or quote automatically. | both |
 | `complete_key` | enum | `"enter_or_tab"` | `enter_or_tab`, `enter`, `tab` | Key that accepts a completion. With `enter_or_tab`, Enter accepts only an entry picked with the arrows. | both |
 | `indent` | enum | `"spaces"` | `spaces`, `tabs` | Indent with spaces or tabs. | both |
-| `indent_width` | int | `4` | | Spaces per indent level. | both |
+| `indent_width` | int | `4` | 1 to 16; `0` = default | Spaces per indent level. | both |
 | `result_mode` | enum | `"tabs"` | `tabs`, `append` | Run results open in tabs, or are appended below the previous ones. | both |
 | `return_on_error` | bool | `false` | | Stop a run at the first statement that fails. | both |
 | `query_params` | bool | `false` | | Ask for values of `:named` parameters before running. | both |
@@ -188,7 +188,7 @@ Read by the web server (`manydb --frontend`).
 | `tls_cert` | string | `""` | path | Serve HTTPS when both cert and key are set. Editor: read-only in web. | web (the terminal UI serves no HTTP) |
 | `tls_key` | string | `""` | path | TLS private key. Editor: read-only in web. | web |
 | `password` | string | `""` | | A login page in front of the token; empty = token only. `MANYDB_PASSWORD` overrides it. Makes manydb chmod the file to `0600`. Editor: file. | web (the terminal UI has no login) |
-| `font_size` | int | `0` | px; `0` = default | Font size of the page. | web (the terminal uses its emulator's font) |
+| `font_size` | int | `0` | 6 to 72 px; `0` = default | Font size of the page. | web (the terminal uses its emulator's font) |
 | `line_height` | string | `""` | a CSS value; empty = default | Line height of the page. | web (the terminal uses its emulator's line height) |
 | `notifications` | bool | `false` | | Desktop notifications when a backup or import finishes (the browser asks for permission). | web (the terminal rings the bell / sends OSC 9 instead) |
 | `auto_hide_scrollbars` | bool | `true` | | Show scrollbars only while scrolling. | web (the terminal draws its own scroll rails) |
@@ -199,7 +199,7 @@ Read by the web server (`manydb --frontend`).
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
 | `passcode` | string | `""` | a bcrypt hash (`$2…`) | The lock screen passcode. Make the line with `manydb -set-passcode` (it reads the passcode twice and prints `[security]` / `passcode = "…"`). Makes manydb chmod the file to `0600`. Editor: file. | both |
-| `lock_after_mins` | int | `0` | `>= 0`; `0` = never | Lock after this many idle minutes. {{< key "C-d M-L" >}} (`lock`) locks at once. | both |
+| `lock_after_mins` | int | `0` | 0 to 35791; `0` = never | Lock after this many idle minutes. {{< key "C-d M-L" >}} (`lock`) locks at once. | both |
 | `audit` | bool | `false` | | Log every statement that reaches a server. A write that cannot be logged is not run. See [Audit log](../../safety/audit-and-masking/). | both |
 | `audit_file` | string | `""` | a path; empty = `audit.log` in the data folder | Where the audit log is written. | both |
 
