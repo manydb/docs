@@ -21,7 +21,7 @@ As a URL: `duckdb:///absolute/path.duckdb`.
 - Schemas, tables, views and sequences; columns, primary keys, unique constraints, indexes and foreign keys; the DDL DuckDB keeps.
 - Browsing, filters (case-insensitive `ILIKE`), paging, row estimates; editing rows, applied in one transaction.
 - The structure editor adds, renames and drops columns and changes a column's type, NULL-ability and default.
-- `EXPLAIN` as a tree (from DuckDB's JSON plan); lists and structs are shown as JSON text.
+- `EXPLAIN` as a tree (from DuckDB's JSON plan); lists, structs, maps and unions are shown and edited as JSON text, and a `BLOB` as `\x` and hex digits.
 - Everything DuckDB itself reads: `SELECT * FROM 'file.parquet'`, `read_csv(...)`, and so on.
 
 ## Details and limits
@@ -32,4 +32,6 @@ As a URL: `duckdb:///absolute/path.duckdb`.
 - Values are bound as literals (the tool has no parameters); they are quoted by manydb.
 - An in-memory database (`:memory:`) is refused: it could not outlive one statement.
 - DuckDB cannot drop a constraint or alter a table that an index depends on; keys and foreign keys are set at `CREATE TABLE`.
+- In the SQL editor a JSON `null` and a missing value both show as NULL; in a table tab they are told apart.
+- Warnings of the DuckDB 2 tool (such as "OFFSET is applied to a query whose row order is not guaranteed") are not shown.
 - Timestamps with time zone are printed in UTC whatever the machine's zone.
