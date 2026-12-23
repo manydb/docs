@@ -4,7 +4,7 @@ description: Load a CSV, TSV, JSON or SQL dump file into a table, with a preview
 weight: 10
 ---
 
-The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite and SQL Server a CSV or JSON file goes in as one transaction: every row or none.
+The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite, Oracle and SQL Server a CSV or JSON file goes in as one transaction: every row or none.
 
 {{< ui tui="io-import-dialog" web="io-import-dialog" >}}The import wizard opened on `docs_io_suppliers`. The terminal asks for a file path first; the browser uploads the file and shows the preview and the column mapping in the same dialog.{{< /ui >}}
 
@@ -41,7 +41,7 @@ The terminal wizard is a form. {{< key "Tab" >}} or the arrow keys move between 
 | **Create the table** | csv, json | Create the table first, with one column per file column. See [Creating the table](#creating-the-table). |
 | **Table** | csv, json | The target table. Pre-filled with the table the wizard was opened on. |
 
-{{< key "Enter" >}} checks the form before moving on: "cannot read that file" when the path is missing or a folder, "table name required" for an empty **Table**, and any error the reader meets in the first 100 rows (a bad delimiter, a blank header, a wrong encoding). The form stays open with your answers, and the wizard remembers them for the next import in the same workspace (except **Table**, which follows the table you open it on). Reading the preview gives up after 30 seconds.
+{{< key "Enter" >}} checks the form before moving on: "cannot read that file" when the path is missing or a folder, "table name required" for an empty **Table**, and any error the reader meets in the first 100 rows (a bad delimiter, a blank header, a wrong encoding). The form stays open with your answers, and the wizard remembers them for the next import in the same workspace (except **Table**, which follows the table you open it on). Reading the preview gives up after a minute.
 
 ### Web
 
@@ -100,7 +100,7 @@ With **Create the table** ticked the new table gets one column per file column, 
 
 {{< ui tui="io-import-create" web="io-import-create" >}}**Create the table** with a JSON file. In the terminal the new name goes in the **Table** field; the browser asks for it under **New table** once the box is ticked.{{< /ui >}}
 
-On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL and MariaDB commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
+On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import transaction, so a failed import takes the new table with it. MySQL, MariaDB and Oracle commit `CREATE TABLE` on their own: the table is created before the transaction opens and stays when the data fails ("rolled back; the new table stays, MySQL commits CREATE TABLE").
 
 ### How values fit the column
 
@@ -162,7 +162,7 @@ A MySQL `DELIMITER` stays in effect until the next `DELIMITER` line, in a file o
 |---|---|
 | Rows per batch | 500 |
 | Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); 1 elsewhere |
-| Preview | 100 rows read (the terminal shows 5 of them), 30 s in the terminal |
+| Preview | 100 rows read (the terminal shows 5 of them), one minute in the terminal |
 | Browser upload | 512 MiB per file (multipart upload, streamed to a temporary file on the server) |
 | Browser temporary disk | 1 GiB per connection for upload spools and finished, not yet downloaded exports together; older finished exports are deleted to make room, and an import that still does not fit is refused with "this session's temporary files are over their 1024 MB budget; download or delete finished exports and retry" |
 | Background jobs | terminal: one at a time per workspace; browser: four running per connection |
