@@ -21,6 +21,12 @@ The web app is the repository [manydb/web](https://github.com/manydb/web). The s
 
 There is no component library and no state manager: pages talk to the API (`src/utils/api.ts`), and small pure modules under `src/utils/` hold the logic that is tested without a browser.
 
+### Parts that load later
+
+A page loads only the code it needs. The connections page comes without the workspace and the SQL editor; the workspace comes without the query builder, the diagram, the metrics boards, the assistant, the chart, the Vim keys and most of its dialogs. Each of those is a file of its own in the build and is fetched the first time it is opened.
+
+`src/components/parts.tsx` lists them. Import such a component from there, never from its own file: one static import puts it back into the code that every page loads (`tests/once.test.mjs` checks this). A part that takes longer than 200 ms shows "Loading…". One that cannot be loaded says so in its place and offers **Try again** and **Reload the page**; a reload is needed when manydb was updated while the page was open.
+
 ## Run it with hot reload
 
 Start a server with a token you know, then the dev server:
