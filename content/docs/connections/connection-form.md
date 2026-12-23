@@ -178,7 +178,7 @@ The web refuses to test a connection that has a password command or bootstrap st
 | `connection needs a name` / **A name is required.** | empty Name |
 | `a connection named "x" already exists` | the name is taken |
 | `port must be 1-65535` | Port is not a number in range |
-| `ssh port must be a number`, `ssh host is required when Over SSH is on` | SSH fields |
+| `ssh port must be 1-65535`, `ssh host is required when Over SSH is on` | SSH fields |
 | `encoding "x" must be a plain charset name` | spaces or punctuation in Encoding |
 | `unknown safe mode "x" (want silent\|alert1\|alert2\|safe1\|safe2)` | Safe mode |
 | **Use a colour name like teal or a code like #7aa2f7.** | web: Color is neither |
@@ -203,7 +203,6 @@ A connection whose driver this build does not have (a typo such as `postgress`, 
 
 ## Details and limits
 
-- In the terminal form, removing a `key=value` from **Options** does not delete that option from a saved connection: options you type are added or changed, but existing ones stay. Delete an option in the file.
 - The web form checks a changed tool path under `[connection.tools]` (it must be an absolute path to a file named like the tool, such as `/opt/pg16/bin/pg_dump`). See [Backup and restore](../../import-export/).
 
 ## Settings
