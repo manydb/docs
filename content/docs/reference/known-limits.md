@@ -75,7 +75,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Temporary tables made by a function | On a pinned connection, manydb sees a temporary table or a changed search path only when your own statement makes it. When a function or procedure does, a result of a temporary table can look editable although the edit goes to the real table of the same name. | Check the preview, or name the schema in the query. |
 | MySQL batches on a pinned connection | A pinned MySQL connection runs a batch without its own transaction (a `BEGIN` would commit yours), so a failure midway leaves the earlier statements applied or in your open transaction. A pinned MySQL query is drained, not cancelled, when stopped. | |
 | MySQL DDL commits implicitly | A failed multi-statement structure change can be partly applied; each statement's result is reported. | Review the preview before committing. |
-| Cassandra | Two inserts of the same key in one save tie on the timestamp; zero values (0, the zero UUID) inside a UDT map cannot be told apart from NULL. | |
+| Cassandra | Two inserts of the same key in one save tie on the timestamp. | |
 | Redis streams | After an `XDEL` in the middle of a stream on Redis 6, row marks can shift. Filtering or sorting loads at most 100,000 elements of one key, and hash / set pages cannot start deeper than that. | Reload from the first page. |
 
 ## Structure and definitions
