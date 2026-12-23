@@ -119,6 +119,9 @@ PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, 
 
 Lexical rules that decide what is code:
 
+- A `--` comment ends at a line feed, on some servers also at a carriage return alone (PostgreSQL, DuckDB, SQL Server,
+  Cassandra, BigQuery). When a text has a carriage return or another line separator without a line feed, manydb reads it
+  both ways, and it is read-only only when both are.
 - PostgreSQL: `''` doubles a quote, a backslash escapes only inside `E'…'` strings, `$$…$$` and `$tag$…$tag$`
   are strings, `/* */` comments nest, and `#` is an operator, not a comment. `SELECT 6 # 3 INTO t` is a
   write; `/* a /* b */ INTO */ SELECT 1` is read-only.
