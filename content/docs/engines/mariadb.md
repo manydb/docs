@@ -23,6 +23,10 @@ MariaDB (`driver = "mariadb"`) speaks the MySQL protocol and dialect, so it runs
 
 Reading a sequence moves it. A `SELECT` or `WITH` that contains `NEXTVAL(…)`, `SETVAL(…)` or `NEXT VALUE FOR` is therefore not read-only. Alert Mode 2 and Safe Mode 2 ask before running it, as they would for an `UPDATE`. `SET STATEMENT … FOR ALTER …` counts as DDL, so a batch containing it runs without a transaction, as described under [MySQL](../mysql/#how-edits-become-statements).
 
+## Blocks
+
+MariaDB runs `IF`, `CASE`, `LOOP`, `WHILE`, `REPEAT`, `FOR` and `BEGIN NOT ATOMIC` outside a routine. The editor and the SQL import send such a block as one statement, up to its `END IF`, `END WHILE` and so on, without a `DELIMITER`. A plain `BEGIN` starts a transaction. Safe mode treats a block as a write.
+
 ## Limits
 
 - A sequence's options (`INCREMENT`, `CACHE`, `CYCLE`) are changed in the SQL editor, starting from its DDL.

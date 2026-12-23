@@ -29,6 +29,16 @@ options = { instance = "SQLEXPRESS" }   # a named instance, when there is one
 - `USE db` in the editor switches the whole session and answers `Database changed`; in a pinned tab it moves only that tab's connection.
 - A script with `GO` lines is split into batches, and a `CREATE PROCEDURE` body is kept whole up to the next `GO`.
 
+## Scripts and batches
+
+Statements end at `;` and at a `GO` line. These stay together and are sent as one batch, so that no part of them runs on its own:
+
+- a `BEGIN … END` or `BEGIN TRY … END CATCH` block, with the `IF` or `WHILE` before it and the `ELSE` after it;
+- a `DECLARE` and everything up to the last statement that uses one of its variables;
+- everything from an `IF … RETURN` or `THROW` to the next `GO` line, because it can skip the rest. A script with a `GOTO` is one batch from `GO` to `GO`.
+
+**Run the statement under the cursor** runs the whole batch the cursor is in. Safe mode treats such a batch as a write.
+
 ## Details and limits
 
 - There is no plan view (`EXPLAIN` does not exist; `SET SHOWPLAN` needs a session of its own).
