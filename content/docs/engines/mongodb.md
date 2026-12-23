@@ -34,7 +34,7 @@ Collections and views of the current database, sorted by name, without `system.*
 
 The columns come from a sample of the first 100 documents: `_id` first, then every field in the order it was first seen. Each field gets the type it had in the sample (`string`, `int`, `double`, `objectId`, `date`, …), or `mixed` when documents disagree. The sample is cached per collection, so a field that appears only in later documents is not a column until the table is reopened.
 
-Rows come from `find(filter).sort(…).skip(offset).limit(n)`. The footer count is `estimatedDocumentCount()`. **Count exactly**, and any filtered count, run `countDocuments(filter)`.
+Rows come from `find(filter).sort(…).skip(offset).limit(n)`. A sort that no index can serve gets `_id` as its last key, so documents with equal values keep their place from page to page. With an index on the sort field the sort stays as it is, with or without a filter, so the server can walk the index ([one case](../../reference/known-limits/) where ties can still move). The footer count is `estimatedDocumentCount()`. **Count exactly**, and any filtered count, run `countDocuments(filter)`.
 
 {{< ui tui="engines-mongodb-json" web="engines-mongodb-json" >}}The Json view ({{< key "C-d J" >}}) shows every document whole, in extended JSON: a date is `{"$date": "2023-02-11T00:00:00Z"}`.{{< /ui >}}
 
@@ -50,6 +50,8 @@ The filter bar builds a query document. Values are converted to the field's samp
 | `BETWEEN a AND b` | `{"$gte": a, "$lte": b}` (`$not` for NOT BETWEEN) |
 | `LIKE` | an anchored regex from `%` and `_` |
 | Contains, Not contains, Has prefix, Has suffix | case-insensitive regexes |
+
+The text operators match numbers, dates, booleans and `ObjectId`s by the text the grid shows; the server converts them, so no index helps. That needs MongoDB 4.2, and a field whose name has a dot or starts with `$` needs 5.0. On an array, `=` matches one element or the whole array written as JSON. Contains does not look into binary values, UUIDs included. `=` on a document takes its JSON and matches it exactly.
 
 The **Any column** filter joins one condition per sampled field with `$or`. For negative operators (Not contains, `<>`, `NOT IN`, NOT BETWEEN) it uses `$and`, so "no field contains x".
 
