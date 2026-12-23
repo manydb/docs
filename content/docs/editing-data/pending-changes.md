@@ -20,6 +20,8 @@ The terminal status line counts pending changes; the web shows the changeset tra
 
 When the database refuses a change, the message says what became of the rest: nothing was saved (the changes go in one transaction, and all of them stay staged), or a part may have been saved (engines without transactions). Correct the cell the error names and send again.
 
+A commit can wait for a lock that another session, or an open transaction in one of your query tabs, holds on the row. After two seconds manydb says so. {{< key "C-d M-x" >}} (`cancel_queries`) stops it in both interfaces; the browser also shows **Cancel** next to **Sending…**. When nothing was saved the message says so, and the changes stay staged. If the commit went through before the cancel arrived, it is reported as sent. Where a stopped batch can leave a part behind (engines without transactions, structure changes), you are asked first.
+
 When the connection breaks or the time runs out after the commit was sent, nobody knows whether the server saved it. The message then says so, and the changes stay staged. The browser reads the table again and shows the staged changes next to what is there now; in the terminal, reload the table. Compare before you send them again: a new row that did arrive would be added twice.
 
 ## What survives
