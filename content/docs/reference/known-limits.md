@@ -40,7 +40,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Index suggestions | Explain only proposes plain indexes for tables that are read in full, on PostgreSQL and MySQL. Expression, partial, `LIKE` and covering indexes are never proposed, nor one for a single partition or on MariaDB. | Read the plan and write the index yourself. |
 | MySQL routine bodies without `BEGIN` | A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` whose body is a bare `IF` or loop, with no `BEGIN … END` around it, is cut at its first `;`. | Wrap the body in `BEGIN … END`, or use `DELIMITER`. |
 | The formatter knows tokens, not grammar | Beautify handles clauses, CASE blocks, ON CONFLICT and FOR UPDATE; more complex constructs come out flat. | Format those by hand. |
-| MongoDB shell scripts | `toArray()` / `forEach()` on a cursor stop after 50,000 documents. In shell one-liners, a `/` after `)` or `}` is read as division, not a regular expression. | Add a `limit()`, or wrap the regex in `RegExp(...)`. |
+| MongoDB shell scripts | `toArray()` / `forEach()` on a cursor stop after 50,000 documents. | Add a `limit()`. |
 | Opening a file from the connection list | The terminal shows it in a read-only viewer, because the welcome screen has no tabs. | Connect, then open the file ({{< key "C-d O" >}}) to edit or run it. |
 | AI assistant | ACP custom agents and Copilot / Codex sign-in are not available. | |
 | Reconnecting in the browser | Unsent changes in table tabs are kept. The ones in a query result and in a table structure are lost, because they belong to what the old session had read; the question before it says how many. | Send them first. |
