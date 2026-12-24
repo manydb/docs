@@ -103,7 +103,8 @@ The DDL is built from the catalog, not stored text, so it reflects the table as 
   table, then `CREATE INDEX` for every index that is not a constraint, then `ALTER SEQUENCE … OWNED BY`, the way
   `pg_dump` orders it. A foreign table or a partition is refused with
   `orders_2024 is a partition: a create script is not supported for it`, because a plain `CREATE TABLE` would describe
-  a different object.
+  a different object. A default can call a sequence that does not belong to its column. The script does not make that
+  sequence, and its first line names it: create it before you run the script in an empty database.
 - **Views** are `CREATE OR REPLACE VIEW … AS …;`; a **materialized view** adds its indexes after the `CREATE`.
 - **Functions and procedures** come from `pg_get_functiondef`, one per overload, each ending in `;`.
 - **Sequences** are one `CREATE SEQUENCE … AS … INCREMENT BY … MINVALUE … MAXVALUE … START WITH … CACHE … [NO] CYCLE;`.
