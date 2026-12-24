@@ -93,7 +93,7 @@ In the terminal, with the focus in the results:
 | {{< key "e" >}} | edit the cell inline (editable results only) |
 | {{< key "/" >}} {{< key "n" >}} {{< key "N" >}} | find, next match, previous match |
 | {{< key "c" >}} | copy the selected cells as plain text |
-| {{< key "y" >}} | copy the selected rows as CSV |
+| {{< key "y" >}} | copy the selected rows, tab-separated |
 | {{< key "m" >}} | switch between the rows and the Message view |
 | {{< key "p" >}} | pin or unpin this result tab |
 | {{< key "Esc" >}} | clear the selection, then go back to the editor |
@@ -143,7 +143,7 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 
 | Action | Terminal | Web | Copies |
 | --- | --- | --- | --- |
-| {{< action "copy_rows" >}} | the selected rows, as CSV | the selected rows, or every row when none is selected, in the order shown, tab-separated | whole rows |
+| {{< action "copy_rows" >}} | the selected rows, tab-separated | the selected rows, or every row when none is selected, in the order shown, tab-separated | whole rows |
 | {{< action "copy_rows_as" >}} | the selected rows | the selected rows, or every row | whole rows, in a format you pick |
 | {{< action "copy_cells" >}} | the selected cells, plain | the selected cells, or the cell under the cursor | values only |
 | {{< action "copy_cells_as" >}} | the selected cells | the selected cells | a rectangle, in a format you pick |
@@ -152,7 +152,7 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 {{< ui tui="results-copy-as" web="results-copy-as" >}}Copy rows as: the seven formats.{{< /ui >}}
 
 The **Copy as** list has seven formats in both UIs: Plain (the terminal says **Plain Text**; values
-separated by tabs), JSON, HTML, Markdown Table, CSV, CSV with Header and INSERT Statement. CSV follows the `[csv]` settings (delimiter, quote, line break, quote mode);
+separated by tabs), JSON, HTML, Markdown Table, CSV, CSV with Header and INSERT Statement. CSV follows the `[csv]` settings (delimiter, quote, line break, decimal separator, text for NULL, quote mode);
 INSERT names the table the result reads when it reads one, `result` (terminal) or `table_name` (web)
 otherwise. Copying is also in the result menu: **Copy rows**, **Copy rows as…**, **Copy selected cells**,
 **Copy selected cells as…**, **Copy all column values**.
