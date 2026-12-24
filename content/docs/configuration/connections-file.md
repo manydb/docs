@@ -158,7 +158,7 @@ Passwords in this file are stored in plain text. Prefer `keychain`, `password_cm
 
 The web server checks the modification time and size of `connections.toml` and of every file in the `[[source]]` folders before it answers a request that needs the list, and re-reads them when they changed: an edit by hand or by the terminal UI shows up on the next page load. If the changed file does not parse, the server keeps the list it had and refuses to save until the file is fixed: `connections.toml does not parse, so nothing can be saved until it is fixed: …`. A browser tab that loaded the list before it changed elsewhere gets `the connection list changed elsewhere; reload it and retry` when it saves.
 
-The terminal UI reads the file at start. Connections you add by hand while it runs appear after a restart; its own saves never remove them.
+The terminal UI looks at the same files before each key, paste or click, so connections you add by hand appear with the next key, and its own saves never remove them. What both do with a file they cannot read, and when a new source file is found, is under [connections.toml reload](../../connections/tags-colours-groups/#connectionstoml-reload).
 
 ## Extra connection folders (`[[source]]`)
 
