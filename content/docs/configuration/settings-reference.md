@@ -21,7 +21,7 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `prefix` | string | `"C-d"` | any key name (not `Esc`) | The prefix key, tmux style. Every prefixed action is this key, then the action's key. | both (the web reads the resolved prefix from `/api/meta`) |
 | `reopen_workspaces` | bool | `true` | | Reopen the tabs of the last session when you reconnect. | both |
 | `new_tab_opens` | enum | `"query"` | `query`, `empty` | What a new tab opens: a query editor or an empty tab. | both |
-| `query_timeout_secs` | int | `300` | 0 to 2147483; `0` = no limit | Cancel queries that run longer than this many seconds. | both |
+| `query_timeout_secs` | int | `300` | 0 to 2147483; `0` = no limit | After this many seconds manydb [asks](../../sql-editor/query-tab/#slow-queries) whether to keep waiting for a statement in the SQL editor. Other work, such as loading a table, is cancelled at that limit. | both |
 | `keep_alive` | bool | `true` | | Ping idle connections so servers do not drop them. | both |
 | `row_limit` | int | `300` | 1 to 1000000000 | Rows fetched per page in the grid. | both |
 | `show_database_name` | bool | `false` | | Show the database name on the connection stack. | both |

@@ -192,7 +192,7 @@ The menu on a cell of a table's data tab (`grid`). Row entries act on the select
 | 15 | Hide this column | `hide_column` | always | Both |
 | 16 | Show all columns | `show_all_columns` | always | Both |
 | 17 | Sort by several columns… | `sort_columns` | always | Both |
-| 18 | Bulk update… | `bulk_update` | not on Elasticsearch, InfluxDB and Athena | Both |
+| 18 | Bulk update… | `bulk_update` | not on MongoDB, Redis, DynamoDB, Elasticsearch, InfluxDB and Athena | Both |
 | 19 | Row limit and offset… | `page_settings` | always | Both |
 | 20 | Count rows exactly | `count_exact` | always | Both |
 | 21 | Export… | `export` | always | Both |
