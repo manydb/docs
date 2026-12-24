@@ -153,6 +153,14 @@ the limits cannot be changed here.
 Both UIs ask you to type the account name (`type “report” to confirm` / `Type report to drop this role`); a wrong
 name drops nothing. The plan is `DROP ROLE "name"` or `DROP USER 'name'@'host'`.
 
+PostgreSQL does not drop a role that still has rights or owns something. For the rights in the open database (on tables, views,
+sequences, schemas, functions, types and the database itself) the plan has one `REVOKE ALL PRIVILEGES ON … FROM "name"` each before the `DROP ROLE`, and
+all of them run in one transaction. Nothing is planned while something is left that needs a decision. The message names it:
+
+- objects the role owns: give them to another role first (`REASSIGN OWNED BY "name" TO other`), or drop them;
+- default privileges and policies that name it: take them back, or run `DROP OWNED BY "name"`, which also drops everything the role owns;
+- rights or objects in other databases of the server, with how many: open those databases and revoke them there.
+
 ## Preview and safe mode
 
 {{< ui tui="tools-users-preview" web="tools-users-preview" >}}The planned grant before it is sent: ``GRANT SELECT (`email`, `city`), UPDATE (`email`, `city`) ON `shop`.`customers` TO 'manydb'@'%'``. Nothing runs until you apply it.{{< /ui >}}
