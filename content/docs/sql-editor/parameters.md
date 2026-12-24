@@ -23,12 +23,16 @@ to run with them:
 | Ask on every run | set `query_params = true` in `[editor]` | the same setting |
 | Ask this time only | {{< key "C-d M-v" >}} (`variables`) | {{< key "C-d M-v" >}} |
 
+{{< key "C-d M-v" >}} runs the selection when there is one, else the statement at the cursor, or every statement
+with `run_default = "all"`. It asks for the parameters of what it runs, and safe mode asks its questions as for
+any other run.
+
 The dialog is called **Variables** in the terminal and **Query parameters** in the browser. It has one
 field for each name, however often the name occurs. In the terminal the first field is the format, and
 {{< key "Enter" >}} runs.
 
-When the text has none, the terminal says `no parameters in the editor (format: colon)` and the browser
-`No query parameters in the text`. Check the format first when you see this.
+When what would run has none, the terminal says `no parameters in the statement at the cursor (format: colon)` and
+the browser `No query parameters in the statement at the cursor`. Check the format first when you see this.
 
 ## Formats
 
