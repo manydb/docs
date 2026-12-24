@@ -38,6 +38,16 @@ The keys act on the view that is showing, in both UIs: row edits staged in the D
 from there. The web has no {{< key "C-d z" >}} for the structure draft; pressed here it says so and changes nothing.
 {{< /callout >}}
 
+**When the table changes under your edits**, because a statement in a query tab, another tab or somebody else altered
+it, the edits stay and are not sent as they are:
+
+- **Web:** the page says what is different (`The table was changed meanwhile: column zz is new`) as soon as it has read
+  the table again, at the latest on **Preview changes**. **Carry my changes over** makes the same edits on the table as
+  it is now. An edit of something that is gone is dropped and named, and where you and the other side changed the same
+  thing your version stays in the draft. **Discard my changes** shows the table as it is now.
+- **Terminal:** {{< key "C-d s" >}} is refused with the difference (`the table was changed since you opened it (column zz
+  is new)`). Reload the tab, which discards the edits, and make them again.
+
 ## The terminal grid
 
 The Structure grid has the columns `#`, `column_name`, `data_type`, `is_nullable`, `column_default`, `primary_key`,
