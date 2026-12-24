@@ -75,6 +75,7 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `auto_pretty_json` | bool | `false` | | Pretty-print JSON cells in the grid and row detail. | both |
 | `decode_spatial` | bool | `true` | | Show geometry cells as WKT instead of hex. | both |
 | `image_preview` | bool | `true` | | Recognise images in quick look: the browser shows the picture, the terminal its type and size. | both |
+| `check_changed` | enum | `"edited"` | `edited`, `row`, `off` | What a save compares with the row as it was loaded, so that it does not write over a change someone else made since: the columns you edited (of a deleted row, every column that was loaded), every loaded column, or nothing (the last one to save wins). See [When someone else changed the row](../../editing-data/commit-preview-discard/#when-someone-else-changed-the-row). | both |
 
 ## `[csv]`
 
