@@ -319,7 +319,7 @@ gives the reason, the same in both UIs:
 {{< ui tui="workspace-database-picker" web="workspace-database-picker" >}}The database picker ({{< key "C-d k" >}}) on the demo server.{{< /ui >}}
 
 `open_database` ({{< key "C-d k" >}}) lists the server's databases (the engine's word is used: database,
-keyspace…). In the terminal the first entry is **＋ New database…** where the engine can create one, the open one is marked `current`, typing
+keyspace…). In the terminal the first entry is **＋ New database…** where the engine can create one, the list opens on the open one (marked `current`), typing
 filters, {{< key "Enter" >}} switches to the database and {{< key "C-Enter" >}} or {{< key "M-Enter" >}} opens
 its menu. In the web the database name near the top of the sidebar (`shop ▾`, shown only when there is more than one)
 opens the list; each row has a **⋯** button, and right click or {{< key "Shift+F10" >}} opens the menu. With a
