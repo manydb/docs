@@ -19,14 +19,15 @@ practical details.
 ## Environment (already running)
 
 - Binary: `engine/manydb` (the engine repository cloned next to this one, built with `make web build`).
-- Test databases are up (Docker compose project `manydb-test`). Demo data: database `shop` on Postgres
-  (`127.0.0.1:55432`, user/password `manydb`) with `categories`, `products`, `customers`, `orders`,
+- Test databases are up (Docker compose project `manydb-test`) and `docs/tools/forward.py` runs, which makes them answer on the
+  usual ports below. Demo data: database `shop` on Postgres
+  (`127.0.0.1:5432`, user/password `manydb`) with `categories`, `products`, `customers`, `orders`,
   `order_items`, `payments`, `reviews`, `audit_log`, `no_pk`, schema `analytics.daily_sales`, views
   `paid_orders`, `customer_summary`, matview `top_products`, functions, a trigger, a procedure, an enum
-  `order_status`, sequence `invoice_seq`. MySQL `shop` (`127.0.0.1:53306`, root/root) has a smaller copy;
-  Redis (56379, password `manydb`) has `shop:*` keys; MongoDB `shop` (57017, manydb/manydb,
-  authSource admin) has `customers`, `products`, `orders`; MariaDB 53307, ClickHouse 59000, Cassandra 59042,
-  DynamoDB local 58000 hold the compose seed only.
+  `order_status`, sequence `invoice_seq`. MySQL `shop` (`127.0.0.1:3306`, root/root) has a smaller copy;
+  Redis (6379, password `manydb`) has `shop:*` keys; MongoDB `shop` (27017, manydb/manydb,
+  authSource admin) has `customers`, `products`, `orders`; MariaDB 3307, ClickHouse 9000, Cassandra 9042,
+  DynamoDB local 8000 hold the compose seed only.
 - Docs connections (names you pass to `-c`): "Shop (Postgres)" (blue, development), "Shop prod replica"
   (red, production, read_only, safe_mode alert2), "Shop (MySQL)", "Shop (MariaDB)", "Analytics
   (ClickHouse)", "Cache (Redis)", "Shop (MongoDB)", "Events (Cassandra)", "Sessions (DynamoDB local)".
