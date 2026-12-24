@@ -55,7 +55,7 @@ indexes, the foreign keys and, on PostgreSQL, MySQL and MariaDB, the partitions 
 - tables in both are altered: added, dropped and changed columns, primary key, indexes, foreign keys;
 - tables only in FROM are dropped (a referencing table is dropped before the table it references).
 
-Tables are matched by name. Views, functions, sequences, triggers and other objects are not compared. Foreign keys in
+Tables are matched by name. Views (on ClickHouse materialized ones are [named](#clickhouse)), functions, sequences, triggers and other objects are not compared. Foreign keys in
 TO that point into TO's own schema are rewritten to point into FROM, so a created table references FROM's tables;
 keys into a third schema are kept as they are.
 
@@ -154,6 +154,7 @@ tables. The other connection is opened for the diff and closed when it ends. The
   the up script dropped has become a unique index. A changed primary key keeps its name.
 - Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
   constraints, grants, comments on tables, table options, statistics targets and other options of single columns.
+  [ClickHouse](#clickhouse) is the exception for constraints, comments and options.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.
 
 ### PostgreSQL
@@ -193,6 +194,26 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Partitions are changed in place, with `ALTER TABLE … PARTITION BY …` or `REMOVE PARTITIONING`. The rows stay. The server copies the
   whole table for it, and refuses when a row belongs in none of the new partitions.
 - The storage engine of a partition is left out; it is the table's.
+
+### ClickHouse
+
+On ClickHouse the diff works from the `CREATE` statement of each table, so the engine with its arguments, the keys, the TTL,
+the settings, skip indexes, projections, constraints, comments, and `MATERIALIZED`, `ALIAS`, `EPHEMERAL`, codec and TTL of a column
+are all compared.
+
+- **A new table** is made as the other one was written. Where its definition names its own database (`Distributed`, `Buffer`,
+  `Merge`, a local dictionary source, `dictGet`, the path of a replicated table), it names the changed one instead. Left out, with the reason: a table with a
+  password in its definition, which ClickHouse does not show, and a replicated table whose path would make it one more replica of the first.
+- **A table on both sides** is changed with `ALTER TABLE`: columns and everything they have, `MODIFY TTL`, `MODIFY SETTING`, indexes, projections,
+  constraints, comments, and a sorting key that gets longer by new columns.
+- **Left out**, because the table would have to be made again: another engine, partition key, primary key, sampling key or sorting key (the reason shows both definitions), another
+  type of a key column, and settings that are fixed when the table is made (`index_granularity`, the storage policy). The rest of the table is
+  still planned. Tables with other engines than the MergeTree family take fewer changes, `Log` only comments.
+- **TTL.** The server deletes rows that are past a TTL as soon as it is set. The plan says how many there are, and leaves the TTL out when it is every row, or when the
+  TTL goes by a column that the plan adds and that has no values yet.
+- An index or a projection that is added is only filled for new rows; the comment behind the statement has the `MATERIALIZE` for the others.
+- A dictionary that differs is replaced. Materialized views are named when they differ, and not planned.
+- A password that differs is not seen, because ClickHouse shows none.
 
 ### SQLite
 
