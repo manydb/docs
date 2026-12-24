@@ -46,7 +46,7 @@ Errors you may meet:
 
 ## What is compared
 
-For each table on both sides the diff reads the columns (name, type, nullability, default, primary key), the
+For each table on both sides the diff reads the columns (name, type, collation, nullability, default, primary key), the
 indexes, the foreign keys and, on PostgreSQL, MySQL and MariaDB, the partitions (on PostgreSQL inheritance too), then plans the change through the same planner the
 [structure editor](../../structure/structure-editor/) uses:
 
@@ -153,7 +153,8 @@ tables. The other connection is opened for the diff and closed when it ends. The
   the up script dropped has become a unique index. One whose columns changed stays a constraint, and a changed primary
   key keeps its name.
 - Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
-  constraints, grants, comments on tables, table options, and what a primary key carries with `INCLUDE`.
+  constraints, grants, comments on tables, table options, statistics targets and other options of single columns, and what a
+  primary key carries with `INCLUDE`.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.
 
 ### PostgreSQL
@@ -165,7 +166,12 @@ tables. The other connection is opened for the diff and closed when it ends. The
   the down script could not take it back.
 - A generated column with another expression, or a plain column that becomes a generated one, is left out: drop the column and
   add it again by hand. The other columns of the table are compared.
-- On CockroachDB a table with such a change of a column is left out, and partitions are not compared.
+- **Column properties.** The collation, the storage (`SET STORAGE`), the compression (`SET COMPRESSION`) and the comment of a column are
+  compared and changed in place. Another collation writes the column's indexes anew. A column without a collation of its own
+  sorts by that of its database, and two databases can differ in that: it is not compared. A collation that somebody made is not
+  created by the diff, so create it first. A column of the partition key cannot get another collation; its table is left out.
+- On CockroachDB a table with such a change of a column is left out, and partitions are not compared. Of the column properties only the
+  collation is read: a new table gets it, and a table with another collation in a column is left out.
 - **Partitions.** A partitioned table is made with its `PARTITION BY`, and each partition with `PARTITION OF` and its bounds, also
   a new partition of a table that is already there. Columns, keys and indexes of a partition follow its table, so a change of
   the table is planned once. What a partition has for itself is compared: a default, `NOT NULL`, an index, a foreign key.
