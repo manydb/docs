@@ -51,9 +51,9 @@ The filter bar builds a query document. Values are converted to the field's samp
 | `LIKE` | an anchored regex from `%` and `_` |
 | Contains, Not contains, Has prefix, Has suffix | case-insensitive regexes |
 
-The text operators match numbers, dates, booleans and `ObjectId`s by the text the grid shows; the server converts them, so no index helps. That needs MongoDB 4.2, and a field whose name has a dot or starts with `$` needs 5.0. On an array, `=` matches one element or the whole array written as JSON. Contains does not look into binary values, UUIDs included. `=` on a document takes its JSON and matches it exactly.
+The text operators match numbers, dates, booleans and `ObjectId`s by the text the grid shows; the server converts them, so no index helps. That needs MongoDB 4.2, and a field whose name has a dot or starts with `$` needs 5.0. On a document or an array they look at every value inside, down to 12 levels, and not at the field names. On an array, `=` matches one element or the whole array written as JSON. Contains does not look into binary values, UUIDs included. `=` on a document takes its JSON and matches it exactly.
 
-The **Any column** filter joins one condition per sampled field with `$or`. For negative operators (Not contains, `<>`, `NOT IN`, NOT BETWEEN) it uses `$and`, so "no field contains x".
+The **Any column** filter joins one condition per sampled field with `$or`. For negative operators (Not contains, `<>`, `NOT IN`, NOT BETWEEN) it uses `$and`, so "no field contains x". The text operators, `=` and `<>` also look at the values inside documents and arrays, and at fields that the sample does not have. That reads every document.
 
 The **raw filter** takes a query document. Extended JSON (`{"total": {"$gt": 100}}`) and shell style (`{total: {$gt: 100}, _id: ObjectId("…")}`) both work. Shell-style text is parsed as a document literal and must contain nothing executable. Only values and the BSON helpers `ObjectId`, `ISODate`, `NumberLong`, `NumberInt`, `NumberDecimal`, `Date`, `RegExp`, `UUID`, `BinData`, `Timestamp`, `MinKey`, `MaxKey`, `Long`, `Int32`, `Double` and `Decimal128`, and the numbers `NaN` and `Infinity`, are allowed. Anything else is refused with `not a plain document: only values and BSON helpers like ObjectId() are allowed here`. Operators that run JavaScript on the server are refused too: `$where, $function and $accumulator are not allowed in a filter`.
 
@@ -118,6 +118,6 @@ manydb parses a shell statement with the engine that runs it. It counts as read-
 ## Limits
 
 - `toArray()` and `forEach()` stop at 50,000 documents.
-- Columns come from the first 100 documents. Fields that appear only later can be filtered by name or seen in the Json view.
+- Columns come from the first 100 documents. Fields that appear only later can be filtered by name or seen in the Json view. An export of the whole collection has them.
 - A cancelled `updateMany` or `deleteMany` stops, but the documents it had changed by then stay changed.
 - A commit is not a transaction.

@@ -22,7 +22,7 @@ into the editor, save it as a query, or export the whole history.
 | | Terminal | Web |
 | --- | --- | --- |
 | Order | newest first (the header says `Shop (Postgres)  newest first`) | newest first |
-| Entries loaded | the newest 500 | the newest 200 (of those matching the search) |
+| Entries loaded | the newest 500 (of those matching the search); a line under the header says so when there are more | the newest 200 (of those matching the search) |
 | Each entry | the time (`14:05` for today, else `Oct 28`) and the statement on one line | the statement as written, the date and time, and **Run**, **⋯**, **Delete** buttons |
 | Empty | `Nothing run yet` and the key for a new query | an empty list |
 
@@ -34,7 +34,7 @@ typed it (`… ILIKE :pattern`), the browser writes it with the values filled in
 
 | Terminal | Web |
 | --- | --- |
-| {{< key "/" >}} in the sidebar, then type: the list keeps entries whose SQL contains the text, any case. {{< key "Enter" >}} keeps the filter and goes back to the list, {{< key "Esc" >}} clears it. | the **Search history** box at the top of the drawer, same rule (case-insensitive "contains"), searched on the server over the whole file |
+| {{< key "/" >}} in the sidebar, then type: the list keeps entries whose SQL contains the text, any case. {{< key "Enter" >}} keeps the filter and goes back to the list, {{< key "Esc" >}} clears it. The whole file is searched, not only the entries listed. | the **Search history** box at the top of the drawer, same rule (case-insensitive "contains"), searched on the server over the whole file |
 
 ## Using an entry
 
@@ -181,7 +181,7 @@ literals and row values. See [AI and automation](../../automation/).
   sidebar tab and back (or press {{< key "3" >}} again) to see the new entry. The browser drawer reloads
   when you search or reopen it.
 - Entries cannot be edited. The terminal cannot delete a single entry; the browser can.
-- The history follows the connection name: renaming a connection starts a new file.
+- The history follows the connection: when you [rename a connection](../../connections/connection-list/), its history goes along.
 
 ## Settings
 

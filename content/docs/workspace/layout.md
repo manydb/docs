@@ -87,7 +87,7 @@ last line says `… N more: C-d ? lists them all`. {{< key "Esc" >}} cancels; pr
 {{< key "C-d" >}} itself to the pane. A key that has no binding after the prefix says
 `no binding for that key after the prefix (C-d ? lists them)`.
 
-{{< ui tui="workspace-prefix" web="workspace-prefix" >}}The prefix pressed on a data grid: grid keys first, then the global ones. The web greys the few bindings it does not implement.{{< /ui >}}
+{{< ui tui="workspace-prefix" web="workspace-prefix" >}}The prefix pressed on a data grid: grid keys first, then the global ones. The web has every binding of the default keymap.{{< /ui >}}
 
 {{< callout type="info" >}}
 {{< key "C-c" >}} on its own does not quit (it is passed to the pane, outside the editor the status line says

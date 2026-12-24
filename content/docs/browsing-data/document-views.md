@@ -6,9 +6,9 @@ weight: 110
 
 Engines without fixed columns get two extra views of a collection, key or item set next to the grid: {{< key "C-d J" >}} (`show_json`) shows each record as JSON, {{< key "C-d T" >}} (`show_tree`) as a collapsible tree. The browser has the same two buttons in the tab's toolbar. Both views are for reading: edit in the grid ({{< key "C-d (" >}}, `show_data`).
 
-**MongoDB**: a collection is paged as documents; the grid flattens the top-level fields into columns and nested fields show as JSON cells. The filter bar accepts field conditions or a raw filter document, which is parsed as a document (never evaluated), with `$expr` limited to an allow-list. Edits become update documents keyed by `_id`.
+**MongoDB**: a collection is paged as documents; the grid flattens the top-level fields into columns and nested fields show as JSON cells. The filter bar accepts field conditions or a raw filter document, which is parsed as a document (never evaluated); `$where`, `$function` and `$accumulator` are refused. Edits become update documents keyed by `_id`.
 
-**Redis**: the sidebar folds keys on `:` into folders. Each key type has its own shape: strings are one value, hashes become field/value rows, lists and sets one element per row, sorted sets score/member rows, and streams are paged by entry id. The key's TTL is shown and editable. Deleting list elements is done by index, and every write checks the key type first before running inside `MULTI`.
+**Redis**: the sidebar folds keys on `:` into folders. Each key type has its own shape: strings are one value, hashes become field/value rows, lists and sets one element per row, sorted sets score/member rows, and streams are paged by entry id. The key's TTL is shown beside its name in the sidebar; no edit in the grid sets it, use `EXPIRE` in an editor tab. Deleting list elements is done by index, and every write checks the key type first before running inside `MULTI`.
 
 **DynamoDB**: a table is scanned a page at a time; items show as JSON with their attribute types, and edits become `Put`/`Update`/`Delete` on the item's key. The Json and Tree views apply here as on MongoDB.
 
