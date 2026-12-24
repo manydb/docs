@@ -77,7 +77,19 @@ The structure editor plans one `ALTER TABLE` with every change, plus a second on
 | Create / drop schema | refused: a schema is a database |
 | Truncate | `TRUNCATE TABLE t`; with cascade: `MySQL has no TRUNCATE ... CASCADE: empty the child tables first` |
 | Rename table or view | `RENAME TABLE a TO b` |
-| Clone | `CREATE TABLE copy LIKE t`, then `INSERT INTO copy (cols) SELECT cols FROM t` |
+| Clone | `CREATE TABLE copy LIKE t`, then `INSERT INTO copy (cols) SELECT cols FROM t`, between two `SET` lines when the table has an [`AUTO_INCREMENT` column](#a-0-in-an-auto_increment-column). An empty table that was made with `AUTO_INCREMENT = 100` gives its copy the same start; the copy of one with rows goes on after the highest copied number, or begins at 1 without them |
+
+### A 0 in an AUTO_INCREMENT column
+
+MySQL and MariaDB take a `0` for an `AUTO_INCREMENT` column as "the next number", so a plain `INSERT` cannot copy a row whose number is 0. Where manydb copies a row that exists, it sets `NO_AUTO_VALUE_ON_ZERO` around the statement, as `mysqldump` does, and puts the session's own `sql_mode` back afterwards, also when the statement fails:
+
+```sql
+SET @manydb_sql_mode = @@SESSION.sql_mode, SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
+INSERT INTO `t` (`id`, `name`) VALUES (0, 'none');
+SET SESSION sql_mode = @manydb_sql_mode, @manydb_sql_mode = NULL;
+```
+
+The preview shows these lines. They stand around a clone with data, around the row in a [data diff](../../tools/data-diff/) and in the undo of a commit that deleted it, and at the top and the end of a SQL export. A new row still gets the next number for a 0, a duplicated one too.
 
 ## SQL editor
 
