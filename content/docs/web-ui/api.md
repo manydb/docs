@@ -88,7 +88,7 @@ The first call the app makes. It returns what the pages need to draw themselves:
 | `security` | `{passcode: bool, lockAfterMins}`; never the hash. |
 | `login` | Whether a sign-in password is set. |
 | `rowLimit`, `query_timeout_secs` | `[general] row_limit` and `query_timeout_secs`. |
-| `tags`, `export`, `queriesDir`, `mcp`, `ai`, `passwordCmdPresets`, `pluginConflicts`, `csvWarning` | Tag colours, the export file-name pattern, the saved-queries folder, the MCP listener and the assistant provider, the password-command presets, plugin shortcuts that were skipped for a clash, a CSV settings warning. |
+| `tags`, `export`, `queriesDir`, `mcp`, `ai`, `passwordCmdPresets`, `pluginConflicts`, `configWarnings`, `csvWarning` | Tag colours, the export file-name pattern, the saved-queries folder, the MCP listener and the assistant provider, the password-command presets, plugin shortcuts that were skipped for a clash, numbers of `config.toml` that were out of range and what is used instead, a CSV settings warning. |
 
 ## Sessions
 
@@ -156,7 +156,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/settings` | The resolved config as TOML with every secret blanked; read only. |
 | `GET /api/settings/schema` | Every editable setting with its current value, type, choices and documentation, plus the config path. |
 | `GET /api/theme?name=` | One theme as the page applies it (`Name` dark / light / auto, `Colors`), for the live preview in settings; nothing is saved. 404 for an unknown name. |
-| `PUT /api/settings` | Save `{"Values": {"section.key": "text"}}` to `config.toml` after validation; comments in the file are not kept (a `warning` says so). Settings that name files (`web.tls_cert`, `theme.file`, …) are refused. |
+| `PUT /api/settings` | Save `{"Values": {"section.key": "text"}}` to `config.toml` after validation; comments in the file are not kept (a `warning` says so). `restartKeys` in the answer lists the saved settings that the server reads only at its next start, and `restart` says whether there are any. Settings that name files (`web.tls_cert`, `theme.file`, …) are refused. |
 | `PUT /api/settings/keys` | Save `{"Keys": {"commit": ["x"]}}` to `[keys]`; a conflict is `409` with the message. |
 | `GET /api/plugins` | The installed plugins. |
 | `POST /api/sessions/{id}/plugins/run` | Run a plugin by `Name` with its context; returns its text and effects. The command comes from the plugin file, never from the request. |
@@ -275,7 +275,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/state/table`, `PUT /api/state/table` | A table's saved filters, sort, hidden columns and widths (`?conn=&db=&table=`). |
 | `GET /api/state/shortcuts`, `POST /api/state/pin`, `POST /api/state/touch` | Pinned and recent items of a connection; toggle a pin; record a use. |
 | `GET`, `PUT /api/state/groups` | Sidebar groups of a connection. |
-| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`; with `&session=` a `PUT` goes to the connection of that session, also when it was renamed since). |
+| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`; with `&session=` a `PUT` goes to the connection of that session, also when it was renamed since). `PUT` takes `{was, tabs}`: `was` is the list this client read or saved last, so that what another client saved meanwhile is kept. A plain list replaces everything. |
 | `GET`, `PUT /api/state/folds` | Folded editor statements. |
 | `GET`, `PUT /api/state/recent-files`, `POST /api/files/open` | The shared recent `.sql` files; read one that is on the list (a `.sql` file up to 8 MB). |
 | `GET`, `PUT /api/state/connection-sort` | The start page's sort order. |
