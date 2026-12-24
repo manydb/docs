@@ -21,7 +21,7 @@ usage: manydb [flags] [connection-name | URL]
 
 ```console
 $ manydb "Shop (Postgres)"                                   # a saved connection, by name
-$ manydb postgresql://manydb:secret@127.0.0.1:55432/shop   # a URL, kept in memory only
+$ manydb postgresql://manydb:secret@127.0.0.1:5432/shop   # a URL, kept in memory only
 ```
 
 The argument is first looked up as a saved connection name (exact, case-sensitive). Otherwise, when it contains
