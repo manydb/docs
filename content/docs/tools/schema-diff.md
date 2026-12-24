@@ -47,7 +47,7 @@ Errors you may meet:
 ## What is compared
 
 For each table on both sides the diff reads the columns (name, type, nullability, default, primary key), the
-indexes and the foreign keys, then plans the change through the same planner the
+indexes, the foreign keys and, on PostgreSQL, MySQL and MariaDB, the partitions, then plans the change through the same planner the
 [structure editor](../../structure/structure-editor/) uses:
 
 - tables only in TO are created (a table referenced by another is created first);
@@ -165,7 +165,21 @@ tables. The other connection is opened for the diff and closed when it ends. The
   the down script could not take it back.
 - A generated column with another expression, or a plain column that becomes a generated one, is left out: drop the column and
   add it again by hand. The other columns of the table are compared.
-- On CockroachDB a table with such a change of a column is left out.
+- On CockroachDB a table with such a change of a column is left out, and partitions are not compared.
+- **Partitions.** A partitioned table is made with its `PARTITION BY`, and each partition with `PARTITION OF` and its bounds, also
+  a new partition of a table that is already there. Columns, keys and indexes of a partition follow its table, so a change of
+  the table is planned once. What a partition has for itself is compared: a default, `NOT NULL`, an index, a foreign key.
+  The names of the indexes that come from the table are chosen by the server and not compared.
+- PostgreSQL cannot partition an ordinary table, change the partition key, or move a bound without moving rows. Such a table is left out, and so is
+  one that has to be attached or detached; for these two the reason holds the statement (`ALTER TABLE … ATTACH PARTITION …`).
+- A partitioned table that only FROM has is not dropped while one of its partitions stays, or while it has partitions in
+  another schema: `DROP TABLE` would drop them too.
+
+### MySQL and MariaDB
+
+- Partitions are changed in place, with `ALTER TABLE … PARTITION BY …` or `REMOVE PARTITIONING`. The rows stay. The server copies the
+  whole table for it, and refuses when a row belongs in none of the new partitions.
+- The storage engine of a partition is left out; it is the table's.
 
 ### SQLite
 
