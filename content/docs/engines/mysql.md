@@ -103,6 +103,7 @@ The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` an
 
 ## Limits
 
+- An `INVISIBLE` column is in the structure, marked as that, and not in the grid, as with `SELECT *`. An export leaves it out unless you turn **Include INVISIBLE columns** on; a SQL file without them names them in its first line. A duplicated row takes its value along. The rows of a table that has one and no primary key cannot be edited in the grid.
 - **Users** reads `SHOW GRANTS` once per account and skips roles.
 - A cancel opens a second connection and sends `KILL <id>`, because the server does not notice a closed connection while it works. It first checks that this connection still runs the statement. Inside a `CALL`, a trigger or a function the server names the statement there and not yours. It is then ended only on a connection that no proxy shares: the id in the server's first packet is the one `CONNECTION_ID()` gives, the account is yours, and it has not run longer than you have waited. When a proxy or load balancer hands out another server, or no connection is free, the statement goes on until it ends; the process list shows it.
 - A truncated result on a pinned connection is drained to the end rather than cancelled, since cancelling would end the transaction.
