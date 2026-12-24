@@ -35,7 +35,7 @@ Environment variables named `WEBTUIDB_...` are still read when the matching `MAN
    - `[theme] file` has `$VARIABLES` and a leading `~/` expanded.
    - When `[theme] name` is not a built-in palette, it is looked up in the themes folder and that theme's file is used (see [Themes](../themes/)).
    - An empty `[export] filename` means the default pattern `{table}-{date}`.
-4. If the file holds a plaintext secret (`[web] password`, `[ai] api_key`, an `api_key` under `[ai.providers.<name>]`, an `[[mcp.token]]` value, or `[security] passcode`) and other users can read it, manydb changes it to mode `0600`. If it cannot, it stops with `<path> holds secrets and is readable by other users; chmod 600 it`.
+4. If the file holds a plaintext secret (`[web] password`, `[ai] api_key`, an `api_key` under `[ai.providers.<name>]`, an `[[mcp.token]]` value, the `url` or `password` of an `[[alert_target]]`, or `[security] passcode`) and other users can read it, manydb changes it to mode `0600`. If it cannot, it stops with `<path> holds secrets and is readable by other users; chmod 600 it`.
 5. The whole result is validated (see below). Any error stops the program.
 
 The environment can override two web settings at start: `MANYDB_PASSWORD` replaces `[web] password`, and `MANYDB_TOKEN` is used when `--token` is not given (see [Web UI](../../web-ui/)).
@@ -50,6 +50,7 @@ manydb never ignores a setting it does not understand: a typo would silently cha
 | Unknown key or table | `manydb: <path>: unknown setting "general.prefx"` |
 | Value not in the allowed list | `manydb: table.filter_state: "open" is not one of remember\|show\|hide` |
 | `row_limit` of 0 or less | `general.row_limit must be > 0` |
+| A number out of range | `editor.indent_width must be 1 to 16 (0 = the default)`, `web.font_size must be 6 to 72 (0 = the default)`, `general.row_limit must be at most 1000000000` |
 | Negative timeout or lock time | `general.query_timeout_secs must be >= 0 (0 = no limit)`, `security.lock_after_mins must be >= 0 (0 = never)` |
 | Bad safe mode | `general.default_safe_mode: …` (the safe-mode parser's message) |
 | CSV delimiter or quote not one character | `csv.delimiter: ";;" must be exactly one character` |

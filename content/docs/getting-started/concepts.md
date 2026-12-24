@@ -34,7 +34,7 @@ Editing a cell, adding or deleting a row never touches the database by itself. E
 
 Each connection has a safe mode: `silent`, `alert1`, `alert2`, `safe1` or `safe2`. Alert modes ask for confirmation and show the statements; Safe modes ask for the database password; mode 2 lets `SELECT`, `EXPLAIN` and `SHOW` through. Production connections usually run `alert2` or `safe2`. {{< key "C-d S" >}} changes the level and saves it to `connections.toml`, so it stays until you change it again. See [Safe mode](../../safety/safe-mode/).
 
-{{< ui tui="reference-dialog-safe-mode" web="reference-dialog-safe-mode" >}}A safe-mode prompt.{{< /ui >}}
+{{< ui tui="reference-dialog-safe-mode" web="reference-dialog-safe-mode" >}}The safe-mode level picker ({{< key "C-d S" >}}).{{< /ui >}}
 
 ## One engine, two front ends
 

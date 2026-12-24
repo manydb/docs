@@ -112,7 +112,7 @@ viewer: long text wrapped, JSON as a tree, binary as a hex dump, geometry as WKT
 browser. On a read-only result it only shows the value; on an [editable result](../../editing-data/editable-results/)
 the same key edits the cell. Quick look itself is described in [Browsing data](../../browsing-data/).
 
-{{< ui tui="results-quick-look" web="results-quick-look" >}}Quick look on a `revenue` cell of the read-only "By status" result.{{< /ui >}}
+{{< ui tui="results-quick-look" web="results-quick-look" >}}Quick look on an `avg_total` cell of the read-only "By status" result.{{< /ui >}}
 
 The "Latest orders" result in the same file reads one table with its key, so it is editable: there
 {{< key "Enter" >}} opens the **Edit placed_at** editor instead (the footer then shows `C-d s commit`).
@@ -191,13 +191,14 @@ tab of rows) and **File** (`result-2026-10-29.csv`).
 
 - **One tab.** The terminal writes the rows it already holds (it does not run the statement again), as a
   background job (`exported 6 rows to result-2026-10-29.csv`). The default file name comes from
-  `[export] filename` with `{table}` set to `result`. The browser runs the statement again on the server
-  with the tab's row limit and downloads the file.
+  `[export] filename` with `{table}` set to `result`. The browser downloads a file with as many rows as the
+  tab shows, **Load more** included. An editable result is written from the rows the server holds; for any
+  other the statement runs again.
 - **All tabs.** The terminal's dialog has **All result tabs (one file each: name-1, name-2...)** when more
   than one tab has rows: every tab is written to its own file, `-1`, `-2`… before the extension, and you
   are asked before any of them is overwritten. The browser's **Export all tabs** button downloads one CSV
-  per tab with rows, named `result-1.csv`, `result-2.csv`… by tab position; each statement runs again for
-  its file.
+  per tab with rows, named `result-1.csv`, `result-2.csv`… by tab position, with the same rows as
+  the export of one tab.
 - **The Message view.** In the terminal press {{< key "s" >}} while the Message view is showing: the form
   **Save message as text** asks for a file (`message.txt`). The browser's Message view has **Save as text**
   (downloads `message.txt`) and **Copy**.
@@ -290,7 +291,7 @@ browser marks such a result `editable` under the grid and shows the editing butt
 tabs. The rules, the keys and the commit flow are in
 [Editable results](../../editing-data/editable-results/).
 
-Running again, loading more or closing the tab with pending result edits asks before dropping them.
+Running again or closing the tab with pending result edits asks before dropping them. [Load more](#load-more) keeps them.
 
 ## Charts and metrics boards
 

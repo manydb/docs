@@ -58,6 +58,13 @@ Tables are matched by name. Views, functions, sequences, triggers and other obje
 TO that point into TO's own schema are rewritten to point into FROM, so a created table references FROM's tables;
 keys into a third schema are kept as they are.
 
+### What cannot be planned
+
+A change that the engine has no safe statement for is left out, and the rest of the schema is still compared. Each one is
+named with its reason: in the terminal as a comment above the statements (`-- NOT PLANNED, still to do by hand: orders: …`),
+in the web app above the plan (`Not in this plan: orders: …`), in migration files at the top of both. When there is nothing
+else to do, the reasons are shown as a message and nothing is planned. A table with a foreign key that needs such a change is left out too.
+
 {{< callout type="info" >}}
 Engines that lack index or foreign-key metadata skip them on both sides rather than planning a drop for every one:
 Redshift has no indexes, SingleStore no foreign keys (nor ClickHouse). Their diff covers tables and columns, and keys
@@ -71,15 +78,15 @@ where they exist.
 **Terminal.** The statements open in a new SQL editor tab, nothing is sent. The first line is a header:
 
 ```sql
--- schema diff: 5 statements; 2 DROP TABLEs are commented out below (tables only in FROM): remove the leading -- to drop them
+-- schema diff: 8 statements; 2 DROP TABLEs are commented out below (tables only in FROM): remove the leading -- to drop them
 ```
 
 Then the creates and alters, each ending with `;`, then the drops: commented out (`-- DROP TABLE …;`) unless you
 ticked **Include DROP TABLE…**, in which case the header says `plus 2 DROP TABLEs: they DELETE DATA` and the drops are
-live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or pick [migration files](#migration-files) for an up and a down script. The status line counts the drops too, commented or not (`schema diff: 7 statements written to a
+live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or pick [migration files](#migration-files) for an up and a down script. The status line counts the drops too, commented or not (`schema diff: 10 statements written to a
 new editor tab` for the header above), or says `the schemas are the same`.
 
-**Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 7 statements?`
+**Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 10 statements?`
 for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
 larger view; **Cancel** sends nothing. When nothing differs the dialog says
 `No differences: the two schemas have the same structure.`
@@ -148,3 +155,29 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
   constraints, grants, comments on tables, table options, and what a primary key carries with `INCLUDE`.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.
+
+### PostgreSQL
+
+- An identity column, a serial column and a plain one are changed into each other in place: `ADD GENERATED … AS IDENTITY`,
+  `SET GENERATED`, `DROP IDENTITY`, or a sequence of its own. The numbers go on after the largest one in the table
+  (`SELECT setval(…)`). The sequence of a serial column that is no longer serial is dropped.
+- A stored generated column that becomes a plain one keeps its values (`DROP EXPRESSION`). Migration files leave it out, because
+  the down script could not take it back.
+- A generated column with another expression, or a plain column that becomes a generated one, is left out: drop the column and
+  add it again by hand. The other columns of the table are compared.
+- On CockroachDB a table with such a change of a column is left out.
+
+### SQLite
+
+On SQLite, libSQL and Cloudflare D1 the diff works from the `CREATE` statements that the database keeps, so a new table
+arrives as it was written, with its checks, collations, `STRICT` and `WITHOUT ROWID`.
+
+- `ALTER TABLE` there can only add, rename and drop columns. For any other change of a table (a type, a default, `NOT NULL`,
+  a key, a collation, a dropped `UNIQUE`) the plan makes the table again: `CREATE TABLE "manydb_new_…"`, a copy of the rows, `DROP TABLE`,
+  `ALTER TABLE … RENAME`, then its indexes and triggers. The web sends the plan in one transaction. When making or filling
+  the copy fails in the editor, the statements after it are not run. Run a migration file in one transaction, with a tool
+  that stops at the first error (`sqlite3 -bail`).
+- A column that becomes `UNIQUE` gets a unique index instead (`uq_<table>_<column>`).
+- A table that cannot be made again safely is left out, with the reason: another table references it
+  (dropping it would run the `ON DELETE` of that key), a view or a trigger of another table uses it, a view is broken, or
+  its own trigger uses a column that goes. Virtual tables that differ are left out as well.

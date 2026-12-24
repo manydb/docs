@@ -137,7 +137,7 @@ from the same place.
 |---|---|---|
 | Open | every object | Opens it, replacing the current table tab when it has no pending edits ([tab reuse](../tabs/#tab-reuse)). A function or procedure opens its definition in a SQL editor; a sequence, type, package or trigger shows its DDL. |
 | Open in new tab | every object | Always a new tab. |
-| New table… | every object | The new-table designer ([Structure](../../structure/)). |
+| New table… | every object, except on Elasticsearch, InfluxDB and Athena | The new-table designer ([Structure](../../structure/)). |
 | Open structure | tables, views, materialized views | The table tab on its Structure view. |
 | Edit definition | views, materialized views, functions, procedures | The definition as runnable SQL in a SQL editor, so the change goes through safe mode. |
 | Triggers… | tables, on engines with triggers | The table's triggers. |
@@ -176,17 +176,17 @@ The terminal opens a form titled **Delete orders?** (or **Truncate orders?**) wi
 
 | Field | Meaning |
 |---|---|
-| Cascade | Also drop or truncate what depends on it. |
+| Cascade | Also drop or truncate what depends on it. Shown on PostgreSQL and its relatives, and for tables on Oracle. |
 | Restart identity | Truncate on PostgreSQL only: reset the table's sequences. |
 | Type its name | The cursor starts here; the form only goes through when you type the exact name (`type “orders” to confirm`). |
 
-The web asks for the name first (`Delete orders? This cannot be undone. Type its name to confirm`; a wrong name
-says `Type "orders" to confirm; nothing changed.`), then, on SQL engines, whether to include what depends on it
-(**Drop with dependents** / **Drop only this**), and for a PostgreSQL truncate whether to reset the sequences.
-It then shows the statements before anything is sent.
+The web asks for the name first (`Delete orders? This cannot be undone. Type its name to confirm`; **OK** stays
+disabled until the name matches), then, on PostgreSQL and its relatives, and for tables on Oracle, whether to include
+what depends on it (**Drop with dependents** / **Drop only this**), and for a PostgreSQL truncate whether to reset the
+sequences. It then shows the statements before anything is sent.
 
-In the terminal, the tabs of a deleted table close. {{< key "C-d Delete" >}} and {{< key "C-d M-Delete" >}} act on
-the item under the cursor (web: the item you clicked last). Only tables can be truncated.
+The tabs of a deleted table close. {{< key "C-d Delete" >}} and {{< key "C-d M-Delete" >}} act on
+the item under the cursor (web: the row that has the focus, by a click or the arrow keys). Only tables can be truncated.
 
 ## Multi-select
 
@@ -196,8 +196,8 @@ Mark several tables, then delete, truncate, export or group them in one go.
 
 | | Terminal | Web |
 |---|---|---|
-| Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the item you clicked last. |
-| Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): the statements are shown for review. |
+| Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the row that has the focus. |
+| Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): you type the **number** of tables here too, then the statements are shown for review. |
 | Export | {{< key "C-d E" >}} with the sidebar focused: one form, **Export 3 tables: one file each**: *Format* (`csv`, `json`, `sql`, `xlsx`), *Gzip* (not for xlsx), *Include structure* (sql), *Folder* (default `.`). It runs as one background job. | **Export…** on the bar opens the several-tables export with the marked tables. |
 | Group | New item group… in the + menu takes the marked tables. | **Group…** on the bar. |
 | Clear | {{< key "Esc" >}} | **Clear** |
@@ -229,12 +229,12 @@ belong to the connection and are stored in `state.json`, so both UIs show the sa
 
 | Entry | Shows when | What it does |
 |---|---|---|
-| New table… | always | The new-table designer (web: asks the name first; only SQL engines have it, others say `<driver> has no table designer: create it with a query`). |
+| New table… | always, except on Elasticsearch, InfluxDB and Athena | The new-table designer (both UIs ask the name first; MongoDB and Redis have none, there the web says `<driver> has no table designer: create it with a query`). |
 | New view… | the engine has views | A SQL editor with a `CREATE VIEW` template. |
 | New materialized view… | the engine has materialized views | A SQL editor with a `CREATE MATERIALIZED VIEW` template. |
 | New function / procedure… | the engine has functions | A SQL editor with a `CREATE FUNCTION` template. |
 | New schema… | the engine has schemas | See below. |
-| New database… | always | See [Databases](#databases). |
+| New database… | the engine creates databases from here (not SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB, Athena) | See [Databases](#databases). |
 | New item group… | always | See [Custom groups](#custom-groups). |
 
 The templates are written for the connection's dialect and name the object in the current schema, for example
@@ -282,7 +282,7 @@ database`.
 {{< ui tui="workspace-database-picker" web="workspace-database-picker" >}}The database picker ({{< key "C-d k" >}}) on the demo server.{{< /ui >}}
 
 `open_database` ({{< key "C-d k" >}}) lists the server's databases (the engine's word is used: database,
-keyspace…). In the terminal the first entry is **＋ New database…**, the open one is marked `current`, typing
+keyspace…). In the terminal the first entry is **＋ New database…** where the engine can create one, the open one is marked `current`, typing
 filters, {{< key "Enter" >}} switches to the database and {{< key "C-Enter" >}} or {{< key "M-Enter" >}} opens
 its menu. In the web the database name near the top of the sidebar (`shop ▾`, shown only when there is more than one)
 opens the list; each row has a **⋯** button, and right click or {{< key "Shift+F10" >}} opens the menu. With a
@@ -295,9 +295,9 @@ single database the key says `Only one database here`.
 | Open in current tab | always | Switches this workspace to it (all tabs close; you are asked first when some have pending edits). |
 | Open in new workspace | always | Opens the same connection again, on that database, as a second workspace. |
 | Copy database name | always | Copies the name. |
-| New database… | always | **New database**: *Name*; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
+| New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *First collection* on MongoDB, which makes a database with its first collection; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
 | Rename… | the engine can rename databases | Asks the new name. The open database cannot be renamed (`the open database cannot be renamed; open another one first`). |
-| Drop… | always | You type the name to confirm. The open database cannot be dropped. |
+| Drop… | the engine drops databases from here: as New database…, and Redis | You type the name to confirm. The open database cannot be dropped (`the open database cannot be dropped; open another one first`). Redis is the other way round: only the open db index can be dropped, which deletes everything in it (`FLUSHDB`) and keeps it open. |
 
 All three changes go through the safe-mode gate. What switching does to sessions and tabs is described in
 [Sessions and databases](../../connections/sessions-and-databases/).

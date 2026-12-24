@@ -183,7 +183,7 @@ is on screen). One panel failing does not stop the others; its error shows in it
 | | Terminal | Web |
 | --- | --- | --- |
 | Run everything | {{< key "r" >}} | **Refresh** (also reloads drop-down options) |
-| Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants | ↻ in the panel header: it runs, then its dependants |
+| Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants. The board scrolls to the highlighted panel, and when you scroll the highlight goes to a panel you see | ↻ in the panel header: it runs, then its dependants |
 | Press a button | {{< key "Enter" >}} on its tile (`[ ↵ ] run Orders`) | its button in the toolbar |
 | Last run | header: `updated 12:43:08 · refresh every 60s` (`running…` while it runs) | `Updated 12:43:08 PM` and `every 60s` in the toolbar |
 | Errors | header: `2 errors (e: list)`; {{< key "e" >}} lists each failed panel with its message | a red `2 errors` button; click it for the list |
@@ -204,17 +204,19 @@ run as well. In the demo, **Recount** runs **Orders**, and **Revenue** (`refresh
   and runs the board again when it is done. In the terminal an import panel refuses to run when the board is bound
   to another connection (`this board runs on X, but import writes into Y: open the board from X`).
 - **Export**: the terminal runs the query (up to 100 000 rows) and opens the export form on the rows, with the
-  panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs, Excel) beside the button,
+  panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs where the engine has them, Excel) beside the button,
   runs the export as a background job capped at the connection's row limit, and downloads the file.
 
 ## Connection
 
-With `connection` empty the board runs on the connection you open it from. In the terminal a board with
-`connection = "Shop (Postgres)"` runs on that connection's open workspace instead; if it is not open, the board says
-`connection "Shop (Postgres)" is not open: connect to it first (this board runs there)`.
+With `connection` empty the board runs on the connection you open it from. A board with
+`connection = "Shop (Postgres)"` runs on that connection's open workspace instead; if it is not open, nothing runs and
+the board says `connection "Shop (Postgres)" is not open: connect to it first (this board runs there)`. In the web, a
+**Connect to** button under that message opens the connection, and the board stays where it is.
 
-In the web, the board runs on the current connection; when more than one connection is open, a **Run on** drop-down
-picks another. The web keeps the `connection` value when it saves the board but does not switch to it.
+When more than one connection is open, the web also has a **Run on** drop-down, which names the connection the board
+runs on and picks another. A bound board that you moved this way says `This board belongs to Shop (Postgres)` beside it;
+the choice is not saved in the board.
 
 ## Creating and editing boards
 
@@ -281,10 +283,11 @@ Chart a query result (see [charts](../../sql-editor/charts/)), then add it to a 
 
 ## Safety
 
-Every query on a board must be read-only, checked with the same classifier the SQL editor uses for safe mode: a
-panel that would write fails with `panels must be read-only`, and the web refuses to run a board that has one
-(`panel "x" is not read-only; boards only run read-only queries`). Boards therefore never go through the safe-mode
-gate; writes only happen through the import panel, which uses the normal import path.
+Every query on a board must be read-only, checked with the same classifier the SQL editor uses for safe mode. The
+forms refuse a panel that would write (`panel "x" is not read-only; boards only run read-only queries`) and stay open.
+A panel like that in a board file shows `panels must be read-only` in its own tile, and the other panels run. What the
+classifier cannot tell for certain counts as a write: a `CALL` or a `PRAGMA`, for example. Boards therefore never go
+through the safe-mode gate; writes only happen through the import panel, which uses the normal import path.
 
 ## MCP
 

@@ -23,7 +23,7 @@ schema. For a tab with a connection of its own it is the database of that connec
 
 | What | Terminal | Web |
 |---|---|---|
-| Delete one table, view or other object (`delete_item`, {{< key "C-d Delete" >}} in the sidebar) | form "Delete *name*?" with **Cascade**, the line "This cannot be undone. Type the name to confirm." and the field **Type its name**, which has the focus; the footer says "↵ delete" | prompt "Delete *name*? This cannot be undone. Type its name to confirm" |
+| Delete one table, view or other object (`delete_item`, {{< key "C-d Delete" >}} in the sidebar) | form "Delete *name*?" with **Cascade** (PostgreSQL and its relatives, and tables on Oracle), the line "This cannot be undone. Type the name to confirm." and the field **Type its name**, which has the focus; the footer says "↵ delete" | prompt "Delete *name*? This cannot be undone. Type its name to confirm" |
 | Truncate one table (`truncate`, {{< key "C-d M-Delete" >}}) | the same form titled "Truncate *name*?"; on PostgreSQL it adds **Restart identity** | the same prompt with "Truncate" |
 | Delete or truncate several marked tables | form "Delete 3 tables?" listing the names, **Cascade**, and "Type 3 (the number of tables) to confirm." | prompt "Delete 3 tables? This cannot be undone. Type 3 (the number of tables) to confirm", with the names |
 | Drop a schema | picker "Drop which schema?", then form "Drop schema *name*?" with **Cascade (drops what is in it)** and **Type its name** | prompt "Type the name of the schema to drop (*current* is the one shown)", then "Type *name* again to drop schema *name* and everything in it", then a choice **Drop with its contents** / **Drop only if empty** |
@@ -41,14 +41,15 @@ What happens when the text does not match:
   cancels. Only **Drop schema** differs: when the second name is not the first one, the prompt closes, a notice says
   "The names did not match; nothing dropped." and nothing is sent.
 
-After a matching name, the web asks two more questions for an object on a SQL engine: "Also drop everything that
-depends on *name*?" (**Drop with dependents** / **Drop only this**) and, for a PostgreSQL truncate, "Also reset
-the sequences of the table (restart identity)?" (**Reset the sequences** / **Keep the sequences**). The terminal
+After a matching name, the web can ask two more questions. On PostgreSQL and its relatives, and for tables on Oracle, it asks
+"Also drop everything that depends on *name*?" (**Drop with dependents** / **Drop only this**), and for a PostgreSQL
+truncate "Also reset the sequences of the table (restart identity)?" (**Reset the sequences** / **Keep the sequences**). The terminal
 has the same choices as the Cascade and Restart identity checkboxes in its form. Either way the statements then
 appear in the preview and pass the safe mode gate.
 
-The open database cannot be dropped in the terminal: "the open database cannot be dropped; open another one
-first".
+The open database cannot be dropped, in either UI: "the open database cannot be dropped; open another one
+first". Redis is the other way round: only the open db index can be dropped, which deletes everything in it
+(`FLUSHDB`) and keeps it open.
 
 ## What Enter does in a confirmation
 
@@ -91,7 +92,7 @@ Other questions in the browser, such as **Disconnect**, **Switch** and **Reconne
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | — |
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | "Reconnect *name*?"; unsent edits are kept | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
-| Reload a table, change its filter or page | "Discard pending changes?" / "Reload and discard pending changes?" | — |
+| Reload a table, change its filter, sorting, page or visible columns | "Discard pending changes?"; for a reload "Reload and discard pending changes?" | "Discard pending changes?" |
 | Run a query again over edited results | "Discard pending result edits?" | — |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |
 | Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "A statement is still running. Quit and cancel it?"; "*tab* has an open transaction. Quit and roll back?"; the lines below name everything that is lost | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |
@@ -102,7 +103,8 @@ A restore overwrites data, so the terminal treats it like a `DROP`: the restore 
 the `pg_restore …` call) is the "statement" that passes the safe mode gate, and the "Restore *db*?" dialog is
 destructive (only `y`). The browser asks the same question after **Restore**, with the focus on **Cancel**. With **Restore into a new database** the dialog says "First creates database *name*:"
 followed by the `CREATE DATABASE` statement, then the restore command. The create goes through the gate first;
-the restore runs only if it succeeded.
+the restore runs only if it succeeded. On MongoDB the dialog says "Into the new database *name*:" and there is no
+statement before the restore, because `mongorestore` makes the database.
 
 If the restore then fails, the database it created is empty or half filled:
 
@@ -163,8 +165,7 @@ Elsewhere `read_only` also:
 
 - turns off editing of table data and query results in the browser;
 - makes plugin queries run on the read-only server session (see [Safe mode](../safe-mode/#where-safe-mode-applies));
-- refuses backup and restore (above);
-- is reported to MCP clients for the connection.
+- refuses backup and restore (above).
 
 The classifier is the one described under [what counts as read-only](../safe-mode/#what-counts-as-read-only):
 it refuses anything it is not sure about, so a read-only connection may refuse an odd but harmless

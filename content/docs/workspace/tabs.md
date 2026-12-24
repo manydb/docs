@@ -40,7 +40,8 @@ The terminal numbers the tabs of each pane from 1 (`1 ≡ SQL 1   2 ▦ customer
 
 In the sidebar {{< key "C-d M-n" >}} is `new_schema`, so rename a tab with the main pane focused. Clicking a tab
 shows it in both UIs (see [Mouse](../layout/#mouse-in-the-terminal)). In the web a focused tab also takes
-{{< key "Enter" >}} (show it), {{< key "Shift+F10" >}} or the menu key (its menu) and {{< key "M-S-Left" >}} /
+{{< key "Left" >}} / {{< key "Right" >}} (show the previous or next tab of the pane, round at the ends),
+{{< key "Home" >}} / {{< key "End" >}} (the first or last one), {{< key "Enter" >}} (show it), {{< key "Shift+F10" >}} or the menu key (its menu) and {{< key "M-S-Left" >}} /
 {{< key "M-S-Right" >}} (move it), and you can drag a tab onto another: it lands before it, or after it when you
 drop on the right half; dropping it on a tab of the other pane moves it there.
 

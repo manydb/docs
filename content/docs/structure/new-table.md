@@ -106,8 +106,8 @@ projection in Condition (`ALL`, `KEYS_ONLY`, `INCLUDE a, b`). The table is creat
 Condition cells are not editable, so local indexes and projections other than `ALL` need the web designer.
 {{< /tab >}}
 {{< tab >}}
-There is no designer. The terminal says `mongo has no table designer; use the editor to create keys/collections`, the
-web `mongo has no table designer: create it with a query`. Create a MongoDB collection in a query tab with
+There is no designer. The terminal says `mongodb has no table designer; use the editor to create keys/collections`, the
+web `mongodb has no table designer: create it with a query`. Create a MongoDB collection in a query tab with
 `db.createCollection("name")`, or by inserting a first document; a Redis key exists once you write it (`SET`, `HSET`,
 `LPUSH`…).
 {{< /tab >}}
@@ -121,12 +121,12 @@ Both UIs list the same entries (`menus.SidebarNew`):
 
 | Entry | Shown when | Does |
 |---|---|---|
-| New table… | always | the table designer |
+| New table… | always, except on Elasticsearch, InfluxDB and Athena | the table designer |
 | New view… | the engine has views | a query tab with a `CREATE VIEW` template |
 | New materialized view… | the engine has materialized views | a query tab with a `CREATE MATERIALIZED VIEW` template |
 | New function / procedure… | the engine has functions | a query tab with a `CREATE FUNCTION` template |
 | New schema… | the engine has schemas | see [Schemas and databases](../schemas-and-databases/) |
-| New database… | always | see [Schemas and databases](../schemas-and-databases/) |
+| New database… | the engine creates databases from here: not on SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB and Athena | see [Schemas and databases](../schemas-and-databases/) |
 | New item group… | always | a custom sidebar group made from the marked items (see [Workspace](../../workspace/)) |
 
 The view, materialized view and function entries open a template you finish and run; see

@@ -36,7 +36,7 @@ The terminal wizard is a form. {{< key "Tab" >}} or the arrow keys move between 
 | **Delimiter** | csv | One character. Starts with `[csv] delimiter` from `config.toml` (`,` by default). |
 | **File encoding** | always | `utf-8`, `latin1`, `windows-1252`, `utf-16le`, `utf-16be`, `shift_jis`, `gbk`. |
 | **NULL as** | csv, json | Cell text that becomes NULL, for example `\N` or `NULL`. Empty: for CSV the `[csv] null_as` setting is used; for JSON nothing is converted. |
-| **Empty is NULL** | csv, json | An empty cell (or a JSON `""`) becomes NULL instead of an empty string. This is how the CSV export writes NULL when `null_as` is empty, so turn it on to read such an export back. |
+| **Empty is NULL** | csv, json | An empty cell (or a JSON `""`) becomes NULL instead of an empty string. This is how the CSV export writes NULL when `null_as` is empty, so turn it on to read such an export back. On MongoDB, DynamoDB and Elasticsearch leave it off for that: see [CSV files on document engines](#csv-files-on-document-engines). |
 | **Keep formula apostrophe** | csv, json | Off (default): one leading `'` in front of `=`, `+`, `-`, `@`, a tab or a carriage return is removed from CSV cells and CSV header names, which undoes the formula guard the CSV export adds (see [Export](../export/#formula-guard)). A number after the apostrophe (`'-12`) is left alone. On: the apostrophe is kept. The field is also shown for JSON, but JSON values are never changed by it. |
 | **Create the table** | csv, json | Create the table first, with one column per file column. See [Creating the table](#creating-the-table). |
 | **Table** | csv, json | The target table. Pre-filled with the table the wizard was opened on. |
@@ -84,9 +84,17 @@ The preview applies the same transformations as the import (NULL as, empty is NU
   - **Order**: the first file column goes to the first table column, and so on. The default without **Header row**.
   - **Name, then order**: same name ignoring case first, then the file columns left over take the table columns left over, in order.
 
+  What you choose by hand stays when you change another option, until you change **Match columns by**. A choice that no longer fits is named: `Your choice for mail is not used: the file or people no longer has the column.`
+
   There is no fuzzy matching in either UI: names match exactly, ignoring case. Both list the file columns that no table column is named after ("Skipped, customers has no column of that name: foo, bar"), so a file for another table is noticed before it loads.
 
 On MongoDB and DynamoDB, and with a JSON file on Elasticsearch, a field the table does not show yet is a new field, not a column to skip: every field of the file starts on its own name (names are case-sensitive there) and is imported as it is, and **skip** leaves one out. A field that first appears after the 100 previewed rows is imported under its own name too. The browser has no **Match columns by** there.
+
+### CSV files on document engines
+
+On MongoDB, DynamoDB and Elasticsearch an empty CSV cell leaves the field out of that document, because that is what the CSV export writes for a field a document does not have. With **Empty is NULL** the field is stored as null instead. A CSV file cannot tell a missing field from an empty text or a null: use JSON to keep the three apart. A MongoDB row with an empty `_id` gets a new ObjectId.
+
+A row the engine cannot store stops the import, and the error names its line in the file: `line 3: attribute g is a key of index by_g, which takes no empty value and no NULL: leave the attribute out`. In a JSON file it names the object: `row 3: …`. The batches before it stay.
 
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
@@ -132,9 +140,9 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 
 A failed batch names the rows it covered and the statement that failed, with the database's own message:
 
-{{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, statement 2 is the second row of that batch, and nothing was imported.{{< /ui >}}
+{{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, the statement holds the values of the bad row, and nothing was imported.{{< /ui >}}
 
-`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and `statement 2` is the position inside that batch, so the bad row is row 2 of the file here. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
+`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and the statement after it holds the values of the bad row. PostgreSQL and CockroachDB show it as `Statement: INSERT …` below the message; the other SQL engines put it before the message, with its position in the batch: `rows 1-3: statement 2 (INSERT …): …` is the second row of that batch. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
 
 ## SQL dumps
 

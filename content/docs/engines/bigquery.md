@@ -30,11 +30,24 @@ Authentication, first match wins:
 - Editing rows: values are bound with the column's type (`INT64`, `NUMERIC`, `DATE`, ...), read from the table's schema.
 - The structure editor (add, rename, drop columns; change type; drop NOT NULL; set and drop defaults; rename table); clone with `COPY` / `LIKE`; create and drop datasets.
 
+## Scripts
+
+Statements end at `;`. These stay together and are sent as one script, so that no part of them runs on its own:
+
+- a block: `BEGIN … END`, `IF`, `CASE`, `LOOP`, `WHILE`, `REPEAT` and `FOR`, up to its own `END`, with or without a label;
+- a `CREATE PROCEDURE` with its body;
+- a `DECLARE` and everything after it, because a variable lives as long as its script;
+- everything from a block with a `RETURN` or `RAISE` to the end of the text, because it can end the script.
+
+**Run the statement under the cursor** runs the whole script the cursor is in, and safe mode treats it as a write. On a connection with [masked columns](../../safety/audit-and-masking/), every column of a script's result is masked when the script names a masked column. `BEGIN` alone and `BEGIN TRANSACTION` start a transaction.
+
 ## Details and limits
 
 - **Tested against a simulated API and the open-source emulator**, not a Google project. Check a statement in Preview before sending it.
 - **No transactions.** A batch is applied statement by statement; when one fails the error says how many were already applied.
 - Queries cost money: every statement in the editor is a query job. Browsing a table is a `SELECT` with a `LIMIT`, which BigQuery still bills for the columns read.
 - A filter value is typed text. When BigQuery refuses to compare it with a numeric column, manydb retries once with number-looking values sent as numbers.
-- `ARRAY` and `STRUCT` cells are shown as JSON and cannot be edited in the grid.
+- `ARRAY` and `STRUCT` cells are shown as JSON and cannot be edited in the grid. A new row and an [import](../../import-export/import/) take the same JSON.
+- An [export](../../import-export/export/) reads a table with one query. A JSON file holds `ARRAY`, `STRUCT` and `JSON` values as nested JSON, a SQL file as literals of their type.
+- **Any column** and Search in database leave out `BYTES`, `ARRAY`, `STRUCT`, `GEOGRAPHY` and `JSON` columns.
 - No indexes, triggers, process list or user management; an existing column cannot be made REQUIRED.

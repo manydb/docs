@@ -42,7 +42,8 @@ Statements end at `;` and at a `GO` line. These stay together and are sent as on
 ## Details and limits
 
 - There is no plan view (`EXPLAIN` does not exist; `SET SHOWPLAN` needs a session of its own).
-- Changing a default drops and re-creates its constraint (the name is looked up when the statement runs).
+- Changing a default drops its constraint and adds it again under the same name.
+- SQL Server refuses to change the type of a column that a default, an index, a key, a `CHECK` or a statistic uses. The structure editor drops the ones that are in the way and puts them back with their options, foreign keys of other tables included. The preview shows every statement, and they run in one transaction. On a big table the indexes are built again, which takes time. A computed column, a disabled index or a partitioned index in the way has to be dropped first; the message names it.
 - `CREATE`, `ALTER` and `DROP DATABASE` cannot run inside a transaction, so a batch holding one is applied statement by statement and the error says what stayed applied.
 - `read_only = true` is checked by manydb and sets `ApplicationIntent=ReadOnly`; it does not make a login unable to write.
 - `LIKE` filters escape `[` as well, which opens a character class in T-SQL.
