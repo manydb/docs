@@ -156,7 +156,7 @@ The tray counts the staged changes (`2 staged changes`, and where there is room 
 {{< key "C-d C-c" >}} (`toggle_console`) opens a 200 px pane under the tabs with the statements this server sent to the database for this connection, with timestamps. It refreshes every two seconds, keeps the last 1000 lines and has **Find**, **Errors only**, **Clear** and **✕**. Its own keys, when it has the focus: `/` find, `n` and `N` next and previous line, `y` copy the line, `e` errors only, `m` the line menu. Right-click a line for **Find…**, **Copy line**, **Errors only**, **Clear**.
 
 {{< ui tui="web-ui-console" web="web-ui-console" >}}
-The console log: every statement sent to the database, newest last.
+The console log, newest last. The browser lists the statements you run and send; the terminal also lists the queries behind the tables you browse.
 {{< /ui >}}
 
 ### The status line
