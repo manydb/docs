@@ -296,7 +296,7 @@ tui	-o docs/static/img/tui/connections-ssh-log.png -s 120x34 -c Shop\ \(Postgres
 tui	-o docs/static/img/tui/configuration-settings.png -- sleep:2 C-d \, sleep:1 
 tui	-o docs/static/img/tui/configuration-keymap.png -- sleep:2 C-d \, sleep:1 Tab sleep:0.6 
 tui	-o docs/static/img/tui/configuration-startup-error.png -s 110x14 -a --config\ /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/cfg/bad.toml\ -keys\ 2\>\&1\ \|\ grep\ -E\ \'manydb:\|\^\\\[\|\^\ +\(commit\|quick_filter\)\ \' -- sleep:1 
-tui:safe-mode-2	-s 110x30 -o docs/static/img/tui/safety-safe-mode-change.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d S sleep:0.5 Enter sleep:0.5 
+tui:safe-mode-2	-s 110x30 -o docs/static/img/tui/safety-safe-mode-change.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d S sleep:0.5 Up Up Up Up Enter sleep:0.5 
 tui	-o docs/static/img/tui/safety-safe-mode-picker.png -c Shop\ prod\ replica -- sleep:2 C-d S sleep:0.5 
 tui:alert-mode-2	-o docs/static/img/tui/safety-safe-mode-alert.png -c Shop\ prod\ replica -- sleep:2 C-d e sleep:1 type:UPDATE\ orders\ SET\ status\ =\ \'shipped\'\ WHERE\ id\ =\ 42 C-d Enter sleep:0.8 
 tui:safe-mode-2	-o docs/static/img/tui/safety-safe-mode-password.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d e sleep:1 type:UPDATE\ orders\ SET\ status\ =\ \'shipped\'\ WHERE\ id\ =\ 42 C-d Enter sleep:0.8 

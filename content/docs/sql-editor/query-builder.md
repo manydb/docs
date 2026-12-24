@@ -31,7 +31,8 @@ and a table joined to itself work too.
 
 **Columns.** With no column ticked the query shows every column. Each chosen column can have an alias and a
 function: `count`, `count distinct`, `sum`, `avg`, `min` or `max`. `count` of **rows** counts the rows. As soon as one
-column has a function, the others are what the rows are grouped by.
+column has a function, the others are what the rows are grouped by. In the terminal one list holds both choices for
+a column, a filter or a sorting: its function, and **Another column…** to put another column in its place.
 
 **Filters.** The operators are those of the [filter bar](../../browsing-data/filter-bar/). Filters in a group are joined by
 **and** or by **or**, and so are the groups. A filter on a function (`count of rows > 5`) compares the groups, not the
@@ -64,7 +65,7 @@ The builder is a list of rows with the live SQL below it. Everything can be clic
 | --- | --- |
 | {{< key "Up" >}} {{< key "Down" >}} | previous, next row |
 | {{< key "Tab" >}} {{< key "S-Tab" >}} | next, previous control |
-| {{< key "Enter" >}} or {{< key "Space" >}} | open the control's list, or switch it |
+| {{< key "Enter" >}} or {{< key "Space" >}} | open the control's list on the choice that is set, or switch it |
 | {{< key "M-n" >}} | add one of the same kind: a table, column, filter or sorting |
 | {{< key "M-d" >}} | remove the row |
 | {{< key "M-Up" >}} {{< key "M-Down" >}} | move a column or a sorting |
