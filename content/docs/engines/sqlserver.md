@@ -39,6 +39,8 @@ Statements end at `;` and at a `GO` line. These stay together and are sent as on
 
 `GO 3`, which runs a batch three times in `sqlcmd` and Management Studio, is refused with a message: write `GO` without the number and run the batch again, or use a `WHILE` loop.
 
+Statements without a `;` between them are sent as one text too. Every result of it is shown, each in a tab of its own, with the messages of `PRINT` and the number of changed rows under the first.
+
 **Run the statement under the cursor** runs the whole batch the cursor is in. Safe mode treats such a batch as a write.
 
 ## Details and limits

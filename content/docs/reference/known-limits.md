@@ -36,7 +36,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Shared folders are not merged | A pull only moves forward and a push only adds commits; when both sides changed, manydb stops. | Run the `git` command it names, then go on in manydb. |
 | Shared files are removed or renamed with git | There is no menu entry for it, and after a change by hand a pull or push stops until you commit or discard it. | Use `git rm` / `git mv` and commit, or your synced drive. |
 | A push knows only this machine's publishing | A file published by manydb on another machine, or before `shared.json` was lost, counts as changed by hand. | Commit it with git, or publish it again. |
-| Split down | The second editor's text is not saved with the tab. | Save the second editor's text to a saved query or file. |
+| Split down | `auto_save_tabs` does not save the text of the second editor: it is gone on the next connect. A page reload in the browser keeps it. | Save the second editor's text to a saved query or file. |
 | Rectangular selection (web) | Columns count characters, so tabs and wide characters shift the rectangle. | Avoid block selection over tabs. |
 | Index suggestions | Explain only proposes plain indexes for tables that are read in full, on PostgreSQL and MySQL. Expression, partial, `LIKE` and covering indexes are never proposed, nor one for a single partition or on MariaDB. | Read the plan and write the index yourself. |
 | MySQL routine bodies without `BEGIN` | A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` whose body is a bare `IF` or loop, with no `BEGIN … END` around it, is cut at its first `;`. | Wrap the body in `BEGIN … END`, or use `DELIMITER`. |
@@ -121,7 +121,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | MongoDB backup with TLS | MongoDB's tools cannot check a certificate without the host name, so `verify-ca` checks both, and a server whose certificate has another name is refused. | Use a certificate with the server's name, or `require` to check nothing. |
 | ClickHouse backups | Backup and restore run server-side to a disk named `backups` in the server's configuration; File is a name on that disk, not a local path. | Configure the `backups` disk on the server. |
 | Stopping the server during an import (Windows) | The uploaded file stays in the temp folder as `manydb-import-…`; elsewhere it is removed however the server ends. | Delete it. |
-| Web backups | Output past 5,000 lines is dropped from the job view; a file pattern without an extension gets `.sql` (or `.sql.gz`) whatever the format; a failed restore into a new database leaves that database in place and says so. | Drop the database yourself if you do not want it. |
+| Web backups | A file pattern without an extension gets `.sql` (or `.sql.gz`) whatever the format; a failed restore into a new database leaves that database in place and says so. | Drop the database yourself if you do not want it. |
 | Cancelling on Windows | Only the direct child process is stopped, not the processes it started. | |
 | Migration file numbers | The next number is read from the folder when you save. If another program adds a file with the same number and another name in that instant, both stay. No file is replaced. | Rename one pair. |
 | Data diff | Each side is read whole, so a table with more rows than the connection's row limit [stops the diff](../../tools/data-diff/#limits). | Raise the row limit ({{< key "C-d L" >}} or `[general] row_limit`). |

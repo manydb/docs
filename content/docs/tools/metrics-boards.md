@@ -178,18 +178,21 @@ The board header in the terminal shows the board variables as `days=30`; input a
 ## Running, refresh and the status line
 
 The whole board runs when it opens, then every `refresh_secs` while it is open (the web runs it only while the tab
-is on screen). One panel failing does not stop the others; its error shows in its tile.
+is on screen). The board is never read twice at the same time: a refresh that finds the one before still running is
+skipped, and the numbers on screen stay. Closing the board cancels what runs, on the server too.
+One panel failing does not stop the others; its error shows in its tile.
 
 | | Terminal | Web |
 | --- | --- | --- |
 | Run everything | {{< key "r" >}} | **Refresh** (also reloads drop-down options) |
 | Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants. The board scrolls to the highlighted panel, and when you scroll the highlight goes to a panel you see | ↻ in the panel header: it runs, then its dependants |
 | Press a button | {{< key "Enter" >}} on its tile (`[ ↵ ] run Orders`) | its button in the toolbar |
-| Last run | header: `updated 12:43:08 · refresh every 60s` (`running…` while it runs) | `Updated 12:43:08 PM` and `every 60s` in the toolbar |
+| Last run | header: `updated 12:43:08 · refresh every 60s` (`running…`, then `running for 12 s…` while it runs) | `Updated 12:43:08 PM` and `every 60s` in the toolbar (`Running for 12 s` while it runs) |
 | Errors | header: `2 errors (e: list)`; {{< key "e" >}} lists each failed panel with its message | a red `2 errors` button; click it for the list |
 | Close | {{< key "Esc" >}} | close the tab |
 
-A run asked for while another is still going waits and starts when it ends, with the newest variables. Each run
+In the terminal a run asked for while another is still going waits and starts when it ends, with the newest
+variables. In the web it takes the place of that one when a variable has another value; else the one that runs goes on. Each run
 gives the queries 60 seconds in the terminal. Rows per panel: 100 in the terminal, the connection's row limit in
 the web.
 

@@ -26,6 +26,10 @@ into the editor, save it as a query, or export the whole history.
 | Each entry | the time (`14:05` for today, else `Oct 28`) and the statement on one line | the statement as written, the date and time, and **Run**, **⋯**, **Delete** buttons |
 | Empty | `Nothing run yet` and the key for a new query | an empty list |
 
+When a commit fails half way on an engine that takes nothing back (MongoDB, Redis, ClickHouse, a MyISAM table and others), the
+statements that were saved are in the history, and only those: the terminal puts `½` before them, the browser adds "saved by a commit that
+failed in part". `?` in the terminal and "may or may not be saved" in the browser mark a commit that the server did not confirm.
+
 Statements that failed are not in the history (they are in the console log), and neither is what you run from an
 editor that begins with [`-- sensitive`](../../workspace/tabs/#keep-a-tab-out-of-the-files). A statement with
 [query parameters](../parameters/) is logged differently by the two UIs: the terminal writes it as you
@@ -111,15 +115,15 @@ entry, because the tables of the same names are other tables here. Opening an en
 
 Save As writes the whole history of the connection, oldest first:
 
-- **CSV** has the header `time,database,sql,duration_ms,source,unknown`; the time is RFC 3339 with nanoseconds.
-  `unknown` is `true` for a commit the server did not confirm. Files of older versions, without that column, can still be
-  imported.
+- **CSV** has the header `time,database,sql,duration_ms,source,unknown,partial`; the time is RFC 3339 with nanoseconds.
+  `unknown` is `true` for a commit the server did not confirm, `partial` for a statement that was saved by a commit that failed.
+  Files of older versions, without these columns, can still be imported.
 - **JSON** is an array of the stored entries, with every field (including `orig`, below). Only this format keeps what
   an undo needs.
 
 Import reads either format; which one is told by the first byte (`[` is JSON). A CSV must start with the
 `time` header, otherwise it is refused with `not a history export: expected a JSON array or a CSV with the
-header [time database sql duration_ms source unknown]`, and a short line names its line number.
+header [time database sql duration_ms source unknown partial]`, and a short line names its line number.
 
 Both UIs skip the entries that are already in the history, matched by their id or by their content, so importing the
 same file twice adds nothing. The entries are stored in time order, so the newest ones survive the size limit.
@@ -152,6 +156,7 @@ is percent-encoded, so "Shop (Postgres)" is `Shop%20%28Postgres%29.jsonl`. Every
 | `orig` | with `log_original_values` on, the changed rows of the commit (below) |
 | `commit` | an id shared by the entries of a commit whose rows were logged |
 | `unknown` | `true` when the server did not confirm the commit, so it may or may not have been saved |
+| `partial` | `true` when the statement was saved and others of its commit failed |
 
 The history is bounded: it keeps the newest 5000 entries, and a file that grows past 16 MiB is trimmed to
 about half of that. Writes are locked, so the terminal and the browser can append at the same time.
@@ -182,9 +187,8 @@ literals and row values. See [AI and automation](../../automation/).
 
 ## Details and limits
 
-- The terminal's list is read when you open the History tab; after you run something, switch to another
-  sidebar tab and back (or press {{< key "3" >}} again) to see the new entry. The browser drawer reloads
-  when you search or reopen it.
+- An open list follows what you run in the same program: the new entry, or an undo, appears on top. What the
+  other program or another window runs appears when you open the list again (in the terminal {{< key "3" >}}).
 - Entries cannot be edited. The terminal cannot delete a single entry; the browser can.
 - The history follows the connection: when you [rename a connection](../../connections/connection-list/), its history goes along.
 
