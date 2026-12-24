@@ -45,7 +45,7 @@ After pasting a URL the form opens filled in; nothing is saved until **Save**.
 
 Keyboard: on the start page the prefix keys that make sense there work: {{< key "C-d ?" >}} (key bindings), {{< key "C-d ," >}} (settings), {{< key "C-d O" >}} and {{< key "C-d M-O" >}} (open a file, recent files).
 
-If a connection cannot open, a box above the list says what to check in one sentence (for example "Nothing answered at that address. Check that the database server is running, and that the host and port are right."), with **Edit connection…**, **Try again** and a **Technical details** fold that holds the driver's own text. A connection whose password is set to ask opens a password prompt first.
+If a connection cannot open, a box above the list says what to check in one sentence (for example "Nothing answered at 127.0.0.1:5432. Check that the database server is running, and that the host and port are right."), with **Edit connection…**, **Try again** and a **Technical details** fold that holds the driver's own text. When there is no such sentence for an error, the box shows the driver's text itself. A connection whose password is set to ask opens a password prompt first.
 
 With `[general] reopen_workspaces` (the default), the first time a browser tab visits the start page it reopens the workspaces that were open the last time, each on the database it was showing, and lands on the last one. Their rows say **Reopening…** meanwhile. If you open another connection, go to another page or start filling in a form before they are back, the page stays with you, and they come back as open connections (**Resume**). A workspace that fails to reopen, or whose database cannot be opened, is reported in the same box.
 
