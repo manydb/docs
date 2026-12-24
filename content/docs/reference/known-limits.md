@@ -125,7 +125,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Cancelling on Windows | Only the direct child process is stopped, not the processes it started. | |
 | Migration file numbers | The next number is read from the folder when you save. If another program adds a file with the same number and another name in that instant, both stay. No file is replaced. | Rename one pair. |
 | Data diff | Each side is read whole, so a table with more rows than the connection's row limit [stops the diff](../../tools/data-diff/#limits). | Raise the row limit ({{< key "C-d L" >}} or `[general] row_limit`). |
-| Board export | In the web the file of an exporter panel ends at the connection's row limit, without a message; the terminal reads [up to 100,000 rows](../../tools/metrics-boards/#importer-and-exporter-panels). | Raise the row limit, or export the query from an editor tab. |
+| Board export | The file of an exporter panel holds [up to 100,000 rows](../../tools/metrics-boards/#importer-and-exporter-panels), whatever the connection's row limit is. When the query returns more, the message and the name of the file say so. | Export the query from an editor tab, or the whole table. |
 
 ## Search and tools
 

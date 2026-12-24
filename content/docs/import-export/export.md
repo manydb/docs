@@ -89,7 +89,7 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 {{< ui tui="io-export-result" web="io-export-result" >}}Exporting a query result. The table-only fields (structure, drop, page) are not offered; the default name is `result-<date>`.{{< /ui >}}
 
 - **All result tabs** (terminal): one file per result tab with rows, numbered before the extension: `report.csv` becomes `report-1.csv`, `report-2.csv`… (`.csv.gz`, `.json.gz` and `.sql.gz` count as one extension). The status line says "exported *n* files next to *path*".
-- **Export all tabs** (web): one CSV download per result tab without an error, named `result-1.csv`, `result-2.csv`… after the tab's position, with the same rows as the export of one result. No options; the toast says "Exported *n* result tabs".
+- **Export all tabs** (web): one CSV download per result tab without an error, named `result-1.csv`, `result-2.csv`… after the tab's position, with the same rows as the export of one result. No options; the toast says "Exported *n* result tabs". A result that was cut at the row limit goes to `result-2-first-300-rows.csv`, and the toast counts such results.
 - A SQL export of a result writes `INSERT INTO result (…)`, because a result has no table name; edit the name before running the file.
 
 ### The Message view
@@ -187,8 +187,8 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 - A time limit the server sets for statements (`statement_timeout`, `max_execution_time`, `max_statement_time`) does not end an export on PostgreSQL, CockroachDB, MySQL, MariaDB and ClickHouse (there the limits on the size of a result, `max_result_rows` and `max_result_bytes`, do not either; for an account that has such a limit and may not change it, the table is read in pages by `OFFSET`); cancelling the export stops the statement on the server.
 - The file holds the rows in the order of the primary key; without one, in most engines, as they are stored. The grid's sort does not apply to a whole-table export; to have the rows sorted, export a query.
 - A CSV, Excel or Parquet file of a MongoDB, DynamoDB or Elasticsearch table has a column for every field of any document, also for fields the grid does not show because only later documents have them. The rows go through a temporary file until all are read, so the export needs that room as well. If you choose the columns, the file has only those.
-- A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.`
-- The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (in the terminal at most 100,000 rows, and the dialog says so when the query returns more; in the browser at most the connection's row limit). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
+- A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.` The message at the end says it again, and the default name of the file too: `result-2026-10-29-first-500-rows.csv`. A name you type stays as you typed it.
+- The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows in both UIs, which say so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
 
 ### Copy as versus export
 
