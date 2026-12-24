@@ -11,6 +11,7 @@
 #   -b SECONDS     wait after start before the first key (default 2)
 #   -d SECONDS     wait between keys (default 0.4)
 #   -k             keep the tmux session alive after the shot (socket name printed) for manual poking
+#   -H             run in the home folder (with -a "--config .config/manydb/config.toml" no path of your machine is shown)
 #   -t             also write the raw ANSI capture next to the PNG (FILE.ansi)
 # Keys use tmux send-keys names: C-d, M-f, S-Tab, Enter, Escape, Tab, Up, Down, BSpace, F5, plain letters.
 # Special tokens:  sleep:N  (wait N seconds)   type:TEXT  (type TEXT literally, spaces allowed when quoted)
@@ -18,10 +19,10 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 # Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh, which replays it and adds no line).
 [ -n "${MANYDB_RESHOOT:-}" ] || printf 'tui\t%s\n' "$(printf '%q ' "$@")" >> "$(dirname "$0")/shots.log"
-out=""; conn=""; extra=""; size="150x42"; boot=2; delay=0.4; keep=0; ansi=0
-while getopts "o:c:a:s:b:d:kt" opt; do
+out=""; conn=""; extra=""; size="150x42"; boot=2; delay=0.4; keep=0; ansi=0; home=0
+while getopts "o:c:a:s:b:d:ktH" opt; do
   case $opt in
-    o) out=$OPTARG;; c) conn=$OPTARG;; a) extra=$OPTARG;; s) size=$OPTARG;; b) boot=$OPTARG;; d) delay=$OPTARG;; k) keep=1;; t) ansi=1;;
+    o) out=$OPTARG;; c) conn=$OPTARG;; a) extra=$OPTARG;; s) size=$OPTARG;; b) boot=$OPTARG;; d) delay=$OPTARG;; k) keep=1;; t) ansi=1;; H) home=1;;
     *) exit 2;;
   esac
 done
@@ -39,6 +40,8 @@ set -g mouse off
 TMUX
 cmd="$MANYDB_BIN $extra"
 [ -n "$conn" ] && cmd="$cmd \"$conn\""
+[ $home = 1 ] && cmd="cd && $cmd"
+[ -n "${MANYDB_DOCS_HOME:-}" ] && cmd="export HOME=\"$MANYDB_DOCS_HOME\"; $cmd"
 TERM=xterm-256color COLORTERM=truecolor LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
   command tmux -L "$sock" -f "$conf" new-session -d -s shot -x "$cols" -y "$rows" -- sh -c "$cmd; rc=\$?; echo; echo \"[manydb exited with \$rc]\"; sleep 600"
 cleanup() { [ $keep = 1 ] || command tmux -L "$sock" kill-server 2>/dev/null || true; rm -f "$conf"; }

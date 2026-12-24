@@ -66,10 +66,12 @@ Everything is in `docs/tools/`. It runs the real binary against the Docker test 
 | `env.sh` | Sets the isolated environment (below). Sourced by every script. |
 | `seed.sh` | Loads the demo "shop" data set into the Compose databases. Re-runnable. |
 | `seed/` | The demo data: `postgres-shop.sql`, `mysql-shop.sql`, `redis-shop.txt`, `mongo-shop.js`. |
+| `forward.py` | Makes the Compose databases answer on their engines' usual ports (127.0.0.1:5432 and so on), which the docs connections use, so that the pictures show the addresses a reader knows. Leave it running while you take pictures. |
 | `serve.sh` | Starts the web UI on `http://127.0.0.1:7797/#token=devtoken` against the docs config. |
 | `tui-shot.sh` | Drives the terminal UI inside a private tmux server, sends keys and renders the screen to a PNG. Prints the plain-text screen so you can check what was captured. |
 | `web-shot.mjs` | Drives the web UI with Playwright and saves a PNG; `--text` prints the page text. |
 | `svg2png.mjs` | Rasterises the SVG that `freeze` writes, with Chromium, so fonts and glyph fallback apply. Used by `tui-shot.sh`. |
+| `palette.sh` | Stores pictures with a palette of 256 colours (half the size); run it on every picture before you commit it. Needs `ffmpeg`. |
 | `export-meta.sh` | Writes `docs/data/*.json` from the running docs server's `GET /api/meta`. |
 | `env/` | The docs config and state (below). |
 | `package.json` | The Playwright dependency of `web-shot.mjs` (`npm install` once in `docs/tools`; `npx playwright install chromium`). |
@@ -79,6 +81,7 @@ Prerequisites: Docker databases up (`make up` in `engine`), a built binary (`mak
 ```sh
 (cd engine && make up)                    # test databases
 docs/tools/seed.sh                        # demo data (re-runnable)
+docs/tools/forward.py &                   # the databases on their usual ports
 (cd engine && make web build)             # engine/manydb, the binary the shots use
 docs/tools/serve.sh &                     # web UI on port 7797
 ```
@@ -89,6 +92,7 @@ docs/tools/serve.sh &                     # web UI on port 7797
 
 - `env/config/manydb/config.toml` holds the settings for the shots (`prefix = "C-d"`, defaults otherwise).
 - `env/config/manydb/connections.toml` defines nine connections to the compose databases: "Shop (Postgres)" (blue, `development`), "Shop prod replica" (red, `production`, read-only, safe mode `alert2`), "Shop (MySQL)", "Shop (MariaDB)", "Analytics (ClickHouse)", "Cache (Redis)", "Shop (MongoDB)", "Events (Cassandra)" and "Sessions (DynamoDB local)". These are the names you pass to `-c`.
+- `env/variants/` holds what a few pictures need on top of that: a theme, more connections, recent files. In `shots.log` a line that starts with `tui:jade-dark` or `web:jade-dark` is taken with that variant, and `shots/serve-copy.sh PORT jade-dark` serves it.
 - `env/data/` (git-ignored) is the history, saved queries, boards and `state.json` of the docs session.
 
 ### The demo data
@@ -112,6 +116,7 @@ docs/tools/tui-shot.sh -o docs/static/img/tui/browsing-filter-bar.png -c "Shop (
 | `-b SECONDS` | Wait after start before the first key (default 2). |
 | `-d SECONDS` | Wait between keys (default 0.4). |
 | `-k` | Keep the tmux session alive (the socket name is printed; `command tmux -L <socket> attach`). |
+| `-H` | Run in the home folder; with `-a "--config .config/manydb/config.toml"` no path of your machine is shown. |
 | `-t` | Also write the raw ANSI capture next to the PNG (`FILE.ansi`). |
 
 After `--` come the keys, as `tmux send-keys` names (`C-d`, `M-f`, `S-Tab`, `Enter`, `Escape`, `Tab`, `Up`, `BSpace`, `F5`, plain letters; quote `'?'` and other glyphs the shell would expand) and two tokens: `sleep:N` waits N seconds and `type:TEXT` types text literally. Each run starts a fresh process, so every shot replays its key path from the start: keep paths short and put `sleep:2` after connecting and after anything that loads.
