@@ -174,7 +174,8 @@ tables. The other connection is opened for the diff and closed when it ends. The
   A new value can be used only after it is committed, so the web app commits such values before the rest of the plan. In a
   migration file a `NOTE` marks them: run them first, by themselves. The down script leaves a new value in place.
 - **Sequences, domains and composite types** that only TO has are made before the tables that need them, with all their options, and the down script drops
-  them again. One that differs, or that only FROM has, is named. So is a range type, and one that needs a function that FROM does not have.
+  them again. Tables whose defaults call the same sequence go on sharing it.
+  One that differs, or that only FROM has, is named. So is a range type, and one that needs a function that FROM does not have.
 - A table that needs a function, a range type or a collation that FROM does not have is left out, and the reason names it.
 - An exclusion constraint, a unique constraint and a primary key are made as constraints, with `INCLUDE`, `WITH`, `WHERE`,
   `NULLS NOT DISTINCT` and `DEFERRABLE`. A difference in one of them drops the constraint and adds it again, which writes its
