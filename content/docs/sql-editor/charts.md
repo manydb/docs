@@ -48,7 +48,9 @@ Without a comment (or with `x:` or `y:` left out) the columns are chosen like th
 
 - **Y** is the first numeric column: every value that is not NULL reads as a number, and there is at
   least one.
-- **X** is the first other column that is not numeric, else the first other column.
+- **X** is the first other column that is not numeric.
+- When every column is numeric, **X** is the first column and **Y** the second: `year, total` draws the
+  totals over the years.
 - A result that has no such pair says `chart: need one label column and one numeric column` (the
   browser: "Nothing to draw: the result has no numeric column." when no value is left).
 
