@@ -133,6 +133,16 @@ An array with one object per row, one row per line:
 
 NULL is `null`, booleans and integers stay JSON values, `NaN` and infinities become `null`, other values (dates, decimals, UUIDs) are strings. A `json` / `jsonb` column is written as nested JSON, not as a string. When a query returns two columns of one name, the second key gets a number: `id`, `id_2`. The [import wizard](../import/) reads this format back.
 
+Binary data is a string of `\x` and hex digits, `"\\x00ff"`. JSON holds only Unicode text, so a text that is not UTF-8, which SQLite and ClickHouse take, is written in the same form with all its bytes, and the message at the end of the export names the column and the number of such values. Where the column does not say what a value was, the file does, in the way it escapes the first two characters:
+
+| In the file | The value was |
+|---|---|
+| `"\u005cx00ff"` | binary data in a column of another type |
+| `"\u005c\u007800ff"` | a text that is not UTF-8 |
+| `"\\\u007800ff"` | a text that reads `\x00ff` itself |
+
+For any other program all of them are the string `\x00ff`. An import with manydb gives a SQLite table each value back as what it was. A program that reads the file and writes it again loses the difference, and then the column decides, as it does for a file without these escapes.
+
 MongoDB, DynamoDB and Elasticsearch write each document whole, in the form of the Json view, unless you choose columns: extended JSON on MongoDB (`{"$oid": "…"}`, `{"$date": "…"}`), and on DynamoDB `{"$ss": […]}`, `{"$ns": […]}`, `{"$bs": […]}` for sets and `{"$binary": "…"}` for bytes. On Elasticsearch it is the `_id` with the fields as they were sent; the routing of a document is not in the file. A field a document does not have is left out. An int64 is written `{"$numberLong": "5"}`, so it does not come back as an int32. Such a file imports again without loss. The terminal's **Current page only** writes the page's documents too, except while the grid holds unsent edits: those are only in the cells, so the page is then written as cell text.
 
 ### SQL INSERTs
@@ -149,7 +159,7 @@ Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Serv
 
 ### Excel (xlsx)
 
-One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. `NUMERIC` and `DECIMAL` values are numbers too and show the decimals they have (`20.00`). A number of more than 15 digits is written as text, because Excel would round it. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
+One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. `NUMERIC` and `DECIMAL` values are numbers too and show the decimals they have (`20.00`). A number of more than 15 digits is written as text, because Excel would round it. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Binary data, and a text that is not UTF-8, is written as `\x` and hex digits. A control character that an Excel cell cannot hold (such as the escape character) is replaced by `�`. The message at the end of the export names the columns with such texts and how many there are. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
 
 ### Parquet
 
