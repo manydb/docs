@@ -19,7 +19,11 @@ const SHOTS = {
   'web-ui-production': (p) => orders(p, 'Shop prod replica'),
   'web-ui-workspace-switcher': async (p) => { await orders(p); await p.locator('button:has-text("Shop (Postgres)")').first().click() },
   'web-ui-tab-menu': async (p) => { await orders(p); await tab(p, 'orders').click({ button: 'right' }) },
-  'web-ui-copy-link': async (p) => { await SHOTS['web-ui-tab-menu'](p); await p.getByRole('menuitem', { name: 'Copy link' }).hover() },
+  'web-ui-deeplink-table': async (p, { withToken }) => {
+    await connect(p); await p.goto(withToken(new URL(p.url()).pathname + '/t/public/orders?db=shop&filter=' + encodeURIComponent('{"Filters":[{"Column":"status","Op":"=","Value":"paid"}]}')), { waitUntil: 'networkidle' })
+    await p.getByText('150', { exact: false }).first().waitFor(); await p.waitForTimeout(600); await tab(p, 'orders').click()
+  },
+  'web-ui-copy-link': async (p, helpers) => { await SHOTS['web-ui-deeplink-table'](p, helpers); await tab(p, 'orders').click({ button: 'right' }); await p.getByRole('menuitem', { name: 'Copy link' }).hover() },
   'web-ui-grid-menu': async (p) => { await orders(p); await cell(p, 3, 2).click({ button: 'right' }) },
   'web-ui-help': async (p) => { await orders(p); await cell(p, 3, 2).click(); await prefix(p, '?') },
   'web-ui-reconnect': async (p) => { await orders(p); await prefix(p, 'Shift+R') },

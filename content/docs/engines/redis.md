@@ -6,7 +6,7 @@ weight: 80
 
 Redis (`driver = "redis"`) uses go-redis. In manydb every **key is a table**. The sidebar lists keys, folded into folders at each `:`. Opening a key shows its elements as rows whose columns depend on the key's type, and your edits become Redis commands that run in one `MULTI`/`EXEC`. The "database" is the **db index**. The SQL editor takes Redis commands, one per statement.
 
-{{< ui tui="engines-redis" web="engines-redis" >}}The hash `shop:product:1`, opened from the folders `shop` › `product`. A hash has the columns `field` and `value`; the sidebar shows each key's type and, for keys that expire, the time left (`ttl 25207s`).{{< /ui >}}
+{{< ui tui="engines-redis" web="engines-redis" >}}The hash `shop:product:1`, opened from the folders `shop` › `product`. A hash has the columns `field` and `value`; the sidebar shows each key's type and, for keys that expire, the time left in seconds (`ttl …`, cut where the sidebar is narrow).{{< /ui >}}
 
 ## Connecting
 

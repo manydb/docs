@@ -89,7 +89,8 @@ What gets planned:
 - **PostgreSQL** (both UIs): one `ALTER ROLE "name" WITH …` with each newly ticked flag and `NO<flag>` for each
   cleared one, for example `ALTER ROLE "report" WITH LOGIN NOCREATEDB`. Nothing changed: `no changes`.
 - **MySQL, terminal**: `GRANT <new> ON *.* TO 'name'@'host'` for newly ticked privileges and
-  `REVOKE <cleared> ON *.* FROM 'name'@'host'` for cleared ones.
+  `REVOKE <cleared> ON *.* FROM 'name'@'host'` for cleared ones. The `REVOKE` comes first, because a `REVOKE ALL` after the
+  `GRANT` would take the new ones away again.
 - **MySQL, web**: **Privileges** starts with nothing ticked and only grants the ticked privileges globally; to take a
   global privilege away use **Revoke** with the object `*.*`.
 
@@ -163,7 +164,7 @@ all of them run in one transaction. Nothing is planned while something is left t
 
 ## Preview and safe mode
 
-{{< ui tui="tools-users-preview" web="tools-users-preview" >}}The planned grant before it is sent: ``GRANT SELECT (`email`, `city`), UPDATE (`email`, `city`) ON `shop`.`customers` TO 'manydb'@'%'``. Nothing runs until you apply it.{{< /ui >}}
+{{< ui tui="tools-users-preview" web="tools-users-preview" >}}The planned grant on two columns before it is sent, in the terminal for `'root'@'localhost'` and in the browser for `'manydb'@'%'`. Nothing runs until you apply it.{{< /ui >}}
 
 Every action ends in a preview of the planned statements. In the terminal it is `Preview: n statement(s)`:
 {{< key "Enter" >}} applies, {{< key "Esc" >}} or {{< key "q" >}} closes. In the web it is the usual

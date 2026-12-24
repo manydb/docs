@@ -109,10 +109,10 @@ on a table row to open the import wizard on that table.
 
 ## Search
 
-{{< ui tui="workspace-sidebar-search" web="workspace-sidebar-search" >}}Typing `ord` lists the matching objects flat, best match first.{{< /ui >}}
+{{< ui tui="workspace-sidebar-search" web="workspace-sidebar-search" >}}The search `ord`: one flat list in the terminal, the sections with their matches in the browser.{{< /ui >}}
 
-Typing a search replaces the sections with one flat list of matching objects, best match first (in the web the
-Pinned and Recent sections are hidden and the kind sections keep only matches). How names match is
+In the terminal a search replaces the sections with one flat list of matching objects, best match first. In the web the
+Pinned and Recent sections are hidden, and the kind sections keep only their matches, best match first. How names match is
 `[sidebar] matching`:
 
 | `matching` | A name matches when |

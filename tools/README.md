@@ -18,7 +18,8 @@ The TUI script needs `tmux` and `freeze` (`brew install charmbracelet/tap/freeze
 `XDG_DATA_HOME` pointing at `docs/tools/env`, so your own `~/.config/manydb` is never read or written.
 
 A few pictures need more than the demo data: the schema and data diffs a database `shop_tools` (`tools/seed/tools-diff.sql` says
-how to make it), the process list a MySQL user (`tools/env/variants/process-list/connections.sed`). Drop both afterwards. A
+how to make it), the process list a MySQL user (`tools/env/variants/process-list/connections.sed`), ClickHouse a database `analytics`
+(`tools/env/variants/analytics/connections.sed`). Drop them afterwards. A
 variant's `connections.sed` changes the docs connections for the pictures that name the variant in `shots.log`.
 
 ## Layout
