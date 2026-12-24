@@ -43,7 +43,9 @@ When the text has none, the terminal says `no parameters in the editor (format: 
 | `mustache` | `{{name}}` |
 | `question` | `?`, filled by position: the first is `1`, the second `2` |
 
-A name starts with a letter or `_`. PostgreSQL casts such as `total::int` are not taken for parameters.
+A name starts with a letter or `_`. The colons of the language are not taken for parameters:
+casts such as `total::int` and `'2026-01-31'::date`, slices `a[1:2]`, paths `src:name`, `x := 1`, and `:new.id` in an
+Oracle trigger.
 
 ## What is sent
 
