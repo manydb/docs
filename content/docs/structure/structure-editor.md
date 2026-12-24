@@ -27,7 +27,7 @@ collections and keys of MongoDB and Redis are shown read-only.
 | Add a column (Structure) or index (Index) | {{< key "i" >}} or {{< key "C-d i" >}} (`add_row`) | **Add column**, **Add index**, **Add foreign key**, or {{< key "C-d i" >}} (adds to the section you last clicked in) |
 | Drop a column or index | {{< key "Delete" >}}, {{< key "Backspace" >}} or {{< key "C-d Delete" >}} (`delete_rows`) | **Delete** at the end of the row, or {{< key "C-d Delete" >}}; **Keep** brings it back |
 | Move a column (MySQL, MariaDB, SingleStore, ClickHouse) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
-| Row menu | {{< key "m" >}} | right click a row |
+| Row menu | {{< key "m" >}}, or right click a row | right click a row |
 | Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** or {{< key "C-d P" >}} |
 | Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | {{< key "C-d s" >}} opens the preview dialog, **Send changes** there sends them |
 | Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** or {{< key "C-d Backspace" >}} |
