@@ -32,7 +32,7 @@ Collections and views of the current database, sorted by name, without `system.*
 
 ## Columns, values and paging
 
-The columns come from a sample of the first 100 documents: `_id` first, then every field in the order it was first seen. Each field gets the type it had in the sample (`string`, `int`, `double`, `objectId`, `date`, …), or `mixed` when documents disagree. The sample is cached per collection, so a field that appears only in later documents is not a column until the table is reopened.
+The columns come from a sample of the first 100 documents: `_id` first, then every field in the order it was first seen. Each field gets the type it had in the sample (`string`, `int`, `double`, `objectId`, `date`, …), or `mixed` when documents disagree. A field that appears only in later documents is a column on the pages that hold such a document, and not on the others.
 
 Rows come from `find(filter).sort(…).skip(offset).limit(n)`. A sort that no index can serve gets `_id` as its last key, so documents with equal values keep their place from page to page. A field whose name has a dot or starts with `$` is sorted through an aggregation, without an index. With an index on the sort field the sort stays as it is, with or without a filter, so the server can walk the index ([one case](../../reference/known-limits/) where ties can still move). The footer count is `estimatedDocumentCount()`. **Count exactly**, and any filtered count, run `countDocuments(filter)`.
 
@@ -120,6 +120,6 @@ manydb parses a shell statement with the engine that runs it. It counts as read-
 ## Limits
 
 - `toArray()` and `forEach()` stop at 50,000 documents.
-- Columns come from the first 100 documents. Fields that appear only later can be filtered by name or seen in the Json view. An export of the whole collection has them.
+- Columns come from the first 100 documents. A field that appears only later is a column [only on the pages that hold it](#columns-values-and-paging), can be filtered by name and shows in the Json view. An export of the whole collection has them.
 - A cancelled `updateMany` or `deleteMany` stops, but the documents it had changed by then stay changed.
 - A commit is not a transaction.

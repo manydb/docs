@@ -32,7 +32,8 @@
   },
   {
    "label": "New database\u2026",
-   "action": "new_database"
+   "action": "new_database",
+   "when": "!cap:NoDatabases;!cap:NoNewDB"
   },
   {
    "label": "Rename\u2026",
@@ -41,7 +42,8 @@
   },
   {
    "label": "Drop\u2026",
-   "action": "drop"
+   "action": "drop",
+   "when": "!cap:NoDatabases"
   }
  ],
  "filter_bar": [
@@ -77,19 +79,23 @@
   },
   {
    "label": "Set value\u2026",
-   "action": "set_value"
+   "action": "set_value",
+   "when": "!cap:NoEdit"
   },
   {
    "label": "Add row",
-   "action": "add_row"
+   "action": "add_row",
+   "when": "!cap:NoEdit"
   },
   {
    "label": "Duplicate rows",
-   "action": "duplicate_rows"
+   "action": "duplicate_rows",
+   "when": "!cap:NoEdit"
   },
   {
    "label": "Delete rows",
-   "action": "delete_rows"
+   "action": "delete_rows",
+   "when": "!cap:NoEdit"
   },
   {
    "label": "Copy rows",
@@ -113,11 +119,13 @@
   },
   {
    "label": "Paste rows",
-   "action": "paste_rows"
+   "action": "paste_rows",
+   "when": "!cap:NoEdit"
   },
   {
    "label": "Paste into selected cells",
-   "action": "paste_cells"
+   "action": "paste_cells",
+   "when": "!cap:NoEdit"
   },
   {
    "label": "Quick filter on this cell",
@@ -141,7 +149,8 @@
   },
   {
    "label": "Bulk update\u2026",
-   "action": "bulk_update"
+   "action": "bulk_update",
+   "when": "!cap:NoEdit;!cap:NoBulkUpdate"
   },
   {
    "label": "Row limit and offset\u2026",
@@ -157,7 +166,8 @@
   },
   {
    "label": "Import\u2026",
-   "action": "import"
+   "action": "import",
+   "when": "!cap:NoEdit"
   }
  ],
  "header": [
@@ -343,7 +353,8 @@
  "sidebar_new": [
   {
    "label": "New table\u2026",
-   "action": "new_table"
+   "action": "new_table",
+   "when": "!cap:NoDesign"
   },
   {
    "label": "New view\u2026",
@@ -363,11 +374,12 @@
   {
    "label": "New schema\u2026",
    "action": "new_schema",
-   "when": "cap:Schemas"
+   "when": "cap:Schemas;!cap:NoSchemaDDL"
   },
   {
    "label": "New database\u2026",
-   "action": "new_database"
+   "action": "new_database",
+   "when": "!cap:NoDatabases;!cap:NoNewDB"
   },
   {
    "label": "New item group\u2026",
@@ -385,7 +397,8 @@
   },
   {
    "label": "New table\u2026",
-   "action": "new_table"
+   "action": "new_table",
+   "when": "!cap:NoDesign"
   },
   {
    "label": "Open structure",
@@ -416,12 +429,13 @@
   },
   {
    "label": "Copy script: DROP",
-   "action": "script_drop"
+   "action": "script_drop",
+   "when": "!cap:NoDrop;!cap:NoDropKind"
   },
   {
    "label": "Copy script: TRUNCATE",
    "action": "script_truncate",
-   "when": "table"
+   "when": "table;!cap:NoDrop"
   },
   {
    "label": "Copy script: SELECT top 100",
@@ -430,7 +444,8 @@
   },
   {
    "label": "Export\u2026",
-   "action": "export"
+   "action": "export",
+   "when": "!cap:NoRows"
   },
   {
    "label": "Export several tables\u2026",
@@ -440,26 +455,27 @@
   {
    "label": "Import into this table\u2026",
    "action": "import",
-   "when": "table"
+   "when": "table;!cap:NoEdit"
   },
   {
    "label": "Clone\u2026",
    "action": "clone",
-   "when": "table"
+   "when": "table;!cap:NoDesign"
   },
   {
    "label": "Rename\u2026",
    "action": "rename",
-   "when": "table"
+   "when": "table;!cap:NoDesign"
   },
   {
    "label": "Truncate\u2026",
    "action": "truncate",
-   "when": "table"
+   "when": "table;!cap:NoDrop"
   },
   {
    "label": "Delete\u2026",
-   "action": "delete_item"
+   "action": "delete_item",
+   "when": "!cap:NoDrop;!cap:NoDropKind"
   },
   {
    "label": "Pin / unpin",
@@ -467,7 +483,8 @@
   },
   {
    "label": "Mark / unmark",
-   "action": "mark"
+   "action": "mark",
+   "when": "!cap:NoDropKind"
   },
   {
    "label": "Add to group\u2026",
@@ -496,12 +513,12 @@
   {
    "label": "New schema\u2026",
    "action": "new_schema",
-   "when": "cap:Schemas"
+   "when": "cap:Schemas;!cap:NoSchemaDDL"
   },
   {
    "label": "Drop schema\u2026",
    "action": "drop_schema",
-   "when": "cap:Schemas"
+   "when": "cap:Schemas;!cap:NoSchemaDDL"
   }
  ],
  "sidebar_query": [

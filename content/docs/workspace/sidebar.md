@@ -104,8 +104,8 @@ When the cursor rests on a table for a moment, its column list is fetched in the
 has to load rows. Rows of a view are never read just because the cursor passed over it.
 
 In the web, {{< key "Enter" >}} opens the focused row, ↑ / ↓ move between rows, a single click opens the item
-(after a short pause), and a double click opens it in a new tab. Drop a CSV, TSV, JSON or SQL file on a table
-row to open the import wizard on that table.
+(after a short pause), and a double click opens it in a new tab. Drop a [data file](../../import-export/import/#how-to-open-it)
+on a table row to open the import wizard on that table.
 
 ## Search
 
@@ -260,6 +260,7 @@ the web has the schema list under the filter box. Switching makes that schema th
 the SQL editor, Search in database, autocompletion, Open Anything and the status line follow it, and it survives
 a reload. That is so on PostgreSQL and its relatives. On DuckDB, SQL Server, Oracle, Snowflake and BigQuery only the
 sidebar goes to the other schema: the session stays in its own, so name the schema in your SQL.
+The terminal says so when you pick one, and its completion writes the schema before the names of that list.
 
 The server's own schemas are hidden unless `[sidebar] load_system_schemas = true` (the schema you are in always
 shows). The terminal treats `information_schema`, `crdb_internal` and every `pg_*` schema as system schemas;
