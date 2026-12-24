@@ -15,12 +15,12 @@ The import wizard reads a file, shows you the first rows the way the table will 
 | Keyboard | {{< key "C-d I" >}} (`import`) | the same {{< key "C-d I" >}} |
 | Sidebar | right-click or {{< key "m" >}} on a table: **Import into this table…** | right-click a table: **Import into this table…** |
 | Grid | the row menu of a table's data tab: **Import…** | the **…** button of the table toolbar, or the row menu: **Import…** |
-| Drag and drop | not available | drop a `.csv`, `.tsv`, `.json` or `.sql` file on a table in the sidebar, or on the grid of an open table |
+| Drag and drop | not available | drop a `.csv`, `.tsv`, `.txt`, `.json`, `.sql`, `.parquet` or `.pq` file, or one of these ending in `.gz`, on a table in the sidebar, or on the grid of an open table |
 | Metrics board | an **import** panel opens the wizard on the panel's table | the same |
 
 The wizard aims at the table that is highlighted in the sidebar, or the table of the active tab. In the terminal you can still type another table name in the **Table** field (it is created in the current schema when **Create the table** is ticked). In the browser the dialog is always tied to the table it was opened on: its title is **Import into *table***, and only tables can be imported into (a view answers "Only tables can be imported into").
 
-Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON or SQL file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
+Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON, SQL or Parquet file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
 
 ## Step 1: the file and how to read it
 
@@ -61,7 +61,9 @@ The preview refreshes a quarter of a second after each change. For a CSV or SQL 
 
 ### TSV and other delimiters
 
-A TSV file is a CSV file with a tab delimiter. Neither UI switches the delimiter by itself when the file ends in `.tsv`, and a tab cannot be typed into the **Delimiter** field (the Tab key moves to the next field). The reliable way is the setting: put `delimiter = "\t"` under `[csv]` in `config.toml`. The terminal field then starts with a tab, and the browser uses the setting whenever its **Delimiter** field is empty. Pasting a tab character into the field also works.
+Files with semicolons are common where the comma is the decimal sign, and a TSV file is a CSV file with a tab. When the first line of the file does not have the delimiter of the field, and exactly one of `,` `;` `|` and tab is in it, as often as in each of the next lines (quoted text does not count), both UIs put that one in the **Delimiter** field and say so: `Read with the delimiter ",", which is not in the first line. The file looks like it is separated by ";".` In the terminal the form stays open and {{< key "Enter" >}} goes on; the browser reads the preview again at once. This happens once for a file: what you put in the field afterwards stays, and the note is shown beside the preview or its error.
+
+A tab cannot be typed into the field (the Tab key moves to the next one), but it can be pasted. For files that always come with another delimiter, set it under `[csv]` in `config.toml`, for example `delimiter = "\t"`: the terminal field then starts with it, and the browser uses it whenever its field is empty.
 
 ### What the reader accepts
 
@@ -191,7 +193,7 @@ Both upsert modes are the same upsert. `replace` does not use MySQL's `REPLACE I
 
 ## API
 
-The browser uses `POST /api/sessions/{sid}/import/preview` and `POST /api/sessions/{sid}/import`, as `multipart/form-data` with an `options` part (JSON) **before** the `file` part, or as a JSON body with the file in `content`. The options are `source` (`csv`, `json`, `sql`), `header`, `delimiter`, `quote`, `encoding`, `null_as`, `empty_is_null`, `keep_formula_quote`, `createTable`, `ref` (the table), `mapping` (file column → table column, `""` to skip), `on_conflict`, `column_types` (column → SQL type, for a created table), `confirmed` and `password` (the safe-mode answer). The import answers `{"job": id}`; follow it at `GET …/jobs/{id}/events`. See the [API reference](../../reference/).
+The browser uses `POST /api/sessions/{sid}/import/preview` and `POST /api/sessions/{sid}/import`, as `multipart/form-data` with an `options` part (JSON) **before** the `file` part, or as a JSON body with the file in `content`. The options are `source` (`csv`, `json`, `sql`), `header`, `delimiter`, `quote`, `encoding`, `null_as`, `empty_is_null`, `keep_formula_quote`, `createTable`, `ref` (the table), `mapping` (file column → table column, `""` to skip), `on_conflict`, `column_types` (column → SQL type, for a created table), `confirmed` and `password` (the safe-mode answer). The import answers `{"job": id}`; follow it at `GET …/jobs/{id}/events`. See the [API reference](../../reference/). For CSV the answer of the preview, also a failed one, has `likelyDelimiter` and `delimiterNote`: both empty unless the file seems to have another delimiter.
 
 ## Settings
 
