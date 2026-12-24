@@ -229,7 +229,7 @@ belong to the connection and are stored in `state.json`, so both UIs show the sa
 
 | Entry | Shows when | What it does |
 |---|---|---|
-| New table… | always, except on Elasticsearch, InfluxDB and Athena | The new-table designer (both UIs ask the name first; MongoDB and Redis have none, there the web says `<driver> has no table designer: create it with a query`). |
+| New table… | always, except on Elasticsearch, InfluxDB and Athena | The new-table designer (both UIs ask the name first; MongoDB and Redis have none, there both say `<driver> has no table designer; use the editor to create keys/collections`). |
 | New view… | the engine has views | A SQL editor with a `CREATE VIEW` template. |
 | New materialized view… | the engine has materialized views | A SQL editor with a `CREATE MATERIALIZED VIEW` template. |
 | New function / procedure… | the engine has functions | A SQL editor with a `CREATE FUNCTION` template. |
@@ -258,7 +258,8 @@ The + menu is also an Open Anything entry, **New… (table, view, function, sche
 {{< key "s" >}} in the terminal opens the **Schema** picker (the current one is marked `current`, type to filter);
 the web has the schema list under the filter box. Switching makes that schema the session's current schema, so
 the SQL editor, Search in database, autocompletion, Open Anything and the status line follow it, and it survives
-a reload.
+a reload. That is so on PostgreSQL and its relatives. On DuckDB, SQL Server, Oracle, Snowflake and BigQuery only the
+sidebar goes to the other schema: the session stays in its own, so name the schema in your SQL.
 
 The server's own schemas are hidden unless `[sidebar] load_system_schemas = true` (the schema you are in always
 shows). The terminal treats `information_schema`, `crdb_internal` and every `pg_*` schema as system schemas;
@@ -270,12 +271,22 @@ time.
 
 **New schema…** asks for a name (`a schema needs a name`) and runs `CREATE SCHEMA` through the safe-mode gate.
 **Drop schema…** in the terminal picks the schema (**Drop which schema?**), then a form with *Cascade (drops
-what is in it)* and *Type its name*. In the web, schema create and drop are offered on PostgreSQL only: drop asks
+what is in it)* and *Type its name*. In the web drop asks
 for the schema's name (the current one is filled in), asks you to type it again, then **Drop with its contents**
-or **Drop only if empty**, and shows the statements. Dropping the schema you are in moves you to `public`, or
-the first other schema. On MySQL and ClickHouse a schema is a database: the terminal says `<driver> has no
-schemas (a MySQL or ClickHouse schema is a database)`, the web says `A schema is a database here: use New
-database`.
+or **Drop only if empty**, and shows the statements. SQL Server has no `CASCADE`: neither UI offers it there, and the
+schema must be empty. Dropping the schema you are in moves you to `public`, or
+the first other schema.
+
+Both entries are in both UIs on every engine that has schemas and creates them from here: PostgreSQL and its relatives,
+DuckDB, SQL Server, Snowflake and BigQuery (a schema is a dataset there). Elsewhere the menus leave them out and the key
+gives the reason, the same in both UIs:
+
+| Engine | Answer |
+|---|---|
+| MySQL, MariaDB, SingleStore, ClickHouse, MongoDB | `mysql has no schemas: a schema is a database here` |
+| Cassandra | `cassandra has no schemas: a schema is a keyspace here` |
+| Oracle | `an Oracle schema is a user: use CREATE USER / DROP USER in the SQL editor` |
+| the others | `sqlite has no schemas` |
 
 ## Databases
 
@@ -340,7 +351,7 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] show_sequences` | `true` | Show sequences. |
 | `[sidebar] show_types` | `true` | Show types. |
 | `[sidebar] matching` | `fuzzy` | `fuzzy` or `contains`, for the search. |
-| `[sidebar] show_columns` | `false` | Columns under each table. |
+| `[sidebar] show_columns` | `false` | Tables and views unfold to their columns. |
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
 | `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
 | `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
