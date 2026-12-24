@@ -38,7 +38,7 @@ The tables come in four parts: the first eight engines, the profiles, the engine
 |---|---|---|---|---|---|
 | Based on | PostgreSQL | PostgreSQL | PostgreSQL | MySQL | PostgreSQL |
 | Browse and edit rows | ✓ | ✓ | SQL editor only | ✓ | ✓ |
-| Structure editor | ✓ | ✓ | create only | ✓ | ✓ (reorder too, by rebuilding the table) |
+| Structure editor | ✓ | ✓ | create only | ✓ | ✓ |
 | Index editor and Index tab | – | ✓ | – | ✓ | ✓ |
 | Foreign key editor | ✓ | ✓ | – | – | ✓ |
 | Triggers | – | ✓ | – | – | ✓ (created after the commit) |
