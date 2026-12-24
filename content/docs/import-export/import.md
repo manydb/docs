@@ -1,10 +1,10 @@
 ---
 title: Import data
-description: Load a CSV, TSV, JSON or SQL dump file into a table, with a preview, column mapping, NULL handling and one transaction per file, in the terminal and in the browser.
+description: Load a CSV, TSV, JSON, Parquet or SQL dump file into a table, with a preview, column mapping, NULL handling and one transaction per file, in the terminal and in the browser.
 weight: 10
 ---
 
-The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite, Oracle and SQL Server a CSV or JSON file goes in as one transaction: every row or none.
+The import wizard reads a file, shows you the first rows the way the table will receive them, lets you map each file column to a table column, and then loads the whole file in the background. It takes CSV (and TSV or any other single-character delimiter), JSON, [Parquet](#parquet) and SQL dump files. On PostgreSQL, MySQL / MariaDB, SQLite, Oracle and SQL Server a CSV, JSON or Parquet file goes in as one transaction: every row or none.
 
 {{< ui tui="io-import-dialog" web="io-import-dialog" >}}The import wizard opened on `docs_io_suppliers`. The terminal asks for a file path first; the browser uploads the file and shows the preview and the column mapping in the same dialog.{{< /ui >}}
 
@@ -15,12 +15,12 @@ The import wizard reads a file, shows you the first rows the way the table will 
 | Keyboard | {{< key "C-d I" >}} (`import`) | the same {{< key "C-d I" >}} |
 | Sidebar | right-click or {{< key "m" >}} on a table: **Import into this table…** | right-click a table: **Import into this table…** |
 | Grid | the row menu of a table's data tab: **Import…** | the **…** button of the table toolbar, or the row menu: **Import…** |
-| Drag and drop | not available | drop a `.csv`, `.tsv`, `.json` or `.sql` file on a table in the sidebar, or on the grid of an open table |
+| Drag and drop | not available | drop a `.csv`, `.tsv`, `.txt`, `.json`, `.sql`, `.parquet` or `.pq` file, or one of these ending in `.gz`, on a table in the sidebar, or on the grid of an open table |
 | Metrics board | an **import** panel opens the wizard on the panel's table | the same |
 
 The wizard aims at the table that is highlighted in the sidebar, or the table of the active tab. In the terminal you can still type another table name in the **Table** field (it is created in the current schema when **Create the table** is ticked). In the browser the dialog is always tied to the table it was opened on: its title is **Import into *table***, and only tables can be imported into (a view answers "Only tables can be imported into").
 
-Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON or SQL file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
+Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON, SQL or Parquet file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
 
 ## Step 1: the file and how to read it
 
@@ -30,38 +30,40 @@ The terminal wizard is a form. {{< key "Tab" >}} or the arrow keys move between 
 
 | Field | Shown for | What it does |
 |---|---|---|
-| **File** | always | Path of the file on this machine. Relative paths are read from the folder you started `manydb` in. A leading `~/` is your home folder. Typing a path ending in `.json` or `.sql` (or `.json.gz`, `.sql.gz`) switches **Format**; `.csv`, `.tsv` and `.txt` switch it to `csv`. |
-| **Format** | always | `csv`, `json` or `sql`. |
+| **File** | always | Path of the file on this machine. Relative paths are read from the folder you started `manydb` in. A leading `~/` is your home folder. The ending of the path sets **Format**: `.json`, `.sql`, `.parquet` or `.pq`, and `csv` for `.csv`, `.tsv` and `.txt` (a `.gz` behind it does not matter). |
+| **Format** | always | `csv`, `json`, `sql` or `parquet`. |
 | **First row is the header** | csv | On (default): the first row names the columns. Off: the columns are called `column1`, `column2`… and the first row is data. |
 | **Delimiter** | csv | One character. Starts with `[csv] delimiter` from `config.toml` (`,` by default). |
 | **File encoding** | always | `utf-8`, `latin1`, `windows-1252`, `utf-16le`, `utf-16be`, `shift_jis`, `gbk`. |
-| **NULL as** | csv, json | Cell text that becomes NULL, for example `\N` or `NULL`. Empty: for CSV the `[csv] null_as` setting is used; for JSON nothing is converted. |
-| **Empty is NULL** | csv, json | An empty cell (or a JSON `""`) becomes NULL instead of an empty string. This is how the CSV export writes NULL when `null_as` is empty, so turn it on to read such an export back. On MongoDB, DynamoDB and Elasticsearch leave it off for that: see [CSV files on document engines](#csv-files-on-document-engines). |
-| **Keep formula apostrophe** | csv, json | Off (default): one leading `'` in front of `=`, `+`, `-`, `@`, a tab or a carriage return is removed from CSV cells and CSV header names, which undoes the formula guard the CSV export adds (see [Export](../export/#formula-guard)). A number after the apostrophe (`'-12`) is left alone. On: the apostrophe is kept. The field is also shown for JSON, but JSON values are never changed by it. |
-| **Create the table** | csv, json | Create the table first, with one column per file column. See [Creating the table](#creating-the-table). |
-| **Table** | csv, json | The target table. Pre-filled with the table the wizard was opened on. |
+| **NULL as** | csv, json, parquet | Cell text that becomes NULL, for example `\N` or `NULL`. Empty: for CSV the `[csv] null_as` setting is used; for JSON and Parquet nothing is converted. |
+| **Empty is NULL** | csv, json, parquet | An empty cell (or a JSON `""`) becomes NULL instead of an empty string. This is how the CSV export writes NULL when `null_as` is empty, so turn it on to read such an export back. On MongoDB, DynamoDB and Elasticsearch leave it off for that: see [CSV files on document engines](#csv-files-on-document-engines). |
+| **Keep formula apostrophe** | csv, json, parquet | Off (default): one leading `'` in front of `=`, `+`, `-`, `@`, a tab or a carriage return is removed from CSV cells and CSV header names, which undoes the formula guard the CSV export adds (see [Export](../export/#formula-guard)). A number after the apostrophe (`'-12`) is left alone. On: the apostrophe is kept. The field is also shown for JSON and Parquet, but their values are never changed by it. |
+| **Create the table** | csv, json, parquet | Create the table first, with one column per file column. See [Creating the table](#creating-the-table). |
+| **Table** | csv, json, parquet | The target table. Pre-filled with the table the wizard was opened on. |
 
 {{< key "Enter" >}} checks the form before moving on: "cannot read that file" when the path is missing or a folder, "table name required" for an empty **Table**, and any error the reader meets in the first 100 rows (a bad delimiter, a blank header, a wrong encoding). The form stays open with your answers, and the wizard remembers them for the next import in the same workspace (except **Table**, which follows the table you open it on). Reading the preview gives up after a minute.
 
 ### Web
 
-Pick the file with **Choose File** (or drop it). The format follows the file name (`.json` is JSON, `.sql` is a SQL dump, anything else CSV) and can be changed in the first drop-down.
+Pick the file with **Choose File** (or drop it). The format follows the file name (`.json` is JSON, `.sql` a SQL dump, `.parquet` and `.pq` Parquet, anything else CSV) and can be changed under **Source**.
 
 | Control | Shown for | What it does |
 |---|---|---|
-| Format (**CSV** / **JSON** / **SQL dump**) | always | Same as the terminal's **Format**. |
-| **Encoding** | CSV, JSON | **UTF-8**, **Latin-1**, **UTF-16 LE**, **UTF-16 BE**, **Windows-1252**. (The browser list has no Shift JIS or GBK; the terminal has.) |
+| **Source** (**CSV** / **JSON** / **SQL dump** / **Parquet**) | always | Same as the terminal's **Format**. |
+| **Encoding** | CSV, JSON, Parquet | **UTF-8**, **Latin-1**, **UTF-16 LE**, **UTF-16 BE**, **Windows-1252**. (The browser list has no Shift JIS or GBK; the terminal has.) |
 | **Header row** | CSV | Same as **First row is the header**. |
 | **Delimiter** | CSV | One character; empty uses `[csv] delimiter`. |
-| **Create the table** | CSV, JSON | See [Creating the table](#creating-the-table). |
-| **NULL as**, **Empty is NULL**, **Keep formula apostrophe** | CSV, JSON | Same as in the terminal. |
-| **Match columns by** | CSV, JSON, existing table | How the file columns find table columns, see [Step 2](#step-2-preview-and-column-mapping). |
+| **Create the table** | CSV, JSON, Parquet | See [Creating the table](#creating-the-table). |
+| **NULL as**, **Empty is NULL**, **Keep formula apostrophe** | CSV, JSON, Parquet | Same as in the terminal. |
+| **Match columns by** | CSV, JSON, Parquet, existing table | How the file columns find table columns, see [Step 2](#step-2-preview-and-column-mapping). |
 
 The preview refreshes a quarter of a second after each change. For a CSV or SQL file larger than 1 MiB only the first MiB is sent for the preview (cut at its last line break), so the preview is quick on a big file; the import itself reads the whole file.
 
 ### TSV and other delimiters
 
-A TSV file is a CSV file with a tab delimiter. Neither UI switches the delimiter by itself when the file ends in `.tsv`, and a tab cannot be typed into the **Delimiter** field (the Tab key moves to the next field). The reliable way is the setting: put `delimiter = "\t"` under `[csv]` in `config.toml`. The terminal field then starts with a tab, and the browser uses the setting whenever its **Delimiter** field is empty. Pasting a tab character into the field also works.
+Files with semicolons are common where the comma is the decimal sign, and a TSV file is a CSV file with a tab. When the first line of the file does not have the delimiter of the field, and exactly one of `,` `;` `|` and tab is in it, as often as in each of the next lines (quoted text does not count), both UIs put that one in the **Delimiter** field and say so: `Read with the delimiter ",", which is not in the first line. The file looks like it is separated by ";".` In the terminal the form stays open and {{< key "Enter" >}} goes on; the browser reads the preview again at once. This happens once for a file: what you put in the field afterwards stays, and the note is shown beside the preview or its error.
+
+A tab cannot be typed into the field (the Tab key moves to the next one), but it can be pasted. For files that always come with another delimiter, set it under `[csv]` in `config.toml`, for example `delimiter = "\t"`: the terminal field then starts with it, and the browser uses it whenever its field is empty.
 
 ### What the reader accepts
 
@@ -191,7 +193,7 @@ Both upsert modes are the same upsert. `replace` does not use MySQL's `REPLACE I
 
 ## API
 
-The browser uses `POST /api/sessions/{sid}/import/preview` and `POST /api/sessions/{sid}/import`, as `multipart/form-data` with an `options` part (JSON) **before** the `file` part, or as a JSON body with the file in `content`. The options are `source` (`csv`, `json`, `sql`), `header`, `delimiter`, `quote`, `encoding`, `null_as`, `empty_is_null`, `keep_formula_quote`, `createTable`, `ref` (the table), `mapping` (file column → table column, `""` to skip), `on_conflict`, `column_types` (column → SQL type, for a created table), `confirmed` and `password` (the safe-mode answer). The import answers `{"job": id}`; follow it at `GET …/jobs/{id}/events`. See the [API reference](../../reference/).
+The browser uses `POST /api/sessions/{sid}/import/preview` and `POST /api/sessions/{sid}/import`, as `multipart/form-data` with an `options` part (JSON) **before** the `file` part, or as a JSON body with the file in `content`. The options are `source` (`csv`, `json`, `sql`), `header`, `delimiter`, `quote`, `encoding`, `null_as`, `empty_is_null`, `keep_formula_quote`, `createTable`, `ref` (the table), `mapping` (file column → table column, `""` to skip), `on_conflict`, `column_types` (column → SQL type, for a created table), `confirmed` and `password` (the safe-mode answer). The import answers `{"job": id}`; follow it at `GET …/jobs/{id}/events`. See the [API reference](../../reference/). For CSV the answer of the preview, also a failed one, has `likelyDelimiter` and `delimiterNote`: both empty unless the file seems to have another delimiter.
 
 ## Settings
 

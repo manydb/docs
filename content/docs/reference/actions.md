@@ -227,7 +227,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `set_value` | {{< key "C-d M-Enter" >}} | grid | Set value (NULL/DEFAULT/...) | Both | [Editing data](../../editing-data/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | structure | Set value / toggle | Both | [Structure](../../structure/) |
-| `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; most changes apply after a restart. | [Configuration](../../configuration/) |
+| `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; after a save it names the settings that wait for a restart of the server. | [Configuration](../../configuration/) |
 | `shared_folders` | (Open anything) | Open anything | Pull and push the shared query folders | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
 | `show_all_columns` | {{< key "C-d +" >}} | grid | Show all columns | Both | [Browsing data](../../browsing-data/) |
 | `show_data` | {{< key "C-d (" >}} | global | Show table data | Both | [Structure](../../structure/) |

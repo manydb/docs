@@ -198,7 +198,7 @@ Mark several tables, then delete, truncate, export or group them in one go.
 |---|---|---|
 | Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the row that has the focus. With the focus in the filter box or on a section title, this key, Delete and Truncate do nothing. |
 | Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. A single marked table is confirmed by its name, like an unmarked one: a search may hide it. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): you type the **number** of tables here too, then the statements are shown for review. |
-| Export | {{< key "C-d E" >}} with the sidebar focused: one form, **Export 3 tables: one file each**: *Format* (`csv`, `json`, `sql`, `xlsx`), *Gzip* (not for xlsx), *Include structure* (sql), *Folder* (default `.`). It runs as one background job. | **Export…** on the bar opens the several-tables export with the marked tables. |
+| Export | {{< key "C-d E" >}} with the sidebar focused: one form, **Export 3 tables: one file each**: *Format* (`csv`, `json`, `sql` on engines that have `INSERT`, `xlsx`, `parquet`), *Gzip* (csv, json, sql), *Include structure* (sql), *Folder* (default `.`). It runs as one background job. | **Export…** on the bar opens the several-tables export with the marked tables. |
 | Group | New item group… in the + menu takes the marked tables. | **Group…** on the bar. |
 | Clear | {{< key "Esc" >}} | **Clear** |
 
@@ -233,7 +233,7 @@ belong to the connection and are stored in `state.json`, so both UIs show the sa
 | New view… | the engine has views | A SQL editor with a `CREATE VIEW` template. |
 | New materialized view… | the engine has materialized views | A SQL editor with a `CREATE MATERIALIZED VIEW` template. |
 | New function / procedure… | the engine has functions | A SQL editor with a `CREATE FUNCTION` template. |
-| New schema… | the engine has schemas | See below. |
+| New schema… | the engine has schemas and creates them from here (not Oracle, where a schema is a user) | See [Schemas](#schemas). |
 | New database… | the engine creates databases from here (not SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB, Athena) | See [Databases](#databases). |
 | New item group… | always | See [Custom groups](#custom-groups). |
 
@@ -340,7 +340,7 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] show_sequences` | `true` | Show sequences. |
 | `[sidebar] show_types` | `true` | Show types. |
 | `[sidebar] matching` | `fuzzy` | `fuzzy` or `contains`, for the search. |
-| `[sidebar] show_columns` | `false` | Columns under each table. |
+| `[sidebar] show_columns` | `false` | Tables and views unfold to their columns. |
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
 | `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
 | `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
