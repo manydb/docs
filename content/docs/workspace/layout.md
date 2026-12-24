@@ -58,13 +58,16 @@ pairs are dropped from the end (help stays).
 
 | Focused pane | Built-in hints |
 |---|---|
-| Data grid | `↵ edit`, `C-d s commit`, `C-d f filter`, `C-d e sql` (a view: `↵ quick look`, `C-d f filter`, `C-d e sql`) |
+| Data grid | `↵ edit`, `C-d s commit`, `C-d f filter`, `C-d e sql` (rows that cannot be edited: `↵ quick look`, `C-d f filter`, `C-d e sql`) |
 | SQL editor | `C-d f find`, `C-d / comment`, `C-d C-Space complete`, `C-d . cancel` (the assistant: `↵ send`) |
 | Results | `C-d c copy`, `C-d f search`, `C-d g chart`, `Esc editor` |
 | Sidebar | `↵ open`, `/ find`, `m menu`, `C-d e sql` |
 | Filter bar | `↵ apply`, `Tab field`, `Esc hide` |
-| Structure | `↵ edit`, `C-d i add`, `C-d s commit` |
+| Structure | `↵ edit` (or `toggle`, `foreign key`, `column form`: what Enter does in that column), `C-d i add`, `C-d s commit` |
 | Connection list | `↵ connect`, `n new` |
+
+While you type in a cell the pairs are `↵ save`, `Tab next cell`, `Esc cancel`, and on a row marked for deletion Enter
+is `↵ quick look`.
 
 `[general] hints` replaces this set with your own list of action names, shown in that order in every pane.
 Each entry shows the action's key in the focused pane and the start of its description (the text before `(`
