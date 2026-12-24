@@ -69,7 +69,7 @@ Before planning an update or a delete, manydb reads the documents by `_id`, so t
 
 {{< ui tui="engines-mongodb-preview" web="engines-mongodb-preview" >}}One edited field becomes an `updateOne` with `$set`. The web dialog adds that MongoDB applies statements one at a time.{{< /ui >}}
 
-MongoDB commits are **not atomic**: statements run one after another, and the first failure stops the commit with the earlier ones applied.
+MongoDB commits are **not atomic**: statements run one after another, and the first failure stops the commit with the earlier ones applied. New documents that follow each other go in one `insertMany`, which stops at the first refused document in the same way.
 
 ## Collection operations
 
