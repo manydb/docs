@@ -252,13 +252,12 @@ The panel fields only show when the chosen kind uses them:
 | **Options** (`a, b, c`; empty: first column of the query) | **Fixed options** | dropdown |
 | **Default** | **Default** | input, dropdown |
 | **Export format** (`csv`, `json`, `sql`, `excel`) | **Format** | exporter |
-| — | **Runs panel** | button |
-| — | **Import into** | import |
-| — | **Refresh on** (a panel to follow) | number, table, bar, line |
+| **Runs panel** (the title of a panel) | **Runs panel** | button |
+| **Import into table** | **Import into** | import |
+| **Refresh on** (the title of a panel to follow; shown for every kind) | **Refresh on** (a panel to follow) | number, table, bar, line |
 
-The terminal's new-board form offers the kinds `number`, `table`, `bar`, `line`, `input`, `dropdown` and `exporter`
-(no `button` or `import`: add those in the file), and writes no `refresh_secs`, so the new board does not refresh by
-itself until you add it to the file.
+The terminal's new-board form writes no `refresh_secs`, so the new board does not refresh by itself until you add it to
+the file.
 
 The web checks the whole board when it saves: every panel needs its own title; number, table, bar, line and
 exporter panels need a query; a button must target a panel that runs a query; an import panel needs a table; an

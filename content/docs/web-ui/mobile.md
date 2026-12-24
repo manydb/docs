@@ -26,9 +26,6 @@ The start page on a 390 px wide screen.
 
 ## The workspace
 
-{{< ui web="web-ui-mobile-drawer" >}}
-The workspace on a phone: no object list until you ask for it, the toolbar behind **⋯**.
-{{< /ui >}}
 
 **One top bar holds the connection**, on one line: the **Objects** button, the connection name (cut when it is long; tap it for the switcher), the safe mode chip, the database picker and the **⋯** menu. The server version is hidden. The **⋯** menu lists **New query**, **History**, **Saved queries**, **Open anything**, **Key bindings** and **Disconnect**.
 
@@ -37,6 +34,10 @@ The top bar's **⋯** menu on a phone.
 {{< /ui >}}
 
 **The object list is a drawer.** **Objects** slides the sidebar in from the left over the page (up to 86 % of the width, at most 320 px) with a dimmed backdrop. Tap an object, or the backdrop, and it slides away. Everything the sidebar does on a wide screen works in the drawer; {{< key "C-d 0" >}} shows and hides it on a window that is wide enough to keep it open.
+
+{{< ui web="web-ui-mobile-drawer" >}}
+The object list, opened with **Objects**, over the workspace.
+{{< /ui >}}
 
 **The tab bar scrolls sideways** and keeps the tab you are on in view.
 

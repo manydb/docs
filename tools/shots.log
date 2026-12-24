@@ -49,7 +49,7 @@ web	--out docs/static/img/web/safety-typed-name.png --steps '[{"click":"text=Sho
 web	--out docs/static/img/web/engines-postgresql.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"text=\"orders\" >> nth=0"},{"wait":2000}]' --text
 web	--out docs/static/img/web/engines-mysql.png --steps '[{"click":"text=Shop (MySQL)"},{"wait":2500},{"click":"text=\"orders\" >> nth=0"},{"wait":2000}]' --text
 web	--out docs/static/img/web/engines-mariadb.png --steps '[{"click":"text=Shop (MariaDB)"},{"wait":2500},{"click":"text=\"devices\" >> nth=0"},{"wait":2000},{"keys":["Control+d",")"]},{"wait":1500}]' --text
-web	--out docs/static/img/web/engines-clickhouse.png --steps '[{"click":"text=Analytics (ClickHouse)"},{"wait":2500},{"click":"text=\"events\" >> nth=0"},{"wait":2000}]' --text
+web:analytics	--out docs/static/img/web/engines-clickhouse.png --steps '[{"click":"text=Analytics (ClickHouse)"},{"wait":2500},{"click":"text=\"events\" >> nth=0"},{"wait":2000}]' --text
 web	--out docs/static/img/web/engines-cassandra.png --steps '[{"click":"text=Events (Cassandra)"},{"wait":3500},{"click":"text=\"events\" >> nth=0"},{"wait":2500},{"keys":["Control+d",")"]},{"wait":2000}]' --text
 web	--out docs/static/img/web/engines-redis.png --steps '[{"click":"text=Cache (Redis)"},{"wait":2500},{"click":"text=\"shop\" >> nth=0"},{"wait":600},{"click":"text=\"product\" >> nth=0"},{"wait":600},{"click":"text=\"1\" >> nth=0"},{"wait":1500}]' --text
 web	--out docs/static/img/web/engines-redis-list-delete.png --steps '[{"click":"text=Cache (Redis)"},{"wait":2500},{"click":"text=\"shop\" >> nth=0"},{"wait":600},{"click":"text=\"queue:emails\" >> nth=0"},{"wait":1500},{"click":"text=order-1197"},{"wait":300},{"click":"text=Delete row"},{"wait":500},{"keys":["Control+d","Shift+P"]},{"wait":1200}]' --text
@@ -84,7 +84,7 @@ web	--out docs/static/img/web/safety-export-connections.png --steps '[{"wait":12
 web	--out docs/static/img/web/web-ui-token-needed.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/notoken.mjs --text
 web	--base http://127.0.0.1:7881 --out docs/static/img/web/web-ui-login.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/login.mjs --text
 web	--base http://127.0.0.1:7881 --out docs/static/img/web/web-ui-login-wrong.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/login.mjs --steps '[{"fill":["input[type=password]","not-the-password"]},{"press":"Enter"},{"wait":1200}]' --text
-web	--out docs/static/img/web/web-ui-deeplink-table.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/deeplink.mjs --steps '[{"click":"[role=tab]:has-text(\"orders\")"},{"wait":1200}]' --text
+web	--out docs/static/img/web/web-ui-deeplink-table.png --script docs/tools/shots/web-ui.mjs --text
 web	--out docs/static/img/web/results-files-viewer.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/289256a6-f346-49eb-a45c-d45de5eaa4fe/scratchpad/viewer.mjs --text
 web	--base http://127.0.0.1:7881 --out docs/static/img/web/web-ui-toolbar-custom.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/run.mjs --steps '[{"wait":1200},{"click":"text=Shop (Postgres)"},{"waitFor":"[data-ctx=sidebar] >> text=orders"},{"click":"[data-ctx=sidebar] >> text=orders"},{"wait":1500}]' --text
 web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-plugins-sql.png --steps '[{"wait":1500},{"click":"text=Shop (MySQL)"},{"wait":3500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=grid] >> nth=0"},{"keys":["Control+d","Alt+p"]},{"wait":800},{"click":"text=select-star"},{"wait":1500}]' --text
@@ -175,7 +175,7 @@ tui	-o docs/static/img/tui/editing-set-value-date.png -c Shop\ \(Postgres\) -- s
 tui	-o docs/static/img/tui/reference-menu-sidebar-table.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:orders sleep:1 Escape m sleep:1 
 tui	-o docs/static/img/tui/engines-mysql.png -c Shop\ \(MySQL\) -- sleep:2 C-d p sleep:0.5 type:orders sleep:0.5 Enter sleep:2 
 tui	-o docs/static/img/tui/engines-mariadb.png -c Shop\ \(MariaDB\) -- sleep:2 C-d p sleep:0.5 type:devices sleep:0.5 Enter sleep:2 C-d \) sleep:1.5 
-tui	-o docs/static/img/tui/engines-clickhouse.png -c Analytics\ \(ClickHouse\) -- sleep:2 C-d p sleep:0.5 type:events sleep:0.5 Enter sleep:2 
+tui:analytics	-o docs/static/img/tui/engines-clickhouse.png -c Analytics\ \(ClickHouse\) -- sleep:2 C-d p sleep:0.5 type:events sleep:0.5 Enter sleep:2 
 tui	-o docs/static/img/tui/engines-cassandra.png -c Events\ \(Cassandra\) -- sleep:3 C-d p sleep:0.5 type:events sleep:0.5 Enter sleep:2.5 C-d \) sleep:2 
 tui	-o docs/static/img/tui/engines-redis.png -c Cache\ \(Redis\) -- sleep:2 C-h j j j j j j j Enter sleep:1 j j j j j j Enter sleep:1 j Enter sleep:2 
 tui	-o docs/static/img/tui/engines-redis-list-delete.png -c Cache\ \(Redis\) -- sleep:2 C-h j j j j j j j Enter sleep:1 j j j j j j j Enter sleep:2 j DC sleep:0.5 C-d P sleep:1.5 

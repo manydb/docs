@@ -53,7 +53,7 @@ A toast says **Copied the link**. The link carries no token, on purpose: a token
 The tab menu's other web-only entry, **Open workspace in a new browser tab**, opens `/s/<session>` in a new tab and signs it in; see below.
 
 {{< ui web="web-ui-deeplink-table" >}}
-A deep link with `status = paid`, opened in a signed-in tab: `orders` opens with the filter in the bar and 150 of 1,200 rows.
+A deep link with `status = paid`, opened in a signed-in tab: `orders` opens with the filter in the bar and shows the 150 rows that match.
 {{< /ui >}}
 
 When you paste a link over the address of a browser tab that already shows that workspace, the page loads again and brings back its saved tabs; the tab that was in front before stays in front, and the linked table is added next to it. Click it to see it.
@@ -78,7 +78,7 @@ With `[web] password` set, the sign-in cookie covers every tab of that browser: 
 
 The session id in a link names a live server-side session. It lasts until you disconnect, until the session is idle for an hour, or until the server restarts. Any browser that has the token can open a link to a live session, and then shares that session with every other tab that has it.
 
-When the session no longer exists, the page does not guess. It shows **This session has ended**, the server's words (`no such session (it was closed or the server restarted)`) and a **Back to connections** button; the filter or saved-query path in the link is dropped. A browser tab that had the workspace open also gets **Connect to … again**, which brings back its tabs and their SQL. Otherwise connect again from the start page and open the table by hand, or copy a fresh link.
+When the session no longer exists, the page does not guess. It shows **This session has ended**, `It was closed, or the server restarted. Connect again from the connections list.` and a **Back to connections** button; the filter or saved-query path in the link is dropped. A browser tab that had the workspace open also gets **Connect to … again**, which brings back its tabs and their SQL. Otherwise connect again from the start page and open the table by hand, or copy a fresh link.
 
 {{< ui web="web-ui-session-ended" >}}
 A link to a session that no longer exists.
