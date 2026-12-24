@@ -107,6 +107,8 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
+| SQL export from DynamoDB | An item with binary data or with a very long statement [stops the export](../../import-export/export/#sql-inserts). | Export JSON. |
+| Files that a file runs | Restore does not read them (`source`, `\i`): see [Files that choose their own database](../../import-export/backup-restore/#files-that-choose-their-own-database). | Run the file with the database's own tool. |
 | Transactions in a SQL dump | DuckDB refuses a file with its own `BEGIN` (`cannot start a transaction within a transaction`). Oracle and Snowflake commit each batch of 500 statements, so a `ROLLBACK` in the file undoes only its own batch. The same holds on MySQL after `SET autocommit = 0` without a `START TRANSACTION`. | Take the `BEGIN` and `COMMIT` out of the file for DuckDB, or run it with the database's own tool. |
 | CSV quote character | Only an ASCII quote character is supported; `[csv] line_break` is ignored when importing. | |
 | Export in pages | Snowflake and Athena read a table in pages, and so does ClickHouse for an account with a limit on time or result size that it may not change. Without a key of one integer column, rows that others add or delete meanwhile can be in the file twice or not at all, and so can rows that differ only in a column the engine cannot sort by (`json`, `xml`, `text`, LOBs). | Export while nobody writes, or a copy of the table. |
@@ -130,6 +132,8 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
+| MongoDB: values deep inside a document | Search in database and the text filters look [12 levels deep](../../engines/mongodb/#filters). | Filter on the field with a query of your own. |
+| Schema diff: changes that are left out | A change without a safe statement is not in the plan, but [named with its reason](../../tools/schema-diff/#what-cannot-be-planned). | Make it by hand. |
 | System schemas are recognised by name | Search skips `pg_catalog` and `information_schema`; the web sidebar treats `information_schema`, `pg_*`, `mysql`, `performance_schema`, `sys` and `system` as system schemas. | |
 | Assistant chat search | Searching chats reads every chat file of the connection. | |
 | Saved-query rename | Renaming is a copy and a delete; a crash between the two leaves both files. Saved queries track no creation time, so "Sort by created" uses the modified time. | Delete the leftover file. |
@@ -138,6 +142,8 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
+| ClickHouse: a query that somebody killed | manydb reports that rows are missing, but it [cannot always tell](../../engines/clickhouse/#browsing-paging-and-counting). | |
+| Elasticsearch: long texts | Filters miss some texts longer than `ignore_above`; which ones [depends on the server](../../engines/elasticsearch/#details-and-limits). | Give the field a larger `ignore_above`. |
 | `ssl_mode = prefer` without TLS | ClickHouse, Redis, MongoDB and DynamoDB have no opportunistic TLS: `prefer` connects in plain text there. On Cassandra, `prefer` means TLS without certificate checks. | Use `require` or `verify-full` when the server must be encrypted. |
 | PostgreSQL bootstrap on a reused connection | After a statement changes session state (`SET`, `SET ROLE`, temporary tables), the pooled connection is reset and the `bootstrap` statements are replayed before it is used again. If a replayed statement fails, that connection is closed without a message and the next statement gets a fresh one. | Check a bootstrap that fails only some of the time in the console of a new session. |
 | Turso, Cloudflare D1 and Athena | Tested against a recorded protocol, not a live account. The same holds for InfluxDB 2.x and OpenSearch. | Check a statement in Preview before you send it, and report what differs. |
@@ -159,7 +165,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | The lock screen | The passcode locks the whole web server, not one tab: locking or reloading one tab locks every other tab too, and entering the passcode in one opens the API for all of them. | Enter the passcode in the tab you use. |
 | `USE` hidden in a routine | `USE` is noticed when it is a statement of its own. One that runs inside a procedure, an `EXEC` or dynamic SQL may change one pooled connection only, and the page does not know. | Write `USE` as its own statement, or pin the tab. |
 | Login lockout | Five wrong passwords within ten minutes lock logins from that address for 60 seconds. Behind a reverse proxy all visitors share the address of the proxy, so there it is everyone. | Wait a minute. |
-| Settings | Settings that name a path on the server cannot be changed from the browser, and most changes apply when the server restarts. | Edit `config.toml` and restart. |
+| Settings | Settings that name a path on the server cannot be changed from the browser. Of the others the server reads a few only when it starts; the dialog [names them](../../configuration/config-file/#in-the-browser) after a save. | Edit `config.toml`, and restart the server. |
 | Theme colours | The web uses a small copy of each palette's colours, not the terminal's full tables. | |
 | Column widths | The web assumes an 8-pixel terminal cell when it saves column widths, so widths round-trip with the terminal approximately. | |
 | SSH log | "Enable SSH log" cannot switch the log on from a page. | Start the server with `--ssh-log FILE`. |
@@ -194,4 +200,4 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 ## Crashes
 
-A panic inside a background command of the terminal UI ends the process without a crash log; panics in the main loop and in web requests are logged to `crash.log`. A panic before the first workspace opens is logged without console lines, because the console belongs to a workspace. See [Troubleshooting](../troubleshooting/#crashes-and-bug-reports).
+Panics in the main loop of the terminal UI and in web requests are logged to `crash.log`. So is a panic while the terminal plans or runs a statement or writes a file: it is shown as an error, `internal error: … (see …/crash.log)`, and the program goes on. An export, an import or a search that panics ends as a failed job, without an entry in the log. A panic in any other background command of the terminal UI ends the process without a crash log. A panic before the first workspace opens is logged without console lines, because the console belongs to a workspace. See [Troubleshooting](../troubleshooting/#crashes-and-bug-reports).
