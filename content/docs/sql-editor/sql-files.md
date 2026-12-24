@@ -91,10 +91,10 @@ browser keeps the viewer's files until the page is reloaded.
 Drop a file on the area under the tab bar of a workspace:
 
 - a `.sql` file opens in a new SQL editor tab;
-- a `.csv`, `.tsv`, `.json` or `.sql` file dropped on a table's data tab opens the import wizard for that
+- a `.csv`, `.tsv`, `.txt`, `.json`, `.sql` or Parquet file, also gzipped, dropped on a table's data tab opens the import wizard for that
   table instead (see [Import, export, backup](../../import-export/)); so does a file dropped on a table in
   the sidebar;
-- anything else says "Drop a .sql file to open it" (or, on a table, "Drop a CSV, JSON or SQL file to
+- anything else says "Drop a .sql file to open it" (or, on a table, "Drop a CSV, JSON, SQL or Parquet file to
   import it into this table").
 
 The terminal has no drag and drop; use {{< action "open_file" >}}.
