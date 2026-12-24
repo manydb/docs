@@ -110,8 +110,9 @@ Other questions in the browser, such as **Disconnect**, **Switch** and **Reconne
 | Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | "Reconnect *name*?"; unsent edits are kept | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
 | Reload a table, change its filter, sorting, page or visible columns | "Discard pending changes?"; for a reload "Reload and discard pending changes?" | "Discard pending changes?" |
-| Change the structure of a table, run a bulk update on it or import into it, with pending edits in its rows | "Discard pending changes?", just before it is sent | the same question |
+| Change the structure of a table, run a bulk update on it or import into it, with pending edits in its rows | "Discard pending changes?"; the edits go when it has happened, and stay when it is declined or refused | the same question |
 | Truncate or delete a table with pending edits | the form says "Pending edits in 1 tab will be lost." | "Discard pending changes?", when the preview is sent |
+| Drop a schema with pending edits in its tables | the form says "Pending edits in 1 tab will be lost." | "Discard pending changes?", when the preview is sent |
 | Run a query again over edited results | "Discard pending result edits?" | "Discard pending changes in the result tabs?" (**Discard**) |
 | Leave the structure view with unsent structure edits | — | "Discard the unsent structure changes?" |
 | Quit (`quit`, {{< key "C-d q" >}}) | "Quit with uncommitted changes?" / "Pending edits will be lost."; "A commit is still running. Quit anyway?"; "A statement is still running. Quit and cancel it?"; "*tab* has an open transaction. Quit and roll back?"; the lines below name everything that is lost | closing or reloading the browser tab triggers the browser's own "Leave site?" warning |
