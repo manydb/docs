@@ -10,6 +10,8 @@ When a result is editable the same keys apply as in a table tab: edit a cell, {{
 
 Delete, duplicate and Set Value act on every selected row, and undo ({{< key "C-d z" >}}) and redo ({{< key "C-d Z" >}}) step through the edits. In the web the buttons under the result tabs do the same and say how many rows they cover (`Delete 3 rows`).
 
+A duplicated row is the whole row, also when the statement selects only some columns: the row is read again by its key first, and the message names the columns that came along. When the row has changed on the server since, or cannot be read, nothing is copied and the message says so. Columns that the server fills by itself are left to it, as in a [table tab](../editing-cells-and-rows/#rows).
+
 In a tab with an open transaction or a pinned connection, the edits are sent on [that connection](../../sql-editor/query-tab/#one-connection-for-a-transaction) and are part of the transaction. After `SET search_path` or `SET ROLE` on PostgreSQL the server is asked which table the rows were read from, and the edits go to that one. On other engines a result cannot be edited there after `USE`, a change of the schema or a temporary table, because the name may then mean another table than the one the edit would reach; nor can the rows of a temporary table on any engine.
 
 **Load more** keeps the result editable: the new rows come below the ones you see, and edits, marks and undo steps stay with their rows. Re-running the query clears the marks, and a pinned result ({{< key "p" >}}) keeps its own edits while the next run opens beside it.
