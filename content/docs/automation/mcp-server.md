@@ -220,6 +220,15 @@ the same call: one that is still open at the end, also after an error or a timeo
 MySQL does not report open transactions, so there the notice follows the statements of the call: what a stored
 procedure opened is rolled back without a notice.
 
+Without a transaction each statement of a call is saved by itself. When one of several fails, the ones before it stay
+saved and the rest are not run, and the error says so, so that a client does not send them twice:
+`statement 3 of 4 failed (insert into …): <the server's error>`, then
+`Statements 1-2 are saved: do not send them again. Statement 4 was not run.`, or `Nothing was saved.` after a transaction that was
+rolled back. The same is in the fields of the answer (`structuredContent`): `statements`, `ran`, `failed_statement`,
+`failed_sql`, `error`, `outcome`, and the numbers of the statements in `saved`, `rolled_back`, `not_confirmed` (no answer came,
+or a MyISAM table kept a change that the transaction could not take back) and `not_run`. A failed `INSERT` of several rows can
+leave some of them on MongoDB and in MyISAM tables: look before you repeat it. `execute_read_query` names the statement in the same way.
+
 On a `read_only` connection to PostgreSQL, MySQL, MariaDB or SQLite each statement of a call stands alone, so that a
 function that turns the server's read-only setting off cannot reach the statement after it.
 
