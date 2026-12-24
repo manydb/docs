@@ -34,9 +34,8 @@ Anything.
 | MongoDB | `currentOp` on `admin` | `opid`, the first effective user, the database part of `ns`, `op` (or `desc`), `secs_running`, the `command` as JSON | `killOp` with that `opid` (string ids such as `shard:123` on mongos are kept) |
 | Redis | `CLIENT LIST` | `id`, `user`, `db`, `addr` plus the client `name`, `age`, the last `cmd` | `CLIENT KILL ID id` (disconnects the client) |
 
-SQLite, DuckDB, Oracle, Snowflake, BigQuery, Redshift, Vertica, Cassandra, DynamoDB and the engines reached over HTTP (libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB) have no process list: the terminal says
-`the process list is not supported by redshift`, the web dialog says
-`The process list is not supported by redshift.`
+SQLite, DuckDB, Oracle, Snowflake, BigQuery, Redshift, Vertica, Cassandra, DynamoDB and the engines reached over HTTP (libSQL, Turso, Cloudflare D1, Athena, Elasticsearch, InfluxDB) have no process list: both UIs say
+`the process list is not supported by redshift`.
 
 {{< callout type="info" >}}
 A connection marked **read only** refuses to kill, even though

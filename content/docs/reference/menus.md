@@ -83,8 +83,8 @@ The menu on a table, view, materialized view, function, procedure, sequence, pac
 | 24 | Build a query… | `query_builder` | only on tables, views and materialized views; only when the engine's SQL has joins | Both |
 | 25 | Diagram | `diagram` | only on tables, views and materialized views | Both |
 | 26 | Set colour… | `set_color` | only on tables, views and materialized views | Both |
-| 27 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
-| 28 | Drop schema… | `drop_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
+| 27 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives, DuckDB, SQL Server, Snowflake, BigQuery; not Oracle, where a schema is a user) | Both |
+| 28 | Drop schema… | `drop_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives, DuckDB, SQL Server, Snowflake, BigQuery; not Oracle, where a schema is a user) | Both |
 
 ### By object kind
 
@@ -150,7 +150,7 @@ The **+** menu of the sidebar (`sidebar_new`). New view…, New materialized vie
 | 2 | New view… | `new_view` | only when the engine has views | Both |
 | 3 | New materialized view… | `new_matview` | only when the engine has materialized views | Both |
 | 4 | New function / procedure… | `new_function` | only when the engine has functions and procedures | Both |
-| 5 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives; not Oracle, where a schema is a user) | Both |
+| 5 | New schema… | `new_schema` | only when the connection has schemas and can create and drop them (PostgreSQL and its relatives, DuckDB, SQL Server, Snowflake, BigQuery; not Oracle, where a schema is a user) | Both |
 | 6 | New database… | `new_database` | only when the engine creates databases from here (not SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB, Athena) | Both |
 | 7 | New item group… | `new_group` | always | Both |
 

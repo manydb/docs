@@ -8,5 +8,5 @@ Move data in and out of a database. The import wizard loads CSV, TSV, JSON and S
 {{< cards >}}
   {{< card link="import/" title="Import data" subtitle="CSV, TSV, JSON and SQL dumps: preview, column mapping, NULL handling, one transaction per file." >}}
   {{< card link="export/" title="Export data" subtitle="Tables, filtered rows, pages, results and several tables to CSV, JSON, SQL INSERTs or Excel, with gzip and name patterns." >}}
-  {{< card link="backup-restore/" title="Backup and restore" subtitle="pg_dump, mysqldump, mongodump, redis-cli and ClickHouse BACKUP, with tool paths, live output and restore into a new database." >}}
+  {{< card link="backup-restore/" title="Backup and restore" subtitle="pg_dump, mysqldump, mongodump, redis-cli, and the BACKUP of ClickHouse and CockroachDB, with tool paths, live output and restore into a new database." >}}
 {{< /cards >}}
