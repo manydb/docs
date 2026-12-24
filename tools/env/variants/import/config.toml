@@ -1,0 +1,3 @@
+# The docs settings. A server of its own, because the import adds connections.
+[general]
+prefix = "C-d"

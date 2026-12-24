@@ -6,6 +6,7 @@ Everything here regenerates the screenshots in `docs/static/img` against the com
 ```sh
 (cd engine && make up)                    # test databases
 docs/tools/seed.sh                        # demo data (re-runnable)
+docs/tools/forward.py &                   # the databases on their usual ports, which the docs connections use
 (cd engine && make web build)             # the binary the screenshots use (engine/manydb)
 docs/tools/serve.sh &                     # web UI on http://127.0.0.1:7797/#token=devtoken (docs config, not yours)
 docs/tools/tui-shot.sh -o docs/static/img/tui/example.png -c "Shop (Postgres)" -- sleep:2 C-d e
