@@ -195,7 +195,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. `pageSort` is one too: the page is in the asked order only by itself. |
+| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. `pageSort` is one too: the page is in the asked order only by itself. With `CutCells: true` a binary value over 8 KB comes as its first 1 KB and its size (`\x89504e47… (261120 bytes)`), never in a key column; `cutId` is then the result that has the whole values. `/plan` refuses such a text as a value. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
 | `POST /api/sessions/{id}/builder/tables` | What the query builder shows about its tables: `query` (the model, whose `tables` have `schema`, `name`, `alias`, `join` and `on`) and, to add one, `add` (`Schema`, `Name`, `Kind`). Returns the `query`, the `columns` and the suggested `joins` per alias, and the `kinds`, `aggregates` and `operators` of the engine. |
@@ -209,6 +209,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
 | `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
+| `POST /api/sessions/{id}/results/{rid}/cells` | Whole values of a cached result: `{cells: [[row, column], …]}` answers `cells` with one row of one value for each. |
 | `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; a pin with no statement running is dropped after ten idle minutes and a transaction in it rolls back. The next `exec` with that `Pin` then answers `400` once with `transactionLost: true`, `inTx: false` and `pinned`, and runs nothing. |
 | `POST /api/sessions/{id}/plan` | Plan edits to a cached result (`ResultID`, `Updates`, `Deletes`, `Inserts`); stores the SQL and returns a `planId`, the statements and the `gate`. |
 | `POST /api/sessions/{id}/plan/admin` | Plan an administrative operation (drop, truncate, rename, create database and so on) for one or several objects. |
