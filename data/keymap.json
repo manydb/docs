@@ -1733,7 +1733,7 @@
    "key": "J",
    "context": "global",
    "noPrefix": false,
-   "desc": "show Json view (MongoDB, Redis, DynamoDB)",
+   "desc": "show Json view (MongoDB, Redis, DynamoDB, Elasticsearch)",
    "keys": [
     {
      "key": "J",
@@ -1746,7 +1746,7 @@
    "key": "T",
    "context": "global",
    "noPrefix": false,
-   "desc": "show Tree view (MongoDB, Redis, DynamoDB)",
+   "desc": "show Tree view (MongoDB, Redis, DynamoDB, Elasticsearch)",
    "keys": [
     {
      "key": "T",
@@ -3212,14 +3212,14 @@
    "Key": "J",
    "Context": "global",
    "NoPrefix": false,
-   "Desc": "show Json view (MongoDB, Redis, DynamoDB)"
+   "Desc": "show Json view (MongoDB, Redis, DynamoDB, Elasticsearch)"
   },
   {
    "Action": "show_tree",
    "Key": "T",
    "Context": "global",
    "NoPrefix": false,
-   "Desc": "show Tree view (MongoDB, Redis, DynamoDB)"
+   "Desc": "show Tree view (MongoDB, Redis, DynamoDB, Elasticsearch)"
   },
   {
    "Action": "sidebar_search",

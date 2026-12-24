@@ -61,7 +61,7 @@ Other types (`vectorset`, module types) fail with `unsupported redis type "x"`. 
 - Lists and sorted sets page by position (`LRANGE start stop`).
 - Hashes and sets have no stable positions: each page scans from the start and skips what came before. A page cannot start deeper than 100,000 elements (`offset 200000 is too deep for a hash key (at most 100000): its elements have no stable positions, filter instead`).
 - Streams page by entry ID. manydb remembers where the last pages started and ended, so the next page continues with `XRANGE key (lastid + COUNT n` instead of reading from the head again. The marks are dropped when the stream's first entry or (Redis 7) its max-deleted ID changes.
-- Filters and sorts are applied in memory, on at most 100,000 elements of the key (the result is marked truncated beyond that). Supported operators: `=`, `<>`, `LIKE` (`%` and `_`), Contains, Not contains, Has prefix and Has suffix, all case-sensitive. Raw filters are refused (`raw filters are not supported for redis`), and so are the other operators the filter bar lists (`filter operator "<" is not supported for redis`). A sort compares numbers as numbers and anything else as text.
+- Filters and sorts are applied in memory, on at most 100,000 elements of the key (the result is marked truncated beyond that). Supported operators: `=`, `<>`, `LIKE` (`%` and `_`), Contains, Not contains, Has prefix and Has suffix, all case-sensitive. The filter bar lists only these. Raw filters are refused (`raw filters are not supported for redis`). A sort compares numbers as numbers and anything else as text.
 - The count is exact: `HLEN`, `LLEN`, `SCARD`, `ZCARD` or `XLEN`, 1 for a string, or the number of filtered elements.
 
 ## How edits become statements

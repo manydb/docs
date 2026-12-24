@@ -37,10 +37,13 @@ Statements end at `;` and at a `GO` line. These stay together and are sent as on
 - a `DECLARE` and everything up to the last statement that uses one of its variables;
 - everything from an `IF … RETURN` or `THROW` to the next `GO` line, because it can skip the rest. A script with a `GOTO` is one batch from `GO` to `GO`.
 
+`GO 3`, which runs a batch three times in `sqlcmd` and Management Studio, is refused with a message: write `GO` without the number and run the batch again, or use a `WHILE` loop.
+
 **Run the statement under the cursor** runs the whole batch the cursor is in. Safe mode treats such a batch as a write.
 
 ## Details and limits
 
+- What a statement says with `PRINT` or `RAISERROR` up to severity 10, and the figures of `SET STATISTICS IO ON` in a pinned tab, are in its result's message, below the row count. The message of a batch that fails ends with what it said before the error. About 128 KB are kept for one statement, then the number of messages that are left out. When you run a file, they are not shown.
 - There is no plan view (`EXPLAIN` does not exist; `SET SHOWPLAN` needs a session of its own).
 - Changing a default drops its constraint and adds it again under the same name.
 - SQL Server refuses to change the type of a column that a default, an index, a key, a `CHECK` or a statistic uses. The structure editor drops the ones that are in the way and puts them back with their options, foreign keys of other tables included. The preview shows every statement, and they run in one transaction. On a big table the indexes are built again, which takes time. A computed column, a disabled index or a partitioned index in the way has to be dropped first; the message names it.
