@@ -124,7 +124,7 @@ Redis commands are classified with an allow-list of read commands: `GET`, `MGET`
 ## Tools
 
 - **Process list** ({{< key "C-d ." >}}): `CLIENT LIST`, with address and name as the state and the last command as the query. Kill sends `CLIENT KILL ID <id>`.
-- **Backup** ({{< key "C-d b" >}}): `redis-cli --rdb <file>` with the password in `REDISCLI_AUTH` and `--tls` when `ssl_mode` is set. **Restore** is refused: `redis restore: stop the server and copy the RDB file into its data directory`.
+- **Backup** ({{< key "C-d b" >}}): `redis-cli --rdb <file>` with the password in `REDISCLI_AUTH` and `--tls` when `ssl_mode` is `require` or one of the `verify` modes. **Restore** is refused: `redis restore: stop the server and copy the RDB file into its data directory`.
 - No user management, explain, triggers or indexes.
 
 ## Limits

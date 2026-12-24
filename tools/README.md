@@ -17,6 +17,10 @@ The TUI script needs `tmux` and `freeze` (`brew install charmbracelet/tap/freeze
 `npm install` in this folder once (`npx playwright install chromium`). Both run with `XDG_CONFIG_HOME` and
 `XDG_DATA_HOME` pointing at `docs/tools/env`, so your own `~/.config/manydb` is never read or written.
 
+A few pictures need more than the demo data: the schema and data diffs a database `shop_tools` (`tools/seed/tools-diff.sql` says
+how to make it), the process list a MySQL user (`tools/env/variants/process-list/connections.sed`). Drop both afterwards. A
+variant's `connections.sed` changes the docs connections for the pictures that name the variant in `shots.log`.
+
 ## Layout
 
 This repository used to be the `docs` folder of the engine repository, and the tooling still writes its paths
