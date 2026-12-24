@@ -71,6 +71,9 @@ On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole
   removed (`$unset`, `REMOVE`), one that only TO has is added.
 - Values are compared with their type: `1` and `"1"` differ, and so do a date and its text. The order of the fields
   in a document does not count; the order inside a nested MongoDB document does.
+- How a value is written does not count: Elasticsearch keeps the text a client sent, but spaces, escaped characters and the
+  order of the fields in an object mean nothing there, and `1e3` equals `1000.0` (`1` and `1.0` differ). A DynamoDB set has
+  no order, and `1.50` is the number `1.5`. As a MongoDB key, `1` and `NumberLong(1)` are the same `_id`, as they are for the server.
 - A copied value keeps its type and everything nested in it.
 - A key field that you name has to be in every document: `a document has no field "email", so it cannot be compared`.
   The statements find a document by its primary key (`_id` on MongoDB and Elasticsearch), whatever key matched it.
@@ -78,6 +81,16 @@ On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole
   `_id`, and a different `_id` alone is no difference. A new document brings its `_id` along. When a document of FROM that
   goes away has that `_id`, it becomes the new document in place; when one that stays has it, the diff stops before
   anything is planned: `the document with email "new@x" cannot be added: its _id 1 belongs to the document with email "ann@x", which stays`.
+
+### Cassandra
+
+- Rows are matched by the whole primary key, the only way Cassandra finds a row. Other key columns are refused:
+  `Cassandra finds a row only by its whole primary key (id, ts): leave the key columns empty`.
+- A static column belongs to the partition, so a difference there is one statement, and a partition that goes away and has
+  static values is deleted as a whole.
+- Deletes run last. A plan with a delete is sent statement by statement, not as one logged batch.
+- A counter cannot be set to a value. Tables with a counter column are compared, but when they differ there is no plan.
+- A copied value has no TTL, also when the original has one.
 
 The result is a list of changes on FROM:
 
@@ -124,7 +137,7 @@ Rows that are only in FROM are deleted. Check the key: a wrong key turns every r
 
 ## Limits
 
-Each side is read whole, sorted by the key, up to the connection's row limit (the row limit of the grid, set with
+Each side is read whole, sorted by the key (on Cassandra in the order of the partition tokens), up to the connection's row limit (the row limit of the grid, set with
 {{< key "C-d L" >}} or `[general] row_limit`):
 
 - terminal: a table with more rows than the limit stops the diff with

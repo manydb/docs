@@ -15,12 +15,12 @@ The import wizard reads a file, shows you the first rows the way the table will 
 | Keyboard | {{< key "C-d I" >}} (`import`) | the same {{< key "C-d I" >}} |
 | Sidebar | right-click or {{< key "m" >}} on a table: **Import into this table…** | right-click a table: **Import into this table…** |
 | Grid | the row menu of a table's data tab: **Import…** | the **…** button of the table toolbar, or the row menu: **Import…** |
-| Drag and drop | not available | drop a `.csv`, `.tsv`, `.json` or `.sql` file on a table in the sidebar, or on the grid of an open table |
+| Drag and drop | not available | drop a `.csv`, `.tsv`, `.txt`, `.json`, `.sql`, `.parquet` or `.pq` file, or one of these ending in `.gz`, on a table in the sidebar, or on the grid of an open table |
 | Metrics board | an **import** panel opens the wizard on the panel's table | the same |
 
 The wizard aims at the table that is highlighted in the sidebar, or the table of the active tab. In the terminal you can still type another table name in the **Table** field (it is created in the current schema when **Create the table** is ticked). In the browser the dialog is always tied to the table it was opened on: its title is **Import into *table***, and only tables can be imported into (a view answers "Only tables can be imported into").
 
-Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON or SQL file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
+Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON, SQL or Parquet file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
 
 ## Step 1: the file and how to read it
 
