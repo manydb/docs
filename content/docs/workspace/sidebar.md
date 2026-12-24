@@ -104,8 +104,8 @@ When the cursor rests on a table for a moment, its column list is fetched in the
 has to load rows. Rows of a view are never read just because the cursor passed over it.
 
 In the web, {{< key "Enter" >}} opens the focused row, ↑ / ↓ move between rows, a single click opens the item
-(after a short pause), and a double click opens it in a new tab. Drop a CSV, TSV, JSON or SQL file on a table
-row to open the import wizard on that table.
+(after a short pause), and a double click opens it in a new tab. Drop a [data file](../../import-export/import/#how-to-open-it)
+on a table row to open the import wizard on that table.
 
 ## Search
 
