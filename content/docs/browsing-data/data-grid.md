@@ -204,6 +204,19 @@ The grid loads one page of rows. The page size is `[general] row_limit` (300 by 
 
 Query results have **Load more** instead of pages; see [Results](../../sql-editor/results/).
 
+## When something else writes to the table
+
+An open table tab reads its rows again when something else in the same workspace wrote to the table: a commit in another tab of it
+or in a query result, a data diff, fake data, an undo, an import, a restore, or a statement in a query tab that writes and names the
+table. In a transaction that is when it ends with `COMMIT`.
+
+A tab with unsent changes is not loaded again, because the changes were made on the rows it shows. It says so instead: the terminal
+`rows changed meanwhile` in the status line, the browser **The rows of this table changed meanwhile** above the grid, both with a reload,
+which asks before it drops the changes.
+
+What a trigger, a cascade or a procedure writes to a table that the statement does not name is not noticed, and neither is what
+another program writes. The rows of a query result are those of the moment when it ran.
+
 ## The status line and the row count
 
 The terminal shows, at the bottom right of the tab:
