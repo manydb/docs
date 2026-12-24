@@ -210,6 +210,23 @@ See the [settings reference](../../configuration/settings-reference/). The HTTP 
 
 ## Parquet
 
-**Parquet** is offered next to CSV, JSON, SQL and Excel. A Parquet file states each column's type before its first row, so the export types every column from the first 10,000 rows: whole numbers, doubles, booleans, timestamps (microseconds, UTC), binary, else text; every column is nullable and the column order is the result's. A column that mixes types becomes text.
+**Parquet** is offered next to CSV, JSON, SQL and Excel. A column gets the Parquet type that stands for its database type:
 
-Details and limits: a value after the first 10,000 rows that does not fit its column's type (text in a column that looked numeric) stops the export with the column named; export that result as CSV or JSON. Two result columns with the same name need an alias. gzip is not offered: a Parquet file is compressed inside.
+| Column | In the file |
+|---|---|
+| whole numbers | `INT64`; `UINT64` for unsigned ones |
+| floating-point numbers, and every number with a fraction in SQLite | `DOUBLE` |
+| `DECIMAL`, `NUMERIC`, `NUMBER`, `HUGEINT` | `DECIMAL` with the precision and scale of the column; 38 digits and the longest fraction in the column where it has none |
+| booleans | `BOOLEAN` |
+| `DATE` | `DATE` (Oracle's has a time of the day: a timestamp) |
+| `TIME` | `TIME` in microseconds, without a zone |
+| `TIMESTAMP`, `DATETIME`, `DATETIME2` | `TIMESTAMP` that is not adjusted to UTC: the clock as the table shows it |
+| `TIMESTAMP WITH TIME ZONE`, `DATETIMEOFFSET`, ClickHouse `DateTime`, BigQuery and Cassandra `TIMESTAMP`, MongoDB dates | `TIMESTAMP` adjusted to UTC: the same point in time in every zone. The offset it was written with is not kept. |
+| `UUID` | `UUID` |
+| binary | `BYTE_ARRAY` |
+| `JSON`, and the lists, structs and maps of DuckDB, ClickHouse, BigQuery and Snowflake | JSON text, marked as `JSON`. They are not written as nested columns. |
+| everything else (intervals, `TIME WITH TIME ZONE`, PostgreSQL arrays and `MONEY`) | text |
+
+Timestamps are in microseconds, and in nanoseconds when a value has them. Every column is nullable, and the column order is the result's.
+
+Details and limits: when one value does not fit the type, the whole column is written as text, so that nothing is lost. That is so for `NaN` in a `NUMERIC` column, PostgreSQL's `infinity`, MySQL's `0000-00-00`, a MySQL `TIME` below zero or above 24 hours, a year before 1 or after 9999, and a number of more than 38 digits. MySQL's `TIMESTAMP` is written as the session shows it, without a zone. All rows are read before the first one is written; those after the first 10,000 go through a temporary file, next to the export or in the temporary folder. Two result columns with the same name need an alias. gzip is not offered: a Parquet file is compressed inside.
