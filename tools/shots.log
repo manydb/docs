@@ -12,15 +12,13 @@ web	--out docs/static/img/web/workspace-production.png --steps '[{"click": "text
 web	--out docs/static/img/web/workspace-sidebar-menu.png --steps '[{"click": "text=Shop (Postgres)"}, {"wait": 2500}, {"rightclick": "[data-ctx=sidebar] [role=treeitem] >> text=/^orders$/"}, {"wait": 600}]' --text
 web	--out docs/static/img/web/workspace-sidebar-new.png --steps '[{"click": "text=Shop (Postgres)"}, {"wait": 2500}, {"click": "[aria-label=Create]"}, {"wait": 600}]' --text
 web	--out docs/static/img/web/workspace-sidebar-search.png --steps '[{"click": "text=Shop (Postgres)"}, {"wait": 2500}, {"fill": ["[aria-label='\''Filter objects'\'']", "ord"]}, {"wait": 800}]' --text
-web	--clip '420,110,600,240' --base http://127.0.0.1:7844 --token '' --out docs/static/img/web/safety-web-login.png --steps '[{"wait":1000},{"fill":["input[type=password]","guess"]},{"press":"Enter"},{"wait":1200}]'
+web:password	--clip '420,110,600,240' --token '' --out docs/static/img/web/safety-web-login.png --steps '[{"wait":1000},{"fill":["input[type=password]","guess"]},{"press":"Enter"},{"wait":1200}]'
 web	--out docs/static/img/web/workspace-sidebar-marks.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"rightclick":"[data-ctx=sidebar] [role=treeitem] >> text=/^customers$/"},{"click":"role=menuitem[name=\"Organize\"]"},{"wait":300},{"click":"role=menuitem[name=\"Mark / unmark\"]"},{"rightclick":"[data-ctx=sidebar] [role=treeitem] >> text=/^orders$/"},{"click":"role=menuitem[name=\"Organize\"]"},{"wait":300},{"click":"role=menuitem[name=\"Mark / unmark\"]"},{"rightclick":"[data-ctx=sidebar] [role=treeitem] >> text=/^payments$/"},{"click":"role=menuitem[name=\"Organize\"]"},{"wait":300},{"click":"role=menuitem[name=\"Mark / unmark\"]"},{"wait":600}]' --text
-web	--clip '420,110,600,240' --base http://127.0.0.1:7844 --token '' --out docs/static/img/web/safety-lock-screen.png --steps '[{"wait":1000},{"fill":["input[type=password]","docs-web-password"]},{"press":"Enter"},{"wait":1500},{"fill":["input[aria-label=Passcode]","wrong"]},{"press":"Enter"},{"wait":1200}]' --text
-web	--base http://127.0.0.1:7841 --out docs/static/img/web/web-ui-mobile-editor.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/wui/run.mjs --mobile
+web:lock	--clip '420,110,600,240' --token '' --out docs/static/img/web/safety-lock-screen.png --steps '[{"wait":1000},{"fill":["input[type=password]","docs-web-password"]},{"press":"Enter"},{"wait":1500},{"fill":["input[aria-label=Passcode]","wrong"]},{"press":"Enter"},{"wait":1200}]' --text
 web	--out docs/static/img/web/workspace-sidebar-redis.png --steps '[{"click": "text=Cache (Redis)"}, {"wait": 3000}, {"click": "[data-ctx=sidebar] [role=treeitem][aria-expanded]"}, {"wait": 800}]' --text
 web	--clip '360,110,720,220' --token bogus --out docs/static/img/web/safety-web-no-token.png --steps '[{"wait":1200}]'
 web	--out docs/static/img/web/safety-safe-mode-picker.png --steps '[{"click":"text=Shop prod replica"},{"wait":2000},{"keys":["Control+d","Shift+S"]},{"wait":600}]' --text
 web	--out docs/static/img/web/workspace-sidebar-queries.png --steps '[{"click": "text=Shop (Postgres)"}, {"wait": 2500}, {"click": "role=button[name='\''Saved queries'\'']"}, {"wait": 1200}]' --text
-web	--base http://127.0.0.1:7841 --out docs/static/img/web/web-ui-mobile-menu.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/wui/run.mjs --mobile
 web	--out docs/static/img/web/safety-read-only-refused.png --steps '[{"click":"text=Shop prod replica"},{"wait":2500},{"keys":["Control+d","e"]},{"wait":800},{"click":".cm-content >> nth=-1"},{"type":"UPDATE orders SET status = '\''shipped'\'' WHERE id = 42"},{"wait":300},{"press":"Escape"},{"click":"role=button[name=\"Run\"] >> nth=-1"},{"wait":1200}]' --text
 web	--out docs/static/img/web/workspace-sidebar-history.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"role=button[name='\''New query'\'']"},{"wait":800},{"type":"select status, count(*) from orders group by status;"},{"keys":["Control+d","Enter"]},{"wait":2000},{"click":"role=button[name='\''History'\'']"},{"wait":1200}]' --text
 web	--out docs/static/img/web/workspace-schema-picker.png --steps '[{"click": "text=Shop (Postgres)"}, {"wait": 2500}, {"click": "[aria-label=Schema]"}, {"wait": 800}]' --text
@@ -57,40 +55,29 @@ web	--out docs/static/img/web/engines-mongodb.png --steps '[{"click":"text=Shop 
 web	--out docs/static/img/web/engines-mongodb-json.png --steps '[{"click":"text=Shop (MongoDB)"},{"wait":2500},{"click":"text=\"customers\" >> nth=0"},{"wait":2000},{"keys":["Control+d","Shift+J"]},{"wait":1200}]' --text
 web	--out docs/static/img/web/engines-mongodb-preview.png --steps '[{"click":"text=Shop (MongoDB)"},{"wait":2500},{"click":"text=\"customers\" >> nth=0"},{"wait":2000},{"dblclick":"text=\"US\""},{"wait":400},{"fill":["[role=dialog] textarea","CA"]},{"click":"[role=dialog] button:text-is(\"Save\")"},{"wait":400},{"keys":["Control+d","Shift+P"]},{"wait":1200}]' --text
 web	--out docs/static/img/web/tools-diagram.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2000},{"keys":["Control+d","d"]},{"wait":2500}]' --text
-web	--out docs/static/img/web/tools-diagram-fk.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/829cfcea-b80b-4bad-a633-adf25e097ece/scratchpad/fk.mjs --text
 web	--out docs/static/img/web/browsing-grid.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"role=treeitem[name=/^orders/] >> nth=0"},{"wait":2000},{"click":"[role=row] >> nth=3 >> [data-c=\"2\"]"},{"wait":300}]' --text
 web	--out docs/static/img/web/web-ui-start-page.png --steps '[{"wait":1500}]' --text
 web	--out docs/static/img/web/safety-unsent-disconnect.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"[data-ctx=sidebar] >> text=orders >> nth=0"},{"wait":1500},{"click":"text=delivered >> nth=0"},{"wait":300},{"click":"role=button[name=\"Delete row\"]"},{"wait":500},{"click":"role=button[name=\"Disconnect\"]"},{"wait":600}]' --text
 web	--out docs/static/img/web/web-ui-start-row-menu.png --steps '[{"wait":1500},{"rightclick":"text=Shop (Postgres)"},{"wait":400}]' --text
 web	--out docs/static/img/web/structure-view.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"role=treeitem[name=/^orders/] >> nth=0"},{"wait":1800},{"keys":["Control+d",")"]},{"wait":1500}]' --text
 web	--out docs/static/img/web/web-ui-start-sort.png --steps '[{"wait":1500},{"click":"button:has-text(\"Name\")"},{"wait":400}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-mcp-approval.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":3500}]' --text
 web	--out docs/static/img/web/web-ui-start-url.png --steps '[{"wait":1500},{"fill":["[aria-label=\"Connection URL\"]","postgresql://manydb@127.0.0.1:5432/shop?name=Shop%20staging&env=staging"]},{"press":"Enter"},{"wait":800}]' --text
 web	--height 1150 --out docs/static/img/web/reference-troubleshooting-connect-failed.png --steps '[{"wait":1000},{"click":"text=Add connection"},{"wait":600},{"fill":["[placeholder^=\"postgresql://\"]","postgresql://manydb:manydb@127.0.0.1:55999/shop"]},{"press":"Enter"},{"wait":400},{"click":"button:text-is(\"Test\")"},{"wait":2500}]'
 web	--out docs/static/img/web/workspace-console-menu.png --steps '[{"click": "text=Shop (Postgres)"}, {"wait": 2500}, {"keys": ["Control+d", "Control+c"]}, {"wait": 2500}, {"rightclick": "[aria-label=\"Console log\"] .overflow-auto > div >> nth=-1"}, {"wait": 600}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-mcp-activity.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"button:has-text(\"Shop (Postgres)\") >> nth=0"},{"wait":500},{"click":"text=MCP activity"},{"wait":1500}]' --text
 web	--token bogus --out docs/static/img/web/reference-troubleshooting-no-token.png --steps '[{"wait":1200}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-assistant.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-assistant-no-key.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200},{"click":"textarea[aria-label=Message]"},{"type":"How many orders per day in @orders?"},{"press":"Control+Enter"},{"wait":2000}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-assistant-provider.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200},{"click":"[aria-label=Provider]"},{"wait":500}]' --text
+web:assistant	--out docs/static/img/web/automation-assistant.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200}]' --text
+web	--out docs/static/img/web/automation-assistant-no-key.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200},{"click":"textarea[aria-label=Message]"},{"type":"How many orders per day in @orders?"},{"press":"Control+Enter"},{"wait":2000}]' --text
+web:assistant	--out docs/static/img/web/automation-assistant-provider.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200},{"click":"[aria-label=Provider]"},{"wait":500}]' --text
 web	--out docs/static/img/web/reference-dialog-safe-mode.png --steps '[{"click":"text=Shop (Postgres)"},{"waitFor":"[role=tree][aria-label=Objects]"},{"wait":1500},{"keys":["Control+d","S"]},{"wait":700}]' --text
 web	--out docs/static/img/web/reference-dialog-delete.png --steps '[{"click":"text=Shop (Postgres)"},{"waitFor":"[role=tree][aria-label=Objects]"},{"wait":1500},{"rightclick":"[role=tree][aria-label=Objects] >> text=/^orders$/"},{"wait":500},{"click":"[role=menuitem]:has-text(\"Delete…\")"},{"wait":700}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-assistant-history.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200},{"click":"role=button[name=\"History…\"]"},{"wait":1200}]' --text
+web:assistant	--out docs/static/img/web/automation-assistant-history.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":".cm-content"},{"keys":["Control+d","Shift+A"]},{"wait":1200},{"click":"role=button[name=\"History…\"]"},{"wait":1200}]' --text
 web	--out docs/static/img/web/automation-plugins.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=grid] >> nth=0"},{"keys":["Control+d","Alt+p"]},{"wait":800}]' --text
 web	--out docs/static/img/web/automation-plugins-js.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=grid] >> nth=0"},{"keys":["Control+d","Alt+p"]},{"wait":800},{"click":"text=row-count"},{"wait":1500}]' --text
 web	--out docs/static/img/web/automation-plugins-context.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=gridcell] >> nth=3"},{"keys":["Control+d","Alt+p"]},{"wait":800},{"click":"text=show-context"},{"wait":1500}]' --text
 web	--out docs/static/img/web/engines-profiles-vertica.png --steps '[{"click":"role=button[name=\"Add connection\"]"},{"wait":700},{"click":"[aria-label=\"Driver\"]"},{"wait":400},{"click":"text=Vertica >> nth=-1"},{"wait":600}]' --text
 web	--out docs/static/img/web/safety-export-connections.png --steps '[{"wait":1200},{"rightclick":"text=Shop (Postgres)"},{"wait":400},{"click":"role=menuitem[name=\"Export & import\"]"},{"wait":300},{"click":"role=menuitem[name=\"Export connections…\"]"},{"wait":400},{"fill":["input[aria-label=Passphrase]","secret"]},{"click":"text=Include passwords (needs a passphrase)"},{"wait":300}]' --text
-web	--out docs/static/img/web/web-ui-token-needed.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/notoken.mjs --text
-web	--base http://127.0.0.1:7881 --out docs/static/img/web/web-ui-login.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/login.mjs --text
-web	--base http://127.0.0.1:7881 --out docs/static/img/web/web-ui-login-wrong.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/login.mjs --steps '[{"fill":["input[type=password]","not-the-password"]},{"press":"Enter"},{"wait":1200}]' --text
 web	--out docs/static/img/web/web-ui-deeplink-table.png --script docs/tools/shots/web-ui.mjs --text
-web	--out docs/static/img/web/results-files-viewer.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/289256a6-f346-49eb-a45c-d45de5eaa4fe/scratchpad/viewer.mjs --text
-web	--base http://127.0.0.1:7881 --out docs/static/img/web/web-ui-toolbar-custom.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/47e600f3-a27c-4c47-a407-77145bea00a4/scratchpad/run.mjs --steps '[{"wait":1200},{"click":"text=Shop (Postgres)"},{"waitFor":"[data-ctx=sidebar] >> text=orders"},{"click":"[data-ctx=sidebar] >> text=orders"},{"wait":1500}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/automation-plugins-sql.png --steps '[{"wait":1500},{"click":"text=Shop (MySQL)"},{"wait":3500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=grid] >> nth=0"},{"keys":["Control+d","Alt+p"]},{"wait":800},{"click":"text=select-star"},{"wait":1500}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/results-history.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/289256a6-f346-49eb-a45c-d45de5eaa4fe/scratchpad/wq.mjs --steps '[{"click":"role=button[name=\"History\"]"},{"wait":1200}]'
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/results-history-menu.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/289256a6-f346-49eb-a45c-d45de5eaa4fe/scratchpad/wq.mjs --steps '[{"click":"role=button[name=\"History\"]"},{"wait":1200},{"click":"role=button[name=\"Actions for this statement\"]"},{"wait":500}]' --text
-web	--base http://127.0.0.1:7871 --out docs/static/img/web/results-queries-menu.png --script /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/289256a6-f346-49eb-a45c-d45de5eaa4fe/scratchpad/wq.mjs --steps '[{"click":"role=button[name=\"Saved queries\"]"},{"wait":1200},{"click":"role=button[name=\"Actions for Monthly revenue\"]"},{"wait":500}]' --text
+web	--out docs/static/img/web/automation-plugins-sql.png --steps '[{"wait":1500},{"click":"text=Shop (MySQL)"},{"wait":3500},{"click":"text=orders >> nth=0"},{"wait":1500},{"click":"[role=grid] >> nth=0"},{"keys":["Control+d","Alt+p"]},{"wait":800},{"click":"text=select-star"},{"wait":1500}]' --text
 web	--out docs/static/img/web/browsing-filter-bar.png --script docs/tools/shots/browsing-filter-bar.mjs --text
 web	--out docs/static/img/web/browsing-filter-operators.png --script docs/tools/shots/browsing-filter-operators.mjs --text
 web	--out docs/static/img/web/browsing-filter-sql.png --script docs/tools/shots/browsing-filter-sql.mjs --text
@@ -102,7 +89,7 @@ web	--out docs/static/img/web/browsing-sort-multi-result.png --script docs/tools
 tui	-o docs/static/img/tui/workspace-database-picker.png -c Shop\ \(Postgres\) -- sleep:2 C-d k sleep:2 
 tui	-o docs/static/img/tui/tools-search-hit.png -c Shop\ \(Postgres\) -- sleep:2 C-h C-d / type:london Enter sleep:3 Enter sleep:2 
 tui	-o docs/static/img/tui/workspace-database-menu.png -c Shop\ \(Postgres\) -- sleep:2 C-d k sleep:2 type:shop M-Enter sleep:1 
-tui:tools	-d 0.2 -o docs/static/img/tui/io-import-sql.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 C-d I sleep:1 type:docs/tools/shots/files/io/notes-dump-pg.sql sleep:1 
+tui:tools	-d 0.2 -o docs/static/img/tui/io-import-sql.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 C-d I sleep:1 type:reports/io/notes-dump-pg.sql sleep:1 
 tui	-o docs/static/img/tui/structure-new-table.png -c Shop\ \(Postgres\) -- sleep:3 C-h sleep:0.4 N sleep:0.6 type:docs_structure_invoices Enter sleep:1.5 i Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:customer_id Enter l Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:integer Enter i Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:amount Enter l Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:numeric\(10\,2\) Enter sleep:0.5 
 tui	-s 110x30 -o docs/static/img/tui/automation-assistant-history.png -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 C-d M-Y sleep:1 
 tui	-o docs/static/img/tui/structure-new-table-preview.png -c Shop\ \(Postgres\) -- sleep:3 C-h sleep:0.4 N sleep:0.6 type:docs_structure_invoices Enter sleep:1.5 i Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:customer_id Enter l Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:integer Enter i Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:amount Enter l Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:numeric\(10\,2\) Enter sleep:0.5 C-d P sleep:1 
@@ -115,7 +102,7 @@ tui	-o docs/static/img/tui/structure-editor-type-picker.png -s 110x30 -c Shop\ \
 tui	-o docs/static/img/tui/structure-editor-default-picker.png -s 110x40 -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d \) sleep:1.5 C-d 0 sleep:0.5 l l l l j j j j j C-d M-Enter sleep:0.6 
 tui	-o docs/static/img/tui/development-parity-help.png -c Shop\ \(MySQL\) -- sleep:3 C-d \? sleep:1 
 tui	-o docs/static/img/tui/structure-editor-row-form.png -s 110x30 -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d \) sleep:1.5 C-d 0 sleep:0.5 l j j j j j Space sleep:0.6 
-tui:tools	-d 0.2 -o docs/static/img/tui/io-import-dialog.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:docs/tools/shots/files/io/suppliers.csv sleep:1 
+tui:tools	-d 0.2 -o docs/static/img/tui/io-import-dialog.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:reports/io/suppliers.csv sleep:1 
 tui	-o docs/static/img/tui/structure-editor-fk-form.png -s 110x30 -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d \) sleep:1.5 C-d 0 sleep:0.5 l l l l l l l j Enter sleep:0.6 
 tui	-o docs/static/img/tui/structure-copy-as.png -c Shop\ \(Postgres\) -- sleep:2 C-d p type:orders sleep:0.6 Enter sleep:2 C-d \) sleep:1.5 C-d 0 m sleep:0.4 Down Down Down Enter sleep:0.5 
 tui	-o docs/static/img/tui/structure-editor-menu.png -s 110x30 -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d \) sleep:1.5 C-d 0 sleep:0.5 l j j j j j m sleep:0.6 
@@ -126,7 +113,6 @@ tui	-o docs/static/img/tui/workspace-production.png -c Shop\ prod\ replica -- sl
 tui	-o docs/static/img/tui/workspace-sidebar-menu.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:\^orders\$ Escape m sleep:1 
 tui	-o docs/static/img/tui/structure-detail-line.png -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d 0 sleep:0.5 l j C-d Space sleep:0.8 
 tui	-o docs/static/img/tui/workspace-sidebar-new.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h + sleep:1 
-tui	-s 110x30 -o docs/static/img/tui/automation-mcp-approval.png -a --config\ /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/7bcc7532-7967-43b2-b560-9fd5fec76f6f/scratchpad/automation-tui.toml -c Shop\ \(MySQL\) -- sleep:16 
 tui	-o docs/static/img/tui/workspace-sidebar-search.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:ord sleep:1 
 web	--out docs/static/img/web/structure-editor-pending.png --script docs/tools/shots/structure-editor-pending.mjs --text
 web	--out docs/static/img/web/structure-editor-preview.png --script docs/tools/shots/structure-editor-preview.mjs --text
@@ -136,21 +122,20 @@ web	--out docs/static/img/web/structure-editor-menu.png --script docs/tools/shot
 web	--out docs/static/img/web/structure-editor-fk.png --script docs/tools/shots/structure-editor-fk.mjs --text
 tui	-o docs/static/img/tui/workspace-sidebar-marks-delete.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:customers Escape C-d Space / type:\^orders\$ Escape C-d Space C-d DC sleep:1 
 web	--out docs/static/img/web/structure-copy-as.png --script docs/tools/shots/structure-copy-as.mjs --text
-tui	-o docs/static/img/tui/automation-mcp-activity.png -a --config\ /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/7bcc7532-7967-43b2-b560-9fd5fec76f6f/scratchpad/automation-tui.toml -c Shop\ \(Postgres\) -- sleep:14 C-d p sleep:1 type:MCP\ activity sleep:1 Enter sleep:1 
 web	--out docs/static/img/web/structure-plus-menu.png --script docs/tools/shots/structure-plus-menu.mjs --text
 web	--out docs/static/img/web/structure-new-table-name.png --script docs/tools/shots/structure-new-table-name.mjs --text
 web	--out docs/static/img/web/structure-new-table.png --script docs/tools/shots/structure-new-table.mjs --text
 web	--out docs/static/img/web/structure-new-table-preview.png --script docs/tools/shots/structure-new-table-preview.mjs --text
 tui	-o docs/static/img/tui/workspace-sidebar-redis.png -c Cache\ \(Redis\) -- sleep:3 C-d M-h l sleep:1 
-tui:tools	-d 0.2 -o docs/static/img/tui/io-import-mapping.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:docs/tools/shots/files/io/suppliers.csv Down Down Down Down Down Down Right Enter sleep:1 
+tui:tools	-d 0.2 -o docs/static/img/tui/io-import-mapping.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:reports/io/suppliers.csv Down Down Down Down Down Down Right Enter sleep:1 
 web	--out docs/static/img/web/connections-details.png --steps '[{"wait":1200},{"click":"role=button[name=\"More actions for Shop (Postgres)\"] >> xpath=following-sibling::button"},{"wait":3500},{"click":"button[title=\"Connection details\"]"},{"wait":500}]' --text
 tui	-o docs/static/img/tui/workspace-sidebar-queries.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h 2 sleep:1 
 web	--out docs/static/img/web/connections-ssh-log.png --steps '[{"wait":1200},{"click":"role=button[name=\"More actions for Shop (Postgres)\"] >> xpath=following-sibling::button"},{"wait":3500},{"keys":["Control+d","p"]},{"wait":500},{"type":"ssh log"},{"wait":500}]' --text
-tui	-o docs/static/img/tui/workspace-sidebar-history.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h 3 sleep:1 
-tui:tools	-d 0.2 -o docs/static/img/tui/io-import-done.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:docs/tools/shots/files/io/suppliers.csv Down Down Down Down Down Down Right Enter sleep:1 Enter sleep:3 C-d M-J sleep:1 
+tui:history	-o docs/static/img/tui/workspace-sidebar-history.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h 3 sleep:1 
+tui:tools	-d 0.2 -o docs/static/img/tui/io-import-done.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:reports/io/suppliers.csv Down Down Down Down Down Down Right Enter sleep:1 Enter sleep:3 C-d M-J sleep:1 
 tui	-o docs/static/img/tui/workspace-schema-picker.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h s sleep:1 
-tui:tools	-d 0.2 -o docs/static/img/tui/io-import-error.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:docs/tools/shots/files/io/suppliers-bad.csv Enter sleep:1 Enter sleep:3 C-d M-J sleep:1 
-tui:tools	-d 0.2 -o docs/static/img/tui/io-import-create.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:docs/tools/shots/files/io/feed.json Down Down Down Down Down Down Right Down BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:docs_io_feed sleep:1
+tui:tools	-d 0.2 -o docs/static/img/tui/io-import-error.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:reports/io/suppliers-bad.csv Enter sleep:1 Enter sleep:3 C-d M-J sleep:1 
+tui:tools	-d 0.2 -o docs/static/img/tui/io-import-create.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:docs_io Enter sleep:2 j C-d I sleep:1 type:reports/io/feed.json Down Down Down Down Down Down Right Down BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:docs_io_feed sleep:1
 tui	-o docs/static/img/tui/workspace-tab-menu.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:customers Escape Enter sleep:2 C-d M-h / type:\^orders\$ Escape o sleep:2 C-d p type:tab\ menu sleep:0.5 Enter sleep:1 
 tui	-o docs/static/img/tui/workspace-tab-close.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:\^orders\$ Escape Enter sleep:2 l l e type:_x Enter sleep:0.5 C-d w sleep:1 
 tui	-o docs/static/img/tui/workspace-workspaces.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:\^orders\$ Escape Enter sleep:2 C-d K type:MySQL Enter sleep:3 C-d \\ sleep:1 
@@ -166,8 +151,8 @@ tui	-o docs/static/img/tui/workspace-console-errors.png -c Shop\ \(Postgres\) --
 tui	-o docs/static/img/tui/workspace-console-menu.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:customers Escape Enter sleep:2 C-d M-h / type:\^orders\$ Escape o sleep:2 C-d e type:select\ status\,\ count\(\*\)\ from\ orders\ group\ by\ status\; C-d Enter sleep:2 C-d e type:select\ \*\ from\ nope\; C-d Enter sleep:2 Escape C-d C-c sleep:0.5 C-d M-j C-d M-j sleep:0.5 m sleep:0.5 
 tui	-o docs/static/img/tui/workspace-console-find.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:customers Escape Enter sleep:2 C-d M-h / type:\^orders\$ Escape o sleep:2 C-d e type:select\ status\,\ count\(\*\)\ from\ orders\ group\ by\ status\; C-d Enter sleep:2 C-d e type:select\ \*\ from\ nope\; C-d Enter sleep:2 Escape C-d C-c sleep:0.5 C-d M-j C-d M-j sleep:0.5 / type:orders Enter sleep:0.5 
 tui	-o docs/static/img/tui/workspace-lock-none.png -c Shop\ \(Postgres\) -- sleep:2 C-d M-h / type:\^orders\$ Escape Enter sleep:2 C-d M-L sleep:0.5 
-tui	-o docs/static/img/tui/workspace-settings.png -c Shop\ \(Postgres\) -- sleep:2 C-d \, sleep:1.5 
-tui	-o docs/static/img/tui/workspace-settings-keys.png -c Shop\ \(Postgres\) -- sleep:2 C-d \, sleep:1.5 Tab sleep:1 
+tui	-o docs/static/img/tui/workspace-settings.png -H -a '--config .config/manydb/config.toml' -c Shop\ \(Postgres\) -- sleep:2 C-d \, sleep:1.5 
+tui	-o docs/static/img/tui/workspace-settings-keys.png -H -a '--config .config/manydb/config.toml' -c Shop\ \(Postgres\) -- sleep:2 C-d \, sleep:1.5 Tab sleep:1 
 tui	-o docs/static/img/tui/structure-view.png -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d \) sleep:1.5 C-d 0 sleep:0.5 
 tui	-o docs/static/img/tui/editing-set-value.png -c Shop\ \(Postgres\) -- sleep:2 C-d p type:customers sleep:1 Enter sleep:2 l l l l l C-d M-Enter sleep:1 
 tui	-o docs/static/img/tui/engines-postgresql.png -c Shop\ \(Postgres\) -- sleep:2 C-d p sleep:0.5 type:orders sleep:0.5 Enter sleep:2 
@@ -228,20 +213,18 @@ tui	-b 3 -o docs/static/img/tui/results-export.png -c Shop\ \(Postgres\) -- slee
 tui	-d 0.2 -o docs/static/img/tui/io-export-sql.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:orders Enter Enter sleep:2 C-d E sleep:1 Right Right Down Down Right Down Right sleep:1 
 tui	-b 4 -o docs/static/img/tui/results-load-more.png -c Shop\ \(Postgres\) -- sleep:3 C-d O sleep:0.5 type:docs/tools/shots/files/all-orders.sql Enter sleep:1 C-d Enter sleep:3 C-d M-j 
 tui	-d 0.2 -o docs/static/img/tui/io-backup-form.png -c Cache\ \(Redis\) -- sleep:3 C-d b sleep:1 
-tui	-d 0.2 -o docs/static/img/tui/io-backup-missing.png -c Shop\ \(MySQL\) -- sleep:3 C-d b sleep:1 
+tui:no-dump-tools	-d 0.2 -o docs/static/img/tui/io-backup-missing.png -c Shop\ \(MySQL\) -- sleep:3 C-d b sleep:1 
 tui	-o docs/static/img/tui/automation-assistant.png -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 
-tui	-b 4 -o docs/static/img/tui/results-explain-mysql.png -c Shop\ \(MySQL\) -- sleep:3 C-d e sleep:1 type:SELECT\ o.id\,\ c.full_name\,\ o.total\ FROM\ orders\ o\ JOIN\ customers\ c\ ON\ c.id\ =\ o.customer_id\ WHERE\ o.total\ \>\ 100\ ORDER\ BY\ o.total\ DESC\; sleep:0.5 Escape C-d X sleep:2 
+tui	-b 4 -o docs/static/img/tui/results-explain-mysql.png -c Shop\ \(MySQL\) -- sleep:3 C-d e sleep:1 type:SELECT\ o.id\,\ c.full_name\,\ o.total\ FROM\ orders\ o\ JOIN\ customers\ c\ ON\ c.id\ =\ o.customer_id\ WHERE\ o.total\ \>\ 100\ ORDER\ BY\ o.total\ DESC\; sleep:0.5 Escape sleep:0.5 C-d X sleep:2 
 tui	-d 0.2 -o docs/static/img/tui/io-backup-options.png -c Shop\ \(MySQL\) -- sleep:3 C-d b sleep:1 C-o sleep:1 
 tui	-d 0.2 -s 110x30 -o docs/static/img/tui/io-backup-tools.png -c Shop\ \(MySQL\) -- sleep:3 C-d b sleep:1 C-t sleep:1 
 tui:process-list	-o docs/static/img/tui/tools-processes.png -c Shop\ \(MySQL\) -- sleep:2 C-d . sleep:2 
 tui	-o docs/static/img/tui/automation-assistant-no-key.png -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 type:How\ many\ orders\ per\ day\ in\ @orders\? Enter sleep:2 
 tui	-d 0.2 -o docs/static/img/tui/io-export-many.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:orders Enter Enter sleep:2 C-d E sleep:1 Down Down Down Down Down Down Right Enter sleep:2 
 tui:process-list	-s 110x30 -o docs/static/img/tui/tools-processes-menu.png -c Shop\ \(MySQL\) -- sleep:2 C-d . sleep:2 Down m sleep:1 
-tui	-s 110x30 -o docs/static/img/tui/automation-assistant-provider.png -a --config\ /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/7bcc7532-7967-43b2-b560-9fd5fec76f6f/scratchpad/automation-tui.toml -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 C-p sleep:1 
 tui:process-list	-s 110x30 -o docs/static/img/tui/tools-processes-kill.png -c Shop\ \(MySQL\) -- sleep:2 C-d . sleep:2 Down Space Space k sleep:1 
-tui	-d 0.2 -o docs/static/img/tui/io-export-done.png -c Shop\ \(Postgres\) -- sleep:3 C-h / type:orders Enter Enter sleep:2 C-d E sleep:1 Down Down Down Down Down Down Down End C-u type:/private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/io/\{table\}-\{date\}.csv.gz Up Up Up Right Enter sleep:3 C-d M-J sleep:1 
+tui	-d 0.2 -o docs/static/img/tui/io-export-done.png -H -c Shop\ \(Postgres\) -- sleep:3 C-h / type:orders Enter Enter sleep:2 C-d f sleep:0.5 Tab Tab Space sleep:0.5 type:status Enter sleep:0.4 Tab Tab type:paid Enter sleep:2 Escape sleep:0.5 C-d E sleep:1 Down Down Down Down Down Down Down End C-u type:\{table\}-\{date\}.csv.gz Up Up Up Right Enter sleep:3 C-d M-J sleep:1 
 tui	-s 110x30 -o docs/static/img/tui/tools-search.png -c Shop\ \(Postgres\) -- sleep:2 C-h C-d / sleep:1 type:london Tab Tab type:customers\,\ orders 
-tui	-s 110x30 -o docs/static/img/tui/automation-assistant-model.png -a --config\ /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/7bcc7532-7967-43b2-b560-9fd5fec76f6f/scratchpad/automation-keys.toml -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 C-l sleep:1 
 tui	-b 3 -o docs/static/img/tui/results-message.png -c Shop\ \(Postgres\) -- sleep:3 C-d O sleep:0.5 type:docs/tools/shots/files/notice.sql Enter sleep:1 C-d M-Enter sleep:2 C-d M-j 
 tui	-d 0.2 -o docs/static/img/tui/io-restore-dialog.png -c Shop\ \(Postgres\) -- sleep:3 C-d B sleep:1 Down Down Down Down type:shop_io_restored sleep:1 
 tui	-b 3 -o docs/static/img/tui/results-chart-bar.png -c Shop\ \(Postgres\) -- sleep:3 C-d O sleep:0.5 type:docs/tools/env/data/manydb/queries/reports/monthly-revenue.sql Enter sleep:1 C-d M-Enter sleep:2 C-d M-j C-d g sleep:0.5 
@@ -253,9 +236,9 @@ tui	-b 3 -o docs/static/img/tui/results-chart-board.png -c Shop\ \(Postgres\) --
 tui	-o docs/static/img/tui/structure-editor-pending.png -c Shop\ \(Postgres\) -- sleep:3 C-d p sleep:0.8 type:orders sleep:0.8 Enter sleep:2.5 C-d \) sleep:1.5 C-d 0 l j j j j j j j Enter type:_code Enter i Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:notes Enter l Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:text Enter k k k Enter BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace BSpace type:numeric\(12\,2\) Enter sleep:0.5 
 tui	-b 3 -o docs/static/img/tui/results-explain.png -c Shop\ \(Postgres\) -- sleep:3 C-d O sleep:0.5 type:docs/tools/env/data/manydb/queries/top-customers.sql Enter sleep:1 C-d X sleep:2 
 tui	-o docs/static/img/tui/browsing-sort.png -c Shop\ \(Postgres\) -- sleep:2 C-d p sleep:0.5 type:orders sleep:0.8 Enter sleep:2.5 C-d 0 l l l l l s sleep:1.5 s sleep:1.5 
-tui	-b 3 -o docs/static/img/tui/results-history.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 3 sleep:0.8 
-tui	-b 4 -o docs/static/img/tui/results-history-menu.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 3 sleep:0.8 j j m sleep:0.5 
-tui	-b 3 -s 110x30 -o docs/static/img/tui/results-history-save.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 3 sleep:0.8 S sleep:0.5 
+tui:history	-b 3 -o docs/static/img/tui/results-history.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 3 sleep:0.8 
+tui:history	-b 4 -o docs/static/img/tui/results-history-menu.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 3 sleep:0.8 j j m sleep:0.5 
+tui:history	-b 3 -s 110x30 -o docs/static/img/tui/results-history-save.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 3 sleep:0.8 S sleep:0.5 
 tui	-b 3 -o docs/static/img/tui/results-queries.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 2 sleep:0.8 
 tui	-b 3 -o docs/static/img/tui/results-queries-menu.png -c Shop\ \(Postgres\) -- sleep:3 C-d M-h sleep:0.3 2 sleep:0.8 j j m sleep:0.5 
 tui	-s 110x30 -o docs/static/img/tui/tools-board-list.png -c Shop\ \(Postgres\) -- sleep:2 C-d m sleep:1 
@@ -293,16 +276,15 @@ tui	-o docs/static/img/tui/connections-form-test-failed.png -- sleep:1 j\ j\ j\ 
 tui	-o docs/static/img/tui/connections-import-url.png -- sleep:1 i type:postgresql://manydb:manydb@127.0.0.1:5432/shop\?name=Shop%20reporting\&env=staging\&sslmode=disable\&application_name=manydb 
 tui	-o docs/static/img/tui/connections-import-url-form.png -- sleep:1 i type:postgresql://manydb:manydb@127.0.0.1:5432/shop\?name=Shop%20reporting\&env=staging\&sslmode=disable\&application_name=manydb Enter 
 tui	-o docs/static/img/tui/connections-ssh-log.png -s 120x34 -c Shop\ \(Postgres\) -- sleep:3 C-d p type:ssh\ log sleep:0.5 
-tui	-o docs/static/img/tui/configuration-settings.png -- sleep:2 C-d \, sleep:1 
-tui	-o docs/static/img/tui/configuration-keymap.png -- sleep:2 C-d \, sleep:1 Tab sleep:0.6 
-tui	-o docs/static/img/tui/configuration-startup-error.png -s 110x14 -a --config\ /private/tmp/claude-501/-Users-krishmakhijani-Developement-manydb/8896194b-47b1-4524-838c-7dc3e51e0be3/scratchpad/cfg/bad.toml\ -keys\ 2\>\&1\ \|\ grep\ -E\ \'manydb:\|\^\\\[\|\^\ +\(commit\|quick_filter\)\ \' -- sleep:1 
+tui	-o docs/static/img/tui/configuration-settings.png -H -a '--config .config/manydb/config.toml' -- sleep:2 C-d \, sleep:1 
+tui	-o docs/static/img/tui/configuration-keymap.png -H -a '--config .config/manydb/config.toml' -- sleep:2 C-d \, sleep:1 Tab sleep:0.6 
 tui:safe-mode-2	-s 110x30 -o docs/static/img/tui/safety-safe-mode-change.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d S sleep:0.5 Up Up Up Up Enter sleep:0.5 
 tui	-o docs/static/img/tui/safety-safe-mode-picker.png -c Shop\ prod\ replica -- sleep:2 C-d S sleep:0.5 
 tui:alert-mode-2	-o docs/static/img/tui/safety-safe-mode-alert.png -c Shop\ prod\ replica -- sleep:2 C-d e sleep:1 type:UPDATE\ orders\ SET\ status\ =\ \'shipped\'\ WHERE\ id\ =\ 42 C-d Enter sleep:0.8 
 tui:safe-mode-2	-o docs/static/img/tui/safety-safe-mode-password.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d e sleep:1 type:UPDATE\ orders\ SET\ status\ =\ \'shipped\'\ WHERE\ id\ =\ 42 C-d Enter sleep:0.8 
-tui	-s 110x30 -o docs/static/img/tui/safety-lock-screen.png -a -config\ docs/tools/env/lock.toml -- sleep:1 type:wrong Enter sleep:1 
-tui	-s 100x12 -o docs/static/img/tui/safety-set-passcode.png -a -set-passcode -- sleep:1 type:docs-1234 Enter type:docs-1234 Enter sleep:2 
-tui	-s 100x24 -o docs/static/img/tui/safety-bugreport.png -a -bugreport\ -config\ config.toml -- sleep:1 
+tui:lock	-s 110x30 -o docs/static/img/tui/safety-lock-screen.png -H -a '-config .config/manydb/config.toml' -- sleep:1 type:wrong Enter sleep:1 
+tui	-s 100x12 -o docs/static/img/tui/safety-set-passcode.png -H -a '--config .config/manydb/config.toml -set-passcode' -- sleep:1 type:docs-1234 Enter type:docs-1234 Enter sleep:2 
+tui:lock	-s 100x24 -o docs/static/img/tui/safety-bugreport.png -H -a '-config .config/manydb/config.toml -bugreport' -- sleep:1 
 tui	-o docs/static/img/tui/safety-typed-name.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d M-h sleep:0.3 / type:customers sleep:0.4 C-d DC sleep:0.6 type:custom Enter sleep:0.4 
 tui	-o docs/static/img/tui/safety-unsent-disconnect.png -c Shop\ \(Postgres\) -- sleep:2.5 C-d M-h sleep:0.3 / type:orders sleep:0.4 Enter sleep:0.3 Enter sleep:2.5 C-d DC sleep:0.6 C-d M-. sleep:0.8 
 tui	-o docs/static/img/tui/safety-export-connections.png -- sleep:1.5 x sleep:0.5 Down Down type:secret sleep:0.4 
@@ -320,7 +302,7 @@ web	--out docs/static/img/web/workspace-prefix.png --steps '[{"click":"text=Shop
 tui	-o docs/static/img/tui/reference-menu-grid.png -c 'Shop (Postgres)' -- sleep:3 C-h / type:orders sleep:1 Escape Enter sleep:2 'type:[<2;55;6M' 'type:[<2;55;6m' sleep:1
 tui	-o docs/static/img/tui/connections-form-ssh-ssl.png -s 150x52 -d 0.15 -- sleep:1 j j j j j j j e Down Down Down Down Down Down Down Down Down Down Down Down Down Down Right Right Right Down type:/Users/me/certs/rds-ca.pem Down Down Down Down Down Down Down Space Down type:bastion.example.com Down Down type:deploy Down 'type:~/.ssh/id_ed25519'
 tui	-o docs/static/img/tui/safety-read-only-refused.png -c 'Shop prod replica' -- sleep:2 C-d e sleep:1 'type:UPDATE orders SET status = '"'"'shipped'"'"' WHERE id = 42' C-d Enter sleep:0.8
-tui	-o docs/static/img/tui/engines-dynamodb.png -c 'dynamodb://local:local@127.0.0.1:58000/us-east-1?name=Sessions%20(DynamoDB%20local)&env=local' -- sleep:3 C-d p sleep:0.5 type:docs_engines Enter sleep:2.5
+tui:dynamodb	-o docs/static/img/tui/engines-dynamodb.png -c 'Sessions (DynamoDB local)' -- sleep:3 C-d p sleep:0.5 type:docs_engines Enter sleep:2.5
 tui	-o docs/static/img/tui/tools-users-attrs.png -s 110x30 -c 'Shop (MySQL)' -- sleep:2 C-h sleep:0.3 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Enter sleep:1
 tui	-o docs/static/img/tui/tools-users-grant.png -s 110x30 -c 'Shop (MySQL)' -- sleep:2 C-h sleep:0.3 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Down Down Enter sleep:1 C-u type:shop.customers Tab C-u 'type:SELECT, UPDATE' Tab 'type:email, city'
 tui	-o docs/static/img/tui/tools-users-limits.png -s 110x30 -c 'Shop (MySQL)' -- sleep:2 C-h sleep:0.3 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Down Enter sleep:1
@@ -328,7 +310,7 @@ tui	-o docs/static/img/tui/tools-users-menu.png -s 110x30 -c 'Shop (MySQL)' -- s
 tui	-o docs/static/img/tui/tools-users-mysql.png -c 'Shop (MySQL)' -- sleep:2 C-h sleep:0.3 C-d u sleep:2
 tui	-o docs/static/img/tui/tools-users-preview.png -s 110x30 -c 'Shop (MySQL)' -- sleep:2 C-h sleep:0.3 C-d u sleep:2 Down Down Down Down Down Down Enter sleep:1 Down Down Down Down Enter sleep:1 C-u type:shop.customers Tab C-u 'type:SELECT, UPDATE' Tab 'type:email, city' Enter sleep:1
 tui	-o docs/static/img/tui/tools-board-new.png -s 110x30 -c 'Shop (Postgres)' -- sleep:2 C-d m sleep:1 n sleep:1 type:Customers Tab 'type:Sign-ups per month' Tab Right Right Tab 'type:SELECT to_char(signed_up, '"'"'YYYY-MM'"'"') AS month, count(*) AS signups FROM customers GROUP BY 1 ORDER BY 1' Tab Tab 'type:x: month, y: signups'
-tui	-o docs/static/img/tui/engines-dynamodb-preview.png -c 'dynamodb://local:local@127.0.0.1:58000/us-east-1?name=Sessions%20(DynamoDB%20local)&env=local' -- sleep:3 C-d p sleep:0.5 type:docs_engines Enter sleep:2.5 l l l l e C-u type:desktop Enter j DC sleep:0.5 C-d P sleep:1.5
+tui:dynamodb	-o docs/static/img/tui/engines-dynamodb-preview.png -c 'Sessions (DynamoDB local)' -- sleep:3 C-d p sleep:0.5 type:docs_engines Enter sleep:2.5 l l l l e C-u type:desktop Enter j DC sleep:0.5 C-d P sleep:1.5
 tui	-o docs/static/img/tui/web-ui-production.png -c 'Shop prod replica' -- sleep:3 C-d p sleep:0.5 type:orders sleep:0.6 Enter sleep:2
 tui	-o docs/static/img/tui/workspace-jobs.png -c 'Shop (Postgres)' -- sleep:2 C-h C-d / type:Springfield Enter sleep:5 Escape sleep:0.5 C-d M-J sleep:1
 tui	-o docs/static/img/tui/workspace-empty.png -c Shop\ \(Postgres\) -- sleep:3 C-d p type:orders sleep:0.6 Enter sleep:2 C-d M-A sleep:1 
@@ -343,7 +325,7 @@ web:more-connections	--out docs/static/img/web/connections-bootstrap-failed.png 
 tui	-o docs/static/img/tui/results-files-open.png -b 3 -s 110x30 -- C-d O sleep:0.5 type:~/reports/orders-report.sql
 tui:recent-files	-o docs/static/img/tui/results-files-recent.png -b 3 -s 110x30 -- C-d M-O sleep:0.8
 web:recent-files	--out docs/static/img/web/results-files-recent.png --steps '[{"wait":800},{"keys":["Control+d","Alt+Shift+O"]},{"wait":800}]' --text
-tui	-o docs/static/img/tui/results-files-viewer.png -b 3 -- C-d O sleep:0.5 type:docs/tools/shots/files/orders-report.sql Enter sleep:1
+tui	-o docs/static/img/tui/results-files-viewer.png -H -b 3 -- C-d O sleep:0.5 type:reports/orders-report.sql Enter sleep:1
 tui	-o docs/static/img/tui/io-backup-confirm.png -H -d 0.2 -c 'Cache (Redis)' -- sleep:3 C-d b sleep:1 End C-u type:cache.rdb Enter sleep:1
 tui	-o docs/static/img/tui/io-backup-run.png -H -d 0.2 -c 'Cache (Redis)' -- sleep:3 C-d b sleep:1 End C-u type:cache.rdb Enter sleep:1 Enter sleep:10
 tui	-o docs/static/img/tui/configuration-settings-pending.png -s 110x30 -H -a '--config .config/manydb/config.toml' -- sleep:2 C-d , sleep:1 / type:alternating Enter sleep:0.3 Enter sleep:0.5
@@ -353,7 +335,7 @@ tui	-o docs/static/img/tui/configuration-keymap-rebind.png -s 110x30 -H -a '--co
 web	--out docs/static/img/web/web-ui-mobile-start.png --mobile --steps '[{"wait":1200}]' --text
 web	--out docs/static/img/web/web-ui-prefix-panel.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"keys":["Control+d","e"]},{"wait":800},{"click":"[data-ctx=sidebar] >> text=/^orders$/"},{"wait":2000},{"click":"[role=grid] >> text=/^delivered$/ >> nth=1"},{"wait":300},{"press":"Control+d"},{"wait":1200}]' --text
 web	--out docs/static/img/web/workspace-empty.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"click":"[data-ctx=sidebar] >> text=/^orders$/"},{"wait":2000},{"keys":["Control+d","Alt+Shift+A"]},{"wait":800}]' --text
-web	--out docs/static/img/web/web-ui-console.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"keys":["Control+d","Control+c"]},{"wait":500},{"click":"role=button[name=\"New query\"]"},{"wait":800},{"click":".cm-content"},{"type":"select status, count(*) from orders group by status;"},{"wait":300},{"press":"Escape"},{"click":"role=button[name=\"Run\"]"},{"wait":1500},{"press":"ControlOrMeta+a"},{"type":"select country, count(*) from customers group by country;"},{"wait":300},{"press":"Escape"},{"click":"role=button[name=\"Run\"]"},{"wait":1500}]' --text
+web	--out docs/static/img/web/web-ui-console.png --steps '[{"click":"text=Shop (Postgres)"},{"wait":2500},{"keys":["Control+d","Control+c"]},{"wait":500},{"click":"role=button[name=\"New query\"]"},{"wait":800},{"click":".cm-content >> nth=-1"},{"type":"select status, count(*) from orders group by status;"},{"wait":300},{"press":"Escape"},{"click":"role=button[name=\"Run\"]"},{"wait":1500},{"press":"ControlOrMeta+a"},{"type":"select country, count(*) from customers group by country;"},{"wait":300},{"press":"Escape"},{"click":"role=button[name=\"Run\"]"},{"wait":1500}]' --text
 web	--out docs/static/img/web/editor-query-tab.png --script docs/tools/shots/results.mjs --text
 web	--out docs/static/img/web/results-tabs.png --script docs/tools/shots/results.mjs --text
 web	--out docs/static/img/web/results-pinned.png --script docs/tools/shots/results.mjs --text
@@ -405,3 +387,30 @@ web:tools	--out docs/static/img/web/io-import-create.png --script docs/tools/sho
 web:tools	--out docs/static/img/web/io-import-sql.png --script docs/tools/shots/io.mjs --text
 web	--out docs/static/img/web/io-export-dialog.png --script docs/tools/shots/io.mjs --text
 web	--out docs/static/img/web/io-restore-dialog.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/web-ui-mobile-editor.png --script docs/tools/shots/web-ui.mjs --text --mobile
+web	--out docs/static/img/web/web-ui-mobile-menu.png --script docs/tools/shots/web-ui.mjs --text --mobile
+web	--out docs/static/img/web/web-ui-token-needed.png --script docs/tools/shots/web-ui.mjs --text
+web:toolbar	--out docs/static/img/web/web-ui-toolbar-custom.png --script docs/tools/shots/web-ui.mjs --text
+web:password	--out docs/static/img/web/web-ui-login.png --token '' --script docs/tools/shots/web-ui.mjs --text
+web:password	--out docs/static/img/web/web-ui-login-wrong.png --token '' --script docs/tools/shots/web-ui.mjs --text
+web	--out docs/static/img/web/results-files-viewer.png --script docs/tools/shots/results.mjs --text
+web	--out docs/static/img/web/results-queries-menu.png --script docs/tools/shots/results.mjs --text
+web:history	--out docs/static/img/web/results-history.png --script docs/tools/shots/results.mjs --text
+web:history	--out docs/static/img/web/results-history-menu.png --script docs/tools/shots/results.mjs --text
+web	--out docs/static/img/web/tools-board.png --script docs/tools/shots/tools.mjs --text
+web	--out docs/static/img/web/tools-diagram-fk.png --script docs/tools/shots/tools.mjs --text
+web	--out docs/static/img/web/io-backup-dialog.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/io-backup-run.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/io-jobs.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/io-backup-readonly.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/io-export-many.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/io-export-result.png --script docs/tools/shots/io.mjs --text
+web	--out docs/static/img/web/io-export-sql.png --script docs/tools/shots/io.mjs --text
+web:no-dump-tools	--out docs/static/img/web/io-backup-missing.png --script docs/tools/shots/io.mjs --text
+web:mcp	--out docs/static/img/web/automation-mcp-approval.png --script docs/tools/shots/automation.mjs --text
+web:mcp	--out docs/static/img/web/automation-mcp-activity.png --script docs/tools/shots/automation.mjs --text
+tui:mcp	-o docs/static/img/tui/automation-mcp-approval.png -s 110x30 -c Shop\ \(Postgres\) -- wait:UPDATE sleep:1
+tui:mcp	-o docs/static/img/tui/automation-mcp-activity.png -c Shop\ \(Postgres\) -- wait:UPDATE sleep:1 Escape sleep:1 C-d p sleep:1 type:MCP\ activity sleep:1 Enter sleep:1
+tui:assistant	-o docs/static/img/tui/automation-assistant-provider.png -s 110x30 -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 C-p sleep:1
+tui:assistant-key	-o docs/static/img/tui/automation-assistant-model.png -s 110x30 -c Shop\ \(Postgres\) -- sleep:3 C-d A sleep:1 C-l sleep:1
+tui:rebound	-o docs/static/img/tui/configuration-startup-error.png -s 110x14 -H -a '--config .config/manydb/config.toml -keys 2>&1 | grep -E "manydb:|^\[|^ +(commit|quick_filter) "' -- sleep:1
