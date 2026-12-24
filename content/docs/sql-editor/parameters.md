@@ -27,7 +27,9 @@ to run with them:
 with `run_default = "all"`. It asks for the parameters of what it runs, and safe mode asks its questions as for
 any other run.
 
-[Explain](../explain/) asks for the values too.
+It looks for parameters in the format of the settings first, then in the [other formats](#formats).
+
+[Explain](../explain/) asks for the values too. It starts from the format and the values you last ran the statement with.
 
 The dialog is called **Variables** in the terminal and **Query parameters** in the browser. It has one
 field for each name, however often the name occurs, also when several statements run together: they share the
@@ -35,7 +37,7 @@ value. A `?` has no name, so [each one has its own field](#several-statements). 
 {{< key "Enter" >}} runs.
 
 When what would run has none, the terminal says `no parameters in the statement at the cursor (format: colon)` and
-the browser `No query parameters in the statement at the cursor`. Check the format first when you see this.
+the browser `No query parameters in the statement at the cursor`: none of the formats found any.
 
 ## Formats
 
@@ -51,8 +53,12 @@ the browser `No query parameters in the statement at the cursor`. Check the form
 | `question` | `?`, filled by position: the first of the run is `1`, the second `2` |
 
 A name starts with a letter or `_`. The colons of the language are not taken for parameters:
-casts such as `total::int` and `'2026-01-31'::date`, slices `a[1:2]`, paths `src:name`, `x := 1`, and `:new.id` in an
-Oracle trigger.
+casts such as `total::int` and `'2026-01-31'::date`, CockroachDB's `0:::INT8`, slices `a[1:2]`, paths `src:name`,
+`x := 1`, and `:new.id` in an Oracle trigger. In `a[:i]` the `:i` is a parameter; for a slice up to the column `i`, write
+`a[: i]` or `a[1:i]`.
+
+With `question`, PostgreSQL's operators `?`, `?|` and `?&` for JSON keys are no parameters when a text, an array, a bracket or
+another `?` follows: `data ? 'city'`, `data ? ?`. In front of a column name (`data ? k`) the `?` is taken for a parameter.
 
 ### Several statements
 

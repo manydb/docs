@@ -130,9 +130,10 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 
 {{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batch." and a toast says "Processed 8 rows".{{< /ui >}}
 
-- Rows are sent in batches of 500, on ClickHouse of 10,000 (fewer when they hold more than 3 MB together). Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
+- Rows are sent in batches of 500, on ClickHouse and DuckDB of 10,000 (fewer when they hold more than 3 MB together). Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
 - On **PostgreSQL** (10 and later), **MySQL / MariaDB** and **SQLite** up to 100 rows go into one `INSERT`, which makes a large file several times faster on a server. When such a statement fails, its batch is taken back to a savepoint and sent again row by row, so the error still names the row, and the outcome is that of one `INSERT` for each row. A table where it could differ gets one `INSERT` for each row: one with triggers or a foreign key to itself (MySQL only looks for triggers), on PostgreSQL also one with rules, partitions that are foreign tables, or row security, on MySQL one that is not InnoDB or a session without strict mode, and on SQLite one whose constraints roll back. The other engines, and databases that only speak the protocol of one of these, get one `INSERT` for each row; the next two points are the exceptions.
 - On **ClickHouse** a batch is one `INSERT`, because every `INSERT` writes a data part that the server has to merge. A value that does not fit stops the import before anything of its batch is stored. To name the row, manydb tries the rows of the batch on the table function `null()`, which stores nothing; an account that may not use it gets the range of rows only.
+- On **DuckDB** a batch goes in as one `INSERT`, which reads the rows from a temporary CSV file that manydb writes and removes. When it fails, nothing of the batch is stored and its rows are sent again one by one, so the error still names the row. A table with a foreign key to itself, a trigger, or a column of type `UNION`, `VARIANT` or `GEOMETRY` gets one `INSERT` for each row.
 - On **MongoDB** a batch is one `insertMany`. It stops at the first document the server refuses; the documents before it stay.
 - On **PostgreSQL**, **MySQL / MariaDB**, **SQLite**, **Oracle** and **SQL Server** a CSV, JSON or Parquet import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
 - On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)"; the count is that of the finished batches.
@@ -172,8 +173,8 @@ A MySQL `DELIMITER` stays in effect until the next `DELIMITER` line, in a file o
 
 | Limit | Value |
 |---|---|
-| Rows per batch | 500; 10,000 on ClickHouse; 100 on DynamoDB |
-| Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); the whole batch on ClickHouse and MongoDB; 1 elsewhere |
+| Rows per batch | 500; 10,000 on ClickHouse and DuckDB; 100 on DynamoDB |
+| Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); the whole batch on ClickHouse, DuckDB and MongoDB; 1 elsewhere |
 | Preview | 100 rows read (the terminal shows 5 of them), one minute in the terminal |
 | Browser upload | 512 MiB per file (multipart upload, streamed to a temporary file on the server) |
 | Browser temporary disk | 1 GiB per connection for upload spools and finished, not yet downloaded exports together; older finished exports are deleted to make room, and an import that still does not fit is refused with "this session's temporary files are over their 1024 MB budget; download or delete finished exports and retry" |
@@ -209,6 +210,6 @@ See the [settings reference](../../configuration/settings-reference/).
 
 ## Parquet
 
-A `.parquet` file is imported like CSV or JSON: the preview shows its columns and first rows, and columns are mapped the same way. Text is text, numbers are numbers, dates, times and timestamps arrive as ISO text, decimals as exact decimal text, UUIDs as text, and binary columns stay binary.
+A `.parquet` file is imported like CSV or JSON: the preview shows its columns and first rows, and columns are mapped the same way. Text is text, numbers are numbers, dates, times and timestamps arrive as ISO text, decimals as exact decimal text, UUIDs as text, and binary columns stay binary. A timestamp that the file marks as adjusted to UTC goes into a column with a time zone as that point in time, and into one without as the clock in UTC.
 
 Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it. On MongoDB, DynamoDB and Elasticsearch a NULL leaves the field out of the document: see [CSV files on document engines](#csv-files-on-document-engines).
