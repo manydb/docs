@@ -44,10 +44,15 @@ When a statement in a query tab, another tab or somebody else alters the table m
 
 - **Web:** the page says what is different (`The table was changed meanwhile: column zz is new`) as soon as it has read
   the table again, at the latest on **Preview changes**. **Carry my changes over** makes the same edits on the table as
-  it is now. An edit of something that is gone is dropped and named, and where you and the other side changed the same
-  thing your version stays in the draft. **Discard my changes** shows the table as it is now.
-- **Terminal:** {{< key "C-d s" >}} is refused with the difference (`the table was changed since you opened it (column zz
-  is new)`). Reload the tab, which discards the edits, and make them again.
+  it is now. **Discard my changes** shows the table as it is now.
+- **Terminal:** the line below the grid says `table changed meanwhile` after a write from another tab of the workspace.
+  {{< key "C-d s" >}} and {{< key "C-d P" >}} read the table again, so a change made by another program is found too, and
+  open a dialog that says what is different: {{< key "c" >}} carries your changes over, {{< key "d" >}} discards them,
+  {{< key "Esc" >}} leaves the draft as it is.
+
+Carrying over sends nothing. An edit of something that is gone (or has another name now) is dropped and named, and so is
+a new index or foreign key on a column that is gone. Where you and the other side changed the same thing, your version
+stays in the draft and is named.
 
 ## The terminal grid
 
