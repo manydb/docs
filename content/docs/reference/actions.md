@@ -207,7 +207,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `rename_tab` | {{< key "C-d M-n" >}} | global | Rename tab | Both | [Workspace](../../workspace/) |
 | `restore` | {{< key "C-d B" >}} | global | Restore database | Both | [Import, export](../../import-export/) |
 | `reveal` | (menu only) | menu: job, saved query | Show the file in the file manager (saved query) or open the folder of a job's file | Both; "Open folder" is terminal only (the browser downloads the file instead). | [SQL editor](../../sql-editor/) |
-| `run_all` | {{< key "C-d M-Enter" >}} | editor | Run all statements | Both | [SQL editor](../../sql-editor/) |
+| `run_all` | {{< key "C-d M-Enter" >}} | editor | Run all statements, or the selection | Both | [SQL editor](../../sql-editor/) |
 | `run_current` | {{< key "C-d Enter" >}} | editor | Run current statement/selection | Both | [SQL editor](../../sql-editor/) |
 | `safe_mode` | {{< key "C-d S" >}} | global | Change safe mode | Both | [Safety](../../safety/) |
 | `save_sql_as` | {{< key "C-d W" >}} | editor | Save SQL to file | Both | [SQL editor](../../sql-editor/) |
