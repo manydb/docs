@@ -308,8 +308,8 @@ The menu on a row of the structure editor: a column, an index or a foreign key (
 | 1 | Add | `add_row` | always | Both |
 | 2 | Delete | `delete_rows` | always | Both |
 | 3 | Set value / toggle | `set_value` | always | Both |
-| 4 | Move up | `move_up` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse) | Both |
-| 5 | Move down | `move_down` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse) | Both |
+| 4 | Move up | `move_up` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | Both |
+| 5 | Move down | `move_down` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | Both |
 | 6 | Copy as… | `copy_rows_as` | always | Both |
 
 ## Process list
