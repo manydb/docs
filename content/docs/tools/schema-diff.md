@@ -207,6 +207,11 @@ tables. The other connection is opened for the diff and closed when it ends. The
   (`SELECT setval(…)`). The sequence of a serial column that is no longer serial is dropped.
   The name of a sequence that belongs to a column is not compared: it stays the old one when the table is renamed. A column that
   becomes serial gets `<table>_<column>_seq`, or the same with a number behind it when that name is taken.
+- **A sequence that belongs to a column** is made as part of `serial` when the column's default is only a call of that sequence and
+  nothing else calls it. Every other one, such as the sequence behind `nextval('s') * 10` or one that a second table calls too, is made
+  in three steps: `CREATE SEQUENCE` with all its options before the tables, then the tables, then `ALTER SEQUENCE … OWNED BY`. So two
+  tables can take numbers from each other's sequence. A sequence that belongs to another column in TO, or to none, is given to that one.
+  When something in FROM that is not a sequence has its name, the table is left out and the reason names the sequence.
 - A stored generated column that becomes a plain one keeps its values (`DROP EXPRESSION`). Migration files leave it out, because
   the down script could not take it back.
 - A generated column with another expression, or a plain column that becomes a generated one, is left out: drop the column and
