@@ -203,9 +203,10 @@ run as well. In the demo, **Recount** runs **Orders**, and **Revenue** (`refresh
 - **Import**: the terminal opens the [import wizard](../../import-export/) on `table`; the web opens the import dialog
   and runs the board again when it is done. In the terminal an import panel refuses to run when the board is bound
   to another connection (`this board runs on X, but import writes into Y: open the board from X`).
-- **Export**: the terminal runs the query (up to 100 000 rows) and opens the export form on the rows, with the
-  panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs where the engine has them, Excel) beside the button,
-  runs the export as a background job capped at the connection's row limit, and downloads the file.
+- **Export**: both run the query and take up to 100,000 rows, whatever the connection's row limit is. When the query
+  returns more, the message says so and the file is named after what it holds (`…-first-100000-rows.csv`). The
+  terminal opens the export form on the rows, with the panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs where the engine has them, Excel) beside the button,
+  runs the export as a background job, and downloads the file.
 
 ## Connection
 
