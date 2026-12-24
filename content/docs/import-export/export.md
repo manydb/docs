@@ -63,7 +63,7 @@ The **File** field may itself hold a pattern: `{connection}`, `{database}`, `{ta
 | **Format** | always | **CSV**, **JSON**, **SQL INSERTs** ([not on every engine](#sql-inserts)), **Excel (xlsx)**, **Parquet**. |
 | **Rows** | a table | **Whole table (filters applied)** or **Current page only**. |
 | warning | CSV | The same delimiter / decimal warning as the terminal. |
-| **Header row** | CSV | On by default. |
+| **Header row** | CSV | Starts from `[export] header` (on by default). |
 | **NULL as** | CSV | Empty: the `[csv] null_as` setting (the placeholder shows it). |
 | **Line breaks** | CSV | **As in the settings**, **LF (Unix)**, **CRLF (Windows)**. |
 | **Compress with gzip** | not Excel or Parquet | Same as **Gzip**. |
@@ -199,7 +199,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 | Setting | Default | Effect |
 |---|---|---|
 | `[export] filename` | `{table}-{date}` | the file-name pattern; empty means the default |
-| `[export] header` | `true` | the terminal's **Header row** default, and the header for API calls that do not say. The browser's checkbox always starts ticked. |
+| `[export] header` | `true` | what **Header row** starts from in both UIs, and the header for API calls that do not say |
 | `[csv] delimiter`, `quote`, `quote_mode` | `,`, `"`, `needed` | CSV layout |
 | `[csv] line_break` | `\n` | CSV line break |
 | `[csv] decimal` | `.` | decimal separator of floating-point, `numeric` and `decimal` values |
