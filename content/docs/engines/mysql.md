@@ -91,6 +91,10 @@ SET SESSION sql_mode = @manydb_sql_mode, @manydb_sql_mode = NULL;
 
 The preview shows these lines. They stand around a clone with data, around the row in a [data diff](../../tools/data-diff/) and in the undo of a commit that deleted it, and at the top and the end of a SQL export. An [import](../../import-export/import/#how-values-fit-the-column) runs them around a row of the file with a 0 there. A new row still gets the next number for a 0, a duplicated one too.
 
+The same lines stand around an `ALTER TABLE` that gives a column `AUTO_INCREMENT`, in the structure editor, a [schema diff](../../tools/schema-diff/#mysql-and-mariadb) and its migration files: without them the server would give the row with a 0 the next number, and rows of other tables that point to 0 would point to nothing. A column that has `AUTO_INCREMENT` already keeps its 0 whatever you change, so such a plan has no `SET` lines. When you run a plan from an editor tab, run all of it at once: the lines count for one connection only.
+
+Rows with `NULL` in the column get a number. MariaDB can do that only without the mode. If the column has rows with `NULL` and rows with 0, the change is refused there (`column "id" does not become AUTO_INCREMENT: it has rows with NULL and rows with 0 …`): give the rows with `NULL` a number first.
+
 ## SQL editor
 
 - `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`. Comments before `USE` are fine.
