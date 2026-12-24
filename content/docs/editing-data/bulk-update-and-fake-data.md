@@ -23,6 +23,8 @@ The `INSERT` statements are shown first. They go through the normal commit path,
 
 Values fit the column: text keeps to the column's length, numbers to its precision, an `enum` or `set` column gets one of its own values, and network, bit, geometric, range and binary types get valid ones. Columns the server fills itself (generated, identity, `serial`, `AUTO_INCREMENT`) are left out. A column of a type the generator does not know, such as a PostgreSQL enum, keeps its default or becomes NULL; if it allows neither, the insert fails with the server's message.
 
+On MongoDB and DynamoDB the documents that are there are the pattern: each field gets a value of the type it has in them, key and index attributes included. Lists, nested documents, sets and fields with values of several types are left out, and so is a MongoDB `_id` that is an ObjectId, which is made on insert. An empty MongoDB collection shows no fields, so Fake data asks for a first document (`orders has no documents that show which fields to fill: insert one first`). A collection whose validation requires a list or a nested document refuses the insert.
+
 {{< callout type="info" >}}
-Bulk update is for engines with a SQL dialect. On Redis, MongoDB, DynamoDB and Elasticsearch, and on Athena and InfluxDB, whose rows are read only, it stops with a message and sends nothing. Cassandra accepts the statement only when the filters name the full primary key.
+Bulk update is for engines with an SQL `UPDATE` over many rows. On Redis, MongoDB, DynamoDB and Elasticsearch, and on Athena and InfluxDB, whose rows are read only, the menus do not have it and its key only says so. Cassandra accepts the statement only when the filters name the full primary key.
 {{< /callout >}}
