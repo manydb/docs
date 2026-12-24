@@ -170,4 +170,4 @@ The filter bar ({{< key "C-d f" >}}) offers the operators the engine can run:
 | InfluxDB 1.x and 2.x (InfluxQL) | the MySQL list without `LIKE`, `IS NULL`, `IS NOT NULL` and `NOT BETWEEN`; Contains, Has prefix and Has suffix are regular expressions |
 | DynamoDB (PartiQL) | everything except `LIKE`, `ILIKE` and Has suffix |
 
-Contains, Has prefix and Has suffix are case-insensitive on PostgreSQL (`ILIKE`) and MongoDB (a case-insensitive regex). On MySQL they follow the column's collation. On ClickHouse and Redis they are case-sensitive.
+Contains, Has prefix and Has suffix are case-insensitive on the engines with `ILIKE` in this table, on Elasticsearch and on MongoDB (a case-insensitive regex). On MySQL they follow the column's collation. On ClickHouse and Redis they are case-sensitive.
