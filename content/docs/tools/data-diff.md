@@ -82,6 +82,16 @@ On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole
   goes away has that `_id`, it becomes the new document in place; when one that stays has it, the diff stops before
   anything is planned: `the document with email "new@x" cannot be added: its _id 1 belongs to the document with email "ann@x", which stays`.
 
+### Cassandra
+
+- Rows are matched by the whole primary key, the only way Cassandra finds a row. Other key columns are refused:
+  `Cassandra finds a row only by its whole primary key (id, ts): leave the key columns empty`.
+- A static column belongs to the partition, so a difference there is one statement, and a partition that goes away and has
+  static values is deleted as a whole.
+- Deletes run last. A plan with a delete is sent statement by statement, not as one logged batch.
+- A counter cannot be set to a value. Tables with a counter column are compared, but when they differ there is no plan.
+- A copied value has no TTL, also when the original has one.
+
 The result is a list of changes on FROM:
 
 | Change | When | Statement |
@@ -127,7 +137,7 @@ Rows that are only in FROM are deleted. Check the key: a wrong key turns every r
 
 ## Limits
 
-Each side is read whole, sorted by the key, up to the connection's row limit (the row limit of the grid, set with
+Each side is read whole, sorted by the key (on Cassandra in the order of the partition tokens), up to the connection's row limit (the row limit of the grid, set with
 {{< key "C-d L" >}} or `[general] row_limit`):
 
 - terminal: a table with more rows than the limit stops the diff with
