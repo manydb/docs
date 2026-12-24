@@ -6,15 +6,14 @@ weight: 70
 
 Each entry starts from what you see, quotes the message manydb prints (verified against the code), and gives the cause and the fix. Messages from the terminal UI appear in an error box or the status line; the web shows the same text in a notification or under the form. Startup errors are printed to standard error as `manydb: <message>` and manydb exits with status 1.
 
-{{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. The address appears twice because the default `ssl_mode = prefer` tries TLS first and then plain text; both attempts were refused. When the two lines differ, read the last one: it is the real cause.{{< /ui >}}
+{{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. Above that text both say in one sentence what to check. With the default `ssl_mode = prefer` a PostgreSQL connection is tried with TLS first and then without; when the two attempts fail in different ways, both are listed and the last one is the real cause.{{< /ui >}}
 
 ## Connecting
 
 ### Connection refused or nothing answering
 
 ```text
-connect Shop: connect to postgres: failed to connect to `user=manydb database=shop`:
-	127.0.0.1:55999 (127.0.0.1): dial error: dial tcp 127.0.0.1:55999: connect: connection refused
+connect Shop: connect to postgres: failed to connect to `user=manydb database=shop`: 127.0.0.1:55999 (127.0.0.1): dial error: dial tcp 127.0.0.1:55999: connect: connection refused
 ```
 
 ```text
@@ -82,22 +81,21 @@ A typed password that does not match fails with `wrong password`. To stop being 
 
 ### config.toml rejected at startup
 
-manydb refuses to start with a setting it does not understand, so a typo is never silently ignored. The message names the file or the setting:
+manydb refuses to start with a setting it does not understand, so a typo is never silently ignored. The message names the file, the line where it can be told, and the setting:
 
 ```text
-manydb: /home/you/.config/manydb/config.toml: unknown setting "general.row_limt"
+manydb: /home/you/.config/manydb/config.toml: line 2: unknown setting "general.row_limt"
 manydb: /home/you/.config/manydb/config.toml: toml: line 2: expected '.' or ']' to end table name, but got '\n' instead
-manydb: general.row_limit must be > 0
-manydb: general.new_tab_opens: "x" is not one of query|empty
-manydb: general.default_safe_mode: unknown safe mode "paranoid" (want silent|alert1|alert2|safe1|safe2)
-manydb: [keys] unknown action "committ"
-manydb: [keys] commit and filters are both bound to x in grid
-manydb: [keys] commit: esc cancels the prefix and cannot be bound
-manydb: security.passcode must be a bcrypt hash; make one with `manydb -set-passcode`
+manydb: /home/you/.config/manydb/config.toml: line 2: general.new_tab_opens: "x" is not one of query|empty
+manydb: /home/you/.config/manydb/config.toml: line 2: general.default_safe_mode: unknown safe mode "paranoid" (want silent|alert1|alert2|safe1|safe2)
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] unknown action "committ"
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] commit and filters are both bound to x in grid
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] commit: esc cancels the prefix and cannot be bound
+manydb: /home/you/.config/manydb/config.toml: line 2: security.passcode must be a bcrypt hash; make one with `manydb -set-passcode`
 manydb: /home/you/.config/manydb/config.toml holds secrets and is readable by other users; chmod 600 it (…)
 ```
 
-Fix the line it names. Print-only flags such as `-version`, `-bugreport` and `-man` work even with a broken file. `manydb -keys` shows the keymap the file produces. Settings are listed in the [settings reference](../../configuration/settings-reference/).
+Fix the line it names. A number out of its range does not stop the start: manydb uses the nearest one that works and says which ([The config file](../../configuration/config-file/#what-makes-the-file-invalid)). Print-only flags such as `-version`, `-bugreport` and `-man` work even with a broken file. `manydb -keys` shows the keymap the file produces. Settings are listed in the [settings reference](../../configuration/settings-reference/).
 
 ### connections.toml permissions
 

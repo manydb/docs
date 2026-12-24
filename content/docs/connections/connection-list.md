@@ -108,20 +108,26 @@ Drag a row onto a group header to move the connection into that group. While you
 
 ### When a connection fails
 
-A failed connect or test shows a box above the list with **Could not connect to *name***, one plain sentence about what to check, and three controls: **Edit connection…** (not for source connections), **Try again**, and **Technical details** with the driver's full error.
+Both UIs start with one plain sentence about what to check, and show the driver's full error below it. The sentence is the same in both, because the engine writes it. When it has none that fits, only the error is shown.
 
-| The driver's error mentions | The sentence shown |
+- **Browser**: a box above the list with **Could not connect to *name***, the sentence, and three controls: **Edit connection…** (not for source connections), **Try again**, and **Technical details** with the driver's error.
+- **Terminal**: a **Connection failed** dialog with the sentence first; {{< key "Esc" >}} or {{< key "q" >}} closes it.
+
+| What went wrong | The sentence |
 |---|---|
-| connection refused | Nothing answered at that address. Check that the database server is running, and that the host and port are right. |
-| no such host, name resolution | That host name could not be found. Check the spelling of the host. |
-| password authentication failed, access denied, SQLSTATE 28P01 / 28000, MySQL 1045 | The user name or password was not accepted. |
-| does not exist, unknown database, SQLSTATE 3D000 | That database does not exist on the server. Check the database name. |
-| timeout, deadline exceeded | The server did not answer in time. Check the host and port, and that the network or VPN is up. |
-| ssl, tls, certificate, x509 | The secure connection could not be set up. Check the SSL settings of this connection. |
-| permission denied, insufficient privilege | This user is not allowed to do that on the server. |
-| anything else | Check the connection details and try again. |
+| nothing listens there | Nothing answered at *host:port*. Check that the database server is running, and that the host and port are right (5432 is the usual port). |
+| the host name is unknown | That host name could not be found. Check the spelling of the host. |
+| no answer | The server did not answer in time. Check the host and port, and that the network or VPN is up. |
+| wrong user or password | The user name or password was not accepted. Check them, or ask whoever runs the database. (MongoDB: also the option `authSource`.) |
+| no password where one is needed | The server asks for a login, and this connection has no password. |
+| no such database | That database does not exist on the server. Check the database name. |
+| another kind of server | What answers at *host:port* is not the kind of server this connection is for. Check the driver and the port. |
+| ClickHouse's HTTP port | Port 8123 is ClickHouse's HTTP port: use the native protocol's, 9000 or 9440 with TLS. |
+| TLS asked of a server without it | The server does not offer TLS, and the SSL mode of this connection asks for it. Check the port and the SSL mode. |
+| the certificate does not check out | The certificate of the server could not be verified. Check the CA certificate and the SSL mode of this connection. |
+| a SQLite or DuckDB path | The folder of that path does not exist. / That path is a folder. / That file is not a SQLite database, or it is encrypted. |
 
-The terminal shows the driver's error in a **Connection failed** dialog instead; {{< key "Esc" >}} or {{< key "q" >}} closes it.
+A default port is named only when the connection uses another one. An SSH tunnel, a SOCKS proxy, a server without free connections and a failed bootstrap statement have sentences of their own.
 
 ## Sort by
 
@@ -162,7 +168,13 @@ For a connection from a connection source, **Edit…** and **Delete…** are ref
 
 {{< ui tui="connections-delete" web="connections-delete" >}}Deleting asks first. In the terminal only {{< key "y" >}} confirms.{{< /ui >}}
 
-The terminal asks **Delete connection *name*?** with the note that only `connections.toml` changes. As in every destructive dialog of the terminal UI, {{< key "Enter" >}} does not confirm: press {{< key "y" >}}; {{< key "Enter" >}}, {{< key "Esc" >}} and {{< key "n" >}} cancel. The web asks **Delete *name*?** with a **Delete** button.
+The terminal asks **Delete connection *name*?** with the note that only `connections.toml` changes. As in every destructive dialog of the terminal UI, {{< key "Enter" >}} does not confirm: press {{< key "y" >}}; {{< key "Enter" >}}, {{< key "Esc" >}} and {{< key "n" >}} cancel. The web asks **Delete *name*?** with a **Delete** button. An open workspace of the connection is closed with it, and the question
+says so; the terminal refuses while that workspace is still sending a change or running a background job.
+
+When you edit a connection so that it leads somewhere else (another server, file, login or database, read only, masked
+columns, bootstrap SQL) while it is open, the terminal keeps the workspace open on the place before, under a name of its
+own such as `shop~20261224-101500.000`. Its history, tabs and safe mode are no longer stored for the edited connection;
+connect again to work on the new place. The SQL that was in its tabs at the time of the edit comes along.
 
 ### Copy as URL
 
@@ -222,8 +234,8 @@ Both let you change the connection's status colour from here: {{< key "o" >}} in
 ## Details and limits
 
 - Every change on the list (add, edit, duplicate, delete, rename or delete a group, sort) is written to `connections.toml` immediately, with mode 0600. There is no undo.
-- A connection you rename keeps its query history, open tabs, pinned and recent objects, sidebar groups, table layouts, row limit, backup options and assistant chats, also in a workspace that is open. Its [schedules](../../automation/schedules-and-notebooks/) in `config.toml`, your own metrics boards and the folder of its migration files get the new name too; only the lines with the name change, so your comments stay. Boards in a shared folder are not changed, and what manydb could not change it names in the message after the save.
-- A new connection starts empty, also under the name of a deleted one. What the deleted one had is not shown any more, but it stays in the data folder, under the name with `~` and the time added (`history/shop%7E20261224-101500.000.jsonl`).
+- A connection you rename keeps its query history, open tabs, pinned and recent objects, sidebar groups, table layouts, row limit, backup options and assistant chats, also in a workspace that is open. Its [schedules](../../automation/schedules-and-notebooks/) and the [MCP tokens](../../automation/mcp-server/) limited to it in `config.toml`, your own metrics boards and the folder of its migration files get the new name too; only the lines with the name change, so your comments stay. Boards in a shared folder are not changed, and what manydb could not change it names in the message after the save.
+- A new connection starts empty, also under the name of a deleted one. What the deleted one had is not shown any more, but it stays in the data folder, under the name with `~` and the time added (`history/shop%7E20261224-101500.000.jsonl`). An MCP token that was limited to the deleted one may not use the new one.
 - The terminal reads `connections.toml` once at start. If another program (or the web UI) changes the file while it runs, a save from the terminal keeps those changes, and from then on its list shows them too; without a save they show after a restart. The web re-reads the file whenever it changed (see [connection sources](../tags-colours-groups/#connectionstoml-reload)).
 - Two browser tabs editing the list at once: the second save is refused and the page says **The connection list changed elsewhere. It was reloaded: make your change again.**
 - The web lists connections in the same groups, but it has no engine filter, search or keyboard shortcuts for the list itself; on the start page the prefix keys open only `open_file`, `open_recent`, `settings` and `help`.
