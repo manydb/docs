@@ -91,10 +91,10 @@ A source file can hold a `password_cmd` and bootstrap statements, which run on y
 
 | | When a change made elsewhere shows up |
 |---|---|
-| Terminal | at the next start |
+| Terminal | with the next key, paste or click: it looks at `connections.toml` and the source files it has read, and reads the connections again when one changed. A new file in a source folder is found with the next change of one of the others. While a form or dialog is open on the connection list, the list stays as it is |
 | Web | at once: the server looks at `connections.toml` and the files of every source each time it is asked for the list, and reads them again when one changed |
 
-When a changed file no longer parses, the web keeps the last good list and shows the error. Connections that are already open keep the settings they were opened with, except that a stricter safe mode or read-only holds at once (see [Sessions and databases](../sessions-and-databases/)).
+When a changed file no longer parses, both keep the last good list and show the error (in the terminal `the connections were changed and cannot be read, so the list stays as it was: …`). Connections that are already open keep the settings they were opened with, except that a stricter safe mode or read-only holds at once (see [Sessions and databases](../sessions-and-databases/)).
 
 ## Settings
 
