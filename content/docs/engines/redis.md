@@ -76,7 +76,9 @@ Each change becomes one or more commands. **Preview** ({{< key "C-d P" >}}) show
 | `set` | `SADD key member` | `SADD key new` + `SREM key old` | `SREM key member` |
 | `zset` | `ZADD key score member` (score 0 when empty) | `ZADD key score member`; a renamed member is `ZADD` + `ZREM`, keeping its score | `ZREM key member` |
 
-A new or renamed field or member that already exists is refused (`field "a" already exists`), and so is a second row in a string key. A key goes with its last element, and its TTL with it, so a commit writes first and removes last: a key whose elements are all replaced, in the grid or by [Data diff](/docs/tools/data-diff/), keeps its TTL. A row that is deleted and added again in the same commit is one write (`SET key value KEEPTTL` for a string). For a list, the removals (`LREM`) also come last because each one moves the elements after it. A list index is checked before planning: when another client has moved the element, the edit is refused (`the list changed since it was loaded: element 3 is not the one shown; reload it`).
+A new or renamed field or member that already exists is refused (`field "a" already exists`), and so is a second row in a string key. A key goes with its last element, and its TTL with it, so a commit writes first and removes last: a key whose elements are all replaced, in the grid or by [Data diff](/docs/tools/data-diff/), keeps its TTL. A row that is deleted and added again in the same commit is one write (`SET key value KEEPTTL` for a string). For a list, the removals (`LREM`) also come last because each one moves the elements after it. A list index is only a place, so an edit holds the element it was made on: when another element has that place by now, the edit is refused (`the list changed since it was loaded: element 3 is not the one shown; reload it`), also after a reconnect. The browser reads the rows again at a reconnect, keeps the staged changes whose element is still in its place and drops the others with a message.
+
+When the key has become one of another type since you opened it, nothing is sent: `key "k" is now a string, not a hash: reload it; nothing was sent`.
 
 Redis has no NULL and no DEFAULT. Setting a cell to either fails with `redis has no NULL` / `redis has no DEFAULT`. Editing a stream or a JSON key fails with `a stream key is read-only`.
 
@@ -84,10 +86,14 @@ Redis has no NULL and no DEFAULT. Setting a cell to either fails with `redis has
 
 ### Commit: MULTI/EXEC under WATCH
 
-A commit sends every command in one `MULTI`/`EXEC`, under `WATCH` of every key it touches. First it checks that each key still has the type the plan assumed and that the edited rows are still there. `MULTI` only aborts on errors found while queueing, so a wrong type would otherwise fail halfway:
+A commit sends every command in one `MULTI`/`EXEC`, under `WATCH` of every key it touches. First it checks that each key still has the type the plan assumed and that what the edit touches is as it was at the preview. `MULTI` only aborts on errors found while queueing, so a wrong type would otherwise fail halfway.
+
+Other fields and elements of the key can change as often as they like. `WATCH` aborts on any write to a key, so manydb tries again for half a second, and then does the checks and the writes in one script (`EVAL`), with nothing in between. These refuse a commit:
 
 - A key whose type changed: `key "k" is now a list, not a hash; nothing was applied`.
-- A key changed by someone else between the check and `EXEC`: `a key changed while applying; nothing was applied`.
+- A value or score that you edit, rename or delete and that someone else changed after the preview: `"a" was changed by someone else since the preview; look at it and commit again`. A change between opening the key and the preview does not refuse it: your value replaces the newer one.
+- A new name that someone else took after the preview: `"n" was added by someone else since the preview; reload the key`.
+- A user who may not run `EVAL`, on a key that is written to all the time: `other clients write to the key all the time, …; nothing was applied: commit again`.
 - A key, field or member that an edit or a delete names and that is not there any more, because its TTL ran out or another client removed it: `no row matches the key: it was changed or deleted by someone else; reload the table`. Nothing is applied, so an expired key does not come back without its TTL. The preview checks this too.
 - A command that fails inside `EXEC` (Redis runs the others anyway): `statement 2 (…): …; statements 1, 3 were applied and cannot be rolled back`.
 
