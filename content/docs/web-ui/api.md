@@ -208,6 +208,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
 | `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
+| `POST /api/sessions/{id}/results/{rid}/whole` | Rows of an editable query result with every column of their table (`Rows`: row numbers of the result, from 0), in the order asked for. `400` when one of them has changed on the server since. |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
 | `POST /api/sessions/{id}/results/{rid}/cells` | Whole values of a cached result: `{cells: [[row, column], …]}` answers `cells` with one row of one value for each. |
 | `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; a pin with no statement running is dropped after ten idle minutes and a transaction in it rolls back. The next `exec` with that `Pin` then answers `400` once with `transactionLost: true`, `inTx: false` and `pinned`, and runs nothing. |
@@ -258,6 +259,8 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 ### Saved queries, history and shared state
 
+The history, the console and what is under `/api/state/` for a connection take its name (`?conn=`, or `Conn` in the body). With `?session=` a request goes to the connection of that open session, also when it was renamed since. When the connection was deleted, or edited to lead somewhere else, the session has a name of its own by then, and stores nothing for the connection.
+
 | Endpoint | What it does |
 |---|---|
 | `GET /api/queries` | The saved queries, each with its `etag`. |
@@ -276,7 +279,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/state/table`, `PUT /api/state/table` | A table's saved filters, sort, hidden columns and widths (`?conn=&db=&table=`). |
 | `GET /api/state/shortcuts`, `POST /api/state/pin`, `POST /api/state/touch` | Pinned and recent items of a connection; toggle a pin; record a use. |
 | `GET`, `PUT /api/state/groups` | Sidebar groups of a connection. |
-| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`; with `&session=` a `PUT` goes to the connection of that session, also when it was renamed since). `PUT` takes `{was, tabs}`: `was` is the list this client read or saved last, so that what another client saved meanwhile is kept. A plain list replaces everything. |
+| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`). `PUT` takes `{was, tabs}`: `was` is the list this client read or saved last, so that what another client saved meanwhile is kept. A plain list replaces everything. |
 | `GET`, `PUT /api/state/folds` | Folded editor statements. |
 | `GET`, `PUT /api/state/recent-files`, `POST /api/files/open` | The shared recent `.sql` files; read one that is on the list (a `.sql` file up to 8 MB). |
 | `GET`, `PUT /api/state/connection-sort` | The start page's sort order. |

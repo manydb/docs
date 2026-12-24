@@ -39,7 +39,7 @@ ClickHouse can end a query that somebody killed as if it were complete, without 
 
 Contains, Has prefix and Has suffix use `LIKE` on the column cast with `toString()`, and are case-sensitive. An `Array`, `Map` or `Tuple` is searched as the JSON its cell shows, a `Decimal` with all its digits. The **Any column** filter leaves out `Map`, `Array`, `Tuple`, `Nested`, `JSON`, `Object` and aggregate-function columns: converting those to text for every row is slow enough to get the query killed. Filter on them by name instead.
 
-Values keep their types. `Decimal` keeps its scale as text (`12.50`), `UUID` and `IPv4`/`IPv6` become text, `Float32` shows its shortest form (`0.1`, not `0.10000000149`), and `Array`, `Map` and `Tuple` show as JSON.
+Values keep their types. `Decimal` keeps its scale as text (`12.50`), `UUID` and `IPv4`/`IPv6` become text, `Float32` shows its shortest form (`0.1`, not `0.10000000149`), and `Array`, `Map` and `Tuple` show as JSON. A few nested types show the server's own text instead, such as `(1,(2,3))`, because the ClickHouse client cannot read them: a tuple without field names inside another tuple, arrays of arrays of tuples inside a tuple, a `Map` with 128-bit or 256-bit integers. `Dynamic` and `Variant` columns show it too. In the SQL editor a query that returns a type the client cannot read is refused, and the message says how to select the column: with `toString()`.
 
 ## How edits become statements
 
