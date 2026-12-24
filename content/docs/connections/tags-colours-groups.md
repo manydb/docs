@@ -94,7 +94,7 @@ A source file can hold a `password_cmd` and bootstrap statements, which run on y
 | Terminal | at the next start |
 | Web | at once: the server looks at `connections.toml` and the files of every source each time it is asked for the list, and reads them again when one changed |
 
-When a changed file no longer parses, the web keeps the last good list and shows the error. Connections that are already open keep the settings they were opened with.
+When a changed file no longer parses, the web keeps the last good list and shows the error. Connections that are already open keep the settings they were opened with, except that a stricter safe mode or read-only holds at once (see [Sessions and databases](../sessions-and-databases/)).
 
 ## Settings
 
