@@ -74,9 +74,17 @@ The setting is off by default. [Quick look](../quick-look/) always pretty-prints
 
 ### Geometry cells
 
-With `[table] decode_spatial = true` (the default), a binary cell that holds WKB or EWKB geometry shows
-as WKT text (`POINT(13.4 52.5)`) instead of hex. The terminal caches the decoded text per cell. Set it
-to `false` to see the raw bytes. Quick look draws the shape on a map in the browser.
+With `[table] decode_spatial = true` (the default), a cell that holds a geometry shows as text instead of
+hex, the same in both UIs: `SRID=4326;POINT(13.4 52.5)`. That covers the spatial columns of MySQL, MariaDB,
+CockroachDB and PostGIS, and a binary cell of any engine that holds WKB or EWKB. Set it to `false` to see the
+bytes. Quick look draws the shape on a map in the browser.
+
+- The SRID stands in front, and is left out when it is 0. Z and M are named: `POINT Z (1 2 3)`, `POINT ZM (1 2 3 4)`.
+- The numbers come in the order they are stored in, x (longitude) first. MySQL 8 prints and reads SRID 4326
+  latitude first in `ST_AsText` and `ST_GeomFromText`, so there the same point reads the other way round.
+- The cell is edited as this text, and a filter with `=` on a spatial column takes it. A geometry typed without `SRID=…;` has the SRID 0.
+- Copying a cell and exporting a table write the bytes as hex. Pasting or importing them gives the same geometry back.
+  An import into a spatial column of MySQL or MariaDB takes the text as well.
 
 ### Read-only grids
 
