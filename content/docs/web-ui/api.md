@@ -88,7 +88,7 @@ The first call the app makes. It returns what the pages need to draw themselves:
 | `security` | `{passcode: bool, lockAfterMins}`; never the hash. |
 | `login` | Whether a sign-in password is set. |
 | `rowLimit`, `query_timeout_secs` | `[general] row_limit` and `query_timeout_secs`. |
-| `tags`, `export`, `queriesDir`, `mcp`, `ai`, `passwordCmdPresets`, `pluginConflicts`, `csvWarning` | Tag colours, the export file-name pattern, the saved-queries folder, the MCP listener and the assistant provider, the password-command presets, plugin shortcuts that were skipped for a clash, a CSV settings warning. |
+| `tags`, `export`, `queriesDir`, `mcp`, `ai`, `passwordCmdPresets`, `pluginConflicts`, `configWarnings`, `csvWarning` | Tag colours, the export file-name pattern, the saved-queries folder, the MCP listener and the assistant provider, the password-command presets, plugin shortcuts that were skipped for a clash, numbers of `config.toml` that were out of range and what is used instead, a CSV settings warning. |
 
 ## Sessions
 

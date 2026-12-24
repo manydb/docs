@@ -90,10 +90,11 @@ adding it: the data stays.
 Type the new type, or pick one:
 
 - **Terminal**: {{< key "C-d M-Enter" >}} on `data_type` opens the **Data type** picker (type to filter). The list is the
-  engine's own (`db.DataTypesOf`): for PostgreSQL `integer`, `bigint`, `smallint`, `serial`, `bigserial`, `text`,
+  engine's own (`db.DataTypesOf`): for PostgreSQL `bigint`, `integer`, `smallint`, `serial`, `bigserial`, `text`,
   `varchar(255)`, `char(1)`, `boolean`, `numeric(10,2)`, `real`, `double precision`, `money`, `date`, `time`,
-  `timestamp`, `timestamptz`, `interval`, `uuid`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr`, `xml`; MySQL and
-  MariaDB from `tinyint` to `set('a','b')`; ClickHouse from `UInt8` to `LowCardinality(String)`; Cassandra's CQL types
+  `timestamp`, `timestamptz`, `interval`, `uuid`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr`, `xml`
+  (CockroachDB has no `money`, `cidr`, `macaddr` and `xml`); MySQL and
+  MariaDB from `bigint` to `set('a','b')`; ClickHouse from `UInt64` to `LowCardinality(String)`; Cassandra's CQL types
   including `list<text>` and `map<text,text>`; DynamoDB's `S`, `N`, `B`. The last entry, **Other…**, asks for any type
   (`e.g. varchar(64), numeric(12,4)`).
 - **Web**: the Type input suggests the same list as you type; you can type anything else.

@@ -15,6 +15,15 @@ Modes along the top of the viewer:
 | PRETTY / MINIFY | JSON re-indented or compacted (`[table] auto_pretty_json` does this in the grid itself) |
 | Hex | bytes with offsets; binary cells can be edited here |
 
-Binary values are sniffed: images are previewed when `[table] image_preview` is on, PDFs open in the browser's viewer, and geometry columns show WKT and a small map when `[table] decode_spatial` is on. **Save** writes the bytes to a file and **Load** replaces them from one (a pending edit until committed). Very large values are capped in the viewer and offered as a download instead.
+Binary values are sniffed: images are previewed when `[table] image_preview` is on, PDFs open in the browser's viewer, and geometry columns show WKT and a small map when `[table] decode_spatial` is on. **Save** writes the bytes to a file and **Load** replaces them from one (a pending edit until committed).
 
 Copy from quick look copies the whole value, not the truncated cell text.
+
+## Large values
+
+A value of more than 256 KB opens as its start. The terminal says how long the value is, and {{< key "c" >}} copies all of it. The browser counts a binary value as hex, two characters for a byte, so for those the limit is 128 KB. It shows the type and size of the value, and a picture of up to 8 MB as the picture. These work without drawing the rest:
+
+- **Save to file…** writes the whole value.
+- **Load from file…** puts a file in its place: a text, or up to 8 MB of anything else.
+- **Set NULL**, **Set DEFAULT** and **Set empty**.
+- **Show all and edit** (**Show all** on a read-only cell) opens the whole value in the editor. It is offered up to 8 MB, which is 4 MB for a binary value, and takes a moment.
