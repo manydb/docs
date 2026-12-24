@@ -94,9 +94,8 @@ there are no separate `cost` and `rows` columns, the numbers stay in the line's 
 {{< ui tui="results-explain-mysql" web="results-explain-mysql" >}}The same kind of query on "Shop (MySQL)": one line per JSON block, tables with their access type.{{< /ui >}}
 
 {{< callout type="info" >}}
-On an engine without EXPLAIN the terminal says `explain is not available for redis` and the browser
-`EXPLAIN is not supported by cassandra`. The browser shows the **Explain** button on every SQL editor except
-Elasticsearch's, so on Cassandra and DynamoDB it is there but answers with that message.
+On an engine without EXPLAIN both UIs say `explain is not available for redis`, and the browser has no **Explain**
+button.
 {{< /callout >}}
 
 ## Details and limits

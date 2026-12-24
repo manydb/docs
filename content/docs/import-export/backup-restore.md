@@ -29,7 +29,7 @@ Both work on the connection's current database. Switch database first to dump an
 | Redis | `redis-cli --rdb <file>` (`--user` for an ACL user, `--tls` with TLS) | not supported | `REDISCLI_AUTH` |
 | ClickHouse | `clickhouse-client --query "BACKUP DATABASE … TO Disk('backups', '<file>')"` | `… RESTORE DATABASE … FROM Disk('backups', '<file>')` | `CLICKHOUSE_PASSWORD` |
 
-Other engines answer "backup is not supported for *driver*". A Redis restore answers "redis restore: stop the server and copy the RDB file into its data directory". Passwords never appear on the command line; the command shown in the dialogs has the MongoDB URI password replaced by `***`.
+On the other engines both UIs answer "backup is not supported for *driver*" before a form opens. A Redis restore answers "redis restore: stop the server and copy the RDB file into its data directory". Passwords never appear on the command line; the command shown in the dialogs has the MongoDB URI password replaced by `***`.
 
 {{< callout type="info" >}}
 **PostgreSQL restore picks the tool by the file.** A name ending in `.dump`, `.tar`, `.backup`, `.pgdump` or `.custom` (with or without `.gz`), a folder, or **Format** `custom` goes to `pg_restore`; anything else (`.sql`, `.sql.gz`) goes to `psql`. The content decides over the name: a `pg_dump` archive called `shop.sql` goes to `pg_restore` as well. An empty file is refused, because the tools would report success for it. `psql` stops at the first error (`ON_ERROR_STOP=1`).
