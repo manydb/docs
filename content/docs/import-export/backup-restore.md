@@ -96,11 +96,13 @@ A MongoDB archive names the database it was made from. When that is another one 
 
 ### Files that choose their own database
 
-A dump made with `mysqldump --databases` or `--all-databases`, or with `pg_dump -C` or `pg_dumpall`, says itself where it goes: it has `CREATE DATABASE` and `USE` (`\connect` for `psql`), and would write there whatever database you restore into. manydb reads a MySQL, MariaDB or plain PostgreSQL file to its end before it asks, and refuses it when it names another database than the one the restore is for: "*file* chooses its own database: it would write to *a*, not to *b*." On MySQL and MariaDB a table written as `a.t` counts too. Nothing runs, and the new database is not created.
+A dump made with `mysqldump --databases` or `--all-databases`, or with `pg_dump -C` or `pg_dumpall`, says itself where it goes: it has `CREATE DATABASE` and `USE` (`\connect` for `psql`), and would write there whatever database you restore into. manydb reads a MySQL, MariaDB or plain PostgreSQL file to its end before it asks, and refuses it when it names another database than the one the restore is for: "*file* chooses its own database: it would write to *a*, not to *b*." On MySQL and MariaDB a table written as `a.t` and an `ALTER DATABASE` with a name count too. Nothing runs, and the new database is not created.
 
 - **One database, MySQL and MariaDB**: open that database and restore the file there, or give its name under **Restore into a new database**.
 - **Several databases, or PostgreSQL**: run the file with the `mysql` or `psql` program yourself.
 - To restore it into another database, make the dump again without `--databases` or `-C`. manydb's own backups are made without them.
+
+`mysqldump` and `mariadb-dump` also name the database they dump around a trigger, a routine or an event that was made under another collation (`ALTER DATABASE … CHARACTER SET … COLLATE …`, there and back). manydb leaves the name out, in its own backups and when it restores a file of these programs, so the file goes into any database and changes only that one. Its default collation is afterwards the one the original database had.
 
 manydb does not read files that the file itself runs (`source`, `\i`). A file of several GB takes a minute or so to read; the terminal says "preparing the statements…" meanwhile. An archive for `pg_restore` always goes into the database you restore into.
 
