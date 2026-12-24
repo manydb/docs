@@ -194,6 +194,12 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Partitions are changed in place, with `ALTER TABLE … PARTITION BY …` or `REMOVE PARTITIONING`. The rows stay. The server copies the
   whole table for it, and refuses when a row belongs in none of the new partitions.
 - The storage engine of a partition is left out; it is the table's.
+- Indexes keep their kind (`SPATIAL`, `FULLTEXT` with its parser, `USING HASH`), the length and direction of each part, also in the primary key,
+  expressions, comments, and `INVISIBLE` or `IGNORED`.
+- A generated column that goes from `STORED` to `VIRTUAL` or back is dropped and added in one `ALTER TABLE`, with its indexes; the server computes
+  its values again. It is left out when another generated column, a check, a foreign key or the partitions use it.
+- A `VIRTUAL` column that becomes an ordinary one, and an ordinary one that becomes generated, are left out, because values would be lost.
+  A `STORED` column that becomes an ordinary one keeps its values; migration files leave it out, because the down script could not take it back.
 
 ### ClickHouse
 
