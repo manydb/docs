@@ -27,7 +27,11 @@ to run with them:
 with `run_default = "all"`. It asks for the parameters of what it runs, and safe mode asks its questions as for
 any other run.
 
-It looks for parameters in the format of the settings first, then in the [other formats](#formats).
+Without either, a statement goes to the server as you wrote it. When the server refuses it because of the parameter, a line
+under its message names the parameter, the key and the setting. An error about something else, such as a missing table,
+stands alone.
+
+{{< key "C-d M-v" >}} looks for parameters in the format of the settings first, then in the [other formats](#formats).
 
 [Explain](../explain/) asks for the values too. It starts from the format and the values you last ran the statement with.
 
