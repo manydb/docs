@@ -24,6 +24,8 @@ $ manydb "Shop (Postgres)"                                   # a saved connectio
 $ manydb postgresql://manydb:secret@127.0.0.1:55432/shop   # a URL, kept in memory only
 ```
 
+Flags go before the connection: `manydb demo --config work.toml` is refused, and so is a second name or URL.
+
 The argument is first looked up as a saved connection name (exact, case-sensitive). Otherwise, when it contains
 `://`, it is parsed as a [connection URL](../../connections/connection-urls/): the connection opens without being
 saved. A URL whose name (the `name=` option) matches a saved connection opens that connection with every part
@@ -70,7 +72,7 @@ manydb: --version takes no connection or URL argument
 
 | Flag | Default | Does | Example |
 | --- | --- | --- | --- |
-| `-config path` | `~/.config/manydb/config.toml` | the config file to read. `connections.toml` is still read from the config directory | `manydb -config ./work.toml` |
+| `-config path` | `~/.config/manydb/config.toml` | the config file to read; it has to exist. `connections.toml` is still read from the config directory | `manydb -config ./work.toml` |
 | `-ssh-log path` | — | append an SSH tunnel debug log to the file (created 0600) | `manydb -ssh-log /tmp/ssh.log "Shop prod replica"` |
 | `-listen addr` | `127.0.0.1:7788` | with `--frontend`: the address to serve on | `manydb --frontend --listen 127.0.0.1:8080` |
 | `-open` | off | with `--frontend`: open the browser | `manydb --frontend --open` |
@@ -83,7 +85,8 @@ manydb: --version takes no connection or URL argument
 | `-insecure-listen` | off | with `--frontend`: allow a non-loopback `--listen` address | `MANYDB_PASSWORD=… manydb --frontend --insecure-listen --listen 0.0.0.0:7788` |
 
 `-listen`, `-open`, `-secure`, `-token` and `-insecure-listen` without `--frontend` fail:
-`--listen only works together with --frontend`. `--insecure-listen` with no token, no password and no
+`--listen only works together with --frontend`. The `-audit-…` and `-notebook-…`
+flags without `-audit` and `-notebook` fail the same way. `--insecure-listen` with no token, no password and no
 `MANYDB_INSECURE=1` fails: `--insecure-listen without authentication: pass --secure, or set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server`.
 See [Serving the web UI](../../web-ui/serving/) for the server's own rules.
 
@@ -196,7 +199,7 @@ manydb -completion fish > ~/.config/fish/completions/manydb.fish
 | --- | --- |
 | `0` | success, including `-help` |
 | `1` | any error; the message is printed as `manydb: …` on standard error |
-| `2` | an unknown flag or a flag without its value (the usage is printed) |
+| `2` | the command line is not valid and nothing was started: an unknown flag, a flag whose value is missing or not valid, flags that do not go together, a flag behind the connection name, a second name, or a `-config` file that does not exist |
 
 At start manydb also prints warnings to standard error without stopping: a saved connection that cannot be
 used (`manydb: connection "x" is unusable: …`), a `[keys]` entry that took another action's key, and a recovered
