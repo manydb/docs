@@ -101,9 +101,9 @@ The classifier reads each statement with the lexical rules of its engine, so tha
 hide a write from it, and answers "read-only" only when it is sure. Anything it cannot decide counts as a
 write, which means you are asked once more, never once less.
 
-{{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB,Elasticsearch,InfluxDB" >}}
+{{< tabs >}}
 
-{{< tab >}}
+{{< tab name="SQL engines" >}}
 PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore), ClickHouse, SQLite, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena and InfluxDB 3:
 
 | Statement | Read-only? |
@@ -151,7 +151,7 @@ Mode 1 on a connection where that matters.
 {{< /callout >}}
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="MongoDB" >}}
 MongoDB uses an allow-list. manydb parses the statement, so words inside a string do not matter:
 `db.c.find({name: "for sale"})` is read-only.
 
@@ -178,7 +178,7 @@ So `db.orders.find({status: "paid"}).sort({id: -1}).limit(5)` is read-only, and
 `db.c.find().forEach(…)` are not.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="Redis" >}}
 Redis: the first word decides. Read-only commands are `GET`, `MGET`, `GETRANGE`, `STRLEN`, `LCS`, `SUBSTR`,
 `EXISTS`, `TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `PEXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, `HGET`,
 `HMGET`, `HGETALL`, `HKEYS`, `HVALS`, `HLEN`, `HEXISTS`, `HSCAN`, `HSTRLEN`, `HRANDFIELD`, `HTTL`, `HPTTL`,
@@ -200,19 +200,19 @@ These are read-only with the subcommands shown, and writes with any other: `CONF
 `ACL CAT`. Everything else, `SET`, `SORT` and `FLUSHALL` included, is a write.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 Cassandra (CQL) uses an allow-list: only statements starting with `SELECT`, `DESCRIBE`, `DESC` or `LIST`
 are read-only. `USE`, all DDL and `BEGIN BATCH` (one statement for the editor, many writes for the server)
 ask first. CQL strings have no backslash escapes, and `//` starts a comment.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 DynamoDB (PartiQL): only `SELECT` is read-only, and only when it is a single statement (trailing `;` are
 allowed). `INSERT`, `UPDATE`, `DELETE`, `EXISTS` (it only exists inside transactions) and the driver's
 `CREATE`/`ALTER`/`DROP`/`TRUNCATE TABLE` are writes.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="Elasticsearch" >}}
 Elasticsearch: SQL is read like the SQL engines. Of the raw requests, these are read-only:
 
 - `HEAD`, and `GET` except to `_refresh`, `_flush`, `_forcemerge`, `_cache` and `_upgrade`;
@@ -222,7 +222,7 @@ Elasticsearch: SQL is read like the SQL engines. Of the raw requests, these are 
 Every other request is a write, and so is a path with an escape, `//` or `..` in it.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="InfluxDB" >}}
 InfluxQL: `SELECT` without `INTO`, `SHOW` and `EXPLAIN` are read-only. `INSERT` with line protocol, `DROP`, `DELETE`,
 `CREATE`, `ALTER`, `GRANT`, `REVOKE` and `KILL QUERY` are writes.
 {{< /tab >}}

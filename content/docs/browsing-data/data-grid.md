@@ -108,7 +108,7 @@ The grid keys are plain keys, active while the grid has the focus.
 | {{< key ">" >}} / {{< key "<" >}} | widen / narrow the cursor column by 2 cells | — (drag the header edge) |
 | {{< key "ContextMenu" >}}, {{< key "S-F10" >}} | — | open the cell menu at the cursor |
 
-The terminal also turns the mouse wheel into arrow keys: one tick scrolls three rows, a horizontal tick
+The terminal also turns the mouse wheel over the grid into arrow keys: one tick scrolls three rows, a horizontal tick
 moves one column. There is no "go to row number" command; page with the keys below or set an offset with
 {{< key "C-d L" >}}.
 
