@@ -15,7 +15,7 @@ Connecting opens a **workspace**: one live connection with its own sidebar, tabs
 | Switch to an open workspace ({{< action "switch_session" >}}, {{< action "workspaces" >}}) | the **Workspaces** list, which also has **‹ connection list ›** and **‹ close other connections ›** | the switcher; an open connection shows its database |
 | Next / previous workspace ({{< action "next_workspace" >}}, {{< action "prev_workspace" >}}) | yes | yes |
 | Close the other connections (`close_other_connections`) | **Workspaces** or [Open anything](../../workspace/open-anything/) | the switcher |
-| Disconnect ({{< action "disconnect" >}}) | asks **Disconnect *name*?** | the **Disconnect** button; asks only when there are unsent changes |
+| Disconnect ({{< action "disconnect" >}}) | asks **Disconnect *name*?** | the **Disconnect** button; asks only when there are unsent changes, an open transaction, or a statement or job that still runs |
 
 The web's switcher opens from the connection name at the top left. When the database list has only one entry, **new session** does not ask.
 

@@ -176,8 +176,8 @@ history must not hold row data.
 ### MCP
 
 Statements that an MCP client runs through manydb's MCP server are not written to the history; they
-appear in the MCP server's own activity log (the last 200 calls). An MCP client with a full-scope token
-can read the history with the `list_history` tool; a read-only token cannot, because the history holds
+appear in the MCP server's own activity log (the last 200 calls). An MCP client whose token has the `read-write` or
+`full` scope can read the history with the `list_history` tool; one with a `read-only` token cannot, because the history holds
 literals and row values. See [AI and automation](../../automation/).
 
 ## Details and limits
