@@ -155,8 +155,10 @@ port must be reachable from outside. The rules above therefore make it refuse to
 `MANYDB_PASSWORD` or `MANYDB_TOKEN` (or explicitly `MANYDB_INSECURE=1`):
 
 ```sh
-docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD=… --user $(id -u) \
-  -v ~/.config/manydb:/home/nonroot/.config/manydb manydb
+docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD=… --user "$(id -u):$(id -g)" \
+  -v ~/.config/manydb:/home/nonroot/.config/manydb \
+  -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
+  manydb
 ```
 
 Publish the port on `127.0.0.1` as shown, so only your machine reaches it. The image serves plain HTTP; put TLS in

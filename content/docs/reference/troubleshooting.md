@@ -164,11 +164,13 @@ A non-loopback address needs `--insecure-listen`, and then `--secure`, a token o
 The image runs `manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`, so it stops with the `--insecure-listen without authentication` message above unless you pass a password or token:
 
 ```sh
-docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD='choose-one' --user $(id -u) \
-  -v ~/.config/manydb:/home/nonroot/.config/manydb manydb
+docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD='choose-one' --user "$(id -u):$(id -g)" \
+  -v ~/.config/manydb:/home/nonroot/.config/manydb \
+  -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
+  manydb
 ```
 
-`--user $(id -u)` lets the container read your mounted `connections.toml` (mode 600). Without it you get the permissions error above, or the "could not chmod" warning on a read-only mount. Publish the port on `127.0.0.1` so only your machine reaches it. Inside the container, `127.0.0.1` is the container itself: use `host.docker.internal` (Docker Desktop) or the host's address for databases on your machine.
+`--user "$(id -u):$(id -g)"` lets the container read your mounted `connections.toml` (mode 600). Without it you get the permissions error above, or the "could not chmod" warning on a read-only mount. Publish the port on `127.0.0.1` so only your machine reaches it. Inside the container, `127.0.0.1` is the container itself: use `host.docker.internal` (Docker Desktop) or the host's address for databases on your machine.
 
 ## Terminal
 
