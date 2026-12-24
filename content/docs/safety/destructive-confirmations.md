@@ -45,7 +45,8 @@ After a matching name, the web can ask two more questions. On PostgreSQL and its
 "Also drop everything that depends on *name*?" (**Drop with dependents** / **Drop only this**), and for a PostgreSQL
 truncate "Also reset the sequences of the table (restart identity)?" (**Reset the sequences** / **Keep the sequences**). The terminal
 has the same choices as the Cascade and Restart identity checkboxes in its form. Either way the statements then
-appear in the preview and pass the safe mode gate.
+appear in the preview and pass the safe mode gate. On CockroachDB they name the other tables that a truncate with Cascade
+empties. The terminal, which shows no preview of a truncate while safe mode is off, asks "Also empty 2 tables?" with their names first.
 
 ### Plans that manydb works out
 
