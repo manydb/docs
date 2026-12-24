@@ -53,7 +53,7 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `auto_save_tabs` | enum | `"first"` | `none`, `first`, `all` | Which editor tabs are restored on reconnect (stored in `state.json`). | both |
 | `wrap` | bool | `true` | | Wrap long lines. | both |
 | `indent_type` | enum | `"standard"` | `standard`, `tabular_left`, `tabular_right` | Indent style of the SQL formatter (beautify, {{< key "C-d i" >}} in the editor). | both |
-| `add_space` | bool | `true` | | Add a space after accepting a completion; in the browser only after a table or view. | both |
+| `add_space` | bool | `true` | | Add a space after a table or view accepted from the completion list. | both |
 | `prefix_schema` | bool | `false` | | Complete tables as `schema.table`. | both |
 | `params_in_strings` | bool | `false` | | Reserved for parameters inside string literals; has no effect yet. | neither: accepted in `config.toml` but not implemented yet (reserved) |
 | `complete_tables` | bool | `true` | | Complete the names of tables and views. The columns of the tables in the statement are always offered. | both |
