@@ -60,7 +60,7 @@ Tables are matched by name. Enum types on PostgreSQL and CockroachDB are compare
 Views, functions, procedures, sequences, triggers, rules, row security policies, other types and the settings of a table (its
 comment, storage options, engine, row security) are compared, but no statements are made for them: each one that differs is
 [named](#what-cannot-be-planned). When nothing differs, the message says what was not compared at all, such as owners and grants.
-On engines other than PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, SQL Server and DuckDB these objects are compared by name only,
+On engines other than PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, SQL Server, DuckDB and [ClickHouse](#clickhouse) these objects are compared by name only,
 and `CHECK` constraints and triggers not at all.
 
 Foreign keys in
@@ -211,6 +211,32 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Partitions are changed in place, with `ALTER TABLE … PARTITION BY …` or `REMOVE PARTITIONING`. The rows stay. The server copies the
   whole table for it, and refuses when a row belongs in none of the new partitions.
 - The storage engine of a partition is left out; it is the table's.
+- Indexes keep their kind (`SPATIAL`, `FULLTEXT` with its parser, `USING HASH`), the length and direction of each part, also in the primary key,
+  expressions, comments, and `INVISIBLE` or `IGNORED`.
+- A generated column that goes from `STORED` to `VIRTUAL` or back is dropped and added in one `ALTER TABLE`, with its indexes; the server computes
+  its values again. It is left out when another generated column, a check, a foreign key or the partitions use it.
+- A `VIRTUAL` column that becomes an ordinary one, and an ordinary one that becomes generated, are left out, because values would be lost.
+  A `STORED` column that becomes an ordinary one keeps its values; migration files leave it out, because the down script could not take it back.
+
+### ClickHouse
+
+On ClickHouse the diff works from the `CREATE` statement of each table, so the engine with its arguments, the keys, the TTL,
+the settings, skip indexes, projections, constraints, comments, and `MATERIALIZED`, `ALIAS`, `EPHEMERAL`, codec and TTL of a column
+are all compared.
+
+- **A new table** is made as the other one was written. Where its definition names its own database (`Distributed`, `Buffer`,
+  `Merge`, a local dictionary source, `dictGet`, the path of a replicated table), it names the changed one instead. Left out, with the reason: a table with a
+  password in its definition, which ClickHouse does not show, and a replicated table whose path would make it one more replica of the first.
+- **A table on both sides** is changed with `ALTER TABLE`: columns and everything they have, `MODIFY TTL`, `MODIFY SETTING`, indexes, projections,
+  constraints, comments, and a sorting key that gets longer by new columns.
+- **Left out**, because the table would have to be made again: another engine, partition key, primary key, sampling key or sorting key (the reason shows both definitions), another
+  type of a key column, and settings that are fixed when the table is made (`index_granularity`, the storage policy). The rest of the table is
+  still planned. Tables with other engines than the MergeTree family take fewer changes, `Log` only comments.
+- **TTL.** The server deletes rows that are past a TTL as soon as it is set. The plan says how many there are, and leaves the TTL out when it is every row, or when the
+  TTL goes by a column that the plan adds and that has no values yet.
+- An index or a projection that is added is only filled for new rows; the comment behind the statement has the `MATERIALIZE` for the others.
+- A dictionary that differs is replaced. Views are named when they differ, and not planned.
+- A password that differs is not seen, because ClickHouse shows none.
 
 ### SQL Server
 

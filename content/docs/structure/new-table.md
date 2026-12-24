@@ -103,8 +103,7 @@ A DynamoDB table declares only its keys. Tick one column (the partition key, `HA
 `column "x" cannot be declared: DynamoDB tables only declare their key attributes (and index keys); other attributes
 exist once an item has them`. Indexes are global (`GSI`, the default) or local (`LSI`, only at creation), with the
 projection in Condition (`ALL`, `KEYS_ONLY`, `INCLUDE a, b`). The table is created with on-demand billing
-(`PAY_PER_REQUEST`). The preview shows the request as readable JSON. In the terminal a new index's Algorithm and
-Condition cells are not editable, so local indexes and projections other than `ALL` need the web designer.
+(`PAY_PER_REQUEST`). The preview shows the request as readable JSON.
 {{< /tab >}}
 {{< tab >}}
 There is no designer. Both UIs say `mongodb has no table designer; use the editor to create keys/collections`. Create a MongoDB collection in a query tab with

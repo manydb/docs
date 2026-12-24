@@ -130,6 +130,7 @@ Redis commands are classified with an allow-list of read commands: `GET`, `MGET`
 ## Limits
 
 - The sidebar lists 10,000 keys, in the order `SCAN` returns them; the filter finds the others (see [Sidebar](#sidebar-keys-and-folders)). On a very large db a search can end after 10 seconds before it has seen every key; the whole name of a key is always found. **Search in database** looks into the listed keys and into those you name.
-- Filtering, sorting and the create script load at most 100,000 elements of one key.
+- Filtering, sorting and the create script load at most 100,000 elements of one key. An export has no such limit, also with a filter: it reads the whole key.
+- An export of a hash, a set or a sorted set is in the order of its fields or members up to 100,000 elements, and in the order the server returns them (`HSCAN`, `SSCAN`, `ZSCAN`) above that. A list and a stream keep their own order. A list of more than 100,000 elements is read in several steps: when others take elements from its head or add some there meanwhile, the export ends with an error, because it would repeat or leave out elements. So does an export whose key expires.
 - On Redis 6, deleting an entry in the middle of a stream (`XDEL`) is not noticed by the stream marks. Reloading from the first page resets them.
 - `json:doc` in the demo data is a plain `string` because the test server has no RedisJSON module; JSON keys need the module loaded.

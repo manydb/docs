@@ -181,6 +181,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
   |---|---|---|
   | PostgreSQL, CockroachDB, Redshift, Greenplum, Vertica, MySQL, MariaDB, SingleStore, SQL Server, Oracle, Cassandra, ClickHouse, MongoDB, BigQuery | one statement | On PostgreSQL, CockroachDB, Oracle, ClickHouse, InnoDB tables, and SQL Server with `READ_COMMITTED_SNAPSHOT`, the file is the table as it was when the export began. On MongoDB every document that is there from beginning to end is in the file once. |
   | SQLite, libSQL, Cloudflare D1, DuckDB | in short steps by `rowid`, so that writers never wait (a view in one statement) | Every row that is there from beginning to end is in the file once. |
+  | Redis | in steps by the type's own cursor | See [Redis](../../engines/redis/#limits). |
   | the others, with a primary key of one integer column | in pages by key | the same |
   | the others | in pages by `OFFSET` | Rows can be left out or written twice. |
 
