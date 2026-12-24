@@ -304,7 +304,7 @@ single database the key says `Only one database here`.
 
 | Entry | Shows when | What it does |
 |---|---|---|
-| Open in current tab | always | Switches this workspace to it (all tabs close; you are asked first when some have pending edits). |
+| Open in current tab | always | Switches this workspace to it (all tabs close; [you are asked first](../../connections/sessions-and-databases/#change-the-database) when that would lose something). |
 | Open in new workspace | always | Opens the same connection again, on that database, as a second workspace. |
 | Copy database name | always | Copies the name. |
 | New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *First collection* on MongoDB, which makes a database with its first collection; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |

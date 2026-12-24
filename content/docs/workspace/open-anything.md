@@ -83,8 +83,8 @@ that the server has to be started with `--ssh-log`: a page cannot switch it on.
 
 - On a Redis db with more than 10,000 keys the server is asked for the keys that match, as in the
   [sidebar's search](../sidebar/#redis-keys); up to 100 of them are added to the list.
-- Picking a database is the same as choosing it in the database picker: the workspace's tabs close (you are
-  asked first when some have pending edits). See [Sessions and databases](../../connections/sessions-and-databases/).
+- Picking a database is the same as choosing it in the database picker: the workspace's tabs close, and
+  [you are asked first](../../connections/sessions-and-databases/#change-the-database) when that would lose something.
 - A feature runs exactly as its key or menu entry would, in the pane that had the focus before Open Anything
   opened.
 - The terminal's object list is what the sidebar loaded; after creating a table elsewhere, reload the sidebar

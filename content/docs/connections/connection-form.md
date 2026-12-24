@@ -171,7 +171,7 @@ The web refuses to test a connection that has a password command or bootstrap st
 
 ## Saving and validation
 
-**Save** ({{< key "Enter" >}} in the terminal) checks the form first. Messages you may see:
+**Save**, or {{< key "Enter" >}} in a field, checks the form first. Messages you may see:
 
 | Message | Cause |
 |---|---|

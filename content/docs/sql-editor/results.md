@@ -285,7 +285,7 @@ Failed statements are written to the console log but not to the [history](../his
 
 ## Editable results
 
-A result is editable when its rows are rows of one table and the table's whole primary key is among its columns. Then you
+A result is editable when it selects from one table, only plain columns, with the whole primary key among them. Then you
 can edit cells, add, duplicate and delete rows, Set Value, and commit with `C-d s`, as in a table tab. The
 browser marks such a result `editable` under the grid and shows the editing buttons beside the result
 tabs. The rules, the keys and the commit flow are in

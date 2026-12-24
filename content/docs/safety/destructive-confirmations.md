@@ -4,11 +4,11 @@ description: Typed-name confirmations for drop, truncate and delete, unsent chan
 weight: 20
 ---
 
-Some actions cannot be undone: dropping a table, truncating it, dropping a schema or a database, throwing
-away edits you have not sent. manydb makes you type the name of the thing (or a count) before any of them,
-and a reflexive {{< key "Enter" >}} does not say yes to them. These prompts come before
+Some actions cannot be undone: dropping a table, truncating it, dropping a schema or a database. manydb makes you
+type the name of the thing (or a count) before any of them, and these prompts come before
 [safe mode](../safe-mode/): you type the name first, then the planned statements still pass the safe mode
-check of the connection. Edits committed from a grid are different: with `[general] log_original_values = true` they
+check of the connection. Before it throws away edits you have not sent, manydb [asks a question](#closing-and-disconnecting-with-unsent-changes)
+without typing. A reflexive {{< key "Enter" >}} says yes to [neither](#what-enter-does-in-a-confirmation). Edits committed from a grid are different: with `[general] log_original_values = true` they
 [can be undone](../../sql-editor/history/#undo-a-commit).
 
 {{< ui tui="safety-typed-name" web="safety-typed-name" >}}Deleting `customers`: the name is typed only partly, so the terminal shows "type “customers” to confirm" and the web **OK** button stays disabled.{{< /ui >}}
@@ -107,7 +107,7 @@ Other questions in the browser, such as **Disconnect**, **Switch** and **Reconne
 | Disconnect (`disconnect`, {{< key "C-d M-." >}}) | always asks "Disconnect *name*?" / "All of its tabs are closed.", and names an open transaction and pending edits that go with them; destructive (only `y`) when a tab has unsent changes | asks when a tab has unsent changes or an open transaction, with the two questions above, and "Disconnect *name*?" when a statement or a job still runs; otherwise it does not ask |
 | Leave the workspace (another workspace, the connections, the browser's Back) | does not close it | "Leave without sending the changes?" (**Discard and leave**) or "A tab has an open transaction. Leave and roll back?" |
 | Close the other connections | "Close the other connections?"; with unsent changes "N of them have unsaved changes that will be lost." (destructive) | "Close N other connections?" (**Close**) |
-| Switch database | "Switching database closes all tabs" / "There are unsaved changes in open tabs; they will be lost." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
+| Switch database | "Switching database closes all tabs", when a tab has something to lose: "Pending edits in 1 tab of *name* will be lost.", "The SQL typed in *tab* is lost: save it first to keep it." or "Open transaction in *tab*: everything since BEGIN is rolled back. COMMIT first to keep it." (destructive) | the unsent-changes questions, then "Switching closes all open tabs. Continue?" |
 | Reconnect | "Reconnect *name*?"; unsent edits are kept | "Reconnect to *name*?", with the number of unsent changes that are kept (table tabs) and lost (query results, a table structure) |
 | Reload a table, change its filter, sorting, page or visible columns | "Discard pending changes?"; for a reload "Reload and discard pending changes?" | "Discard pending changes?" |
 | Change the structure of a table, run a bulk update on it or import into it, with pending edits in its rows | "Discard pending changes?"; the edits go when it has happened, and stay when it is declined or refused | the same question |
@@ -176,7 +176,8 @@ slips, not against a crafted statement. Use a database account without write per
 Some functions change something even in the server's read-only mode, because they use a connection of their own, write
 files on the server or change the mode itself. manydb refuses these by name on a `read_only` connection: `dblink*`,
 `set_config`, `pg_file_*` and the writing `lo_*` functions on PostgreSQL and its relatives, `sys_exec` and `sys_eval` on
-MySQL and MariaDB, `OPENQUERY` and `OPENROWSET` on SQL Server. On PostgreSQL and Greenplum it also finds them inside the
+MySQL and MariaDB, `OPENQUERY` and `OPENROWSET` on SQL Server. `SELECT … INTO OUTFILE` and `INTO DUMPFILE`, which write a file on
+the server, are refused on MySQL and MariaDB as well. On PostgreSQL and Greenplum it also finds them inside the
 views and functions that a statement, a browsed view or a raw SQL filter uses, with
 [these limits](../../automation/mcp-server/#inside-views-and-functions). On the other engines a view or function of your
 own that does the same is not recognised: use a database role that cannot write when that matters.

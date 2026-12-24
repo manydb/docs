@@ -42,7 +42,8 @@ asks **orders-report.sql changed on disk since it was opened. Overwrite it?** fi
 it is and the tab modified. `:w!` with the Vim keys overwrites without asking.
 
 Both UIs refuse a file that is not UTF-8 (`old.sql is not UTF-8 text: convert it to UTF-8 to open it`),
-because its other letters would be lost. The terminal also refuses a folder (`docs is a folder`) and files over
+because its other letters would be lost. A byte order mark at the start of the file, which some Windows programs
+write, is not shown and not sent; saving in the terminal keeps it in the file. The terminal also refuses a folder (`docs is a folder`) and files over
 8 MB (`big.sql is 12 MB: files over 8 MB are not opened`). {{< key "f" >}} on the Queries tab opens a file in a
 tab without tying the tab to it and without adding it to the recent list.
 
