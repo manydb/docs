@@ -36,7 +36,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Shared folders are not merged | A pull only moves forward and a push only adds commits; when both sides changed, manydb stops. | Run the `git` command it names, then go on in manydb. |
 | Shared files are removed or renamed with git | There is no menu entry for it, and after a change by hand a pull or push stops until you commit or discard it. | Use `git rm` / `git mv` and commit, or your synced drive. |
 | A push knows only this machine's publishing | A file published by manydb on another machine, or before `shared.json` was lost, counts as changed by hand. | Commit it with git, or publish it again. |
-| Split down | In the web, the second editor's text is not saved with the tab, and a run sends the focused editor's text. In the terminal, closing a tab compares only the focused editor with its file. | Save the second editor's text to a saved query or file. |
+| Split down | The second editor's text is not saved with the tab. | Save the second editor's text to a saved query or file. |
 | Rectangular selection (web) | Columns count characters, so tabs and wide characters shift the rectangle. | Avoid block selection over tabs. |
 | Index suggestions | Explain only proposes plain indexes for tables that are read in full, on PostgreSQL and MySQL. Expression, partial, `LIKE` and covering indexes are never proposed, nor one for a single partition or on MariaDB. | Read the plan and write the index yourself. |
 | MySQL routine bodies without `BEGIN` | A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` whose body is a bare `IF` or loop, with no `BEGIN … END` around it, is cut at its first `;`. | Wrap the body in `BEGIN … END`, or use `DELIMITER`. |
@@ -63,7 +63,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | A grown editable result can show old rows | When Load more has to run the statement again, an editable result keeps the rows it shows, with their edits, and adds the new ones below, whatever their place in the statement's order. | Run the statement again. |
 | Web: a limited number of editable results is kept | The server keeps the original values of the editable results your tabs show: up to 50 per connection, table tabs included, and up to 256 MB, where results under 1 MB always stay. The oldest go first. When you send changes made on one that is gone, the web reads its rows again, keeps your changes and asks you to send them once more. When such a query result has to run again for Load more, its pending edits are lost and the web says so. | Send the edits first. |
 | Web: a limited number of previews is kept | The server keeps a previewed change until it is sent, its dialog is closed, or a newer preview of the same rows takes its place: up to 20 per connection and up to 64 MB, where previews under 1 MB are not dropped for their size and the newest always stays. Sending one that is gone changes nothing and says "this preview is no longer kept". | Preview the change again. |
-| Editable results are recognised strictly | A result is editable only for a plain `SELECT` on one table with its primary key; any `(`, `JOIN` or `WITH` anywhere in the statement, even inside a string, makes it read-only. An alias that renames a column to another column's name is not detected. | Open the table instead ({{< key "C-d (" >}}). |
+| One expression makes a result read-only | An expression or a renamed column in the select list (`upper(name)`, `name AS n`) makes the whole result read-only, also when the primary key is there. The rules are in [Editable results](../../editing-data/editable-results/). | Leave it out, or open the table instead ({{< key "C-d (" >}}). |
 | Web results stream in batches | The server fetches a statement's rows, then sends them in batches. | |
 | Geometry in the web | The web decodes Point, LineString, Polygon, the Multi* types and GeometryCollection (WKB and EWKB, Z and M) to WKT; curve and surface types (CircularString, TIN, …) stay as hex in the grid and in quick look. | Select `ST_AsText(column)` in a query. |
 | Terminal charts | A line chart is drawn as bars in the terminal; the web draws a line. Pie charts on a metrics board are shown as bars. | |
@@ -73,7 +73,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 | Limit | What you notice | Workaround |
 |---|---|---|
-| Undoing a commit | It needs `[general] log_original_values = true` at the time of the commit. Refused for tables without a primary key, inserted rows whose key the server generated, masked columns the commit changed (or any masked column of a deleted row), commits over 500 rows or 512 KB, commits sent inside a transaction you opened, and engines without transactions or SQL tables (ClickHouse, Cassandra, MongoDB, Redis, DynamoDB, Cloudflare D1, Athena, Elasticsearch, InfluxDB). A deleted row with an always-generated identity key is refused on Oracle too. | Write the reverse by hand; the history has the statements. |
+| Undoing a commit | It needs `[general] log_original_values = true` at the time of the commit. Refused for tables without a primary key, inserted rows whose key the server generated, masked columns the commit changed (or any masked column of a deleted row), commits over 500 rows or 512 KB, commits sent inside a transaction you opened, and engines without transactions or SQL tables (ClickHouse, Cassandra, MongoDB, Redis, DynamoDB, BigQuery, Vertica, Cloudflare D1, Athena, Elasticsearch, InfluxDB). A deleted row with an always-generated identity key is refused on Oracle too. | Write the reverse by hand; the history has the statements. |
 | Rows for undo are read next to the commit | The rows are read just before and just after the commit, not in its transaction, so a write by someone else in that moment can be logged as part of yours. | Check the preview of the undo. |
 | Set value with a file into a text column (web) | A file that is not valid UTF-8 is stored as `\x<hex>` text. A binary column gets its bytes. | Use a binary column. |
 | Advanced expressions are token-checked | An expression in Set value is checked token by token, not parsed. | |
@@ -95,7 +95,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 |---|---|---|
 | Data types list | The type picker offers a fixed list per engine, not the types defined in your database. | Type the type name. |
 | CREATE templates (web) | "New view / materialized view / function" opens one template per engine family; you finish the body. | |
-| Vertica | Schemas, views, object listing and DDL are limited: Vertica is read through PostgreSQL catalog views it lacks. `SET` in one statement leaks to the next (no `DISCARD`). | |
+| Vertica | Tables, columns, DDL and databases [are not listed](../../engines/profiles/#vertica), and `SET` in one statement leaks to the next. | Use the SQL editor, and pin the tab for settings. |
 | PostgreSQL users | Sequence and schema privileges are not listed (tables, views and foreign tables only); a schema name with a dot confuses column grants. | Grant those with SQL. |
 | MySQL users | Privileges come from `SHOW GRANTS`, one query per account; roles are skipped. | |
 | Sidebar groups | A group with no items is not kept, so a group is created from marked items. | Mark items first (`space`). |
@@ -124,8 +124,8 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Web backups | Output past 5,000 lines is dropped from the job view; a file pattern without an extension gets `.sql` (or `.sql.gz`) whatever the format; a failed restore into a new database leaves that database in place and says so. | Drop the database yourself if you do not want it. |
 | Cancelling on Windows | Only the direct child process is stopped, not the processes it started. | |
 | Migration file numbers | The next number is read from the folder when you save. If another program adds a file with the same number and another name in that instant, both stay. No file is replaced. | Rename one pair. |
-| Data diff | Each side is read up to the connection's row limit; the terminal refuses a bigger table, the web reports that the comparison was cut short. | Raise `[general] row_limit` or compare filtered subsets. |
-| Board export | A board panel export is capped at the row limit. | |
+| Data diff | Each side is read whole, so a table with more rows than the connection's row limit [stops the diff](../../tools/data-diff/#limits). | Raise the row limit ({{< key "C-d L" >}} or `[general] row_limit`). |
+| Board export | In the web the file of an exporter panel ends at the connection's row limit, without a message; the terminal reads [up to 100,000 rows](../../tools/metrics-boards/#importer-and-exporter-panels). | Raise the row limit, or export the query from an editor tab. |
 
 ## Search and tools
 
@@ -168,7 +168,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Theme colours | The web uses a small copy of each palette's colours, not the terminal's full tables. | |
 | Column widths | The web assumes an 8-pixel terminal cell when it saves column widths, so widths round-trip with the terminal approximately. | |
 | SSH log | "Enable SSH log" cannot switch the log on from a page. | Start the server with `--ssh-log FILE`. |
-| "Add to metrics board…" | Not in the web result menu: the web board form takes no query yet. | Use the terminal. |
+| "Add to metrics board…" | Greyed out in the web result menu. | Show the result as a chart and press **Add to Metrics Board**, or add a panel on the board and paste the query. |
 | Console "Errors only" | Matches lines the server marked as failed, or whose text says error, failed or exception. | |
 | Job progress | The jobs drawer samples a running job every 150 ms, so very short steps can be skipped in its output. | The final result is always shown. |
 
@@ -199,4 +199,4 @@ manydb marks each place where it takes a simpler route than the full solution wi
 
 ## Crashes
 
-Panics in the main loop of the terminal UI and in web requests are logged to `crash.log`. So is a panic while the terminal plans or runs a statement or writes a file: it is shown as an error, `internal error: … (see …/crash.log)`, and the program goes on. An export, an import or a search that panics ends as a failed job, without an entry in the log. A panic in any other background command of the terminal UI ends the process without a crash log. A panic before the first workspace opens is logged without console lines, because the console belongs to a workspace. See [Troubleshooting](../troubleshooting/#crashes-and-bug-reports).
+Panics in the main loop of the terminal UI and in web requests are logged to `crash.log`. So is a panic while the terminal plans or runs a statement or writes a file: it is shown as an error, `internal error: … (see …/crash.log)`, and the program goes on. A background job that panics (an export, an import, a search) ends as a failed job; in the browser it is in the log too, in the terminal it is not. A panic in any other background command of the terminal UI ends the process without a crash log. A panic before the first workspace opens is logged without console lines, because the console belongs to a workspace. See [Troubleshooting](../troubleshooting/#crashes-and-bug-reports).
