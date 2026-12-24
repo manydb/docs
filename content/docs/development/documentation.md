@@ -130,7 +130,7 @@ node docs/tools/web-shot.mjs --out docs/static/img/web/browsing-filter-bar.png \
   --steps '[{"click":"text=Shop (Postgres)"},{"wait":1500},{"click":"text=orders"},{"wait":1200},{"keys":["Control+d","f"]},{"wait":400}]' --text
 ```
 
-The viewport is 1440x900 at device scale 2, dark colour scheme, reduced motion. Options: `--width`, `--height`, `--light`, `--mobile` (390x844), `--full` (full page), `--clip "x,y,w,h"`, `--base`, `--token`, `--settle MS` (wait before the shot, default 400), `--steps '[…]'` or `--steps-file file.json`, `--script file.mjs` (`export default async (page, {shot}) => {}`) for anything the step list cannot express, and `--text` to print the page's visible text.
+The viewport is 1440x900 at device scale 2, dark colour scheme, reduced motion. Options: `--width`, `--height`, `--light`, `--mobile` (390x844), `--full` (full page), `--clip "x,y,w,h"`, `--base`, `--token`, `--settle MS` (wait before the shot, default 400), `--steps '[…]'` or `--steps-file file.json`, `--script file.mjs` (`export default async (page, {shot, name}) => {}`, `name` is the picture's) for anything the step list cannot express; `shots/results.mjs` and `shots/web-ui.mjs` hold the steps of many pictures, one entry per name, and `--text` to print the page's visible text.
 
 Steps are objects with one key: `goto`, `click`, `dblclick`, `rightclick`, `hover` (Playwright selectors: CSS, `text=…`, `role=button[name="Run"]`), `fill` (`["selector","text"]`), `type`, `press` (`Control+d`), `keys` (a list of presses, as for a prefix sequence), `wait` (ms), `waitFor`, `scroll`, `eval`, `shot` (an extra screenshot mid-way) and `viewport`. A failed run writes `<name>.failed.png` next to the target. Page errors seen in the console are printed.
 

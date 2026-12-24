@@ -78,10 +78,12 @@ MongoDB commits are **not atomic**: statements run one after another, and the fi
 | Drop | `db.c.drop()` |
 | Truncate | `db.c.deleteMany({})` |
 | Rename | `db.c.renameCollection("new")` |
-| Clone with data | `db.c.aggregate([{"$match": {}}, {"$out": "new"}])` |
-| Clone without data | `db.createCollection("new")` |
+| Clone with data | `db.createCollection("new", {…})` with the options of the original when it has any, `db.c.aggregate([{"$match": {}}, {"$out": "new"}])`, then one `createIndex` for each index |
+| Clone without data | the same without the `aggregate`: an empty collection with the options and indexes |
 | Create database | `db.getSiblingDB("d").createCollection("first")`, since MongoDB creates databases lazily: give the first collection's name |
 | Drop database | `db.getSiblingDB("d").dropDatabase()` |
+
+A clone has the validation, the collation, the capped size, the time series settings and all indexes of the original (unique, partial, text, expiry). Two things are not copied, and the dialog says so: a shard key and Atlas Search indexes. A capped collection is copied with `$merge`, because the server refuses `$out` into one, and documents that are older than the validator and break it are copied too (`bypassDocumentValidation`). The documents of a time series collection can be copied from MongoDB 7.0.3 on; an older server refuses that step, and the clone stays empty.
 
 Rename and clone refuse an existing target (`collection "new" already exists`), since `$out` would silently replace it. **DDL** prints the collection's options and `createIndex` calls for each index except `_id_`; a view prints `db.createView(name, source, pipeline)`. The **Index** view lists the indexes. Collections have no fixed structure, so the structure editor answers `MongoDB collections have no fixed structure to edit`.
 
