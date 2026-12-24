@@ -168,6 +168,7 @@ Session.Plan(changes) ──► []db.Statement   (parameterised, with a Display 
 POST /api/sessions/{id}/apply  {planId, confirmed, password}
      │   re-checks readOnlyViolation and the safe-mode gate (safemode.Level.Gate): the browser cannot skip it;
      │   a failed gate puts the plan back
+     │   a plan that is no longer kept (dialog closed: DELETE …/plans/{id}, replaced, or over maxPlans / maxPlanBytes) is refused
      ▼
 Session.Apply(ctx, stmts)   one transaction when Capabilities.Transactions, detached from the request's cancellation
      │   error ─► 400 {error, partial, unknown}   (partial: db.MayBePartial, no transactions or DDL that commits by itself;
