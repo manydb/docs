@@ -43,8 +43,8 @@ const args = process.argv.slice(2)
 const opt = (name, dflt) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : dflt }
 const flag = (name) => args.includes('--' + name)
 const out = opt('out'); if (!out) { console.error('need --out file.png'); process.exit(2) }
-// Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh).
-fs.appendFileSync(new URL('./shots.log', import.meta.url), 'web\t' + args.map((a) => /^[\w./=:-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'").join(' ') + '\n')
+// Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh, which replays it and adds no line).
+if (!process.env.MANYDB_RESHOOT) fs.appendFileSync(new URL('./shots.log', import.meta.url), 'web\t' + args.map((a) => /^[\w./=:-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'").join(' ') + '\n')
 const base = opt('base', process.env.MANYDB_WEB_URL || 'http://127.0.0.1:7797')
 const token = opt('token', process.env.MANYDB_WEB_TOKEN || 'devtoken')
 const mobile = flag('mobile')

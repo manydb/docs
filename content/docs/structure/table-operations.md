@@ -11,7 +11,7 @@ The table menu opens with {{< key "m" >}} or a right-click on a table in the sid
 | Open, open in new tab | the data grid |
 | Open structure ({{< key "C-d )" >}}), Show DDL ({{< key "C-d M-d" >}}) | the structure views; the indexes have a key, {{< key "C-d M-i" >}}, and no entry |
 | Truncate ({{< key "C-d M-Delete" >}} in the sidebar) | empties the table; you type its name to confirm |
-| Delete… | drops it, with what depends on it when you choose *Cascade* (PostgreSQL and CockroachDB; Oracle for tables); typed-name confirmation; several marked tables ask for the count |
+| Delete… | drops it, with what depends on it when you choose *Cascade* (PostgreSQL and its relatives; Oracle for tables); typed-name confirmation; several marked tables ask for the count |
 | Rename | renames the table (the web asks you to reopen the tab) |
 | Clone… | clones the table, with or without its rows; the dialog says what is left out: foreign keys, triggers, policies and grants on PostgreSQL, foreign keys and triggers on MySQL, MariaDB and SQLite, everything but the columns on SQL Server, Oracle and DuckDB |
 | Import into this table… | the [import wizard](../../import-export/import/) with the target fixed |

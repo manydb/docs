@@ -55,7 +55,7 @@ Messages about certificate files: `ssl_ca …: no certificates found` (the file 
 
 | Message | Cause | Fix |
 |---|---|---|
-| `ssh: <host> is not in ~/.ssh/known_hosts; run \`ssh user@host\` once to trust it` | the bastion's host key is unknown; manydb never trusts a new key silently | run the command it prints once in a shell and accept the key |
+| `ssh: <host> is not in ~/.ssh/known_hosts; run \`ssh user@host\` once to trust it` | the bastion's host key is unknown; manydb never trusts a new key silently | run the command it prints once in a shell and accept the key. With another port than 22 it is `ssh -p 2222 user@host`, and the message names `[host]:2222`, which is how the key is stored |
 | `ssh: no key, password or running ssh-agent to authenticate with` | no `ssh_key`, no SSH password and no `SSH_AUTH_SOCK` | add a key, a password, or start ssh-agent and `ssh-add` |
 | `ssh key <path> is encrypted (add it to ssh-agent)` | a passphrase-protected key where no passphrase prompt is available | `ssh-add <path>`; the terminal UI asks for the passphrase itself |
 | `ssh key: open …: no such file or directory` | wrong `ssh_key` path | fix the path (`~/` is expanded) |
@@ -71,7 +71,7 @@ A statement still running after `[general] query_timeout_secs` opens **The serve
 
 ### Safe mode asks for a password the connection does not have
 
-At Safe Mode 1 and Safe Mode 2, manydb asks for the database password before it sends a change, and compares it with the connection's stored password. When the connection has no stored password (`password = "ask"`, a `password_cmd` that returned nothing, or a database without one), there is nothing to compare against, so a blank field must not pass. Instead:
+At Safe Mode 1 and Safe Mode 2, manydb asks for the database password before it sends a change, and compares it with the password the connection was opened with; with `password = "ask"` that is the one you typed when you connected. When the connection was opened without a password (none is stored, or a `password_cmd` returned nothing), there is nothing to compare against, so a blank field must not pass. Instead:
 
 - the terminal shows a red confirmation, **Safe Mode 2: this connection has no stored password. Send?**, where only `y` sends;
 - the web asks for a confirmation instead of a password.
