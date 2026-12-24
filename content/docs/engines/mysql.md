@@ -61,7 +61,7 @@ MySQL commits DDL implicitly: a transaction cannot undo `CREATE`, `ALTER`, `DROP
 
 ## Structure
 
-The structure editor plans one `ALTER TABLE` with every change, plus a separate one first when a foreign key must be dropped and added under the same name. A rename is `CHANGE COLUMN`. A changed column is `MODIFY COLUMN`, and a moved one (drag it, or use the arrows) gets `FIRST` or ``AFTER `previous` ``. The primary key is dropped and added whole.
+The structure editor plans one `ALTER TABLE` with every change, plus a second one when a foreign key is changed and keeps its name: neither server takes a key away and adds one of the same name in one statement, so the first adds it as `<name>_manydb_new`, and the second gives it its own name. A key the server refuses is refused by the first, which then changes nothing. A key of a table to itself is dropped in a statement of its own when other parts of the table change too, and put back if the server refuses the rest. The index the server made for a key goes along when you move the key to other columns. A rename is `CHANGE COLUMN`. A changed column is `MODIFY COLUMN`, and a moved one (drag it, or use the arrows) gets `FIRST` or ``AFTER `previous` ``. The primary key is dropped and added whole.
 
 - **Generated columns** show their full clause in Extra, `GENERATED ALWAYS AS (expr) VIRTUAL` or `STORED`, instead of the bare `STORED GENERATED` that `information_schema` reports. Clone with data copies every other column, because `INSERT` cannot set a generated one.
 - **Expression defaults** (`DEFAULT (uuid())`, `CURRENT_TIMESTAMP`) keep their SQL. A binary column's literal default is read from `SHOW CREATE TABLE`, so it survives a `MODIFY`.

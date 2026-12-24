@@ -46,6 +46,8 @@ A masked value reads as `••••••` in the grid, in query results, in e
 
 - In the result of a free statement the table is often not knowable, so a column is masked **by its name alone**, whatever table a rule names. Hiding too much is the safe side.
 - Masks follow a column through the statement: under an alias (`SELECT email AS e`), in an expression or a function (`substr(email, 1, 3)`, `max(email)`), and out of a subquery, a `WITH`, a `UNION`, `RETURNING` or the `OUTPUT` of SQL Server.
+- They also follow the new names of `* REPLACE`, `* RENAME` and `WITH t(a, b)`, a list of `VALUES`, DuckDB's `FROM t SELECT …`, and an expression without a name in a subquery.
+- A column is hidden, and the message names it, when the statement does not say which column of a table it is: `FROM customers t(a, b)`, `min(COLUMNS(*))`, `* APPLY(f)`, DuckDB's `#2`, Snowflake's `$2`, and every column of a `UNION` whose second or later part is `SELECT *`. Name the columns to see the others.
 - On DuckDB, `PIVOT` and `UNPIVOT` turn values into columns and back. When such a statement names a masked column, or takes columns by pattern (`COLUMNS(…)`, `ON *`), the whole result is hidden, for `PIVOT` with the names of its columns. `SUMMARIZE` hides the statistics of a masked column.
 - On SQL Server, Oracle, Snowflake and BigQuery, the whole result of a statement with `PIVOT (…)` or `UNPIVOT (…)` after `FROM` is hidden when the statement names a masked column.
 - On SQL Server, `FOR JSON` and `FOR XML` turn rows into one text. The whole result is hidden when such a statement names a masked column or selects `*`, in a subquery too. Name the columns to see the others.
@@ -57,4 +59,4 @@ A masked value reads as `••••••` in the grid, in query results, in e
 - The process list hides statement text on a connection with masks: a running statement can carry the values.
 - A mask entry that could never match (four parts, a broken pattern) is an error when the connection is loaded.
 
-Details and limits: masking is a guard against showing, exporting or handing an agent values by accident. It is **not access control**: a filter can probe a value, and a value that leaves the statement another way is not followed (a whole row turned into one value such as `row_to_json(u)`, a `WITH t(a, b)` that renames its columns, a view or a copy of the data that has the column under another name, or an error message of the server that quotes the value). Revoke the column in the database for that.
+Details and limits: masking is a guard against showing, exporting or handing an agent values by accident. It is **not access control**: a filter can probe a value, and a value that leaves the statement another way is not followed (a whole row turned into one value such as `row_to_json(u)`, a view or a copy of the data that has the column under another name, or an error message of the server that quotes the value). Revoke the column in the database for that.

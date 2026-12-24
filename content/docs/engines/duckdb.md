@@ -14,7 +14,7 @@ database = "~/data/analytics.duckdb"
 tools = { duckdb = "/opt/homebrew/bin/duckdb" }   # only when it is not on the PATH
 ```
 
-As a URL: `duckdb:///absolute/path.duckdb`.
+As a URL: `duckdb:///absolute/path.duckdb`. A file that is there also opens by its path alone: `manydb ./sales.duckdb`.
 
 ## What works
 

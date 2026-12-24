@@ -14,7 +14,7 @@ The connection form creates a connection or changes a saved one. Both UIs write 
 |---|---|---|
 | New connection | {{< key "n" >}} (driver from the highlighted engine tile) | **Add connection**, or one of the engine buttons |
 | Edit | {{< key "e" >}}, or {{< key "m" >}} then **Edit…** | **⋯** then **Edit…**, or **Edit connection…** after a failed connect |
-| From a URL | {{< key "i" >}}, paste, {{< key "Enter" >}} | paste into **Paste a connection URL**, **Continue** |
+| From a URL or a database file | {{< key "i" >}}, paste the URL or the path, {{< key "Enter" >}} | paste into **Paste a connection URL**, **Continue** |
 
 The terminal titles the dialog **New connection** or **Edit connection**; the web **New connection** or **Edit *name***.
 
@@ -163,7 +163,7 @@ A failing bootstrap statement makes the connect fail, with `bootstrap (<statemen
 
 {{< ui tui="connections-form-test" web="connections-form-test" >}}A working test reports the server version.{{< /ui >}}
 
-The terminal says `Shop (Postgres): connection works (PostgreSQL 16.15)` in the status bar; the web shows **Connected: PostgreSQL 16.15** next to the buttons. A failure opens **Connection test failed: *name*** with the driver's error in the terminal; the web prints the error in red next to the buttons.
+The terminal says `Shop (Postgres): connection works (PostgreSQL 16.15)` in the status bar; the web shows **Connected: PostgreSQL 16.15** next to the buttons. A failure opens **Connection test failed: *name*** in the terminal; the web prints in red next to the buttons. Both say in one sentence [what to check](../connection-list/#when-a-connection-fails), with the driver's error below.
 
 {{< ui tui="connections-form-test-failed" web="connections-form-test-failed" >}}The same test with the port changed to one nothing listens on.{{< /ui >}}
 

@@ -22,7 +22,7 @@ Both work on the connection's current database. Switch database first to dump an
 
 | Engine | Backup runs | Restore runs | Password goes through |
 |---|---|---|---|
-| PostgreSQL | `pg_dump -F p` (plain SQL) or `-F c` (custom archive) | `psql -v ON_ERROR_STOP=1` for a plain `.sql` / `.sql.gz` file; `pg_restore -d …` for a custom archive | `PGPASSWORD` (and `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT`, `PGSSLKEY`) |
+| PostgreSQL | `pg_dump -F p` (plain SQL) or `-F c` (custom archive) | `psql -X -v ON_ERROR_STOP=1` for a plain `.sql` / `.sql.gz` file; `pg_restore -d …` for a custom archive | `PGPASSWORD` (and `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT`, `PGSSLKEY`) |
 | MySQL | `mysqldump --single-transaction --routines --events -- <db>` | `mysql -- <db>`, the file fed on standard input | `MYSQL_PWD` |
 | MariaDB | `mariadb-dump`, else `mysqldump` (same flags) | `mariadb`, else `mysql` | `MYSQL_PWD` |
 | MongoDB | `mongodump --uri=… --archive=<file>` | `mongorestore --uri=… --archive=<file>` | a temporary YAML file (`--config`, mode 0600) deleted after the run |
@@ -34,9 +34,11 @@ Other engines answer "backup is not supported for *driver*". A Redis restore ans
 {{< callout type="info" >}}
 **PostgreSQL restore picks the tool by the file.** A name ending in `.dump`, `.tar`, `.backup`, `.pgdump` or `.custom` (with or without `.gz`), a folder, or **Format** `custom` goes to `pg_restore`; anything else (`.sql`, `.sql.gz`) goes to `psql`. The content decides over the name: a `pg_dump` archive called `shop.sql` goes to `pg_restore` as well. An empty file is refused, because the tools would report success for it. `psql` stops at the first error (`ON_ERROR_STOP=1`).
 
+**The same server as the session**: host, port, user and database come from the connection, and variables that would send a tool somewhere else (`PGHOSTADDR`, `PGSERVICE`, `MYSQL_HOST`…) are not passed on to it. MySQL's and MariaDB's tools get `--protocol=TCP`: they would take the host `localhost` for the socket of the machine and ignore the port. `psql` gets `-X`, so your `psqlrc` is not read.
+
 **ClickHouse** backs up on the server, not on your machine: the server needs a disk named `backups` in its configuration, and **File** is the name on that disk.
 
-**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`) and the connection's CA, certificate and key files; MySQL's tools get `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`. MariaDB's tools, also when they are installed as `mysqldump` and `mysql`, get `--skip-ssl` for `disable`, `--skip-ssl-verify-server-cert` for `prefer`, the same with `--ssl` for `require`, and `--ssl --ssl-verify-server-cert` for the `verify` modes. Both get the connection's CA, certificate and key files. Any other `ssl_mode` stops with "unsupported ssl_mode".
+**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`) and the connection's CA, certificate and key files; MySQL's tools get `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`. MariaDB's tools, also when they are installed as `mysqldump` and `mysql`, get `--skip-ssl` for `disable`, `--skip-ssl-verify-server-cert` for `prefer`, the same with `--ssl` for `require`, and `--ssl --ssl-verify-server-cert` for the `verify` modes. Both get the connection's CA, certificate and key files. MongoDB's tools get `--ssl` with the CA for the `verify` modes, `--ssl --tlsInsecure` for `require`, which does not check the server's certificate, and the client certificate; they want certificate and key in one file, so two files are joined in a temporary one (mode 0600) that is deleted after the run. With `prefer` they connect without TLS, as manydb does to MongoDB. Any other `ssl_mode` stops with "unsupported ssl_mode".
 {{< /callout >}}
 
 ## Backup

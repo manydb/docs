@@ -20,7 +20,7 @@ The import wizard reads a file, shows you the first rows the way the table will 
 
 The wizard aims at the table that is highlighted in the sidebar, or the table of the active tab. In the terminal you can still type another table name in the **Table** field (it is created in the current schema when **Create the table** is ticked). In the browser the dialog is always tied to the table it was opened on: its title is **Import into *table***, and only tables can be imported into (a view answers "Only tables can be imported into").
 
-Dropping a file anywhere else in the browser opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON or SQL file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
+Dropping a file anywhere else in the workspace opens a `.sql` file in a new editor tab and answers "Drop a CSV, JSON or SQL file to import it into this table" for other files on a table tab. Importing a `.sql` file as a *saved query* is a different feature: see [SQL files](../../sql-editor/sql-files/).
 
 ## Step 1: the file and how to read it
 

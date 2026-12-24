@@ -79,6 +79,8 @@ The terminal takes the kind from the comment only (bar when there is none). The 
 | {{< key "b" >}} adds the chart to a metrics board. | **Save as PNG** downloads `chart.png` (twice the drawn size, the page's colours, on the canvas background; a pie is drawn as its bar list). |
 | {{< key "C-d g" >}} goes back to the grid. | **Add to Metrics Board** asks for a board name. |
 
+The rows are not on the screen while a chart is, so the keys and actions that read or change them (moving, editing, adding, deleting, copying, sending) do nothing until you go back: `the chart is shown, not the rows: C-d g goes back to them`. The same holds for the message of a result and for the DDL, JSON and Tree views of a table. Preview, export and load more work as usual.
+
 ## Add to Metrics Board
 
 {{< ui tui="results-chart-board" web="results-chart-board" >}}Add to Metrics Board asks for the board's name.{{< /ui >}}

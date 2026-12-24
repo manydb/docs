@@ -13,7 +13,7 @@ driver = "sqlite"
 database = "~/data/notes.db"
 ```
 
-As a URL: `sqlite:///absolute/path.db` or `sqlite://relative/path.db`.
+As a URL: `sqlite:///absolute/path.db` or `sqlite://relative/path.db`. A file that is there also opens by its path alone: `manydb ./notes.db`.
 
 ## What works
 
