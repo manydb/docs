@@ -68,15 +68,19 @@ Everything is in `docs/tools/`. It runs the real binary against the Docker test 
 | `seed/` | The demo data: `postgres-shop.sql`, `mysql-shop.sql`, `redis-shop.txt`, `mongo-shop.js`. |
 | `forward.py` | Makes the Compose databases answer on their engines' usual ports (127.0.0.1:5432 and so on), which the docs connections use, so that the pictures show the addresses a reader knows. Leave it running while you take pictures. |
 | `serve.sh` | Starts the web UI on `http://127.0.0.1:7797/#token=devtoken` against the docs config. |
-| `tui-shot.sh` | Drives the terminal UI inside a private tmux server, sends keys and renders the screen to a PNG. Prints the plain-text screen so you can check what was captured. |
+| `reshoot.sh` | Takes the pictures again from their recorded steps and says which ones changed (below). |
+| `shots.log` | The recorded steps, one line per picture. |
+| `tui-shot.sh` | Runs the terminal UI in a terminal of its own, sends keys and renders the screen to a PNG. Prints the plain-text screen so you can check what was captured. |
 | `web-shot.mjs` | Drives the web UI with Playwright and saves a PNG; `--text` prints the page text. |
-| `svg2png.mjs` | Rasterises the SVG that `freeze` writes, with Chromium, so fonts and glyph fallback apply. Used by `tui-shot.sh`. |
-| `palette.sh` | Stores pictures with a palette of 256 colours (half the size); run it on every picture before you commit it. Needs `ffmpeg`. |
+| `term.py` | The terminal of `tui-shot.sh`: a pseudo terminal and a model of its screen. Needs only Python 3. |
+| `svg2png.mjs` | Rasterises the SVG that `freeze` writes, with Chromium. Reads JetBrains Mono from its font file (the Nerd Font build does too); `MANYDB_FONT_DIR` names another folder. |
+| `compare/` | Compares two folders of pictures. Used by `reshoot.sh`. |
+| `palette.sh` | Stores pictures with a palette of 256 colours (half the size); `reshoot.sh` runs it, for a picture taken by hand run it before you commit. Needs `ffmpeg`. |
 | `export-meta.sh` | Writes `docs/data/*.json` from the running docs server's `GET /api/meta`. |
 | `env/` | The docs config and state (below). |
 | `package.json` | The Playwright dependency of `web-shot.mjs` (`npm install` once in `docs/tools`; `npx playwright install chromium`). |
 
-Prerequisites: Docker databases up (`make up` in `engine`), a built binary (`make web build` in `engine`, so the web app is embedded), `tmux` and [`freeze`](https://github.com/charmbracelet/freeze) (`brew install charmbracelet/tap/freeze`) for terminal shots, Node and Playwright for web shots. If Playwright's Chromium is not installed the script falls back to Chrome, Brave or Edge.
+Prerequisites: Docker databases up (`make up` in `engine`), a built binary (`make web build` in `engine`, so the web app is embedded), [`freeze`](https://github.com/charmbracelet/freeze) (`brew install charmbracelet/tap/freeze`), Python 3 and the font JetBrains Mono for terminal shots, Node and Playwright for both kinds, Go and `ffmpeg` for `reshoot.sh`, which names what is missing when it starts. If Playwright's Chromium is not installed the script falls back to Chrome, Brave or Edge.
 
 ```sh
 (cd engine && make up)                    # test databases
@@ -90,9 +94,10 @@ docs/tools/serve.sh &                     # web UI on port 7797
 
 `env.sh` points `XDG_CONFIG_HOME` at `docs/tools/env/config` and `XDG_DATA_HOME` at `docs/tools/env/data` (or at `$MANYDB_DOCS_DATA` when set, so concurrent callers can use their own copy of the state). It also sets `MANYDB_BIN` (default `engine/manydb`), `MANYDB_WEB_PORT` (7797), `MANYDB_WEB_TOKEN` (`devtoken`) and `MANYDB_WEB_URL`.
 
-- `env/config/manydb/config.toml` holds the settings for the shots (`prefix = "C-d"`, defaults otherwise).
+- `env/config/manydb/config.toml` holds the settings for the shots (`prefix = "C-d"`, `auto_update = false`, defaults otherwise).
 - `env/config/manydb/connections.toml` defines nine connections to the compose databases: "Shop (Postgres)" (blue, `development`), "Shop prod replica" (red, `production`, read-only, safe mode `alert2`), "Shop (MySQL)", "Shop (MariaDB)", "Analytics (ClickHouse)", "Cache (Redis)", "Shop (MongoDB)", "Events (Cassandra)" and "Sessions (DynamoDB local)". These are the names you pass to `-c`.
-- `env/variants/` holds what a few pictures need on top of that: a theme, more connections, recent files. In `shots.log` a line that starts with `tui:jade-dark` or `web:jade-dark` is taken with that variant, and `shots/serve-copy.sh PORT jade-dark` serves it.
+- `env/state.json` is what the demo user left behind: the tables opened last and an open query tab. `reshoot.sh` starts every picture with it.
+- `env/variants/` holds what a few pictures need on top of that: a theme, more connections, a history, a database of its own, an MCP client (`docs/tools/README.md` lists the files of a variant). In `shots.log` a line that starts with `tui:jade-dark` or `web:jade-dark` is taken with that variant, and `shots/serve-copy.sh PORT jade-dark` serves it.
 - `env/data/` (git-ignored) is the history, saved queries, boards and `state.json` of the docs session.
 
 ### The demo data
@@ -115,13 +120,12 @@ docs/tools/tui-shot.sh -o docs/static/img/tui/browsing-filter-bar.png -c "Shop (
 | `-s COLSxROWS` | Terminal size, default `150x42`; `110x30` suits a single dialog. |
 | `-b SECONDS` | Wait after start before the first key (default 2). |
 | `-d SECONDS` | Wait between keys (default 0.4). |
-| `-k` | Keep the tmux session alive (the socket name is printed; `command tmux -L <socket> attach`). |
 | `-H` | Run in the home folder; with `-a "--config .config/manydb/config.toml"` no path of your machine is shown. |
-| `-t` | Also write the raw ANSI capture next to the PNG (`FILE.ansi`). |
+| `-t` | Also write the screen with its colours next to the PNG (`FILE.ansi`). |
 
-After `--` come the keys, as `tmux send-keys` names (`C-d`, `M-f`, `S-Tab`, `Enter`, `Escape`, `Tab`, `Up`, `BSpace`, `F5`, plain letters; quote `'?'` and other glyphs the shell would expand) and two tokens: `sleep:N` waits N seconds and `type:TEXT` types text literally. Each run starts a fresh process, so every shot replays its key path from the start: keep paths short and put `sleep:2` after connecting and after anything that loads.
+After `--` come the keys, with the names tmux gives them (`C-d`, `M-f`, `S-Tab`, `Enter`, `Escape`, `Tab`, `Up`, `BSpace`, `F5`, plain letters; quote `'?'` and other glyphs the shell would expand) and three tokens: `sleep:N` waits N seconds, `wait:REGEX` waits until the screen matches (10 seconds at most) and `type:TEXT` types text literally. Each run starts a fresh process, so every shot replays its key path from the start: keep paths short and put `sleep:2` after connecting and after anything that loads.
 
-Under the hood: tmux runs the binary at the chosen size with `TERM=xterm-256color`, `COLORTERM=truecolor` and a UTF-8 locale; `capture-pane -e` gives the ANSI screen; `freeze` turns it into an SVG (window frame, JetBrains Mono 13, background `#1a1b26`), and `svg2png.mjs` renders that at 2x.
+Under the hood: `term.py` runs the binary in a pseudo terminal of the chosen size with `TERM=xterm-256color`, `COLORTERM=truecolor` and a UTF-8 locale, and writes the screen as ANSI text; `freeze` turns it into an SVG (window frame, JetBrains Mono 13, background `#1a1b26`), and `svg2png.mjs` renders that at 2x.
 
 ### Web shots: `web-shot.mjs`
 
@@ -138,7 +142,14 @@ Always read the text dump (`--text`, or the screen the terminal script prints) b
 
 ### Regenerating a screenshot
 
-There is no manifest of key paths. A screenshot's file name is `<section>-<feature>[-<state>].png` (lowercase, hyphenated, the same stem for the terminal and web shot of the same state), and the page that shows it says what state it depicts. To redo one: bring the databases to the demo state (`make up`, `seed.sh`), start `serve.sh` for web shots, rebuild the binary if the UI changed (`make web build`), replay the capture with the same output path, check the text dump, and run `hugo -s docs --quiet`. After a change to bindings or menus, also run `docs/tools/export-meta.sh` and commit the updated `docs/data/*.json`.
+A screenshot's file name is `<section>-<feature>[-<state>].png` (lowercase, hyphenated, the same stem for the terminal and web shot of the same state), and the page that shows it says what state it depicts. Its steps are its line in `docs/tools/shots.log`; `tui-shot.sh` and `web-shot.mjs` add one when they take a picture. Keep one line per picture.
+
+```sh
+docs/tools/reshoot.sh --check            # every picture: which ones would change?
+docs/tools/reshoot.sh web/browsing-      # take these again, and replace those that changed
+```
+
+Bring the databases to the demo state first (`make up`, `seed.sh`, `forward.py`) and build the program (`make web build`). `reshoot.sh` starts its own web servers. For each picture it prints `same` (nothing but times and counters differ), `changed`, `FAILED` with the reason, or `NO STEPS`. The new pictures, their text and a comparison (old above new) are in `docs/tools/.reshoot`: look at them next to the caption before you commit, and run `hugo -s docs --quiet`. After a change to bindings or menus, also run `docs/tools/export-meta.sh` and commit the updated `docs/data/*.json`.
 
 ### Exporting the data files
 

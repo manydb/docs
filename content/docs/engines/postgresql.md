@@ -32,7 +32,7 @@ With `iam_auth`, TLS is required: an empty `ssl_mode` becomes `require`, and `di
 
 ## Sidebar and schemas
 
-The sidebar lists one schema at a time. The schema picker hides `pg_toast*`, `pg_temp*`, `information_schema` and `pg_catalog`. Switch schemas with `s` on the schema line in the terminal sidebar, or with the schema drop-down above the web sidebar. Create one with {{< key "C-d M-n" >}}.
+The sidebar lists one schema at a time. The schema picker leaves out `information_schema` and `pg_catalog` unless [`[sidebar] load_system_schemas`](../../workspace/sidebar/#system-schemas) is on, and `pg_toast*` and `pg_temp*` always. Switch schemas with `s` on the schema line in the terminal sidebar, or with the schema drop-down above the web sidebar. Create one with {{< key "C-d M-n" >}}.
 
 | Group | What is listed | Dimmed detail |
 |---|---|---|
@@ -96,7 +96,8 @@ A `serial` column copied into another table (schema diff, the table designer) is
 | Rename / drop database | `ALTER DATABASE "d" RENAME TO "e"` / `DROP DATABASE "d"` |
 | Create / drop schema | `CREATE SCHEMA "s"` / `DROP SCHEMA "s" [CASCADE]` |
 | Truncate | `TRUNCATE TABLE t [RESTART IDENTITY] [CASCADE]` |
-| Clone with data | `CREATE TABLE copy (LIKE t INCLUDING ALL)`, `INSERT INTO copy OVERRIDING SYSTEM VALUE SELECT * FROM t`, then a `DO` block that gives each serial column its own sequence and moves every sequence past the copied rows |
+| Clone | `CREATE TABLE copy (LIKE t INCLUDING ALL)`, then for each sequence that belongs to a column of the table (a serial column, `OWNED BY`) a `CREATE SEQUENCE` with the same options, which the copy uses instead. A default that calls a sequence of its own right, which no column owns, goes on calling that one |
+| Clone with data | the same, then `INSERT INTO copy OVERRIDING SYSTEM VALUE SELECT * FROM t` and a `setval` that moves each identity and serial sequence past the copied rows. Without data they begin at their start value |
 | Rename / drop any object | `ALTER <kind> … RENAME TO …` / `DROP <kind> … [CASCADE]` |
 
 ## SQL editor
