@@ -37,7 +37,7 @@ Rows come from `SELECT … LIMIT n OFFSET m`, with backtick quoting and `?` para
 
 ClickHouse can end a query that somebody killed as if it were complete, without its last rows. manydb compares the rows that arrived with the number the server counted, looks into `system.query_log` when they differ, and reports `the query was stopped on the server: only 80000 of its 100000 rows arrived, so the result is not complete`. For the count it sends the setting `limit` with a very large number. It cannot tell when the statement has a `LIMIT` in a subquery or an `OFFSET` without a `LIMIT`, when the account has `readonly = 1` (except for pages and statements that end in `LIMIT n`) or a `limit` setting of its own, or when the account may not run `SYSTEM FLUSH LOGS` or read `system.query_log`.
 
-Contains, Has prefix and Has suffix use `LIKE` on the column cast with `toString()`, and are case-sensitive. An `Array`, `Map` or `Tuple` is searched as the JSON its cell shows, a `Decimal` with all its digits. The **Any column** filter leaves out `Map`, `Array`, `Tuple`, `Nested`, `JSON`, `Object` and aggregate-function columns: converting those to text for every row is slow enough to get the query killed. Filter on them by name instead.
+Contains, Has prefix and Has suffix use `LIKE` on the column cast with `toString()`, and are case-sensitive. An `Array`, `Map` or `Tuple` is searched as the JSON its cell shows, a `Decimal` with all its digits. The **Any column** filter leaves out the columns that the grid does not show, and `Map`, `Array`, `Tuple`, `Nested`, `JSON`, `Object` and aggregate-function columns: converting those to text for every row is slow enough to get the query killed. Filter on them by name instead.
 
 Values keep their types. `Decimal` keeps its scale as text (`12.50`), `UUID` and `IPv4`/`IPv6` become text, `Float32` shows its shortest form (`0.1`, not `0.10000000149`), and `Array`, `Map` and `Tuple` show as JSON. A few nested types show the server's own text instead, such as `(1,(2,3))`, because the ClickHouse client cannot read them: a tuple without field names inside another tuple, arrays of arrays of tuples inside a tuple, a `Map` with 128-bit or 256-bit integers. `Dynamic` and `Variant` columns show it too. In the SQL editor a query that returns a type the client cannot read is refused, and the message says how to select the column: with `toString()`.
 
@@ -64,6 +64,8 @@ A ClickHouse primary key is a sorting key, not a uniqueness constraint, so manyd
 ## Structure
 
 The structure view reads `system.columns`. `Nullable(…)` types show as nullable, a `DEFAULT` expression as the default, and `MATERIALIZED`, `ALIAS` and `EPHEMERAL` expressions and column comments in Extra.
+
+`SELECT *` leaves `MATERIALIZED`, `ALIAS` and `EPHEMERAL` columns out, and so does the grid. ClickHouse computes the first two and takes no value for them, so a duplicated row, an import and a SQL export do without them, and an edit finds its row by the other columns. A CSV, JSON, Excel or Parquet file has them when you turn **Include MATERIALIZED and ALIAS columns** on, for one table or several; without it the message at the end of the export names them. A SQL file never has their values and names them in its first line; its `CREATE TABLE` has their expressions. An `EPHEMERAL` column holds nothing to export.
 
 The structure editor can add, drop, rename and move columns (`ADD COLUMN … AFTER`, `RENAME COLUMN`, `MODIFY COLUMN … FIRST`) and drop a default (`MODIFY COLUMN c REMOVE DEFAULT`). These are refused:
 

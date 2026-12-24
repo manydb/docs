@@ -43,6 +43,7 @@ const SHOTS = {
   'results-explain': async (p) => { await query(p, saved('top-customers.sql')); await button(p, 'Explain') },
   'results-explain-mysql': async (p) => { await query(p, file('mysql-large-orders.sql')); await button(p, 'Explain') },
   'results-history': (p) => button(p, 'History'),
+  'workspace-sidebar-history': (p) => button(p, 'History'),
   'results-history-menu': async (p) => { await button(p, 'History'); await p.waitForTimeout(800); await button(p, 'Actions for this statement') },
   'results-queries-menu': async (p) => { await button(p, 'Saved queries'); await p.waitForTimeout(800); await button(p, 'Actions for Monthly revenue') },
   'results-queries': (p) => button(p, 'Saved queries'),
