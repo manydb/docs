@@ -19,7 +19,7 @@ tabs, pending edits and running queries stay as they are.
 |---|---|---|
 | Lock now | {{< key "C-d M-L" >}}, or **Lock** in Open Anything | {{< key "C-d M-L" >}} |
 | Locked at start | yes, when a passcode is set | yes, when a passcode is set |
-| Idle lock | after `lock_after_mins` minutes without a key press, a mouse click, the wheel, a paste or a return to the terminal window (checked every 15 seconds, counted from the first input) | after `lock_after_mins` minutes without mouse movement, a click, a key, the wheel or a touch |
+| Idle lock | after `lock_after_mins` minutes without a key press, a mouse click, the wheel, a paste or a return to the terminal window (checked every 15 seconds, counted from the first input) | after `lock_after_mins` minutes without mouse movement, a click, a key, the wheel, a touch, a paste or a return to the browser window |
 | Lock screen | a box, **🔒 Locked**, *manydb is locked.*, a hidden `passcode` field; {{< key "Enter" >}} unlocks | **Locked**, a *Passcode* field and **Unlock** |
 | Wrong passcode | `wrong passcode (1 of 3 tries)`; after three, `wrong passcode: wait 10 s` and keys are refused until then | `Wrong passcode`; after three wrong tries from one address, each further try waits one second |
 | Way out without it | {{< key "C-d q" >}} quits; with uncommitted changes the first press says `uncommitted changes will be lost: press C-d q again to quit` | close the browser tab |

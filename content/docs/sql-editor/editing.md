@@ -52,7 +52,13 @@ opens a search bar in the editor, where you can replace matches one at a time.
 
 {{< key "C-d i" >}} (`beautify`) lays the SQL out over several lines. {{< key "C-d I" >}} (`uglify`) puts it
 on as few as it can. The browser has a button for each. They work on the selection, else on the statement
-under the cursor, else on the whole text, and only in SQL editors.
+under the cursor, else on the whole text. MongoDB and Redis have neither, because another case or blank is
+another statement there: the keys say `beautify works on SQL editors only`, and the browser shows no buttons.
+
+Both change blanks, line breaks and the case of keywords, never what a statement says. Strings, quoted names
+and regular expressions stay as they are, and so does a column that is called like a keyword
+(`SELECT left, offset`). `uglify` drops `--` comments. When manydb cannot tell that the result would mean the
+same, for example with `GO` lines between SQL Server batches, the text stays as it is.
 
 `indent`, `indent_width`, `indent_type` and `uppercase_keywords` decide what the result looks like.
 

@@ -286,7 +286,7 @@ Chart a query result (see [charts](../../sql-editor/charts/)), then add it to a 
 Every query on a board must be read-only, checked with the same classifier the SQL editor uses for safe mode. The
 forms refuse a panel that would write (`panel "x" is not read-only; boards only run read-only queries`) and stay open.
 A panel like that in a board file shows `panels must be read-only` in its own tile, and the other panels run. What the
-classifier cannot tell for certain counts as a write: a `CALL` or a `PRAGMA`, for example. Boards therefore never go
+classifier cannot tell for certain counts as a write: a `CALL`, or a `PRAGMA` that sets something, for example. Boards therefore never go
 through the safe-mode gate; writes only happen through the import panel, which uses the normal import path.
 
 ## MCP
