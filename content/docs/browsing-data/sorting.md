@@ -91,7 +91,8 @@ entry, so a sort chosen in one shows up in the other.
 - The browser saves only a sort you chose; the primary-key default is not written back. When you remove
   the sort in the browser it records that, so `default_sort` does not bring the key sort back next time.
 - Without any sort, a table is paged in the order of its primary key, or without a key in the order it is
-  stored in, so a row does not show up twice or go missing between pages.
+  stored in. Where a table has no such order, the footer says `no fixed order`
+  ([Known limits](../../reference/known-limits/#results-and-paging)).
 
 ## When the server cannot sort by a column
 
@@ -116,7 +117,7 @@ A sort reloads the rows, so unsent edits would be lost. When the grid has pendin
 - **DynamoDB** sorts only by the sort key, and only when a filter pins the partition key. Any other sort orders the rows
   of the page, not the table, and the footer says `only this page sorted`; see [DynamoDB](../../engines/dynamodb/#browsing-paging-and-counting).
 - **Query results** in the SQL editor sort the loaded rows locally (NULLs first, numbers numerically,
-  text case-insensitively), one column at a time; see [Results](../../sql-editor/results/).
+  text case-insensitively): by one column in the terminal, by several in the browser; see [Results](../../sql-editor/results/).
 {{< /callout >}}
 
 ## Settings

@@ -86,7 +86,7 @@ Other files manydb writes:
 
 - **Exports and terminal backups** go to the path in the dialog's File field. A relative path is relative to the folder you started manydb in. The default name comes from `[export] filename` (`{table}-{date}`). Web exports download through the browser.
 - **Backups in progress** are written to `<file>.part` and renamed when the tool finishes, so a half-written dump never has the final name.
-- **Temporary files** in the system temp folder, removed when done: `manydb-import-*` (web imports), `manydb-export-*` (web exports and board exports), `manydb-mongo-*.yaml` (the 600 config file that passes a MongoDB password to `mongodump` / `mongorestore`).
+- **Temporary files** in the system temp folder, removed when done: `manydb-import-*` (web imports), `manydb-export-*` (web exports and board exports), `manydb-parquet-*` (a Parquet file that is unpacked while it is imported), and, for one run of a backup or restore, `manydb-mongo-*.yaml` (a MongoDB password), `manydb-mongo-*.pem` (its certificate and key in one file) and `manydb-clickhouse-*.xml` (the TLS settings of ClickHouse). Only your user can read them (mode 600).
 - **SQL files** you open or save with `open_file`, `save_sql_as` and `open_recent`; the recent list lives in `state.json`.
 
 Some things the web keeps in the browser only (`localStorage` or `sessionStorage`), not on disk: the access token, the list of last workspaces, sidebar item colours, ER diagram positions and colours, and the metrics board layout. A different browser or port starts without them. See [Known limits](../known-limits/#web-ui).

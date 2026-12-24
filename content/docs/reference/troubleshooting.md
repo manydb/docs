@@ -198,10 +198,6 @@ manydb draws with 24-bit colours. When the terminal does not announce colour sup
 
 `manydb -theme` prints the resolved theme as `[theme.colors]` you can paste into `config.toml` and adjust. See [Themes](../../configuration/).
 
-### Wide (CJK) text scrolls the cursor away
-
-The terminal SQL editor counts characters, not screen cells, when it scrolls sideways, and CJK characters take two cells. On long lines of wide text the cursor can end up off screen. Turn on line wrap ({{< key "C-d M-g" >}}), or use the web editor. Filter fields and form fields measure by cell and are not affected.
-
 ### Copying does not reach my clipboard
 
 The terminal copies three ways, in order:

@@ -1,0 +1,9 @@
+id,name,country,rating,contract_start
+1,Northwind Traders,GB,4.5,2023-01-15
+2,Alpine Audio,CH,4.8,2023-03-01
+3,Baltic Lighting,EE,,2023-04-20
+4,Porto Ceramics,PT,4.1,2023-06-11
+5,Kyoto Knives,JP,4.9,2023-07-02
+6,Andes Textiles,PE,3.9,2023-09-18
+7,Oslo Outdoor,NO,4.4,2023-10-05
+8,Texel Dairy,NL,4.2,2023-12-01

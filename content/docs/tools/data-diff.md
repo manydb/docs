@@ -139,13 +139,13 @@ Rows that are only in FROM are deleted. Check the key: a wrong key turns every r
 
 ## Limits
 
-Each side is read whole, sorted by the key (on Cassandra in the order of the partition tokens), up to the connection's row limit (the row limit of the grid, set with
-{{< key "C-d L" >}} or `[general] row_limit`):
+Each side is read whole, sorted by the key (on Cassandra in the order of the partition tokens). A table with more rows
+than the connection's row limit (the row limit of the grid, set with {{< key "C-d L" >}} or `[general] row_limit`) stops
+the diff:
 
-- terminal: a table with more rows than the limit stops the diff with
-  `orders has more than 300 rows (the row limit): raise it to diff`; a limit of 0 reads everything;
-- web: a table with as many rows as the limit or more stops it with
-  `a table has 300 rows or more, the row limit: raise the limit or diff a smaller table`; a limit of 0 means 100 000.
+- terminal: `orders has more than 300 rows (the row limit): raise it to diff`. A limit of 0 reads everything.
+- web: `a table has more than 300 rows, the row limit: raise the limit or diff a smaller table`. A limit of 0 means
+  100,000.
 
 A table is never cut silently: unread rows would otherwise look missing and be planned as deletes.
 

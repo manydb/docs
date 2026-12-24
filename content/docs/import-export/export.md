@@ -188,7 +188,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 - The file holds the rows in the order of the primary key; without one, in most engines, as they are stored. The grid's sort does not apply to a whole-table export; to have the rows sorted, export a query.
 - A CSV, Excel or Parquet file of a MongoDB, DynamoDB or Elasticsearch table has a column for every field of any document, also for fields the grid does not show because only later documents have them. The rows go through a temporary file until all are read, so the export needs that room as well. If you choose the columns, the file has only those.
 - A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.`
-- The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows, and the dialog says so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
+- The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (in the terminal at most 100,000 rows, and the dialog says so when the query returns more; in the browser at most the connection's row limit). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
 
 ### Copy as versus export
 

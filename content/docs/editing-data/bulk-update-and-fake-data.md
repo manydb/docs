@@ -13,7 +13,7 @@ weight: 60
 | Columns and values | one **Set** line: `status=paid ;; note=NULL ;; total==total * 1.1`. `;;` separates columns, `NULL` is SQL NULL, and a second `=` starts an expression. | a row per column with a value field and a **NULL** box; **Add column** adds one. Values only, no expressions. |
 | Rows it will touch | in the title, from the grid's count (`~` marks an estimate) | counted exactly in the dialog |
 
-The statement is shown before anything is sent, and it goes through safe mode like any other write.
+The statement is shown before anything is sent, and it goes through safe mode like any other write. With pending edits in the grid you are asked **Discard pending changes?** first, because the rows are loaded again after the update.
 
 ## Fake data
 
