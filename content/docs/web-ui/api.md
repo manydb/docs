@@ -156,7 +156,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/settings` | The resolved config as TOML with every secret blanked; read only. |
 | `GET /api/settings/schema` | Every editable setting with its current value, type, choices and documentation, plus the config path. |
 | `GET /api/theme?name=` | One theme as the page applies it (`Name` dark / light / auto, `Colors`), for the live preview in settings; nothing is saved. 404 for an unknown name. |
-| `PUT /api/settings` | Save `{"Values": {"section.key": "text"}}` to `config.toml` after validation; comments in the file are not kept (a `warning` says so). Settings that name files (`web.tls_cert`, `theme.file`, …) are refused. |
+| `PUT /api/settings` | Save `{"Values": {"section.key": "text"}}` to `config.toml` after validation; comments in the file are not kept (a `warning` says so). `restartKeys` in the answer lists the saved settings that the server reads only at its next start, and `restart` says whether there are any. Settings that name files (`web.tls_cert`, `theme.file`, …) are refused. |
 | `PUT /api/settings/keys` | Save `{"Keys": {"commit": ["x"]}}` to `[keys]`; a conflict is `409` with the message. |
 | `GET /api/plugins` | The installed plugins. |
 | `POST /api/sessions/{id}/plugins/run` | Run a plugin by `Name` with its context; returns its text and effects. The command comes from the plugin file, never from the request. |
