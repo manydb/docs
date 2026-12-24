@@ -31,7 +31,8 @@ and a table joined to itself work too.
 
 **Columns.** With no column ticked the query shows every column. Each chosen column can have an alias and a
 function: `count`, `count distinct`, `sum`, `avg`, `min` or `max`. `count` of **rows** counts the rows. As soon as one
-column has a function, the others are what the rows are grouped by.
+column has a function, the others are what the rows are grouped by. In the terminal one list holds both choices for
+a column, a filter or a sorting: its function, and **Another column…** to put another column in its place.
 
 **Filters.** The operators are those of the [filter bar](../../browsing-data/filter-bar/). Filters in a group are joined by
 **and** or by **or**, and so are the groups. A filter on a function (`count of rows > 5`) compares the groups, not the
@@ -64,7 +65,7 @@ The builder is a list of rows with the live SQL below it. Everything can be clic
 | --- | --- |
 | {{< key "Up" >}} {{< key "Down" >}} | previous, next row |
 | {{< key "Tab" >}} {{< key "S-Tab" >}} | next, previous control |
-| {{< key "Enter" >}} or {{< key "Space" >}} | open the control's list, or switch it |
+| {{< key "Enter" >}} or {{< key "Space" >}} | open the control's list on the choice that is set, or switch it |
 | {{< key "M-n" >}} | add one of the same kind: a table, column, filter or sorting |
 | {{< key "M-d" >}} | remove the row |
 | {{< key "M-Up" >}} {{< key "M-Down" >}} | move a column or a sorting |
@@ -76,7 +77,7 @@ In the browser every control is reached with {{< key "Tab" >}} and has a name fo
 ## Details and limits
 
 - Values are quoted for the engine and the column's type, and taken as they are: `:name` in a value is text, not a [parameter](../parameters/).
-- A grouped query can only be sorted by its columns or by a function, and a query with **Distinct** only by its columns. The builder says so in place of the SQL.
+- A grouped query can only be sorted by its columns or by a function, and a query with **Distinct** only by its columns. The builder says so in place of the SQL. On PostgreSQL a column of a type without an order (`json`, `xml`, `point` and the like) is [sorted by its text](../../browsing-data/sorting/), and not at all with **Distinct**.
 - Subqueries, `UNION`, window functions and expressions are not built. Open the query in the editor and add them there.
 - The list of tables is the schema you are looking at. Switch the schema in the sidebar to add a table of another one.
-- Reloading the page keeps the web's builder tabs. They are not opened again after a reconnect, and the terminal does not keep them either: open the SQL in the editor and save it.
+- **Reconnect** keeps a builder tab in both UIs, and so does reloading the page in the browser. After you disconnect or quit it is not opened again: open the SQL in the editor and save it.

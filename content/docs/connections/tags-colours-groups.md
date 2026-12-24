@@ -43,18 +43,20 @@ A connection tagged `production` or `staging` is marked on the whole screen, not
 | | What changes |
 |---|---|
 | Terminal | every pane border takes the tag's colour (or the connection's own), and `safe mode off` in the top bar turns to the warning colour on `production` |
-| Web | a thin bar in the connection's colour runs across the top. Your own tags whose name starts with `prod`, `live` or `stage` get it too |
+| Web | the line in the connection's colour across the top is thicker. Your own tags whose name starts with `prod`, `live` or `stage` get it too |
 
 A tag never changes what manydb lets you do. To be asked before writes, set the connection's [safe mode](../../safety/safe-mode/); to refuse them, set `read_only = true`.
 
 ## Status colour
 
-`color` is the connection's own colour. It wins over the tag's colour and is used for the badge, the switcher and, in the browser, the accent of the whole workspace.
+`color` is the connection's own colour. It wins over the tag's colour and is used for the connection badge, the switcher and, in the browser, the accent of the whole workspace.
 
 | Where | Terminal | Web |
 |---|---|---|
-| Connection form | **Status color**, as `#rrggbb` | **Color**: a swatch, a code such as `#7aa2f7`, or a CSS colour name such as `teal` (saved as its code) |
-| While connected | {{< key "C-d M-K" >}} (`connection_details`), then {{< key "o" >}}: eight colours, **custom…** or **default** | **details** in the status bar: swatches, a colour input, **Default**, **Save colour** |
+| Connection form | **Status color**: a code such as `#7aa2f7`, or one of the ten names below (saved as its code) | **Color**: a list of the same ten colours, **none**, and **Custom…** for a code or any CSS colour name (saved as its code) |
+| While connected | {{< key "C-d M-K" >}} (`connection_details`), then {{< key "o" >}}: eight colours, **custom…** or **default** | **details** in the status line: swatches, a colour input, **Default**, **Save colour** |
+
+The ten names are `red`, `orange`, `amber`, `green`, `teal`, `cyan`, `blue`, `purple`, `pink` and `grey`.
 
 **default** clears the colour, so the tag's colour shows again.
 
@@ -89,10 +91,10 @@ A source file can hold a `password_cmd` and bootstrap statements, which run on y
 
 | | When a change made elsewhere shows up |
 |---|---|
-| Terminal | at the next start |
+| Terminal | with the next key, paste or click: it looks at `connections.toml` and the source files it has read, and reads the connections again when one changed. A new file in a source folder is found with the next change of one of the others. While a form or dialog is open on the connection list, the list stays as it is |
 | Web | at once: the server looks at `connections.toml` and the files of every source each time it is asked for the list, and reads them again when one changed |
 
-When a changed file no longer parses, the web keeps the last good list and shows the error. Connections that are already open keep the settings they were opened with.
+When a changed file no longer parses, both keep the last good list and show the error (in the terminal `the connections were changed and cannot be read, so the list stays as it was: …`). Connections that are already open keep the settings they were opened with, except that a stricter safe mode or read-only holds at once (see [Sessions and databases](../sessions-and-databases/)).
 
 ## Settings
 

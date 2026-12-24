@@ -16,31 +16,37 @@ dismiss them.
 | | |
 |---|---|
 | Terminal | {{< key "C-d M-J" >}} (`jobs`), or **Background jobs** in Open Anything |
-| Web | {{< key "C-d M-J" >}}, the **Jobs** button on the right of the status bar, or a `jobs` button in the toolbar (`[web] toolbar`) |
+| Web | {{< key "C-d M-J" >}}, the **Jobs** button in the status line at the bottom of the sidebar (with the sidebar hidden, at the bottom right of the window) |
 
 ## What it shows
 
 | | Terminal | Web |
 |---|---|---|
 | Layout | A dialog, **Background jobs · Shop (Postgres)**, one line per job in the order they started. | A drawer on the right, **Jobs**, newest first. |
-| Per job | The kind (`import`, `export`, `backup`, `restore`, `search`, `diff`), the title (`export orders-2026-10-29.csv`, `search Springfield`, `schema diff`) and the state: a spinner, `running 12.4s` and the job's last progress message; `✓ done in 3.2s`; `■ stopped`; `✗ <error>`. Under the selected job, the file it wrote. | The kind as a chip, the title and `running`, `done` or `failed`; a progress bar while it runs (filled to the fraction done when the job knows it, a moving bar otherwise); the error text; the last four lines of output of a backup or restore. |
+| Per job | The kind (`import`, `export`, `backup`, `restore`, `search`, `diff`), the title (`export orders-2026-10-29.csv`, `search Springfield`, `schema diff`) and the state: a spinner, `running 12.4s` and the job's last progress message; `✓ done in 3.2s`; `■ stopped`; `✗ <error>`, cut with `…` where it is longer than the line. Under the selected job, the file it wrote. | The kind as a chip, the title and `running`, `done` or `failed`; a progress bar while it runs (filled to the fraction done when the job knows it, a moving bar otherwise); the error text; the last lines of output of a backup or restore. |
 | Empty | `no jobs yet: imports, exports, backups, restores, searches and diffs show up here` | `Imports, exports, backups, restores and searches show up here while they run.` |
 
 The web's **Jobs** button shows a count: the running jobs, highlighted, or else the number of jobs listed.
 
 ## Actions
 
-The row menu has **Stop**, **Open folder**, **Download** and **Dismiss**; each UI shows the ones it can do.
+The row menu has **Stop**, **Show message**, **Open folder**, **Download** and **Dismiss**; each UI shows the ones it can do.
 
 | Entry | Terminal | Web | Shows when |
 |---|---|---|---|
 | Stop | {{< key "s" >}} or {{< key "x" >}} (`stopping export…`) | **Stop** | the job runs (`that job is not running`) |
+| Show message | {{< key "Enter" >}} | **Show message** | the job is finished and has an error, or output of a tool (`… has no message`) |
 | Open folder | {{< key "o" >}}: the file in Finder, Explorer, or the folder through `xdg-open` | — | the job wrote a file (`… wrote no file`) |
 | Download | listed greyed: `web only: the terminal reveals the file instead` | **Download** saves the finished file through the browser | an export finished without error |
 | Dismiss | {{< key "d" >}} or {{< key "Delete" >}} | **Dismiss**; **Dismiss finished** on top dismisses them all | the job is finished (`stop the job before dismissing it`) |
 
-In the terminal {{< key "Enter" >}} or {{< key "m" >}} opens the row menu, ↑ ↓ / {{< key "j" >}} {{< key "k" >}}
-move, and {{< key "Esc" >}}, {{< key "q" >}} or {{< key "M-J" >}} close the dialog.
+**Show message** opens the whole error, with its line breaks, and under it what the tool of a backup or restore
+printed: the first 4,000 and the last 1,000 lines. {{< key "c" >}} in the terminal, **Copy** in the web, copies all of
+it. On a connection with [masked columns](../../safety/audit-and-masking/) the error of a statement that reads one is
+hidden here as everywhere else; what a backup or restore tool prints is shown as it is.
+
+In the terminal {{< key "m" >}} opens the row menu, and so does {{< key "Enter" >}} on a job without a message;
+↑ ↓ / {{< key "j" >}} {{< key "k" >}} move, and {{< key "Esc" >}}, {{< key "q" >}} or {{< key "M-J" >}} close the dialog.
 
 ## Running jobs
 
@@ -85,4 +91,4 @@ on the same machine as the server (a loopback connection); from another machine 
 | Setting | Effect |
 |---|---|
 | `[web] notifications` | Desktop notifications in the web when a job finishes while the page is hidden (default off). |
-| `[web] toolbar` | Add `jobs` to put a Jobs button in the web toolbar. |
+| `[web] toolbar` | Add `jobs` to put a Jobs button in the top bar too, which the web shows while the sidebar is hidden. |

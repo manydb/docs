@@ -9,7 +9,7 @@ confirmation, or the database password. Each connection has its own level, so a 
 ask before every write while your local database sends queries straight away. Both UIs apply the same
 level, and the web server checks it again on its side, so the browser cannot skip it.
 
-{{< ui tui="safety-safe-mode-alert" web="safety-safe-mode-alert" >}}Alert Mode 2 stops an `UPDATE` before it is sent. Terminal: the read-only production replica; web: Shop (Postgres) set to Alert Mode 2.{{< /ui >}}
+{{< ui tui="safety-safe-mode-alert" web="safety-safe-mode-alert" >}}Alert Mode 2 stops an `UPDATE` before it is sent. Terminal: a production connection that is not `read_only`; web: Shop (Postgres) set to Alert Mode 2.{{< /ui >}}
 
 ## The five levels
 
@@ -38,12 +38,12 @@ Typing it is the confirmation; there is no separate "send?" step.
 
 | | Terminal | Web |
 |---|---|---|
-| Open the picker | {{< key "C-d S" >}} (`safe_mode`) | {{< key "C-d S" >}}, or click the level chip ("Alert Mode 2") in the top bar |
+| Open the picker | {{< key "C-d S" >}} (`safe_mode`) | {{< key "C-d S" >}}, or click the level chip ("Alert Mode 2") at the top of the sidebar |
 | Pick a level | `j`/`k` or arrows, {{< key "Enter" >}} | click the row |
 | Cancel | {{< key "Esc" >}} | {{< key "Esc" >}} or ✕ |
 
 The new level applies at once to the open connection and is written to that connection's `safe_mode` in
-`connections.toml`, so the toolbar, the config file and the next session agree. A connection that comes from
+`connections.toml`, so the chip, the config file and the next session agree. A connection that comes from
 a `[[source]]` folder lives in a file manydb does not write: the level changes for this session only. In the
 browser, if `connections.toml` no longer parses, the level also changes for the session only and the file is
 left alone.
@@ -101,9 +101,9 @@ The classifier reads each statement with the lexical rules of its engine, so tha
 hide a write from it, and answers "read-only" only when it is sure. Anything it cannot decide counts as a
 write, which means you are asked once more, never once less.
 
-{{< tabs items="SQL engines,MongoDB,Redis,Cassandra,DynamoDB,Elasticsearch,InfluxDB" >}}
+{{< tabs >}}
 
-{{< tab >}}
+{{< tab name="SQL engines" >}}
 PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, SingleStore), ClickHouse, SQLite, DuckDB, SQL Server, Oracle, Snowflake, BigQuery, libSQL, Turso, Cloudflare D1, Athena and InfluxDB 3:
 
 | Statement | Read-only? |
@@ -111,20 +111,32 @@ PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, 
 | `SELECT …`, `VALUES …`, `TABLE …`, also inside leading parentheses `(SELECT 1)` | yes, unless it contains `INTO` (`SELECT … INTO new_table`) |
 | `SHOW …`, `DESCRIBE …`, `DESC …`, `EXISTS …` | yes |
 | `WITH … SELECT …` | yes, unless any of `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `ALTER`, `TRUNCATE`, `REPLACE`, `UPSERT`, `INTO`, `GRANT`, `REVOKE`, `COPY`, `EXECUTE`, `CALL`, `DO` appears in it (`replace(` the string function does not count) |
+| DuckDB: `FROM …`, `PIVOT …`, `UNPIVOT …`, `SUMMARIZE …` | yes, unless one of the same words appears in it (the `INTO NAME` of `UNPIVOT` does not count) |
+| SQLite, libSQL, Turso, Cloudflare D1, DuckDB: `PRAGMA …` | only the ones known to read: `PRAGMA table_info(t)`, `index_list(t)`, `foreign_key_check`, `integrity_check`, and a setting without a value, such as `PRAGMA foreign_keys` or `PRAGMA user_version`. With a value (`PRAGMA user_version = 4`, `PRAGMA foreign_keys(0)`) it is a write, and so are `wal_checkpoint`, `optimize` and any name manydb does not know |
 | `EXPLAIN …` | yes |
-| `EXPLAIN ANALYZE …` / `EXPLAIN ANALYSE …` | only when the explained statement has none of the words above (it actually runs the statement) |
+| `EXPLAIN ANALYZE …` / `EXPLAIN ANALYSE …` | only when it explains a `SELECT`, `WITH`, `VALUES`, `TABLE`, `FROM` or `SHOW` with none of the words above, because it runs the statement: `EXPLAIN ANALYZE CANCEL QUERY …` and `EXPLAIN ("analyze") DELETE …` are writes |
 | several statements in one text (`SELECT 1; DELETE …`) | no |
 | everything else (`INSERT`, `UPDATE`, `DELETE`, DDL, `SET`, `VACUUM`, `EXECUTE`, `CALL`, `DO`, `COPY` …) | no |
 | empty text or only comments | yes |
 
+On SQL Server only a single `SELECT` or `WITH … SELECT` is read-only; every other statement in the table asks.
+
 Lexical rules that decide what is code:
 
+- A `--` comment ends at a line feed, on some servers also at a carriage return alone (PostgreSQL, DuckDB, SQL Server,
+  Cassandra, BigQuery). When a text has a carriage return or another line separator without a line feed, manydb reads it
+  both ways, and it is read-only only when both are.
 - PostgreSQL: `''` doubles a quote, a backslash escapes only inside `E'…'` strings, `$$…$$` and `$tag$…$tag$`
   are strings, `/* */` comments nest, and `#` is an operator, not a comment. `SELECT 6 # 3 INTO t` is a
   write; `/* a /* b */ INTO */ SELECT 1` is read-only.
-- MySQL / MariaDB: backslash escapes in strings, `#` comments, `--` is a comment only when followed by a space
-  (`--1` is arithmetic), and `/*! … */`, `/*!50000 … */` and MariaDB's `/*M! … */` are executed code, not
-  comments: `SELECT 1 /*! INTO @x */` is a write. On MariaDB, reading a sequence changes it, so
+- CockroachDB reads two things in another way: a backslash also escapes in `b'…'`, and only a line feed ends a `--`
+  comment. manydb reads such a text both ways, and it is read-only only when both say so. A statement in brackets
+  (`FROM [DELETE …]`, `TABLE [DELETE …]`) or in a `WITH` (`WITH a AS (RESTORE …)`) counts like one on its own.
+- MySQL / MariaDB: backslash escapes in strings, `#` comments, and `--` is a comment only when followed by a space
+  (`--1` is arithmetic). `/*! … */` is executed code, not a comment: `SELECT 1 /*! INTO @x */` is a write. Whether
+  `/*!50000 … */` and MariaDB's `/*M! … */` run depends on the server's version, so manydb reads the statement with and
+  without them, and it is read-only only when it is so in every case. With more than four different versions in one
+  statement it is a write. On MariaDB, reading a sequence changes it, so
   `NEXTVAL(…)`, `SETVAL(…)` and `NEXT VALUE FOR …` make a `SELECT` a write (`LASTVAL` does not).
 - ClickHouse: backslash escapes everywhere (also in backticks), `#` and `--` comments.
 
@@ -139,24 +151,26 @@ Mode 1 on a connection where that matters.
 {{< /callout >}}
 {{< /tab >}}
 
-{{< tab >}}
-MongoDB uses an allow-list: a statement is read-only only if everything it calls is on the list.
+{{< tab name="MongoDB" >}}
+MongoDB uses an allow-list. manydb parses the statement, so words inside a string do not matter:
+`db.c.find({name: "for sale"})` is read-only.
 
 - `show collections`, `show dbs`, `show databases`, `show tables`, `show users`, `show roles` and
   `use <db>` are read-only.
-- A shell statement must start with `db` and may call only: `find`, `findOne`, `countDocuments`, `count`,
+- A shell statement must be a chain of calls on `db`, and may call only: `find`, `findOne`, `countDocuments`, `count`,
   `estimatedDocumentCount`, `distinct`, `aggregate`, `getIndexes`, `getCollectionNames`,
-  `getCollectionInfos`, `getCollection`, `getName`, `stats`, `sort`, `limit`, `skip`, `project`,
+  `getCollectionInfos`, `getCollection`, `getSiblingDB`, `getName`, `stats`, `sort`, `limit`, `skip`, `project`,
   `projection`, `toArray`, `pretty`, `explain`, `hint`, `collation`, `batchSize`, `min`, `max`,
-  `maxTimeMS`, `size`, `itcount`, `hasNext`, `next`, `tryNext`, `allowDiskUse`, `comment`, plus the value
+  `maxTimeMS`, `size`, `itcount`, `hasNext`, `next`, `tryNext`, `allowDiskUse`, `comment`, and `runCommand` or
+  `adminCommand` with a command document that is a read (below).
+- Every argument must be literal data: values, arithmetic on them (`60 * 60`), regular expressions and the value
   constructors `ObjectId`, `ISODate`, `NumberLong`, `NumberInt`, `NumberDecimal`, `Date`, `RegExp`,
   `UUID`, `BinData`, `Timestamp`, `MinKey`, `MaxKey`, `Long`, `Int32`, `Double`, `Decimal128`.
-- A command document (`{"find": "users"}`) is read-only when its first key is one of `find`, `aggregate`,
-  `count`, `distinct`, `listCollections`, `listDatabases`, `ping`, `buildInfo`, `serverStatus`,
+- A command document (`{"find": "users"}`, alone or in `runCommand`) is read-only when its first key is one of `find`,
+  `aggregate`, `count`, `distinct`, `listCollections`, `listDatabases`, `ping`, `buildInfo`, `serverStatus`,
   `dbStats`, `collStats`, `listIndexes`, `hello`, `isMaster`.
-- Always a write: anything with a backtick (template literals run `${…}` before anything else), `$out`,
-  `$merge`, `$function`, `$accumulator`, `$where`, `\u` or `\x` escapes, `=>`, `function`, `while`, `for`,
-  `eval` anywhere in the text (also inside strings and keys), member access by string
+- Everything else is a write: a document with a `$out`, `$merge`, `$function`, `$accumulator` or `$where` key, a
+  variable, a function, a template string with backticks, a computed key (`{["a"]: 1}`), member access by string
   (`db.c["deleteMany"]()`), and any statement that does not start with `db` (`x = db.c.find()`).
 
 So `db.orders.find({status: "paid"}).sort({id: -1}).limit(5)` is read-only, and
@@ -164,33 +178,41 @@ So `db.orders.find({status: "paid"}).sort({id: -1}).limit(5)` is read-only, and
 `db.c.find().forEach(…)` are not.
 {{< /tab >}}
 
-{{< tab >}}
-Redis: the first word decides. Read-only commands are `GET`, `MGET`, `GETRANGE`, `STRLEN`, `EXISTS`,
-`TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, `HGET`, `HMGET`, `HGETALL`,
-`HKEYS`, `HVALS`, `HLEN`, `HEXISTS`, `HSCAN`, `HSTRLEN`, `LRANGE`, `LLEN`, `LINDEX`, `SMEMBERS`, `SCARD`,
-`SISMEMBER`, `SMISMEMBER`, `SRANDMEMBER`, `SSCAN`, `SINTER`, `SUNION`, `SDIFF`, `ZRANGE`,
-`ZRANGEBYSCORE`, `ZRANGEBYLEX`, `ZREVRANGE`, `ZREVRANGEBYSCORE`, `ZCARD`, `ZCOUNT`, `ZSCORE`, `ZRANK`,
-`ZREVRANK`, `ZSCAN`, `XLEN`, `XRANGE`, `XREVRANGE`, `XINFO`, `PING`, `INFO`, `TIME`, `ECHO`, `BITCOUNT`,
-`BITPOS`, `GETBIT`, `PFCOUNT`, `GEODIST`, `GEOPOS`, `GEOSEARCH`, `JSON.GET`, `LASTSAVE`.
+{{< tab name="Redis" >}}
+Redis: the first word decides. Read-only commands are `GET`, `MGET`, `GETRANGE`, `STRLEN`, `LCS`, `SUBSTR`,
+`EXISTS`, `TYPE`, `TTL`, `PTTL`, `EXPIRETIME`, `PEXPIRETIME`, `KEYS`, `SCAN`, `RANDOMKEY`, `DBSIZE`, `HGET`,
+`HMGET`, `HGETALL`, `HKEYS`, `HVALS`, `HLEN`, `HEXISTS`, `HSCAN`, `HSTRLEN`, `HRANDFIELD`, `HTTL`, `HPTTL`,
+`HEXPIRETIME`, `HPEXPIRETIME`, `LRANGE`, `LLEN`, `LINDEX`, `LPOS`, `SMEMBERS`, `SCARD`, `SISMEMBER`,
+`SMISMEMBER`, `SRANDMEMBER`, `SSCAN`, `SINTER`, `SUNION`, `SDIFF`, `SINTERCARD`, `ZRANGE`, `ZRANGEBYSCORE`,
+`ZRANGEBYLEX`, `ZREVRANGE`, `ZREVRANGEBYSCORE`, `ZCARD`, `ZCOUNT`, `ZSCORE`, `ZRANK`, `ZREVRANK`, `ZSCAN`,
+`ZMSCORE`, `ZRANDMEMBER`, `ZLEXCOUNT`, `ZREVRANGEBYLEX`, `ZINTER`, `ZINTERCARD`, `ZUNION`, `ZDIFF`, `XLEN`,
+`XRANGE`, `XREVRANGE`, `XINFO`, `XREAD`, `XPENDING`, `PING`, `INFO`, `TIME`, `ECHO`, `BITCOUNT`, `BITPOS`,
+`GETBIT`, `PFCOUNT`, `GEODIST`, `GEOPOS`, `GEOSEARCH`, `GEOHASH`, `JSON.GET`, `LASTSAVE`, `SELECT`, `DUMP`,
+`GEORADIUS_RO`, `GEORADIUSBYMEMBER_RO`, `BITFIELD_RO`, `SORT_RO`, `EVAL_RO`, `EVALSHA_RO`, `FCALL_RO`,
+`COMMAND`, `PUBSUB` and `ROLE`.
 
-`CONFIG`, `CLIENT`, `MEMORY` and `OBJECT` are read-only only with the subcommands `GET`, `LIST`, `INFO`,
-`USAGE`, `ENCODING`, `FREQ` or `IDLETIME` (`CONFIG GET maxmemory` yes, `CONFIG SET …` no). Everything else,
-`SET` and `FLUSHALL` included, is a write.
+`EVAL_RO`, `EVALSHA_RO` and `FCALL_RO` are on the list because Redis refuses every write inside them; `SELECT` only
+changes which database the session reads.
+
+These are read-only with the subcommands shown, and writes with any other: `CONFIG GET`, `CLIENT LIST`, `CLIENT INFO`,
+`CLIENT ID`, `CLIENT GETNAME`, `MEMORY USAGE`, `MEMORY STATS`, `MEMORY DOCTOR`, `OBJECT ENCODING`, `OBJECT FREQ`,
+`OBJECT IDLETIME`, `OBJECT REFCOUNT`, `SLOWLOG GET`, `SLOWLOG LEN`, `LATENCY LATEST`, `LATENCY HISTORY`, `ACL WHOAMI` and
+`ACL CAT`. Everything else, `SET`, `SORT` and `FLUSHALL` included, is a write.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 Cassandra (CQL) uses an allow-list: only statements starting with `SELECT`, `DESCRIBE`, `DESC` or `LIST`
 are read-only. `USE`, all DDL and `BEGIN BATCH` (one statement for the editor, many writes for the server)
 ask first. CQL strings have no backslash escapes, and `//` starts a comment.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 DynamoDB (PartiQL): only `SELECT` is read-only, and only when it is a single statement (trailing `;` are
 allowed). `INSERT`, `UPDATE`, `DELETE`, `EXISTS` (it only exists inside transactions) and the driver's
 `CREATE`/`ALTER`/`DROP`/`TRUNCATE TABLE` are writes.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="Elasticsearch" >}}
 Elasticsearch: SQL is read like the SQL engines. Of the raw requests, these are read-only:
 
 - `HEAD`, and `GET` except to `_refresh`, `_flush`, `_forcemerge`, `_cache` and `_upgrade`;
@@ -200,7 +222,7 @@ Elasticsearch: SQL is read like the SQL engines. Of the raw requests, these are 
 Every other request is a write, and so is a path with an escape, `//` or `..` in it.
 {{< /tab >}}
 
-{{< tab >}}
+{{< tab name="InfluxDB" >}}
 InfluxQL: `SELECT` without `INTO`, `SHOW` and `EXPLAIN` are read-only. `INSERT` with line protocol, `DROP`, `DELETE`,
 `CREATE`, `ALTER`, `GRANT`, `REVOKE` and `KILL QUERY` are writes.
 {{< /tab >}}
@@ -236,8 +258,8 @@ What safe mode does not cover:
   `[mcp] approval_for_unsafe = true`, every statement that
   [may write](../../automation/mcp-server/#what-may-write-means) waits for the approval sheet:
   "MCP wants to run a statement" in the terminal and "MCP client wants to run a statement" in the browser,
-  naming the token and the connection. **Deny** has the focus and keys and clicks are ignored for the first
-  700 ms, so a keystroke meant for the editor cannot approve a write. The web server gives up after 5
+  naming the token and the connection. Keys are ignored for the first 700 ms, and in the browser clicks too and
+  until you stop typing, so a keystroke meant for the editor does not answer. The web server gives up after 5
   minutes ("approval timed out after 5 minutes"); a denial reaches the client as "denied by the user". Without
   a UI attached (`manydb --mcp`), such statements are refused. See the
   [Automation](../../automation/) page.
@@ -246,11 +268,11 @@ What safe mode does not cover:
 
 Both UIs always show the level of the active connection:
 
-- Terminal: the right end of the status bar shows "⚠ Alert Mode 2" (any level but silent) in the warning
+- Terminal: the right end of the top bar shows "⚠ Alert Mode 2" (any level but silent) in the warning
   colour. Silent shows "safe mode off" in dim text, or in the warning colour when the connection is tagged
   `production`, because then nothing asks before a write on production. A `read_only` connection also shows
   "READ-ONLY" after its name.
-- Web: a chip in the top bar after the server version shows the label ("Alert Mode 2", "Silent Mode"); click
+- Web: a chip at the top of the sidebar, under the connection name, shows the label ("Alert Mode 2", "Silent Mode"); click
   it to change the level. A `read_only` connection gets a red "read only" chip next to it.
 
 ## Settings
@@ -260,8 +282,9 @@ Both UIs always show the level of the active connection:
 | `safe_mode` | `[[connection]]` in `connections.toml`, or the connection form's "Safe mode" choice | unset | the connection's level: `silent`, `alert1`, `alert2`, `safe1` or `safe2` |
 | `default_safe_mode` | `[general]` in `config.toml` | `"silent"` | the level of every connection that sets no `safe_mode` |
 
-The connection form starts the "Safe mode" choice on `default_safe_mode` and saves the chosen value into the
-connection, so a connection edited in the form keeps its level even if you change the default later.
+In the terminal the connection form starts the "Safe mode" choice on `default_safe_mode` and saves the chosen value into
+the connection, so a connection edited there keeps its level even if you change the default later. The browser's form
+starts on **default**, which leaves `safe_mode` out, so the connection follows `default_safe_mode`.
 
 Unknown levels fail closed. A misspelled `safe_mode` makes `connections.toml` refuse to load with
 `connection "…": safe_mode: unknown safe mode "…" (want silent|alert1|alert2|safe1|safe2)`, and a bad

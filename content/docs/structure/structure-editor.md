@@ -26,18 +26,33 @@ collections and keys of MongoDB and Redis are shown read-only.
 | Edit the whole column in a form | {{< key "Space" >}} on the row | {{< key "C-d Space" >}} (`toggle_row_detail`) on the row |
 | Add a column (Structure) or index (Index) | {{< key "i" >}} or {{< key "C-d i" >}} (`add_row`) | **Add column**, **Add index**, **Add foreign key**, or {{< key "C-d i" >}} (adds to the section you last clicked in) |
 | Drop a column or index | {{< key "Delete" >}}, {{< key "Backspace" >}} or {{< key "C-d Delete" >}} (`delete_rows`) | **Delete** at the end of the row, or {{< key "C-d Delete" >}}; **Keep** brings it back |
-| Move a column (MySQL, MariaDB, ClickHouse) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
-| Row menu | {{< key "m" >}} | right click a row |
-| Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** |
-| Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | **Send changes** in the preview dialog |
-| Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** |
+| Move a column (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
+| Row menu | {{< key "m" >}}, or right click a row | right click a row |
+| Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** or {{< key "C-d P" >}} |
+| Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | {{< key "C-d s" >}} opens the preview dialog, **Send changes** there sends them |
+| Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** or {{< key "C-d Backspace" >}} |
 | Undo, redo | {{< key "C-d z" >}}, {{< key "C-d Z" >}} | (undo the input itself with the browser's own undo) |
 
 {{< callout type="info" >}}
-In the web, {{< key "C-d s" >}}, {{< key "C-d P" >}}, {{< key "C-d Backspace" >}} and {{< key "C-d z" >}} act on the data
-grid's staged row edits, not on the structure draft: use the **Preview changes** and **Discard** buttons above the
-columns. The terminal keys act on whichever view is showing.
+The keys act on the view that is showing, in both UIs: row edits staged in the Data view stay as they are and are sent
+from there. The web has no {{< key "C-d z" >}} for the structure draft; pressed here it says so and changes nothing.
 {{< /callout >}}
+
+### When the table changes under your edits
+
+When a statement in a query tab, another tab or somebody else alters the table meanwhile, the edits stay and are not sent as they are:
+
+- **Web:** the page says what is different (`The table was changed meanwhile: column zz is new`) as soon as it has read
+  the table again, at the latest on **Preview changes**. **Carry my changes over** makes the same edits on the table as
+  it is now. **Discard my changes** shows the table as it is now.
+- **Terminal:** the line below the grid says `table changed meanwhile` after a write from another tab of the workspace.
+  {{< key "C-d s" >}} and {{< key "C-d P" >}} read the table again, so a change made by another program is found too, and
+  open a dialog that says what is different: {{< key "c" >}} carries your changes over, {{< key "d" >}} discards them,
+  {{< key "Esc" >}} leaves the draft as it is.
+
+Carrying over sends nothing. An edit of something that is gone (or has another name now) is dropped and named, and so is
+a new index or foreign key on a column that is gone. Where you and the other side changed the same thing, your version
+stays in the draft and is named.
 
 ## The terminal grid
 
@@ -53,7 +68,8 @@ rely on colour alone:
 | `⚷` | part of the primary key |
 
 The tab title gets a `●` and the status line `● unsaved` while anything is pending. The bottom edge lists the keys:
-`↵ edit/toggle   C-d i add   Del remove   C-d s commit`.
+`↵ edit   C-d i add   Del remove   C-d s commit`. What it says about Enter follows the column: `edit`, `toggle`,
+`foreign key` or `column form`, and nothing where Enter does nothing.
 
 Keys inside the grid, without the prefix:
 
@@ -64,7 +80,7 @@ Keys inside the grid, without the prefix:
 | {{< key "Esc" >}} | Clear the selection. |
 | {{< key "Enter" >}} / {{< key "e" >}} | On `column_name`, `data_type`, `column_default` (Index view: `index_name`, `column_name`): edit the text. On `is_nullable`, `primary_key` (Index view: `is_unique`): toggle `YES` / `NO`. On `foreign_key`: open the foreign key form. |
 | {{< key "Space" >}} | Open the structure-row form for the column. |
-| {{< key "i" >}} | Add a column (or index) at the end, with the cursor on its name. |
+| {{< key "i" >}} | Add a column with the cursor on its name: behind the current one on MySQL, MariaDB, SingleStore and ClickHouse, else at the end. In the Index view, add an index. |
 | {{< key "Delete" >}} / {{< key "Backspace" >}} | Mark the selected rows (or the row under the cursor) for dropping. A row added in this session is removed outright. |
 | {{< key "M-Up" >}} / {{< key "M-Down" >}} | Move the column up or down where the engine can place columns; elsewhere the status line says `postgres cannot reorder columns`. |
 | {{< key "c" >}} | Copy the selected cells as plain text. |
@@ -76,8 +92,10 @@ The `extra` cell is not edited in place: change it in the structure-row form.
 
 ### Add a column
 
-A new column starts as `new_column`, the engine's first data type (`integer` on PostgreSQL), nullable, not in the primary
-key, no default. Give it a name and a type at least. On PostgreSQL a new column whose `extra` is `serial` is created as
+A new column starts as `new_column`, the engine's first data type (`bigint` on PostgreSQL), nullable, not in the primary
+key, no default. Give it a name and a type at least. In the terminal it goes behind the column under the cursor on
+MySQL, MariaDB, SingleStore and ClickHouse, and to the end on the others, which add every column there. In the web it
+goes to the end, and you can move it from there. On PostgreSQL a new column whose `extra` is `serial` is created as
 `serial` / `bigserial` / `smallserial`, so it gets its own sequence.
 
 ### Rename a column
@@ -91,10 +109,12 @@ adding it: the data stays.
 Type the new type, or pick one:
 
 - **Terminal**: {{< key "C-d M-Enter" >}} on `data_type` opens the **Data type** picker (type to filter). The list is the
-  engine's own (`db.DataTypesOf`): for PostgreSQL `integer`, `bigint`, `smallint`, `serial`, `bigserial`, `text`,
+  engine's own (`db.DataTypesOf`): for PostgreSQL `bigint`, `integer`, `smallint`, `serial`, `bigserial`, `text`,
   `varchar(255)`, `char(1)`, `boolean`, `numeric(10,2)`, `real`, `double precision`, `money`, `date`, `time`,
-  `timestamp`, `timestamptz`, `interval`, `uuid`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr`, `xml`; MySQL and
-  MariaDB from `tinyint` to `set('a','b')`; ClickHouse from `UInt8` to `LowCardinality(String)`; Cassandra's CQL types
+  `timestamp`, `timestamptz`, `interval`, `uuid`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr`, `xml`
+  (CockroachDB has no `money`, `cidr`, `macaddr` and `xml`; Redshift and Vertica have
+  [lists of their own](../../engines/profiles/)); MySQL and
+  MariaDB from `bigint` to `set('a','b')`; ClickHouse from `UInt64` to `LowCardinality(String)`; Cassandra's CQL types
   including `list<text>` and `map<text,text>`; DynamoDB's `S`, `N`, `B`. The last entry, **Other…**, asks for any type
   (`e.g. varchar(64), numeric(12,4)`).
 - **Web**: the Type input suggests the same list as you type; you can type anything else.
@@ -139,17 +159,25 @@ Cassandra and DynamoDB with their own messages (a key cannot change after creati
 `extra` carries what the engine adds after the type: `serial`, identity and generated clauses, MySQL's
 `auto_increment`, `on update …` and `COMMENT '…'`. On MySQL and MariaDB the editor rebuilds a changed column from type,
 nullability, default and extra, so its comment, its collation (part of the type when it differs from the table's) and
-its generated expression survive a `MODIFY` or `CHANGE`. On PostgreSQL identity and generated columns cannot be
-altered here: changing their `extra` stops the plan with
-`column "id": editing identity/generated attributes is not supported`.
+its generated expression survive a `MODIFY` or `CHANGE`. A column that gets `auto_increment` keeps
+[a 0 it holds](../../engines/mysql/#a-0-in-an-auto_increment-column). On PostgreSQL an identity can be added, changed and dropped here
+(`GENERATED BY DEFAULT AS IDENTITY`, `GENERATED ALWAYS AS IDENTITY` or nothing); its numbers go on after the largest one in the
+table. A generated column cannot get another expression, and an existing column cannot become one. CockroachDB refuses all of
+these: `column "id": editing identity/generated attributes is not supported`.
+
+On SQL Server `extra` also shows a collation other than the database's (`COLLATE …`), `SPARSE` and a data mask
+(`MASKED WITH (FUNCTION = '…')`). They stay when the type or NULL of the column changes, and can be edited there; an
+identity cannot.
 
 ### Move a column
 
-On engines that can place columns (MySQL, MariaDB, ClickHouse; capability `ReorderColumns`) you can change the order:
+On engines that can place columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB; capability `ReorderColumns`) you can change the order:
 {{< key "M-Up" >}} / {{< key "M-Down" >}} or **Move up** / **Move down** in the row menu in the terminal, the ▲ ▼ buttons
 or the ⠿ drag handle in the web. Several moves and other edits are planned together; the plan adds `FIRST` or
-`AFTER col` only to the columns whose position really changed. PostgreSQL and the other engines have no such clause, so
-the arrows are not offered there.
+`AFTER col` only to the columns whose position really changed. CockroachDB has no such clause, so there manydb
+[rebuilds the table](../../engines/cockroachdb/) in the transaction, and the preview says so. Only moving a column that
+exists does that: a new one is added at the end, also when you move it before you save. PostgreSQL and the other
+engines cannot move columns, and the arrows are not offered there.
 
 ### Drop a column
 
@@ -197,6 +225,9 @@ The terminal form's hint reminds you that the foreign key is edited with {{< key
 | On update, On delete | `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL`, `SET DEFAULT` |
 | Delete this key | shown when the column already has a key; ticked, the key is dropped |
 
+A column can be part of several keys. The cell then starts with their number (`2 keys: …`) and {{< key "Enter" >}} asks
+which one to edit, or whether to add a new one. Only the key you choose changes.
+
 A new key covers the one column the cursor is on. Editing an existing multi-column key keeps its columns and name. An
 empty referenced column list is refused with `name the referenced column(s)`. The cell then shows
 `→ customers(id)  upd:NO ACTION del:CASCADE` and the change is pending.
@@ -211,8 +242,8 @@ planning, the web checks that every key has columns, a referenced table and refe
 
 PostgreSQL's `ON DELETE SET NULL (column)`, which clears only some columns of the key, is kept when the key is edited.
 
-A changed key is dropped and added again (on MySQL the drop is its own `ALTER TABLE`, since a key cannot be dropped
-and re-added under the same name in one statement). You can also add a key by dragging between tables in the
+A changed key is dropped and added again, on MySQL and MariaDB in
+[two `ALTER TABLE` statements](#from-edits-to-a-plan). You can also add a key by dragging between tables in the
 [ER diagram](../../tools/er-diagram/).
 
 {{< callout type="info" >}}
@@ -229,9 +260,8 @@ In the Index view (terminal) or the Indexes section (web):
 - **Add**: {{< key "i" >}} in the terminal adds `orders_idx3` (the table name, `_idx` and the row number), not unique; the
   web's **Add index** adds an empty row. Give it a name and the columns, comma separated.
 - **Unique**: toggle `is_unique` / the Unique checkbox.
-- **Method and condition**: the web's Algorithm (`btree` by default) and Condition (`WHERE …`, a partial index) inputs
-  are editable. In the terminal these two cells are shown but not editable: a new index uses the server's default
-  method, and an existing one keeps its own.
+- **Method and condition**: the `algorithm` cell in the terminal, Algorithm in the web (empty: the server's default,
+  `btree` on PostgreSQL), and the `condition` of a partial index, without the word `WHERE`.
 - **Drop**: mark the row; the plan uses `DROP INDEX`, or `DROP CONSTRAINT` for an index behind a `UNIQUE` or `EXCLUDE`
   constraint.
 - **Change**: a changed index is dropped and created again.
@@ -249,7 +279,7 @@ table`), except for entries that are expressions and rows you did not touch.
 
 ## Rename the table
 
-**Web**: change the Name in the Overview and preview. The rename is the last statement of the plan (everything before
+**Web**: change the **Name** at the top of the Structure view and preview. The rename is the last statement of the plan (everything before
 it uses the old name). After it is sent the table's tab shows the table under its new name and the sidebar lists it.
 
 **Terminal**: the Structure view has no name field; use **Rename…** from the sidebar menu
@@ -266,7 +296,7 @@ Both UIs build it from the same list (`menus.Structure`):
 | Add | `add_row`: a new column (or index). |
 | Delete | `delete_rows`: mark the row for dropping. |
 | Set value / toggle | `set_value`: in the terminal the type or default picker, the toggle, or the foreign key form, depending on the cell; in the web it toggles Null on a column row. |
-| Move up, Move down | Only with `ReorderColumns` (MySQL, MariaDB, ClickHouse). |
+| Move up, Move down | Only with `ReorderColumns` (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB). |
 | Copy as… | Copy the definitions; see [Copy the structure](../structure-view/#copy-the-structure). |
 
 ## From edits to a plan
@@ -276,7 +306,8 @@ primary key, indexes, foreign keys). The engine's planner compares it with the t
 statements. In the web the draft is posted to `POST /api/sessions/{id}/structure/plan` as `{old, new}`; the server
 re-reads the table from the catalog instead of trusting the browser's copy of "old", then plans with the same code
 the terminal calls. When a column, an index or a foreign key was added, removed or given another type since the page
-loaded the table, the server refuses the plan and names the difference: press **Reload** and make the change again.
+loaded the table, the server refuses the plan and names the difference, and the page keeps your edits: see
+[When the table changes under your edits](#when-the-table-changes-under-your-edits).
 
 In the web the inputs stay locked until the columns, indexes, keys and triggers have been read. When a part of them could
 not be read, a message names it.
@@ -294,8 +325,9 @@ Before planning, both UIs check the draft:
 
 On PostgreSQL the statements come in an order that is always valid: changed foreign keys, the primary key and changed
 indexes are dropped first; then columns are dropped, renamed, altered and added; then the primary key, indexes and
-foreign keys are added; the table rename comes last. MySQL and MariaDB get one `ALTER TABLE` with every clause (plus a
-separate one for dropped foreign keys); on a system-versioned MariaDB table each statement is prefixed with
+foreign keys are added; the table rename comes last. MySQL and MariaDB get one `ALTER TABLE` with every clause. A changed
+foreign key that keeps its name takes two: the first `ALTER TABLE` adds it as `<name>_manydb_new` and drops the old
+one, the second gives it its own name, so that a key the server refuses leaves the old one in place. On a system-versioned MariaDB table each statement is prefixed with
 `SET STATEMENT system_versioning_alter_history=KEEP FOR`, which MariaDB requires.
 
 ### Preview, safe mode and sending
@@ -308,7 +340,10 @@ separate one for dropped foreign keys); on a system-versioned MariaDB table each
   `structure of orders saved`, and the sidebar, structure and rows reload.
 - **Web**: **Preview changes** always opens the send dialog (`Send 3 statements?`), with the statements, **Open in
   window**, the safe-mode fields when the level needs them, **Cancel** and **Send changes**. After success the draft
-  reloads from the server.
+  reloads from the server. When only a part of a change was saved, or no answer came, the page reads the table again and your
+  edits are gone from it. A note above the structure says so until you send the next change or press **Reload**:
+  `Only a part of your last change may have been saved. This is the table as it is now: make the rest of the change again.`
+  (or `It is not known whether your last change was saved.`), with the server's message.
 
 Every statement is written to the console and to the connection's history. See [Safe mode](../../safety/).
 
@@ -317,40 +352,52 @@ Every statement is written to the console and to the connection's history. See [
 `ALTER`, `DROP`, `RENAME` and `TRUNCATE`, so manydb sends a batch that holds DDL one statement at a time and stops at
 the first error. The statements before it stay applied, and the error says so:
 `statement 2 (…): … (1 of 3 statements were already applied and stay applied: mysql cannot roll back DDL)`. The
-terminal's error dialog is titled `Statement failed (earlier statements in the batch may have been applied)`. On
-PostgreSQL a structure plan runs in one transaction and a failure leaves the table as it was (the terminal still uses
-the cautious title for any batch with DDL, because some PostgreSQL DDL, such as `CREATE DATABASE` or `CONCURRENTLY`,
-runs outside a transaction). ClickHouse, Cassandra and DynamoDB have no transactions; the web's send
-dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
+terminal's error dialog is titled `Statement failed (earlier statements in the batch may have been applied)`, the web
+says `A part of the changes may have been saved`. When the server refuses the first statement, nothing was changed, and
+both say that instead. Oracle and Snowflake commit DDL by themselves too.
+
+A foreign key, a primary key or an index that a plan replaces is not lost when the server refuses the new one. On MySQL and
+MariaDB one statement takes the old one away and adds the new one; a foreign key that keeps its name takes
+[two statements](#from-edits-to-a-plan). On Oracle and CockroachDB manydb runs statements that put the old one back, and
+the error says so: `(what was done before it is taken back: nothing was changed)`. When it cannot put something back, or
+does not know what the server did (no answer came), the error lists the statements to run, on Snowflake always.
+
+On PostgreSQL, SQLite, DuckDB and SQL Server a structure plan runs in one transaction: a failure leaves the table as it
+was, both UIs say that nothing was saved, and the same plan can be sent again. The exceptions are statements that
+cannot run in a transaction, such as `CREATE DATABASE` or, on PostgreSQL, `CREATE INDEX CONCURRENTLY`. For CockroachDB,
+which finishes some schema changes after the commit, both UIs keep the warning unless the server refused before that or
+everything was taken back. ClickHouse, Cassandra and DynamoDB have
+no transactions; the web's send dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
 {{< /callout >}}
 
 ## Engine differences
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB,ClickHouse,Cassandra,DynamoDB" >}}
-{{< tab >}}
-Everything on this page. Type changes use `USING col::type`. Identity and generated columns cannot be altered. A column
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}
+Everything on this page. Type changes use `USING col::type`. An identity can be added, changed and dropped; a generated
+column cannot get another expression (see [Extra, identity and generated columns](#extra-identity-and-generated-columns)). A column
 whose default is `nextval()` of a sequence it owns is shown with `extra` = `serial`. Greenplum and Vertica use the same
 planner; Redshift too, without indexes.
 {{< /tab >}}
-{{< tab >}}
-One `ALTER TABLE` per plan; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
+{{< tab name="MySQL / MariaDB" >}}
+One `ALTER TABLE` per plan, and a second one when a foreign key is changed and keeps its name; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
 moves. Comments, collations, `on update`, generated expressions and, on MariaDB, a column's own `CHECK` are kept. DDL is not transactional (see the warning
 above). SingleStore has no foreign keys.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="ClickHouse" >}}
 Columns can be added, dropped, renamed, retyped, given or relieved of a default, and moved (`FIRST` / `AFTER`).
 Nullable is the `Nullable(T)` wrapper: ticking Null writes `Nullable(String)`, unticking unwraps it (`Array`, `Map`,
 `Tuple` and `LowCardinality` are never wrapped). The sorting key (primary key) cannot change, indexes are not edited
 here, and there are no foreign keys. A table rename is `RENAME TABLE`.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 You can add and drop regular columns (with `STATIC` when `extra` says `static`) and rename primary key columns. A
 column's type, its key role, NOT NULL and static setting cannot change; there are no defaults and no foreign keys; the
 primary key and the table name are fixed. Each refusal names the alternative, for example
 `column total: Cassandra cannot change a column's type (int to bigint): add a new column, copy the data, drop the old one`.
 Indexes are dropped before and created after the column changes, because Cassandra refuses to drop an indexed column.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 A DynamoDB table declares only its key attributes and index keys (types `S`, `N`, `B`). On an existing table you can add
 or drop global secondary indexes, and add an attribute only as the key of a new index. Attributes cannot be renamed,
 retyped or dropped, the primary key cannot change, and the table cannot be renamed; each refusal says why (`types

@@ -19,7 +19,7 @@ tabs, pending edits and running queries stay as they are.
 |---|---|---|
 | Lock now | {{< key "C-d M-L" >}}, or **Lock** in Open Anything | {{< key "C-d M-L" >}} |
 | Locked at start | yes, when a passcode is set | yes, when a passcode is set |
-| Idle lock | after `lock_after_mins` minutes without a key press or mouse click (checked every 15 seconds, counted from the first input) | after `lock_after_mins` minutes without mouse movement, a click, a key, the wheel or a touch |
+| Idle lock | after `lock_after_mins` minutes without a key press, a mouse click, the wheel, a paste or a return to the terminal window (checked every 15 seconds, counted from the first input) | after `lock_after_mins` minutes without mouse movement, a click, a key, the wheel, a touch, a paste or a return to the browser window |
 | Lock screen | a box, **🔒 Locked**, *manydb is locked.*, a hidden `passcode` field; {{< key "Enter" >}} unlocks | **Locked**, a *Passcode* field and **Unlock** |
 | Wrong passcode | `wrong passcode (1 of 3 tries)`; after three, `wrong passcode: wait 10 s` and keys are refused until then | `Wrong passcode`; after three wrong tries from one address, each further try waits one second |
 | Way out without it | {{< key "C-d q" >}} quits; with uncommitted changes the first press says `uncommitted changes will be lost: press C-d q again to quit` | close the browser tab |
@@ -89,11 +89,14 @@ comma separated), each with its description. **Save N** writes the changed ones;
 its field and nothing is written. **Copy config path** copies the file's path.
 
 - The settings that name files or folders on the server (`general.migrations_dir`, `queries.shared_dirs`, `theme.file`,
-  `web.tls_cert`, `web.tls_key`) are shown read only: *Set in the config file; the web UI does not write paths.*
+  `web.tls_cert`, `web.tls_key`) and the ones of the audit log (`security.audit`, `security.audit_file`) are shown read only:
+  *Set in the config file; the web UI does not write paths or the audit log settings*.
 - Saving does not ask about comments; afterwards it says `comments in config.toml were not kept` when there
   were some.
-- A change to `[theme]` applies to the page at once; for anything else the dialog says `Saved. Restart manydb
-  for these to apply.`
+- Most changes apply at once, on the page and in the server, and the page says `Settings saved`. The server reads a few
+  settings only when it starts. When you change one of those, the dialog names it:
+  `Saved. Restart manydb for this to apply: general.keep_alive`. They are listed in
+  [The config file](../../configuration/config-file/#in-the-browser).
 
 **Keymap** lists every action with its description, its name and one box holding all its keys, separated by
 spaces, in the `[keys]` spelling (`alt+q`, `ctrl+d`, `P`, and `-n` before a key that needs no prefix).

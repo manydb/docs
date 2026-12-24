@@ -26,7 +26,7 @@ The web UI listens to every key the page receives, so the same sequences work in
 |---|---|---|
 | {{< key "C-d C-d" >}} (prefix twice) | the second press is handed to the browser, which bookmarks the page in most browsers | not needed in the web: text fields receive plain typing without the prefix |
 | Ctrl+W, Ctrl+T, Ctrl+N, Ctrl+Tab | the browser closes or opens tabs and windows before the page sees the key | no default binding uses them; do not bind them under `[keys]` if you use the web |
-| Cmd on a Mac | left to the browser, so its own shortcuts keep working | manydb never binds Cmd |
+| Cmd on a Mac | left to the browser, so its own shortcuts keep working. The exception is Cmd+Enter: it runs the statement in the SQL editor (Cmd+Shift+Enter runs every statement) and the query in the query builder, saves in the cell editor and sends in the assistant. The SQL editor also has the usual editing keys of the Mac, such as Cmd+Z | nothing; Cmd is never the prefix or part of the keymap. See [Typing keys in the browser](../../sql-editor/keyboard/#typing-keys-in-the-browser) |
 | Option (`M-`) on a Mac | the web matches the physical key, so {{< key "C-d M-f" >}} works even though Option types a special character | nothing; in the terminal, see [Troubleshooting](../troubleshooting/#alt--option-keys-do-nothing-on-macos) |
 | {{< key "C-d C-Space" >}} (`complete`) | macOS uses Ctrl+Space to switch input sources when more than one is enabled | turn that system shortcut off, or rebind `complete` |
 

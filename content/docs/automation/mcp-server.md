@@ -86,13 +86,15 @@ client with the header `Authorization: Bearer <value>`, for example
 | Rule | Detail |
 | --- | --- |
 | Authentication | every request needs `Authorization: Bearer <value>` matching a token; otherwise `401 invalid token`. With no `[[mcp.token]]` no client can connect |
-| Sessions | an idle session closes after 30 minutes; one token can hold at most 20 sessions at once |
+| A client that goes away | when it closes the connection before it has the answer, or ends its session with `DELETE`, its call stops: a running statement is cancelled in the database, and a statement that waits for approval is not run. **MCP activity** and the audit log say why |
+| Sessions | an idle session closes after 30 minutes; one token can hold at most 20 at once. A new one over that takes the place of the one that has been idle the longest, whose client gets `404 session not found` and starts another. With a running call or an open stream in all 20 the answer is `429`: `token "reporting" has 20 sessions in use: close one, or use another token` |
 | Address | `listen` when set, else `127.0.0.1:<port>` (`port` defaults to 51003) |
 | TLS | `tls_cert` and `tls_key` must be set together (`mcp.tls_cert and mcp.tls_key must be set together` at start); then the listener is HTTPS |
 | Plain HTTP off loopback | the web server prints `manydb: WARNING: MCP is served as plain HTTP on …; bearer tokens cross the network unencrypted (set [mcp] tls_cert and tls_key)`; the terminal does not warn |
 | One listener per port | when the port is taken (say the terminal UI already serves it), the terminal's **MCP activity** shows `✗ could not listen: listen tcp 127.0.0.1:51003: bind: address already in use`; the web server prints `manydb: mcp: …` and serves the UI without MCP |
 | Errors after the bind | a certificate that does not load stops the listener just after it binds: the terminal shows `MCP server stopped: …` in the status line and in **MCP activity**; the web server prints `manydb: mcp: …` |
 | Connections | the server sees the connections saved when it started: restart to pick up new ones |
+| A renamed or deleted connection | a rename in either UI changes the name in the `connections` of the tokens too (for a server that runs already: after its restart). A deleted connection stays in the list; when a new connection takes its name, the entry gets `~` and the time added, so the token cannot use the new one until you name it there. For a token written before its connection exists this means: add the connection first |
 
 A config with a token value is chmodded to 0600, like one with a password. Token checks: a duplicate name
 (`mcp.token "x": duplicate name`) and a scope outside the three
@@ -107,16 +109,32 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `open_connection` | `connection`: saved connection name | `"opened PostgreSQL 16.15"`, or `"already open"` | the token's `connections` |
 | `disconnect` | `connection` | `"closed"`; waits for tools still running on it | not `read-only` |
 | `execute_read_query` | `connection`: an open connection; `sql`: one or more statements | the last statement's result | all, with the read-only checks below |
-| `execute_query` | `connection`, `sql` | the last statement's result | `read-write` (no DDL) or `full`; approval below |
+| `execute_query` | `connection`, `sql` | the last statement's result; when it answers with several, the ones after the first in `more_results` | `read-write` (no DDL) or `full`; approval below |
 | `list_saved_queries` | — | `[{"path","name","keywords"}]` | all |
-| `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
-| `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
+| `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text, up to 1 MB | all |
+| `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden. Together they hold about 1 MB: the more entries, the earlier a long statement is cut (never below 2 KB), and the oldest are left out when that is not enough. A second text after the list says so | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
-| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number`, `columns`/`rows`/`truncated` or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+| `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number` (null for `NULL` or no row), `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
+
+Each tool carries the hints of the MCP specification, which a client can use to decide what it asks you about: `readOnlyHint` on
+every tool except `open_connection`, `disconnect` and `execute_query`; `destructiveHint: true` on `execute_query` only. They are hints:
+the checks below hold whatever the client makes of them. The server names itself `manydb` with the version of the program (`manydb --version`).
 
 A query result is JSON: `{"columns":["status","n"],"rows":[["delivered",450],…],"affected":6,"message":"","truncated":false}`.
-Binary data is text such as `"\\x6162"`, and a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
+Binary data is text such as `"\\x6162"`, and so is a text that is not UTF-8 (inside a value that is itself JSON text, such as a ClickHouse array, it is `"\u005c\u007861ff62"`); a number JSON has no form for is `"NaN"`, `"+Inf"` or `"-Inf"`.
 Rows stop at `[general] row_limit` (`truncated` is then true) and each call stops after `[general] query_timeout_secs`.
+
+An answer also has a limited size, so that one `SELECT *` on a table with large values does not fill the client. In each case `truncated` is true:
+
+| Limit | What the answer holds then |
+| --- | --- |
+| 64 KB of one value | its beginning, ending in `… [cut: 1048576 bytes in all]`. Binary data is written with two digits for each byte, so 32 KB of it are shown |
+| about 1 MB of rows | the rows that fit, at least one. The panels of a board share it in equal parts |
+
+`notice` says how many rows are missing, or that a value or the message is cut, and how to read the rest on the engine of the connection: `LIMIT` and `OFFSET` and `substr(col::text, 1, 60000)` on PostgreSQL, `LRANGE key 20 39` and `GETRANGE` on Redis, `$skip`, `$limit`, `$substrCP` and `$slice` on MongoDB. Where an engine has no function for a part of a value (Cassandra, DynamoDB, Elasticsearch), it only says what is cut.
+The database still reads up to `row_limit` rows for it, so a smaller `LIMIT` is also faster.
+An error is cut at 64 KB too: a server can quote a whole value in one.
+
 Open connections belong to the server process, not to a client: one client's `open_connection` is visible to the others.
 
 ### Scopes and the checks on every statement
@@ -128,7 +146,7 @@ Open connections belong to the server process, not to a client: one client's `op
 | The token may use this connection | every tool with a connection | `token "claude-code" may not open "Shop (MySQL)"` / `may not use` |
 | The connection is open | the query and board tools | `"Shop (Postgres)" is not open; call open_connection first` |
 | `read-only` scope | `execute_query`, `disconnect`, `list_history` | `token "reporting" is read-only` (history: `…; history is not available to it`) |
-| `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE`, and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`). `EXPLAIN ANALYZE …` is judged by the statement it explains |
+| `read-write` scope: no DDL | `execute_query` | `token "claude-code" is read-write: DROP is not allowed`. Refused leading keywords: `DROP`, `ALTER`, `CREATE`, `TRUNCATE`, `GRANT`, `REVOKE`, `RENAME`, `DO`, `CALL`, `EXECUTE`, `EXEC`, `PREPARE` (on SQL Server and in a block of MariaDB also behind the first word), and a statement whose first word cannot be read (`an unclassifiable statement is not allowed`), unless manydb takes the whole statement for a read, such as `(SELECT 1) UNION (SELECT 2)`. `EXPLAIN ANALYZE …` is judged by the statement it explains. A MongoDB command document may be a read, `insert`, `update`, `delete` or `findAndModify`; any other is refused by its name: `drop is not allowed` |
 | Read-only statement | `execute_read_query` | `not a read-only statement; use execute_query` |
 | Side-effect functions | `execute_read_query`, `run_board` | `nextval is not allowed in a read-only query; use execute_query` (below) |
 | Approval | `execute_query`, each statement that [may write](#what-may-write-means), when `approval_for_unsafe` is on | `denied by the user: "UPDATE orders SET …"` |
@@ -202,6 +220,15 @@ the same call: one that is still open at the end, also after an error or a timeo
 MySQL does not report open transactions, so there the notice follows the statements of the call: what a stored
 procedure opened is rolled back without a notice.
 
+Without a transaction each statement of a call is saved by itself. When one of several fails, the ones before it stay
+saved and the rest are not run, and the error says so, so that a client does not send them twice:
+`statement 3 of 4 failed (insert into …): <the server's error>`, then
+`Statements 1-2 are saved: do not send them again. Statement 4 was not run.`, or `Nothing was saved.` after a transaction that was
+rolled back. The same is in the fields of the answer (`structuredContent`): `statements`, `ran`, `failed_statement`,
+`failed_sql`, `error`, `outcome`, and the numbers of the statements in `saved`, `rolled_back`, `not_confirmed` (no answer came,
+or a MyISAM table kept a change that the transaction could not take back) and `not_run`. A failed `INSERT` of several rows can
+leave some of them on MongoDB and in MyISAM tables: look before you repeat it. `execute_read_query` names the statement in the same way.
+
 On a `read_only` connection to PostgreSQL, MySQL, MariaDB or SQLite each statement of a call stands alone, so that a
 function that turns the server's read-only setting off cannot reach the statement after it.
 
@@ -219,17 +246,17 @@ connection's [safe mode](../../safety/safe-mode/); the token scope, the approval
 With `approval_for_unsafe = true` (the default), an HTTP client's `execute_query` stops at each statement that may
 write and waits for you in the UI that runs the server, before anything of the call is written.
 
-{{< ui tui="automation-mcp-approval" web="automation-mcp-approval" >}}A client asks to run an UPDATE. Terminal: token `agent` on "Shop (MySQL)"; browser: token `claude-code` on "Shop (Postgres)". Both were denied.{{< /ui >}}
+{{< ui tui="automation-mcp-approval" web="automation-mcp-approval" >}}The client with the token `claude-code` asks to run an UPDATE on "Shop (Postgres)".{{< /ui >}}
 
 | | Terminal | Web |
 | --- | --- | --- |
 | Title | **⚠ MCP wants to run a statement** | **MCP client wants to run a statement** |
 | Shows | `Token: <name>`, `Connection: <name>`, the statement | `Token <name> on connection <name>`, the statement |
 | Approve | {{< key "y" >}} (**Approve**) | **Approve** |
-| Deny | {{< key "Enter" >}}, {{< key "Esc" >}} or {{< key "n" >}} (**Cancel**) | **Deny** (has the focus), **✕** or {{< key "Esc" >}} |
-| Stray keys | keys in the first 700 ms are ignored | clicks and keys on **Approve** in the first 700 ms are ignored |
-| Waits | until you answer or the client gives up | up to 5 minutes, then `approval timed out after 5 minutes` |
-| Several waiting | one sheet at a time | one sheet at a time, oldest first; every open browser tab of the server shows it and any of them can answer |
+| Deny | {{< key "Enter" >}}, {{< key "Esc" >}} or {{< key "n" >}} (**Cancel**) | **Deny**, **✕**, {{< key "Esc" >}} or a click outside the sheet |
+| Stray keys | keys in the first 700 ms are ignored | clicks and keys are ignored until the sheet has been open for 700 ms and no key was pressed for as long; no button has the focus, so {{< key "Enter" >}} and {{< key "Space" >}} answer nothing until you {{< key "Tab" >}} to one |
+| Waits | until you answer; when the client has gone the sheet stays, but an answer does nothing | until you answer or the client gives up, at most 5 minutes; then `approval timed out after 5 minutes` |
+| Several waiting | one sheet at a time | one sheet at a time, oldest first; every open browser tab of the server shows it, on the connections page too, and any of them can answer |
 
 Denying returns `denied by the user: "<first 60 characters>"` to the client and runs nothing of that call. A
 statement you approve runs as sent. In a multi-statement call each unsafe statement gets its own sheet.
@@ -258,18 +285,18 @@ matters.
 
 ## MCP activity and clients
 
-{{< ui tui="automation-mcp-activity" web="automation-mcp-activity" >}}The activity of two tokens: reads, refusals by scope and by the side-effect check, and (in the browser) the denied UPDATE at the top.{{< /ui >}}
+{{< ui tui="automation-mcp-activity" web="automation-mcp-activity" >}}The activity of two tokens: reads, an UPDATE that the user denied (at the top), a connection that the token `agent` may not use, and a statement that the side-effect check refused.{{< /ui >}}
 
 | | Terminal | Web |
 | --- | --- | --- |
-| Open | {{< key "C-d p" >}} → **MCP activity** (`mcp_log` has no key) | **Open anything** → **MCP activity**, or the connection switcher menu (the connection name in the top bar) → **MCP activity** |
+| Open | {{< key "C-d p" >}} → **MCP activity** (`mcp_log` has no key) | **Open anything** → **MCP activity**, or the connection switcher menu (the connection name at the top of the sidebar) → **MCP activity** |
 | Server off | `the MCP server is off: set enabled = true under [mcp]` | `The MCP server is off. Set enabled = true in the [mcp] section of the config and restart.` |
 | Header | `listening on 127.0.0.1:51003 over http` (or `https (TLS)`), then the tool list | `Listening on 127.0.0.1:51003 over plain HTTP` (or `HTTPS (TLS)`), **Export log as CSV** |
 | Entries | newest first: time, token, tool, connection, SQL, `✗ error` | a table **Time / Token / Tool / Connection / SQL / error**, newest first, refreshed every 3 s |
 | Export | {{< key "e" >}}: form **Export the MCP log as CSV** with **File** (`mcp-log.csv`), then `saved 20 requests to mcp-log.csv` | **Export log as CSV** downloads `mcp-log.csv` |
 | Clients | {{< key "c" >}}: **MCP clients**, every token in the log with its request count, last time and connection | **Connected clients**: each token that called a tool in the last 10 minutes, with **Requests** and **Last seen** |
 
-The log keeps the last 200 tool calls in memory, for the running process only; it is not written to disk. String
+The log keeps the last 200 tool calls in memory, for the running process only; it is not written to disk. Of a long statement or error it keeps the first 2 KB and the full length. String
 literals in the SQL and in errors are shown as `'…'` (so a password in `ALTER ROLE … PASSWORD '…'` is not
 logged); backslash-escaped and `$tag$` strings are not recognised. The CSV has the columns
 `time,token,tool,connection,sql,error`, with the time in RFC 3339. A stdio client has no log in any UI, and its

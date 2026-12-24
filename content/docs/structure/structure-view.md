@@ -10,7 +10,7 @@ default, primary key, extra attributes and foreign key; the **Index** view lists
 the `CREATE` script the server would need to rebuild the table. The same views are where you change a table: see
 [Edit a table's structure](../structure-editor/).
 
-{{< ui tui="structure-view" web="structure-view" >}}The Structure view of `orders`. The terminal shows one grid with a rail of marks on the left; the browser shows an overview, then the columns, indexes, foreign keys and triggers as editable tables.{{< /ui >}}
+{{< ui tui="structure-view" web="structure-view" >}}The Structure view of `orders`. The terminal shows one grid with a rail of marks on the left; the browser shows the name, kind and row count, then the columns, indexes, foreign keys and triggers as editable tables.{{< /ui >}}
 
 ## How to open it
 
@@ -27,10 +27,10 @@ the sidebar has the focus too, and act on the open table tab. The obvious keys (
 in a terminal (they are Esc, Tab and the prefix itself), which is why the views use `(`, `)`, `M-i` and `M-d`.
 
 The terminal shows the view names along the bottom of the tab, with their keys:
-`Data C-d (   Structure   Index C-d M-i   DDL C-d M-d`. The active one is highlighted. On MongoDB and Redis two more
+`Data C-d (   Structure   Index C-d M-i   DDL C-d M-d`. The active one is highlighted, and a click on a name shows that view. On MongoDB and Redis two more
 views follow, **Json** and **Tree** (see [Browsing data](../../browsing-data/)).
 
-The web has no separate Index view: the Structure page holds every section (Overview, Columns, Indexes, Foreign keys,
+The web has no separate Index view: the Structure page holds every section (Columns, Indexes, Foreign keys,
 Triggers), and {{< key "C-d M-i" >}} or the sidebar's **Triggers…** entry scroll it to the right section.
 
 ## The Structure view
@@ -56,14 +56,14 @@ There is no separate column for a comment, a collation or a generated expression
 generated clause) or of `data_type` (MySQL collation).
 
 The web's read-only variant of the page (views, materialized views, MongoDB collections, Redis keys) has a **Key**
-column (`PK`) and a **References** column (`customers(id)`) instead of the editable inputs, and an Overview with the
-column count, primary key, number of foreign keys and indexes, and the row count.
+column (`PK`) and a **References** column (`customers(id)`) instead of the editable inputs, and the line above it also
+gives the column count, the primary key and the number of foreign keys and indexes.
 
-### Overview (web)
+### Name, kind and rows (web)
 
-The web page starts with an **Overview**: the table name (an input, so you can rename the table, see
+The web page starts with the table name (an input, so you can rename the table, see
 [Edit a table's structure](../structure-editor/#rename-the-table)), the kind (`table`, `view`, `matview`) and the row
-count (`~1200` when it is the planner's estimate). The terminal has the same facts in **Item overview**, an
+count (`~1200` when it is the planner's estimate). The terminal has these facts in **Item overview**, an
 [Open Anything](../../workspace/) entry ({{< key "C-d p" >}}, type `overview`): rows, size, then every column with its
 flags, indexes and foreign keys.
 
@@ -103,7 +103,8 @@ The DDL is built from the catalog, not stored text, so it reflects the table as 
   table, then `CREATE INDEX` for every index that is not a constraint, then `ALTER SEQUENCE … OWNED BY`, the way
   `pg_dump` orders it. A foreign table or a partition is refused with
   `orders_2024 is a partition: a create script is not supported for it`, because a plain `CREATE TABLE` would describe
-  a different object.
+  a different object. A default can call a sequence that does not belong to its column. The script does not make that
+  sequence, and its first line names it: create it before you run the script in an empty database.
 - **Views** are `CREATE OR REPLACE VIEW … AS …;`; a **materialized view** adds its indexes after the `CREATE`.
 - **Functions and procedures** come from `pg_get_functiondef`, one per overload, each ending in `;`.
 - **Sequences** are one `CREATE SEQUENCE … AS … INCREMENT BY … MINVALUE … MAXVALUE … START WITH … CACHE … [NO] CYCLE;`.

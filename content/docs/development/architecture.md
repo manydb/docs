@@ -35,7 +35,7 @@ One Go module, `manydb`, with a single `main` package at the root. Both front en
 
 The contract between a front end and a database. `Session` is an open connection (catalog calls, `Rows`, `Count`, `Exec`, and the three planners `Plan`, `PlanAdmin`, `PlanTable` plus `Apply`); `Driver` opens sessions; `db.Register` is called from each driver's `init()`, and `main.go` blank-imports the driver packages (`internal/db/all` registers the profile drivers).
 
-- **`Capabilities`.** A struct of booleans and strings that each session reports: `Schemas`, `Indexes`, `Triggers`, `ForeignKeys`, `Views`, `MatViews`, `Functions`, `Sequences`, `ReorderColumns`, `RenameDB`, `Transactions` (is `Apply` atomic), `ProcessList`, `Users`, `Document` (Json and Tree views), `Editor` (`sql`, `redis` or `mongo`), `Dialect`, `DatabaseNoun`, `Types` (column types the structure editor offers) and `Explain`. Front ends hide or refuse what an engine lacks by reading these, never by testing the driver name. The parity tests check that both do.
+- **`Capabilities`.** A struct of booleans and strings that each session reports: `Schemas`, `Indexes`, `Triggers`, `ForeignKeys`, `Views`, `MatViews`, `Functions`, `Sequences`, `ReorderColumns`, `MoveRebuilds` (it does so by making the table again), `RenameDB`, `Transactions` (is `Apply` atomic), `ProcessList`, `Users`, `Document` (Json and Tree views), `Editor` (`sql`, `redis` or `mongo`), `Dialect`, `DatabaseNoun`, `Types` (column types the structure editor offers) and `Explain`. Front ends hide or refuse what an engine lacks by reading these, never by testing the driver name. The parity tests check that both do.
 - **Drivers**, one package per engine under `internal/db/<engine>`: `postgres`, `mysql`, `mariadb`, `clickhouse`, `cassandra`, `dynamodb`, `redis`, `mongo`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, `libsql` (also Turso), `d1`, `athena`, `elastic`, `influx`. The ones from `sqlite` on, except `elastic`, share one session implementation, `internal/db/sqlbase`, and give it a catalog and a dialect; the last five speak HTTP through `internal/db/httpapi`, which holds the TLS, tunnel and error-text handling; `duckdb` runs the command-line tool, `snowflake` and `bigquery` speak HTTP. Each of the others implements `Session` with its own client library (`pgx`, `go-sql-driver/mysql`, `clickhouse-go`, `gocql`, the AWS SDK, `go-redis`, the MongoDB driver) and its own planners: the SQL engines build parameterised statements from `db.Change` values, mostly with the shared `PlanSQL` and a `Dialect` (ClickHouse, Cassandra and DynamoDB have their own `plan.go`); Redis and MongoDB produce commands and scripts as `Statement.Text`.
 - **Profiles**: `cockroachdb`, `redshift`, `greenplum`, `vertica` and `singlestore` are not new drivers. Each registers the PostgreSQL (or MySQL) driver under another name with an `adjust` function that switches capabilities off (for example Redshift: no triggers, materialized views, indexes or process list, and plain-text `EXPLAIN`). `internal/db/iam` builds AWS RDS IAM authentication tokens used as passwords.
 - **`Pinner`**: an optional interface (`Pin(ctx)`) for sessions that can lend one dedicated connection. A SQL editor tab pins one so that `BEGIN`, `SET` and temporary tables survive between statements; `TxReporter` reports whether a transaction is open, `TxVerb` classifies a statement as starting or ending one, and `SchemaSetter` moves PostgreSQL's `search_path`.
@@ -168,12 +168,13 @@ Session.Plan(changes) ──► []db.Statement   (parameterised, with a Display 
 POST /api/sessions/{id}/apply  {planId, confirmed, password}
      │   re-checks readOnlyViolation and the safe-mode gate (safemode.Level.Gate): the browser cannot skip it;
      │   a failed gate puts the plan back
+     │   a plan that is no longer kept (dialog closed: DELETE …/plans/{id}, replaced, or over maxPlans / maxPlanBytes) is refused
      ▼
 Session.Apply(ctx, stmts)   one transaction when Capabilities.Transactions, detached from the request's cancellation
-     │   error ─► 400 {error, partial, unknown}   (partial: DDL or no transactions, so some statements may have run;
+     │   error ─► 400 {error, partial, unknown}   (partial: db.MayBePartial, no transactions or DDL that commits by itself;
      │            unknown: db.OutcomeUnknown, no answer to the COMMIT; the history entry is marked, the plan is not kept)
      ▼
-ss.record(sql, "gui", duration, original)  ──► store.History (JSONL) and the console ring
+ss.addCommit ─► commitlog.Entries ─► store.History (JSONL: an entry per statement, one for more than 20), and the console ring
      ▼
 column cache cleared, the result snapshot dropped, the grid reloads
 ```
@@ -195,7 +196,7 @@ Workspace.executeWith(preimage, stmts, then) ─► Workspace.gate(stmts, run)
      ▼
 run: sess.Apply(context.Background(), stmts)       no deadline: a commit is never cut off half way
      ▼
-applyDoneMsg ─► Workspace.recordOrig ─► store.History.Append(..., Source "gui") and the console
+applyDoneMsg ─► commitlog.Entries ─► store.History.Append(..., Source "gui"), and the console
      ▼
 then(err): grid.DiscardPending(), reload the tab, "committed N statement(s)"
 ```

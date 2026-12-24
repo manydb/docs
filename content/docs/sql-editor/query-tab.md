@@ -27,13 +27,19 @@ The terminal names the tabs `SQL 1`, `SQL 2`…, the browser `Query 1`, `Query 2
 | Run the statement under the cursor | {{< key "C-d Enter" >}} (`run_current`) | **Run**, {{< key "C-d Enter" >}}, or Ctrl+Enter (Cmd+Enter on a Mac) |
 | Run every statement in the editor | {{< key "C-d M-Enter" >}} (`run_all`) | **Run all**, {{< key "C-d M-Enter" >}}, or Ctrl+Shift+Enter (Cmd+Shift+Enter) |
 
-With text selected, both run the selection and nothing else. Statements end at `;`. manydb splits them
+With text selected, both commands run the selection and nothing else, in both UIs. They say so before you press one: the bar under
+the terminal's editor names what its keys would run now (`run statement at cursor`, `run all`, or
+`run selection (3 statements)` for both), and the browser's **Run all** reads **Run selection**. Statements end at `;`. manydb splits them
 the way the database does, so a `;` inside a string, a comment or a routine body does not cut a
 statement in two.
 
+On SQL Server and MariaDB, statements that belong together are sent as one: see
+[SQL Server](../../engines/sqlserver/#scripts-and-batches) and [MariaDB](../../engines/mariadb/#blocks).
+
 Several statements run one after another, each with its own [result tab](../results/). When one fails,
 the rest still run, unless `return_on_error` is on. After a `USE`, or a `SET` of the role or the `search_path`, that
-failed the rest is never run: it would work on the wrong tables. A run of more than 100 statements keeps one summary
+failed the rest is never run: it would work on the wrong tables. The same goes for the copy step of an [SQLite schema
+diff](../../tools/schema-diff/#sqlite), after which the table is dropped. A run of more than 100 statements keeps one summary
 (see [Result modes](../result-modes/)).
 
 A tab runs one thing at a time: a second run says `a query is already running; cancel it first`. When
@@ -118,6 +124,11 @@ the PostgreSQL or MySQL protocol. Elsewhere the terminal says that the driver
 The web server releases a pinned connection that has been idle for 10 minutes. An open transaction on it
 is rolled back.
 {{< /callout >}}
+
+When the server or the network ends a pinned connection, its transaction is gone too. The next statement fails and the
+message says so: `the connection is lost, and the open transaction with it: it is rolled back`. Nothing after it in that
+run is sent. A tab that `BEGIN` had pinned is released, so your next run uses a new connection; start again from `BEGIN`.
+A tab you pinned yourself stays pinned and refuses every statement until you unpin it.
 
 ## Change the database or the schema from the editor
 

@@ -29,8 +29,8 @@ Then:
 
 - **Terminal**: a new table tab opens in the Structure view with the line
   `+ new table docs_structure_invoices · add columns with the add-row key, then commit to create it` and one column:
-  `id`, the engine's first type (`integer` on PostgreSQL), `NO` for nullable, `YES` for primary key.
-- **Web**: a dialog titled `New table docs_structure_invoices` holds the designer: the Overview with the name (still
+  `id`, the engine's first type (`bigint` on PostgreSQL, MySQL and SQL Server, `UInt64` on ClickHouse), `NO` for nullable, `YES` for primary key.
+- **Web**: a dialog titled `New table docs_structure_invoices` holds the designer: the name (still
   editable), the Columns table starting with the same `id` row, **Add column**, and the Indexes and Foreign keys sections
   where the engine has them. The line above says `Describe the table, then preview the statements.`
 
@@ -57,8 +57,8 @@ In the web, a read-only connection leaves **New table…** out of the menus.
 
 ## What the CREATE looks like
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB,ClickHouse,Cassandra,DynamoDB,MongoDB and Redis" >}}
-{{< tab >}}
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}
 ```sql
 CREATE TABLE "public"."docs_structure_invoices" (
   "id" serial NOT NULL,
@@ -69,14 +69,15 @@ CREATE TABLE "public"."docs_structure_invoices" (
 )
 ```
 Columns, then `PRIMARY KEY`, then the foreign keys inside the statement; each index is its own `CREATE INDEX` after it.
-A column typed `serial` / `bigserial` gets its own sequence. Greenplum, Vertica and Redshift plan the same way.
+A column typed `serial` / `bigserial` gets its own sequence. Greenplum, Redshift and Vertica plan the same way, but
+Redshift and Vertica have no `serial`.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="MySQL / MariaDB" >}}
 One `CREATE TABLE` with the columns (`NULL` / `NOT NULL`, `DEFAULT`, extra such as `AUTO_INCREMENT`), `PRIMARY KEY`, the
 indexes (`UNIQUE INDEX`, `FULLTEXT INDEX`, `SPATIAL INDEX`) and the foreign keys inline. Non-literal defaults are put in
 parentheses.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="ClickHouse" >}}
 ```sql
 CREATE TABLE `analytics`.`docs_structure_events` (
   `id` UInt64,
@@ -88,7 +89,7 @@ when no column is ticked. Change the engine by editing the statement in a query 
 Ticking Null wraps the type in `Nullable(…)`. Indexes and foreign keys are refused
 (`ClickHouse indexes cannot be created here`, `ClickHouse has no foreign keys`).
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 The table goes into the keyspace that is open. It needs a primary key
 (`a Cassandra table needs a primary key: mark the partition key column first, then any clustering columns`). Tick the
 key columns in order. By default the first is the partition key and the rest are clustering columns; to say otherwise
@@ -96,18 +97,16 @@ write `partition key` or `clustering asc` / `clustering desc` in a column's `ext
 A descending clustering column adds `WITH CLUSTERING ORDER BY (…)`. Every index is a `CREATE INDEX` after the table
 (one column each; Algorithm `SAI` for a storage-attached index). There are no defaults and no foreign keys.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 A DynamoDB table declares only its keys. Tick one column (the partition key, `HASH`) or two (partition and sort key,
 `RANGE`), typed `S`, `N` or `B`. Any other column must be the key of an index you add, or the preview stops with
 `column "x" cannot be declared: DynamoDB tables only declare their key attributes (and index keys); other attributes
 exist once an item has them`. Indexes are global (`GSI`, the default) or local (`LSI`, only at creation), with the
 projection in Condition (`ALL`, `KEYS_ONLY`, `INCLUDE a, b`). The table is created with on-demand billing
-(`PAY_PER_REQUEST`). The preview shows the request as readable JSON. In the terminal a new index's Algorithm and
-Condition cells are not editable, so local indexes and projections other than `ALL` need the web designer.
+(`PAY_PER_REQUEST`). The preview shows the request as readable JSON.
 {{< /tab >}}
-{{< tab >}}
-There is no designer. The terminal says `mongo has no table designer; use the editor to create keys/collections`, the
-web `mongo has no table designer: create it with a query`. Create a MongoDB collection in a query tab with
+{{< tab name="MongoDB and Redis" >}}
+There is no designer. Both UIs say `mongodb has no table designer; use the editor to create keys/collections`. Create a MongoDB collection in a query tab with
 `db.createCollection("name")`, or by inserting a first document; a Redis key exists once you write it (`SET`, `HSET`,
 `LPUSH`…).
 {{< /tab >}}
@@ -121,12 +120,12 @@ Both UIs list the same entries (`menus.SidebarNew`):
 
 | Entry | Shown when | Does |
 |---|---|---|
-| New table… | always | the table designer |
+| New table… | always, except on Elasticsearch, InfluxDB and Athena | the table designer |
 | New view… | the engine has views | a query tab with a `CREATE VIEW` template |
 | New materialized view… | the engine has materialized views | a query tab with a `CREATE MATERIALIZED VIEW` template |
 | New function / procedure… | the engine has functions | a query tab with a `CREATE FUNCTION` template |
-| New schema… | the engine has schemas | see [Schemas and databases](../schemas-and-databases/) |
-| New database… | always | see [Schemas and databases](../schemas-and-databases/) |
+| New schema… | the engine has schemas and creates them from here (not Oracle, where a schema is a user) | see [Schemas and databases](../schemas-and-databases/) |
+| New database… | the engine creates databases from here: not on SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB and Athena | see [Schemas and databases](../schemas-and-databases/) |
 | New item group… | always | a custom sidebar group made from the marked items (see [Workspace](../../workspace/)) |
 
 The view, materialized view and function entries open a template you finish and run; see

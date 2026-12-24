@@ -1,10 +1,10 @@
 ---
 title: Backup and restore
-description: Dump a whole database with pg_dump, mysqldump, mongodump, redis-cli or ClickHouse BACKUP, and restore it into the same or a new database, with live tool output and cancel, in the terminal and in the browser.
+description: Dump a whole database with pg_dump, mysqldump, mongodump, redis-cli or the BACKUP of ClickHouse and CockroachDB, and restore it into the same or a new database, with live tool output and cancel, in the terminal and in the browser.
 weight: 30
 ---
 
-Backup and restore run the database's own command-line tools (`pg_dump`, `mysqldump`, `mongodump`…) with the connection's host, user and password, and show their output while they run. manydb does not ship these tools: they must be installed on the machine that runs `manydb` (for the browser, the machine running the server), on `PATH` or at a path you set per connection.
+Backup and restore run the database's own command-line tools (`pg_dump`, `mysqldump`, `mongodump`…) with the connection's host, user and password, and show their output while they run. manydb does not ship these tools: they must be installed on the machine that runs `manydb` (for the browser, the machine running the server), on `PATH` or at a path you set per connection. [CockroachDB](#cockroachdb) needs none: its server writes and reads the backup itself.
 
 {{< ui tui="io-backup-run" web="io-backup-run" >}}A Redis backup with `redis-cli --rdb`. The terminal shows the command line, the tool's output and "✓ done", with **r** to reveal the file; the browser shows the output as it arrives, with **Cancel** while it runs.{{< /ui >}}
 
@@ -14,7 +14,7 @@ Backup and restore run the database's own command-line tools (`pg_dump`, `mysqld
 |---|---|---|
 | Backup | {{< key "C-d b" >}} (`backup`) | the same {{< key "C-d b" >}} |
 | Restore | {{< key "C-d B" >}} (`restore`) | the same {{< key "C-d B" >}} |
-| Jobs centre | {{< key "C-d M-J" >}} (`jobs`) | the same, or **Jobs** in the status bar |
+| Jobs centre | {{< key "C-d M-J" >}} (`jobs`) | the same, or **Jobs** in the status line |
 
 Both work on the connection's current database. Switch database first to dump another one.
 
@@ -22,22 +22,29 @@ Both work on the connection's current database. Switch database first to dump an
 
 | Engine | Backup runs | Restore runs | Password goes through |
 |---|---|---|---|
-| PostgreSQL | `pg_dump -F p` (plain SQL) or `-F c` (custom archive) | `psql -v ON_ERROR_STOP=1` for a plain `.sql` / `.sql.gz` file; `pg_restore -d …` for a custom archive | `PGPASSWORD` (and `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT`, `PGSSLKEY`) |
+| PostgreSQL | `pg_dump -F p` (plain SQL) or `-F c` (custom archive) | `psql -X -v ON_ERROR_STOP=1` for a plain `.sql` / `.sql.gz` file; `pg_restore -d …` for a custom archive | `PGPASSWORD` (and `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT`, `PGSSLKEY`) |
 | MySQL | `mysqldump --single-transaction --routines --events -- <db>` | `mysql -- <db>`, the file fed on standard input | `MYSQL_PWD` |
 | MariaDB | `mariadb-dump`, else `mysqldump` (same flags) | `mariadb`, else `mysql` | `MYSQL_PWD` |
 | MongoDB | `mongodump --uri=… --archive=<file>` | `mongorestore --uri=… --archive=<file>` | a temporary YAML file (`--config`, mode 0600) deleted after the run |
-| Redis | `redis-cli --rdb <file>` (`--user` for an ACL user, `--tls` when `ssl_mode` is set) | not supported | `REDISCLI_AUTH` |
+| Redis | `redis-cli --rdb <file>` (`--user` for an ACL user, `--tls` with TLS) | not supported | `REDISCLI_AUTH` |
 | ClickHouse | `clickhouse-client --query "BACKUP DATABASE … TO Disk('backups', '<file>')"` | `… RESTORE DATABASE … FROM Disk('backups', '<file>')` | `CLICKHOUSE_PASSWORD` |
+| CockroachDB | no tool: the server runs `BACKUP DATABASE … INTO '<location>'` | no tool: the server runs `RESTORE DATABASE … FROM LATEST IN '<location>'` | not needed: the statements run on the session's connection |
 
-Other engines answer "backup is not supported for *driver*". A Redis restore answers "redis restore: stop the server and copy the RDB file into its data directory". Passwords never appear on the command line; the command shown in the dialogs has the MongoDB URI password replaced by `***`.
+On the other engines both UIs answer "backup is not supported for *driver*" before a form opens. A Redis restore answers "redis restore: stop the server and copy the RDB file into its data directory". Passwords never appear on the command line; the command shown in the dialogs has the MongoDB URI password replaced by `***`.
 
 {{< callout type="info" >}}
-**PostgreSQL restore picks the tool by the file.** A name ending in `.dump`, `.tar`, `.backup`, `.pgdump` or `.custom` (with or without `.gz`), a folder, or **Format** `custom` goes to `pg_restore`; anything else (`.sql`, `.sql.gz`) goes to `psql`. The content decides over the name: a `pg_dump` archive called `shop.sql` goes to `pg_restore` as well. An empty file is refused, because the tools would report success for it. `psql` stops at the first error (`ON_ERROR_STOP=1`).
+**PostgreSQL restore picks the tool by the file.** A `pg_dump` archive goes to `pg_restore` under any name, and so do a folder and a name ending in `.dump`, `.tar`, `.backup`, `.pgdump` or `.custom` (with or without `.gz`). A script under any other name (`.sql`, `.sql.gz`) goes to `psql`, whatever **Format** says: the form remembers it from the last restore. **Format** decides only when neither the name nor the content does. An empty file is refused, because the tools would report success for it. `psql` stops at the first error (`ON_ERROR_STOP=1`).
+
+**The same server as the session**: host, port, user and database come from the connection, and variables that would send a tool somewhere else (`PGHOSTADDR`, `PGSERVICE`, `MYSQL_HOST`…) are not passed on to it. MySQL's and MariaDB's tools get `--protocol=TCP`: they would take the host `localhost` for the socket of the machine and ignore the port. `psql` gets `-X`, so your `psqlrc` is not read.
 
 **ClickHouse** backs up on the server, not on your machine: the server needs a disk named `backups` in its configuration, and **File** is the name on that disk.
 
-**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`) and the connection's CA, certificate and key files; MySQL's tools get `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`. MariaDB's tools, also when they are installed as `mysqldump` and `mysql`, get `--skip-ssl` for `disable`, `--skip-ssl-verify-server-cert` for `prefer`, the same with `--ssl` for `require`, and `--ssl --ssl-verify-server-cert` for the `verify` modes. Both get the connection's CA, certificate and key files. Any other `ssl_mode` stops with "unsupported ssl_mode".
+**SSL**: PostgreSQL gets `PGSSLMODE` from `ssl_mode` (`verify-identity` becomes `verify-full`) and the connection's CA, certificate and key files; MySQL's tools get `--ssl-mode=DISABLED|PREFERRED|REQUIRED|VERIFY_CA|VERIFY_IDENTITY`. MariaDB's tools, also when they are installed as `mysqldump` and `mysql`, get `--skip-ssl` for `disable`, `--skip-ssl-verify-server-cert` for `prefer`, the same with `--ssl` for `require`, and `--ssl --ssl-verify-server-cert` for the `verify` modes. Both get the connection's CA, certificate and key files. MongoDB's tools get `--ssl` with the CA for the `verify` modes, `--ssl --tlsInsecure` for `require`, which does not check the server's certificate, and the client certificate; they want certificate and key in one file, so two files are joined in a temporary one (mode 0600) that is deleted after the run. With `prefer` they connect without TLS, as manydb does to MongoDB, ClickHouse and Redis. `clickhouse-client` gets `--secure` and a temporary configuration file (mode 0600, deleted after the run) with the CA, the client certificate and the checks of the mode; your own client configuration is not read then. `redis-cli` gets `--tls` with the CA and the client certificate, and `--insecure` for `require`. An older `redis-cli` does not check the name in the server's certificate: with `verify-full` the backup is refused then, so use a newer one (8.12 checks it) or `verify-ca`. Any other `ssl_mode` stops with "unsupported ssl_mode".
 {{< /callout >}}
+
+### CockroachDB
+
+Instead of the forms below, both UIs ask for one **Location**: a URL that the cluster can reach, such as `nodelocal://1/backups/shop`. The file name, gzip, extra options and tool paths do not exist there. A restore also takes the name of a new database. You see the statements before they run, and a backup passes [safe mode](../../safety/safe-mode/) as well as a restore. See [CockroachDB](../../engines/cockroachdb/#tools) for the locations and for what a restore over the current database keeps.
 
 ## Backup
 
@@ -85,10 +92,24 @@ The checklist ({{< key "Space" >}} toggles, {{< key "a" >}} / {{< key "A" >}} ch
 
 {{< ui tui="io-restore-dialog" web="io-restore-dialog" >}}Restoring into a new database `shop_io_restored`. The terminal takes the name in **Restore into a new database**; the browser has a checkbox, the name, and optional encoding and collation.{{< /ui >}}
 
-- **Terminal**: the form **Restore *database*** has **File** (default `<database>.sql`, must exist: "cannot read that file"), **Extra options**, **Gzip** (the file is gzip-compressed), **Format** (PostgreSQL) and **Restore into a new database** (empty: into the current one). The confirmation **Restore *database*?** shows the command, and then the restore passes the [safe mode](../../safety/safe-mode/) gate like a destructive statement, with the command line as the statement.
-- **Web**: **Restore database** has the file name (it must be in the backups folder: "*name* does not exist in the backups folder"), **gzip**, format, **Restore into a new database, created first** with its name, **encoding** and **collation** (PostgreSQL and MySQL), common and extra options. **Review command** shows "First this is sent to the server:" with the `CREATE DATABASE` and the restore command, and the safe-mode fields; **Restore** runs both.
+- **Terminal**: the form **Restore *database*** has **File** (default `<database>.sql`, must exist: "cannot read that file"), **Extra options**, **Gzip** (the file is gzip-compressed), **Format** (PostgreSQL) and **Restore into a new database** (empty: into the current one). The confirmation **Restore into *database* on *connection*?**, or **Restore into the new database *name* on *connection*?**, shows the command, and then the restore passes the [safe mode](../../safety/safe-mode/) gate like a destructive statement, with the command line as the statement.
+- **Web**: **Restore database** has the file name (it must be in the backups folder: "*name* does not exist in the backups folder"), **gzip**, format, **Restore into a new database, created first** with its name, **encoding** and **collation** (PostgreSQL and MySQL), common and extra options. **Review command** shows "First this is sent to the server:" with the `CREATE DATABASE` and the restore command, and the safe-mode fields. **Restore** asks the same question with the focus on **Cancel**, and its **Restore** button runs both.
 
-Data only / schema only are not offered for a restore (a MySQL restore could not filter anyway).
+**Data only** and **Schema only** are not offered for a restore.
+
+A MongoDB archive names the database it was made from. When that is another one than the open database, its collections go into the open one: the command then has `--nsFrom` and `--nsTo`, and the output starts with "The file holds the database *a*: its collections go into *b*." From an archive of several databases only the one with the name of the open database is restored; without one of that name the restore is refused, with the names that are in the file.
+
+### Files that choose their own database
+
+A dump made with `mysqldump --databases` or `--all-databases`, or with `pg_dump -C` or `pg_dumpall`, says itself where it goes: it has `CREATE DATABASE` and `USE` (`\connect` for `psql`), and would write there whatever database you restore into. manydb reads a MySQL, MariaDB or plain PostgreSQL file to its end before it asks, and refuses it when it names another database than the one the restore is for: "*file* chooses its own database: it would write to *a*, not to *b*." On MySQL and MariaDB a table written as `a.t` and an `ALTER DATABASE` with a name count too. Nothing runs, and the new database is not created.
+
+- **One database, MySQL and MariaDB**: open that database and restore the file there, or give its name under **Restore into a new database**.
+- **Several databases, or PostgreSQL**: run the file with the `mysql` or `psql` program yourself.
+- To restore it into another database, make the dump again without `--databases` or `-C`. manydb's own backups are made without them.
+
+`mysqldump` and `mariadb-dump` also name the database they dump around a trigger, a routine or an event that was made under another collation (`ALTER DATABASE … CHARACTER SET … COLLATE …`, there and back). manydb leaves the name out, in its own backups and when it restores a file of these programs, so the file goes into any database and changes only that one. Its default collation is afterwards the one the original database had.
+
+manydb does not read files that the file itself runs (`source`, `\i`). A file of several GB takes a minute or so to read; the terminal says "preparing the statements…" meanwhile. An archive for `pg_restore` always goes into the database you restore into.
 
 ### Restoring into a new database
 
@@ -97,8 +118,10 @@ The `CREATE DATABASE` runs first, through the same gate, and the restore runs in
 - **Terminal**: after the failure it asks **Drop the new database *name*?** with the `DROP DATABASE` statement; **Drop** sends it through the safe-mode gate.
 - **Web**: the error ends with "(database *name* was created before the restore and is still there; drop it if you do not want it)". Drop it yourself from the sidebar or the editor.
 
+MongoDB needs no statement before the restore: `mongorestore` makes the database, with `--nsFrom` and `--nsTo`, whatever the name of the database in the archive. A name that is taken is refused: "the database *name* is already there: give the name of a new one". From an archive of several databases only the one with the name of the open database goes into the new one (`--nsInclude`), and the output says so; without one of that name the restore is refused, with the names that are in the file: open the database that has the name of the one you want.
+
 {{< callout type="warning" >}}
-A restore into the current database writes over its data: what happens to existing objects is up to the dump (for example `--clean` drops them first). With PostgreSQL's `psql` and MySQL's `mysql`, statements before a failure stay applied unless you add `--single-transaction` (PostgreSQL); `mysql --force` goes on after errors.
+A restore into the current database writes over its data: what happens to existing objects is up to the dump (for example `--clean` drops them first). With PostgreSQL's `psql` and MySQL's `mysql`, statements before a failure stay applied unless you add `--single-transaction` (PostgreSQL); `mysql --force` goes on after errors, and the restore then ends with the number of statements that failed. `mongorestore` never replaces a document whose `_id` is already there, unless you add `--drop`: the restore then ends with an error that says how many documents failed.
 {{< /callout >}}
 
 ## Gzip
@@ -154,8 +177,8 @@ tools = { pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump", psql = "/opt/
 
 ## While it runs
 
-- **Terminal**: the **Backup *file*** (or **Restore *file***) window shows `$ command`, every line the tool prints, and finally "✓ done", "✗ *error*" or "-- stopped". After an error or a stop the line says what is left: for a backup "no file was written", for a restore "what it restored before that stays in the database" (or, with `--single-transaction`, that nothing was restored). A restore reloads the sidebar, also when it failed. It keeps the last 2,000 lines; {{< key "↑" >}} {{< key "↓" >}} / {{< key "k" >}} {{< key "j" >}}, {{< key "PgUp" >}} {{< key "PgDn" >}} ({{< key "Space" >}}), {{< key "g" >}} / {{< key "Home" >}} and {{< key "G" >}} / {{< key "End" >}} scroll. {{< key "Esc" >}} or {{< key "C-c" >}} while it runs asks **Cancel the backup?** ("The tool is stopped and no file is written.", for a restore "The tool is stopped. What it restored so far stays in the database."); **Cancel it** stops the tool and its child processes. When it is over, {{< key "r" >}} reveals a finished backup in the file manager and {{< key "Esc" >}} closes. The status line says "Backup finished: *file*".
-- **Web**: the dialog turns into the output log (the last 5,000 lines are kept), with **Cancel** while it runs; it cannot be closed meanwhile. Then "Done." or the error with what is left, and **Close**. A toast (and a desktop notification with `[web] notifications`) says "Backup finished" or "Backup failed: …".
+- **Terminal**: the **Backup *file*** (or **Restore *file***) window shows `$ command`, every line the tool prints, and finally "✓ done", "✗ *error*" or "-- stopped". After an error or a stop the line says what is left: for a backup "no file was written", for a restore "what it restored before that stays in the database" (or, with `--single-transaction`, that nothing was restored). A tool that reports success although a part failed (`mongorestore`, `mysql --force`) ends with "✗ not everything was restored: …" and the numbers. The exit code of the tool decides which of them it is, however much it printed. A restore reloads the sidebar, also when it failed. {{< key "↑" >}} {{< key "↓" >}} / {{< key "k" >}} {{< key "j" >}}, {{< key "PgUp" >}} {{< key "PgDn" >}} ({{< key "Space" >}}), {{< key "g" >}} / {{< key "Home" >}} and {{< key "G" >}} / {{< key "End" >}} scroll. {{< key "Esc" >}} or {{< key "C-c" >}} while it runs asks **Cancel the backup?** ("The tool is stopped and no file is written.", for a restore "The tool is stopped. What it restored so far stays in the database."); **Cancel it** stops the tool and its child processes. When it is over, {{< key "r" >}} reveals a finished backup in the file manager and {{< key "Esc" >}} closes. The status line says "Backup finished: *file*".
+- **Web**: the dialog turns into the output log (the first 4,000 lines as they come, the rest when it is over), with **Cancel** while it runs; it cannot be closed meanwhile. Then "Done." or the error with what is left, and **Close**. A toast (and a desktop notification with `[web] notifications`) says "Backup finished" or "Backup failed: …".
 - Both list the run in the [jobs centre](../../workspace/jobs-and-notifications/), where it can be stopped too. The terminal runs one background job at a time per workspace ("another export, import, backup or search is still running (cancel it first)"); the browser up to four per connection.
 
 {{< ui web="io-jobs" >}}The browser's jobs centre after the Redis backup: the job, its status and its last output lines.{{< /ui >}}
@@ -174,25 +197,24 @@ A dump is written to `<file>.part` (mode 0600, created before the tool starts) a
 The options you used last are remembered per connection and per direction (backup / restore) in the shared UI state, so the next dialog opens with them, in either UI:
 
 - The terminal remembers **File**, **File-name pattern**, **Extra options**, **Gzip**, **Format**, **Data only** and **Schema only**. A **File** left at its dated default is remembered as empty, so tomorrow's default carries tomorrow's date.
-- The browser remembers the backup file's name, gzip, format, data only and schema only (for a restore: gzip and format), and fills in those it finds, including a file name the terminal remembered.
+- The browser remembers the backup file's name, gzip, format, data only and schema only (for a restore: gzip and format), and fills in those it finds, including a plain file name the terminal remembered. A path from the terminal (`/tmp/dumps/shop.sql`) is left out, because the browser takes only names in the [backups folder](#where-backups-go): the field stays empty.
 
 ## Gates and safe mode
 
-- A `read_only` connection refuses both, because the tools log in on their own: "*connection* is read-only: backup and restore are refused" (terminal), "this connection is read only; backup and restore are refused" (web).
-- **Terminal**: a backup asks for confirmation and, for an existing file, for the overwrite; it does not go through safe mode. A restore (and the `CREATE DATABASE` before it) passes the safe-mode gate.
+- A `read_only` connection refuses both, because the tools log in on their own: "*connection* is read-only: backup and restore are refused".
+- **Terminal**: a backup asks for confirmation and, for an existing file, for the overwrite; it does not go through safe mode (on CockroachDB it does). A restore (and the `CREATE DATABASE` before it) passes the safe-mode gate.
 - **Web**: both a backup and a restore pass the safe-mode gate, with the command line as the statement, because one overwrites a file and the other data.
 - Successful runs are written to the query [history](../../sql-editor/history/) in the browser as the command line.
 
-{{< ui tui="io-backup-readonly" web="io-backup-readonly" >}}**Shop prod replica** is `read_only`: the terminal refuses at once in the status line; the browser after **Review command**.{{< /ui >}}
+{{< ui tui="io-backup-readonly" web="io-backup-readonly" >}}**Shop prod replica** is `read_only`: both refuse at once, the terminal in the status line and the browser in a notification.{{< /ui >}}
 
 ## Details and limits
 
-- A connection with an SSH tunnel or a SOCKS proxy is refused with the reason: the tools connect from this machine on their own, so a host of `localhost` would be this machine and not the server behind the tunnel. Run the backup on a machine that reaches the database directly.
+- A connection with an SSH tunnel or a SOCKS proxy is refused with the reason: the tools connect from this machine on their own, so a host of `localhost` would be this machine and not the server behind the tunnel. Run the backup on a machine that reaches the database directly. CockroachDB is not affected: the statements go through the tunnel like any other.
 - `pg_dump -Z` on plain format needs `pg_dump` 16 or later; older versions fail with their own error.
-- A MySQL restore cannot be limited to data or schema.
 - ClickHouse backup needs the server-side `backups` disk; there is no client-side dump.
-- The browser keeps 5,000 output lines, the terminal 2,000.
-- Restoring into a new database that then fails leaves that database behind in the browser (the terminal offers to drop it).
+- Both keep the first 4,000 and the last 1,000 lines of the output, with a line between them that says how many were left out. A line over 4 KB is cut.
+- Restoring into a new database that then fails leaves that database behind in the browser (the terminal asks whether to drop it, and does so only on {{< key "y" >}}).
 
 ## Settings
 

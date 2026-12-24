@@ -15,18 +15,23 @@ into the editor, save it as a query, or export the whole history.
 
 | Terminal | Web |
 | --- | --- |
-| The sidebar's **3 History** tab: focus the sidebar ({{< key "C-d M-h" >}}, or {{< key "C-d 0" >}} if it is hidden), then {{< key "3" >}}, or {{< key "Tab" >}} to cycle 1 Objects → 2 Queries → 3 History | the **History** button in the top bar (on a narrow window, in the **☰** menu). Click it again or **✕** to close the drawer |
+| The sidebar's **3 History** tab: focus the sidebar ({{< key "C-d M-h" >}}, or {{< key "C-d 0" >}} if it is hidden), then {{< key "3" >}}, or {{< key "Tab" >}} to cycle 1 Objects → 2 Queries → 3 History | the **History** button under the object list (with the sidebar hidden, in the top bar; on a narrow window, in its **⋯** menu). Click it again or **✕** to close the drawer |
 
 ## What the list shows
 
 | | Terminal | Web |
 | --- | --- | --- |
 | Order | newest first (the header says `Shop (Postgres)  newest first`) | newest first |
-| Entries loaded | the newest 500 | the newest 200 (of those matching the search) |
+| Entries loaded | the newest 500 (of those matching the search); a line under the header says so when there are more | the newest 200 (of those matching the search) |
 | Each entry | the time (`14:05` for today, else `Oct 28`) and the statement on one line | the statement as written, the date and time, and **Run**, **⋯**, **Delete** buttons |
 | Empty | `Nothing run yet` and the key for a new query | an empty list |
 
-Statements that failed are not in the history (they are in the console log). A statement with
+When a commit fails half way on an engine that takes nothing back (MongoDB, Redis, ClickHouse, a MyISAM table and others), the
+statements that were saved are in the history, and only those: the terminal puts `½` before them, the browser adds "saved by a commit that
+failed in part". `?` in the terminal and "may or may not be saved" in the browser mark a commit that the server did not confirm.
+
+Statements that failed are not in the history (they are in the console log), and neither is what you run from an
+editor that begins with [`-- sensitive`](../../workspace/tabs/#keep-a-tab-out-of-the-files). A statement with
 [query parameters](../parameters/) is logged differently by the two UIs: the terminal writes it as you
 typed it (`… ILIKE :pattern`), the browser writes it with the values filled in.
 
@@ -34,7 +39,7 @@ typed it (`… ILIKE :pattern`), the browser writes it with the values filled in
 
 | Terminal | Web |
 | --- | --- |
-| {{< key "/" >}} in the sidebar, then type: the list keeps entries whose SQL contains the text, any case. {{< key "Enter" >}} keeps the filter and goes back to the list, {{< key "Esc" >}} clears it. | the **Search history** box at the top of the drawer, same rule (case-insensitive "contains"), searched on the server over the whole file |
+| {{< key "/" >}} in the sidebar, then type: the list keeps entries whose SQL contains the text, any case. {{< key "Enter" >}} keeps the filter and goes back to the list, {{< key "Esc" >}} clears it. The whole file is searched, not only the entries listed. | the **Search history** box at the top of the drawer, same rule (case-insensitive "contains"), searched on the server over the whole file |
 
 ## Using an entry
 
@@ -74,7 +79,7 @@ values back, deleted rows are inserted again and inserted rows are deleted. It n
 A commit the server did not confirm (the connection broke before the answer) is marked in the list: `?` in the terminal,
 *may or may not be saved* in the browser. It cannot be undone, because nobody knows whether there is something to undo.
 
-1. Pick **Undo this commit…** on any statement of the commit. The whole commit is undone, not one statement of it.
+1. Pick **Undo this commit…** on any entry of the commit. The whole commit is undone, not one statement of it.
 2. Check the preview. It lists the statements and a warning for every row that is no longer as the commit left it:
 
    | Warning | What the undo does |
@@ -83,6 +88,9 @@ A commit the server did not confirm (the connection broke before the answer) is 
    | no longer exists | leaves the row out |
    | exists again | leaves the row that is there now |
    | already has its old values | leaves the row out |
+
+   When a row of the commit cannot be put back (it no longer exists, or another one has its key now), the first warning says so and
+   counts them: *Only a part of this commit can be undone: 1 of 3 changed rows cannot be put back*. The message after sending repeats it.
 
 3. Send it: {{< key "Enter" >}} in the terminal, **Send changes** in the browser. It passes
    [safe mode](../../safety/safe-mode/) and `read_only` like any commit, and it is logged like one, so an undo can be
@@ -110,15 +118,15 @@ entry, because the tables of the same names are other tables here. Opening an en
 
 Save As writes the whole history of the connection, oldest first:
 
-- **CSV** has the header `time,database,sql,duration_ms,source,unknown`; the time is RFC 3339 with nanoseconds.
-  `unknown` is `true` for a commit the server did not confirm. Files of older versions, without that column, can still be
-  imported.
+- **CSV** has the header `time,database,sql,duration_ms,source,unknown,partial`; the time is RFC 3339 with nanoseconds.
+  `unknown` is `true` for a commit the server did not confirm, `partial` for a statement that was saved by a commit that failed.
+  Files of older versions, without these columns, can still be imported.
 - **JSON** is an array of the stored entries, with every field (including `orig`, below). Only this format keeps what
   an undo needs.
 
 Import reads either format; which one is told by the first byte (`[` is JSON). A CSV must start with the
 `time` header, otherwise it is refused with `not a history export: expected a JSON array or a CSV with the
-header [time database sql duration_ms source unknown]`, and a short line names its line number.
+header [time database sql duration_ms source unknown partial]`, and a short line names its line number.
 
 Both UIs skip the entries that are already in the history, matched by their id or by their content, so importing the
 same file twice adds nothing. The entries are stored in time order, so the newest ones survive the size limit.
@@ -149,16 +157,21 @@ is percent-encoded, so "Shop (Postgres)" is `Shop%20%28Postgres%29.jsonl`. Every
 | `dur` | how long it took, in nanoseconds |
 | `src` | `editor` for the SQL editor (and the terminal's Explain), `gui` for statements the app generated: a commit in a grid, a structure change, a drop or truncate from the sidebar. The browser also writes `bootstrap` (the connection's bootstrap statements, run when a session opens; `dur` is 0), `backup` (the backup or restore command it ran) and `import` (one line per import, `import <source> into <table>`) |
 | `orig` | with `log_original_values` on, the changed rows of the commit (below) |
-| `commit` | an id shared by the statements of a commit whose rows were logged |
+| `commit` | an id shared by the entries of a commit whose rows were logged |
 | `unknown` | `true` when the server did not confirm the commit, so it may or may not have been saved |
+| `partial` | `true` when the statement was saved and others of its commit failed |
 
 The history is bounded: it keeps the newest 5000 entries, and a file that grows past 16 MiB is trimmed to
 about half of that. Writes are locked, so the terminal and the browser can append at the same time.
 
 ### Commits and original values
 
-When you commit edits from a grid, every generated statement is written with `src` `gui`. With
-`[general] log_original_values = true`, the first statement of the commit also carries `orig`, a JSON text with
+When you commit edits from a grid, every generated statement is written with `src` `gui`. A commit of more than 20
+statements (generated rows, a pasted sheet, many deleted rows) is one entry, so that it does not push out what you typed:
+a comment with the number of statements, then the first 20 of them (fewer when they hold more than 32 KB). Running such an
+entry runs only the statements it shows. The [audit log](../../safety/audit-and-masking/) records every statement.
+
+With `[general] log_original_values = true`, the first entry of the commit also carries `orig`, a JSON text with
 one item per changed row: `op` (`insert`, `update` or `delete`), the table, the `key`, the whole row `before` an
 update or a delete, and `after` the commit (the whole row for an insert, the key and the changed columns for an
 update). Values keep their type: `{"i":"42"}` is a whole number, `{"b":"…"}` binary data in base64. A row that
@@ -171,17 +184,16 @@ history must not hold row data.
 ### MCP
 
 Statements that an MCP client runs through manydb's MCP server are not written to the history; they
-appear in the MCP server's own activity log (the last 200 calls). An MCP client with a full-scope token
-can read the history with the `list_history` tool; a read-only token cannot, because the history holds
+appear in the MCP server's own activity log (the last 200 calls). An MCP client whose token has the `read-write` or
+`full` scope can read the history with the `list_history` tool; one with a `read-only` token cannot, because the history holds
 literals and row values. See [AI and automation](../../automation/).
 
 ## Details and limits
 
-- The terminal's list is read when you open the History tab; after you run something, switch to another
-  sidebar tab and back (or press {{< key "3" >}} again) to see the new entry. The browser drawer reloads
-  when you search or reopen it.
+- An open list follows what you run in the same program: the new entry, or an undo, appears on top. What the
+  other program or another window runs appears when you open the list again (in the terminal {{< key "3" >}}).
 - Entries cannot be edited. The terminal cannot delete a single entry; the browser can.
-- The history follows the connection name: renaming a connection starts a new file.
+- The history follows the connection: when you [rename a connection](../../connections/connection-list/), its history goes along.
 
 ## Settings
 

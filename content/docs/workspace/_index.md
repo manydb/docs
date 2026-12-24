@@ -3,7 +3,7 @@ title: Workspace
 weight: 3
 ---
 
-The workspace is the frame around your data once a connection is open: the sidebar with the schema's objects, the tab bar, the main pane, the status line and the console. The terminal draws it with panes you move between with the keyboard; the browser draws the same parts with a connection switcher and a toolbar. These pages cover each part of that frame, how tabs and panes behave, the Open Anything finder, the console, background jobs, and the lock screen and settings editor.
+The workspace is the frame around your data once a connection is open: the sidebar with the schema's objects, the tab bar, the main pane, the status line and the console. The terminal draws it with panes you move between with the keyboard; the browser draws the same parts, with the connection at the top of the sidebar. These pages cover each part of that frame, how tabs and panes behave, the Open Anything finder, the console, background jobs, and the lock screen and settings editor.
 
 {{< cards >}}
   {{< card link="layout" title="Layout" subtitle="The frame in the terminal and in the browser: top bar, status line, hints, zen mode and the mouse." >}}

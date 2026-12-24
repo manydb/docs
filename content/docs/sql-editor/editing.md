@@ -52,7 +52,13 @@ opens a search bar in the editor, where you can replace matches one at a time.
 
 {{< key "C-d i" >}} (`beautify`) lays the SQL out over several lines. {{< key "C-d I" >}} (`uglify`) puts it
 on as few as it can. The browser has a button for each. They work on the selection, else on the statement
-under the cursor, else on the whole text, and only in SQL editors.
+under the cursor, else on the whole text. MongoDB and Redis have neither, because another case or blank is
+another statement there: the keys say `beautify works on SQL editors only`, and the browser shows no buttons.
+
+Both change blanks, line breaks and the case of keywords, never what a statement says. Strings, quoted names
+and regular expressions stay as they are, and so does a column that is called like a keyword
+(`SELECT left, offset`). `uglify` drops `--` comments. When manydb cannot tell that the result would mean the
+same, for example with `GO` lines between SQL Server batches, the text stays as it is.
 
 `indent`, `indent_width`, `indent_type` and `uppercase_keywords` decide what the result looks like.
 
@@ -118,7 +124,8 @@ In the terminal, {{< key "C-d M-]" >}} and {{< key "C-d M-[" >}} move between th
 {{< key "C-d M-\"" >}} again closes the one you are not in. It asks first when that one has text.
 
 {{< callout type="warning" >}}
-In the browser, the text of the second editor is not saved with the tab. Copy what you want to keep.
+The text of the second editor comes back after a reload of the page, but `auto_save_tabs` does not save it for the next
+connect. Closing the tab asks first when it has text.
 {{< /callout >}}
 
 ## Settings
@@ -128,7 +135,8 @@ In `[editor]` (see the [settings reference](../../configuration/settings-referen
 | Setting | For |
 | --- | --- |
 | `autocomplete`, `complete_key`, `complete_tables`, `complete_functions`, `complete_keywords` | when the list opens, what accepts, what it offers |
-| `prefix_schema`, `add_space` | insert `schema.table`; add a space after a table name |
-| `uppercase_keywords`, `close_braces` | what happens as you type |
+| `prefix_schema`, `add_space` | insert `schema.table`; add a space after a table or view |
+| `uppercase_keywords` | keywords from completion and beautify in upper case |
+| `close_braces` | closing brackets and quotes as you type |
 | `indent`, `indent_width`, `indent_type` | indenting and beautify |
 | `wrap`, `highlight_current` | how the text is shown |

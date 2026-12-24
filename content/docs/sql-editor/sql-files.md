@@ -36,8 +36,15 @@ Inside a workspace, {{< action "open_file" >}} opens the file in a new SQL edito
 | Closing with changes | asks **Save changes to orders-report.sql?**: Save, Don't save, Cancel (quitting asks too) | nothing to ask: the file was never linked |
 | Added to the recent list | yes, as you typed the path | the file's name, in this browser only |
 
-The terminal refuses a folder (`docs is a folder`) and files over 8 MB
-(`big.sql is 12 MB: files over 8 MB are not opened`). {{< key "f" >}} on the Queries tab opens a file in a
+Saving in the terminal keeps what is around the text: the file's line ends (`\r\n` or `\n`), its mode, and a
+link, whose target is written. When another program changed the file since the tab read or wrote it, manydb
+asks **orders-report.sql changed on disk since it was opened. Overwrite it?** first; Cancel leaves the file as
+it is and the tab modified. `:w!` with the Vim keys overwrites without asking.
+
+Both UIs refuse a file that is not UTF-8 (`old.sql is not UTF-8 text: convert it to UTF-8 to open it`),
+because its other letters would be lost. A byte order mark at the start of the file, which some Windows programs
+write, is not shown and not sent; saving in the terminal keeps it in the file. The terminal also refuses a folder (`docs is a folder`) and files over
+8 MB (`big.sql is 12 MB: files over 8 MB are not opened`). {{< key "f" >}} on the Queries tab opens a file in a
 tab without tying the tab to it and without adding it to the recent list.
 
 ## Recent files
@@ -85,10 +92,10 @@ browser keeps the viewer's files until the page is reloaded.
 Drop a file on the area under the tab bar of a workspace:
 
 - a `.sql` file opens in a new SQL editor tab;
-- a `.csv`, `.tsv`, `.json` or `.sql` file dropped on a table's data tab opens the import wizard for that
+- a `.csv`, `.tsv`, `.txt`, `.json`, `.sql` or Parquet file, also gzipped, dropped on a table's data tab opens the import wizard for that
   table instead (see [Import, export, backup](../../import-export/)); so does a file dropped on a table in
   the sidebar;
-- anything else says "Drop a .sql file to open it" (or, on a table, "Drop a CSV, JSON or SQL file to
+- anything else says "Drop a .sql file to open it" (or, on a table, "Drop a CSV, JSON, SQL or Parquet file to
   import it into this table").
 
 The terminal has no drag and drop; use {{< action "open_file" >}}.

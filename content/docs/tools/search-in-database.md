@@ -17,7 +17,7 @@ but not where it is stored.
 | --- | --- | --- |
 | Open the dialog | {{< key "C-d /" >}} (`search_in_database`) with the sidebar, a table or the welcome tab focused | {{< key "C-d /" >}} |
 | From Open Anything | not listed | {{< key "C-d p" >}}, then **search in database** |
-| See it running | {{< key "C-d M-J" >}} (`jobs`): the jobs centre lists the search | {{< key "C-d M-J" >}} or **Jobs** in the status bar |
+| See it running | {{< key "C-d M-J" >}} (`jobs`): the jobs centre lists the search | {{< key "C-d M-J" >}} or **Jobs** in the status line |
 
 {{< callout type="info" >}}
 In the SQL editor {{< key "C-d /" >}} is `toggle_comment` (an editor binding wins over a global one with the same
@@ -75,6 +75,10 @@ and DynamoDB has no `Has suffix`. An operator the connection lacks stops the sea
 - Every column of a table is searched, except types that are huge or meaningless as text:
   PostgreSQL `bytea`, `tsvector`, `tsquery` and `oid`; MySQL and MariaDB `blob` types, `binary`, `varbinary` and
   the spatial types; ClickHouse `Map`, `Array`, `Tuple`, `Nested`, `JSON`, `Object` and aggregate-function columns.
+- MongoDB and DynamoDB: every value of a document is searched, also inside nested documents and lists, and whether or
+  not the grid shows a column for it. Field names are not searched, and neither are binary values except as a whole with
+  `=`. On MongoDB values more than 12 levels deep are not found. No index helps, so every document is read: a big MongoDB
+  collection takes several seconds per 100,000 documents, and DynamoDB bills a scan of the whole table. **Stop** ends it.
 - The numbers are exact counts (`SELECT count(*) … WHERE …`), one query per table.
 
 ### All schemas

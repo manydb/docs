@@ -40,6 +40,10 @@ tab for the whole statement).
 | Pinned | `◆` before the name | `pin` |
 | Pending edits in an editable result | — | `●` |
 
+A procedure or a batch can answer with several results (`EXEC sp_help 't'` on SQL Server, a `CALL` on
+MySQL). Each gets a tab of its own, up to 50 after the first; the message of the first says how many
+more there were. A name from a comment is followed by `(2)`, `(3)`…
+
 When a statement fails, the failed tab is the one shown after the run, not whatever ran after it. A run
 of more than 100 statements keeps one **Summary** tab instead of a tab per statement (see
 [Result modes](../result-modes/)).
@@ -89,7 +93,7 @@ In the terminal, with the focus in the results:
 | {{< key "e" >}} | edit the cell inline (editable results only) |
 | {{< key "/" >}} {{< key "n" >}} {{< key "N" >}} | find, next match, previous match |
 | {{< key "c" >}} | copy the selected cells as plain text |
-| {{< key "y" >}} | copy the selected rows as CSV |
+| {{< key "y" >}} | copy the selected rows, tab-separated |
 | {{< key "m" >}} | switch between the rows and the Message view |
 | {{< key "p" >}} | pin or unpin this result tab |
 | {{< key "Esc" >}} | clear the selection, then go back to the editor |
@@ -108,7 +112,7 @@ viewer: long text wrapped, JSON as a tree, binary as a hex dump, geometry as WKT
 browser. On a read-only result it only shows the value; on an [editable result](../../editing-data/editable-results/)
 the same key edits the cell. Quick look itself is described in [Browsing data](../../browsing-data/).
 
-{{< ui tui="results-quick-look" web="results-quick-look" >}}Quick look on a `revenue` cell of the read-only "By status" result.{{< /ui >}}
+{{< ui tui="results-quick-look" web="results-quick-look" >}}Quick look on an `avg_total` cell of the read-only "By status" result.{{< /ui >}}
 
 The "Latest orders" result in the same file reads one table with its key, so it is editable: there
 {{< key "Enter" >}} opens the **Edit placed_at** editor instead (the footer then shows `C-d s commit`).
@@ -139,7 +143,7 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 
 | Action | Terminal | Web | Copies |
 | --- | --- | --- | --- |
-| {{< action "copy_rows" >}} | the selected rows, as CSV | the selected rows, or every row when none is selected, in the order shown, tab-separated | whole rows |
+| {{< action "copy_rows" >}} | the selected rows, tab-separated | the selected rows, or every row when none is selected, in the order shown, tab-separated | whole rows |
 | {{< action "copy_rows_as" >}} | the selected rows | the selected rows, or every row | whole rows, in a format you pick |
 | {{< action "copy_cells" >}} | the selected cells, plain | the selected cells, or the cell under the cursor | values only |
 | {{< action "copy_cells_as" >}} | the selected cells | the selected cells | a rectangle, in a format you pick |
@@ -148,7 +152,7 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 {{< ui tui="results-copy-as" web="results-copy-as" >}}Copy rows as: the seven formats.{{< /ui >}}
 
 The **Copy as** list has seven formats in both UIs: Plain (the terminal says **Plain Text**; values
-separated by tabs), JSON, HTML, Markdown Table, CSV, CSV with Header and INSERT Statement. CSV follows the `[csv]` settings (delimiter, quote, line break, quote mode);
+separated by tabs), JSON, HTML, Markdown Table, CSV, CSV with Header and INSERT Statement. CSV follows the `[csv]` settings (delimiter, quote, line break, decimal separator, text for NULL, quote mode);
 INSERT names the table the result reads when it reads one, `result` (terminal) or `table_name` (web)
 otherwise. Copying is also in the result menu: **Copy rows**, **Copy rows as…**, **Copy selected cells**,
 **Copy selected cells as…**, **Copy all column values**.
@@ -187,13 +191,14 @@ tab of rows) and **File** (`result-2026-10-29.csv`).
 
 - **One tab.** The terminal writes the rows it already holds (it does not run the statement again), as a
   background job (`exported 6 rows to result-2026-10-29.csv`). The default file name comes from
-  `[export] filename` with `{table}` set to `result`. The browser runs the statement again on the server
-  with the tab's row limit and downloads the file.
+  `[export] filename` with `{table}` set to `result`. The browser downloads a file with as many rows as the
+  tab shows, **Load more** included. An editable result is written from the rows the server holds; for any
+  other the statement runs again.
 - **All tabs.** The terminal's dialog has **All result tabs (one file each: name-1, name-2...)** when more
   than one tab has rows: every tab is written to its own file, `-1`, `-2`… before the extension, and you
   are asked before any of them is overwritten. The browser's **Export all tabs** button downloads one CSV
-  per tab with rows, named `result-1.csv`, `result-2.csv`… by tab position; each statement runs again for
-  its file.
+  per tab with rows, named `result-1.csv`, `result-2.csv`… by tab position, with the same rows as
+  the export of one tab.
 - **The Message view.** In the terminal press {{< key "s" >}} while the Message view is showing: the form
   **Save message as text** asks for a file (`message.txt`). The browser's Message view has **Save as text**
   (downloads `message.txt`) and **Copy**.
@@ -254,7 +259,7 @@ On an engine that keeps no results open, a slow query is slow once per Load more
 
 The Message view shows what the server said besides rows: the command tag or the affected-row count, the
 PostgreSQL notices raised by `RAISE NOTICE` (and `WARNING`, `INFO`, `LOG`, `DEBUG`), what an
-Oracle statement printed with `DBMS_OUTPUT`, and the time.
+Oracle statement printed with `DBMS_OUTPUT`, what a SQL Server batch said with `PRINT` or `RAISERROR`, and the time.
 
 {{< ui tui="results-message" web="results-message" >}}A `DO` block that raises two notices, in the Message view.{{< /ui >}}
 
@@ -270,7 +275,8 @@ A failed statement's tab shows the error instead of rows. The terminal prints th
 and indents the other lines under it; the browser shows the server's text in
 red. A text that is longer than the terminal's results ends with `… N more lines`: with the focus in the results
 {{< key "Enter" >}} opens all of it, and {{< key "c" >}} copies it. PostgreSQL's `HINT` stands on a line of its own; its `DETAIL` is
-left out, because it quotes values of the row and could show a [masked column](../../safety/audit-and-masking/). On PostgreSQL the message ends with where the server found the problem, counted inside that
+left out, because it quotes values of the row and could show a [masked column](../../safety/audit-and-masking/).
+Only a `DROP` that is refused because something depends on the object shows it, since it names just the objects. On PostgreSQL the message ends with where the server found the problem, counted inside that
 statement: `at line 2, column 32`.
 
 {{< ui tui="results-error" web="results-error" >}}A statement naming a column that does not exist, with the position PostgreSQL reported.{{< /ui >}}
@@ -279,14 +285,13 @@ Failed statements are written to the console log but not to the [history](../his
 
 ## Editable results
 
-A result is editable when it provably maps to one table: a single-table `SELECT` (no join, `GROUP BY`,
-`DISTINCT`, `UNION`, window or `WITH`) whose select list includes the table's whole primary key. Then you
+A result is editable when it selects from one table, only plain columns, with the whole primary key among them. Then you
 can edit cells, add, duplicate and delete rows, Set Value, and commit with `C-d s`, as in a table tab. The
 browser marks such a result `editable` under the grid and shows the editing buttons beside the result
 tabs. The rules, the keys and the commit flow are in
 [Editable results](../../editing-data/editable-results/).
 
-Running again, loading more or closing the tab with pending result edits asks before dropping them.
+Running again or closing the tab with pending result edits asks before dropping them. [Load more](#load-more) keeps them.
 
 ## Charts and metrics boards
 

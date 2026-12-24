@@ -22,7 +22,7 @@ Every field, including `password_cmd` (run a command instead of storing the pass
 
 ## Pasting a URL
 
-If you already have a URL, press {{< key "i" >}} in the terminal or paste it into the field at the top of the start page. You can also pass it on the command line:
+If you already have a URL, press {{< key "i" >}} in the terminal or paste it into the **New connection** panel of the start page. You can also pass it on the command line:
 
 ```bash
 manydb 'postgresql://user:pw@host/db?name=Prod&env=production'

@@ -4,17 +4,16 @@ description: Symptoms, causes and fixes for connection, TLS, SSH, configuration,
 weight: 70
 ---
 
-Each entry starts from what you see, quotes the message manydb prints (verified against the code), and gives the cause and the fix. Messages from the terminal UI appear in an error box or the status line; the web shows the same text in a notification or under the form. Startup errors are printed to standard error as `manydb: <message>` and manydb exits with status 1.
+Each entry starts from what you see, quotes the message manydb prints (verified against the code), and gives the cause and the fix. Messages from the terminal UI appear in an error box or the status line; the web shows the same text in a notification or under the form. Startup errors are printed to standard error as `manydb: <message>` and manydb exits with status 1, or 2 when the command line is not valid ([Exit codes](../files/#exit-codes)).
 
-{{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. The address appears twice because the default `ssl_mode = prefer` tries TLS first and then plain text; both attempts were refused. When the two lines differ, read the last one: it is the real cause.{{< /ui >}}
+{{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. Above that text both say in one sentence what to check. With the default `ssl_mode = prefer` a PostgreSQL connection is tried with TLS first and then without; when the two attempts fail in different ways, both are listed and the last one is the real cause.{{< /ui >}}
 
 ## Connecting
 
 ### Connection refused or nothing answering
 
 ```text
-connect Shop: connect to postgres: failed to connect to `user=manydb database=shop`:
-	127.0.0.1:55999 (127.0.0.1): dial error: dial tcp 127.0.0.1:55999: connect: connection refused
+connect Shop: connect to postgres: failed to connect to `user=manydb database=shop`: 127.0.0.1:55999 (127.0.0.1): dial error: dial tcp 127.0.0.1:55999: connect: connection refused
 ```
 
 ```text
@@ -33,7 +32,7 @@ Other messages you may meet at this step:
 | `sorry, too many clients already (SQLSTATE 53300)` | the PostgreSQL server reached `max_connections` | close other clients or raise `max_connections` |
 | `password_cmd for "…" failed: …` | the `password_cmd` program failed or timed out (30 seconds) | run the command yourself in a shell |
 | `connection "…" is unusable: …` (at startup) | an entry in `connections.toml` cannot be used, for example a driver that no longer exists | fix or remove that entry; the rest load normally |
-| `no saved connection named "…" (and it is not a URL)` | the name given on the command line matches no saved connection | `manydb -list-connections` prints the names |
+| `no saved connection named "…" (and it is not a URL or the path of a SQLite or DuckDB file)` | the name given on the command line matches no saved connection | `manydb -list-connections` prints the names |
 
 ### SSL / TLS errors
 
@@ -55,7 +54,7 @@ Messages about certificate files: `ssl_ca …: no certificates found` (the file 
 
 | Message | Cause | Fix |
 |---|---|---|
-| `ssh: <host> is not in ~/.ssh/known_hosts; run \`ssh user@host\` once to trust it` | the bastion's host key is unknown; manydb never trusts a new key silently | run the command it prints once in a shell and accept the key |
+| `ssh: <host> is not in ~/.ssh/known_hosts; run \`ssh user@host\` once to trust it` | the bastion's host key is unknown; manydb never trusts a new key silently | run the command it prints once in a shell and accept the key. With another port than 22 it is `ssh -p 2222 user@host`, and the message names `[host]:2222`, which is how the key is stored |
 | `ssh: no key, password or running ssh-agent to authenticate with` | no `ssh_key`, no SSH password and no `SSH_AUTH_SOCK` | add a key, a password, or start ssh-agent and `ssh-add` |
 | `ssh key <path> is encrypted (add it to ssh-agent)` | a passphrase-protected key where no passphrase prompt is available | `ssh-add <path>`; the terminal UI asks for the passphrase itself |
 | `ssh key: open …: no such file or directory` | wrong `ssh_key` path | fix the path (`~/` is expanded) |
@@ -71,7 +70,7 @@ A statement still running after `[general] query_timeout_secs` opens **The serve
 
 ### Safe mode asks for a password the connection does not have
 
-At Safe Mode 1 and Safe Mode 2, manydb asks for the database password before it sends a change, and compares it with the connection's stored password. When the connection has no stored password (`password = "ask"`, a `password_cmd` that returned nothing, or a database without one), there is nothing to compare against, so a blank field must not pass. Instead:
+At Safe Mode 1 and Safe Mode 2, manydb asks for the database password before it sends a change, and compares it with the password the connection was opened with; with `password = "ask"` that is the one you typed when you connected. When the connection was opened without a password (none is stored, or a `password_cmd` returned nothing), there is nothing to compare against, so a blank field must not pass. Instead:
 
 - the terminal shows a red confirmation, **Safe Mode 2: this connection has no stored password. Send?**, where only `y` sends;
 - the web asks for a confirmation instead of a password.
@@ -82,22 +81,21 @@ A typed password that does not match fails with `wrong password`. To stop being 
 
 ### config.toml rejected at startup
 
-manydb refuses to start with a setting it does not understand, so a typo is never silently ignored. The message names the file or the setting:
+manydb refuses to start with a setting it does not understand, so a typo is never silently ignored. The message names the file, the line where it can be told, and the setting:
 
 ```text
-manydb: /home/you/.config/manydb/config.toml: unknown setting "general.row_limt"
+manydb: /home/you/.config/manydb/config.toml: line 2: unknown setting "general.row_limt"
 manydb: /home/you/.config/manydb/config.toml: toml: line 2: expected '.' or ']' to end table name, but got '\n' instead
-manydb: general.row_limit must be > 0
-manydb: general.new_tab_opens: "x" is not one of query|empty
-manydb: general.default_safe_mode: unknown safe mode "paranoid" (want silent|alert1|alert2|safe1|safe2)
-manydb: [keys] unknown action "committ"
-manydb: [keys] commit and filters are both bound to x in grid
-manydb: [keys] commit: esc cancels the prefix and cannot be bound
-manydb: security.passcode must be a bcrypt hash; make one with `manydb -set-passcode`
+manydb: /home/you/.config/manydb/config.toml: line 2: general.new_tab_opens: "x" is not one of query|empty
+manydb: /home/you/.config/manydb/config.toml: line 2: general.default_safe_mode: unknown safe mode "paranoid" (want silent|alert1|alert2|safe1|safe2)
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] unknown action "committ"
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] commit and filters are both bound to x in grid
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] commit: esc cancels the prefix and cannot be bound
+manydb: /home/you/.config/manydb/config.toml: line 2: security.passcode must be a bcrypt hash; make one with `manydb -set-passcode`
 manydb: /home/you/.config/manydb/config.toml holds secrets and is readable by other users; chmod 600 it (…)
 ```
 
-Fix the line it names. Print-only flags such as `-version`, `-bugreport` and `-man` work even with a broken file. `manydb -keys` shows the keymap the file produces. Settings are listed in the [settings reference](../../configuration/settings-reference/).
+Fix the line it names. A number out of its range does not stop the start: manydb uses the nearest one that works and says which ([The config file](../../configuration/config-file/#what-makes-the-file-invalid)). Print-only flags such as `-version`, `-bugreport` and `-man` work even with a broken file. `manydb -keys` shows the keymap the file produces. Settings are listed in the [settings reference](../../configuration/settings-reference/).
 
 ### connections.toml permissions
 
@@ -125,9 +123,13 @@ The disk is full, or manydb may not write to its [data folder](../../configurati
 
 ### The manydb server does not answer
 
-The status bar shows **server stopped**. The `manydb --frontend` process has ended, or the network to it is down. Leave the page open: tabs and unsent changes stay in it. Start the server again.
+The status line shows **server stopped**. The `manydb --frontend` process has ended, or the network to it is down. Leave the page open: tabs and unsent changes stay in it. Start the server again.
 
-After a restart the status bar shows **closed**, because the server has forgotten the connection. Click the name of the connection to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
+After a restart the status line shows **closed**, because the server has forgotten the connection. Click the text beside the dot to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
+
+### A part of the page "could not be shown"
+
+A message such as `The grid could not be shown.` stands in the place of one part of a workspace, with the error below it. **Try again** draws the part anew, **Close** takes it away; the rest of the page and its staged changes stay. See [When a part of the page fails](../../web-ui/browser-app/#when-a-part-of-the-page-fails).
 
 ### The page says "This link needs the access token"
 
@@ -162,11 +164,13 @@ A non-loopback address needs `--insecure-listen`, and then `--secure`, a token o
 The image runs `manydb --frontend --listen 0.0.0.0:7788 --insecure-listen`, so it stops with the `--insecure-listen without authentication` message above unless you pass a password or token:
 
 ```sh
-docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD='choose-one' --user $(id -u) \
-  -v ~/.config/manydb:/home/nonroot/.config/manydb manydb
+docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD='choose-one' --user "$(id -u):$(id -g)" \
+  -v ~/.config/manydb:/home/nonroot/.config/manydb \
+  -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
+  manydb
 ```
 
-`--user $(id -u)` lets the container read your mounted `connections.toml` (mode 600). Without it you get the permissions error above, or the "could not chmod" warning on a read-only mount. Publish the port on `127.0.0.1` so only your machine reaches it. Inside the container, `127.0.0.1` is the container itself: use `host.docker.internal` (Docker Desktop) or the host's address for databases on your machine.
+`--user "$(id -u):$(id -g)"` lets the container read your mounted `connections.toml` (mode 600). Without it you get the permissions error above, or the "could not chmod" warning on a read-only mount. Publish the port on `127.0.0.1` so only your machine reaches it. Inside the container, `127.0.0.1` is the container itself: use `host.docker.internal` (Docker Desktop) or the host's address for databases on your machine.
 
 ## Terminal
 
@@ -196,10 +200,6 @@ manydb draws with 24-bit colours. When the terminal does not announce colour sup
 
 `manydb -theme` prints the resolved theme as `[theme.colors]` you can paste into `config.toml` and adjust. See [Themes](../../configuration/).
 
-### Wide (CJK) text scrolls the cursor away
-
-The terminal SQL editor counts characters, not screen cells, when it scrolls sideways, and CJK characters take two cells. On long lines of wide text the cursor can end up off screen. Turn on line wrap ({{< key "C-d M-g" >}}), or use the web editor. Filter fields and form fields measure by cell and are not affected.
-
 ### Copying does not reach my clipboard
 
 The terminal copies three ways, in order:
@@ -210,6 +210,10 @@ The terminal copies three ways, in order:
 
 `Could not copy (no clipboard available)` means no tool was found and the terminal is known to ignore OSC 52 (Apple Terminal, `TERM=dumb`). Fixes: in tmux, `set -g set-clipboard on` (and `allow-passthrough on` for nested sessions); in iTerm2, enable "Applications in terminal may access clipboard"; on Linux, install `wl-clipboard` or `xclip`; over SSH from Apple Terminal, switch to a terminal that supports OSC 52. Some terminals drop OSC 52 copies near 100 KB: export large results instead.
 
+### Pasting does nothing
+
+{{< key "C-d v" >}}, {{< key "C-d V" >}} and {{< key "C-v" >}} in the SQL editor read the clipboard with the system tool (`pbpaste`, `wl-paste`, `xclip`, `xsel`, PowerShell on Windows). Over SSH, with `MANYDB_OSC52=1` or without a tool, manydb asks the terminal with OSC 52 instead. Many terminals do not answer, or ask you first, because any program could read your clipboard that way. After a second without an answer you see `the terminal did not hand over the clipboard: paste with its own key (Cmd+V or Ctrl+Shift+V)`. That key works in every terminal, in the grid as well as in the editor. An answer that comes later is still pasted.
+
 ## Crashes and bug reports
 
 When manydb crashes it prints
@@ -218,7 +222,7 @@ When manydb crashes it prints
 manydb: crashed; details were written to /…/.local/share/manydb/crash.log (nothing was sent anywhere)
 ```
 
-and exits with status 2 after restoring the terminal. `crash.log` holds the time, the panic, the stack and the last 20 console lines; it rolls over to `crash.log.1` past 2 MB. In the web server, a panic in one request fails only that request with `internal error: … (see …/crash.log)`; the server keeps running. A panic inside a background command of the terminal UI ends the process without writing the log.
+and exits with status 2 after restoring the terminal. `crash.log` holds the time, the panic, the stack and the last 20 console lines; it rolls over to `crash.log.1` past 2 MB. In the web server, a panic in one request fails only that request with `internal error: … (see …/crash.log)`; the server keeps running. In the terminal UI the same message is the answer to a statement or the writing of a file that panics, and the program goes on. An export, an import or a search ends as a failed job, without an entry in the log. A panic in any other background command of the terminal UI ends the process without writing the log.
 
 `manydb -bugreport` prints what an issue needs: version, OS and architecture, Go version, `$TERM`, the drivers your connections use, and your `config.toml` with secrets masked. It works even when the config does not load.
 

@@ -126,7 +126,7 @@ the file in the form above when it saves it (rename, add panel, duplicate).
 | `Title` | all | the panel's title; titles must be unique, since buttons and `refresh_on` name panels by title |
 | `Kind` | all | `number`, `table`, `bar`, `line`, `button`, `import`, `input`, `dropdown` or `exporter` |
 | `Query` | number, table, bar, line, exporter, dropdown | a read-only query, with `$variables` |
-| `Chart` | bar, line | the columns to plot: `x: day, y: orders` or several series `x: day, y: orders, refunds`; empty: Y is the first numeric column and X the first other non-numeric one |
+| `Chart` | bar, line | the columns to plot: `x: day, y: orders` or several series `x: day, y: orders, refunds`; empty: Y is the first numeric column and X the first other non-numeric one; when every column is numeric, X is the first and Y the second |
 | `target` | button | the title of the panel the button runs |
 | `refresh_on` | number, table, bar, line | run this panel again whenever the named panel runs, or the named button is pressed |
 | `table` | import | the table the import wizard writes into: `table` or `schema.table` |
@@ -139,7 +139,7 @@ the file in the form above when it saves it (rename, add panel, duplicate).
 
 | Kind | Shows | Does |
 | --- | --- | --- |
-| `number` | the first column of the first row, large | |
+| `number` | the first column of the first row, large, as the grid shows it; a dash for `NULL` or no row | |
 | `table` | the result as a table | |
 | `bar` | a bar chart | |
 | `line` | a line chart in the web; horizontal bars (one row per point) in the terminal | |
@@ -178,18 +178,21 @@ The board header in the terminal shows the board variables as `days=30`; input a
 ## Running, refresh and the status line
 
 The whole board runs when it opens, then every `refresh_secs` while it is open (the web runs it only while the tab
-is on screen). One panel failing does not stop the others; its error shows in its tile.
+is on screen). The board is never read twice at the same time: a refresh that finds the one before still running is
+skipped, and the numbers on screen stay. Closing the board cancels what runs, on the server too.
+One panel failing does not stop the others; its error shows in its tile.
 
 | | Terminal | Web |
 | --- | --- | --- |
 | Run everything | {{< key "r" >}} | **Refresh** (also reloads drop-down options) |
-| Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants | ↻ in the panel header: it runs, then its dependants |
+| Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants. The board scrolls to the highlighted panel, and when you scroll the highlight goes to a panel you see | ↻ in the panel header: it runs, then its dependants |
 | Press a button | {{< key "Enter" >}} on its tile (`[ ↵ ] run Orders`) | its button in the toolbar |
-| Last run | header: `updated 12:43:08 · refresh every 60s` (`running…` while it runs) | `Updated 12:43:08 PM` and `every 60s` in the toolbar |
+| Last run | header: `updated 12:43:08 · refresh every 60s` (`running…`, then `running for 12 s…` while it runs) | `Updated 12:43:08 PM` and `every 60s` in the toolbar (`Running for 12 s` while it runs) |
 | Errors | header: `2 errors (e: list)`; {{< key "e" >}} lists each failed panel with its message | a red `2 errors` button; click it for the list |
 | Close | {{< key "Esc" >}} | close the tab |
 
-A run asked for while another is still going waits and starts when it ends, with the newest variables. Each run
+In the terminal a run asked for while another is still going waits and starts when it ends, with the newest
+variables. In the web it takes the place of that one when a variable has another value; else the one that runs goes on. Each run
 gives the queries 60 seconds in the terminal. Rows per panel: 100 in the terminal, the connection's row limit in
 the web.
 
@@ -203,18 +206,21 @@ run as well. In the demo, **Recount** runs **Orders**, and **Revenue** (`refresh
 - **Import**: the terminal opens the [import wizard](../../import-export/) on `table`; the web opens the import dialog
   and runs the board again when it is done. In the terminal an import panel refuses to run when the board is bound
   to another connection (`this board runs on X, but import writes into Y: open the board from X`).
-- **Export**: the terminal runs the query (up to 100 000 rows) and opens the export form on the rows, with the
-  panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs, Excel) beside the button,
-  runs the export as a background job capped at the connection's row limit, and downloads the file.
+- **Export**: both run the query and take up to 100,000 rows, whatever the connection's row limit is. When the query
+  returns more, the message says so and the file is named after what it holds (`…-first-100000-rows.csv`). The
+  terminal opens the export form on the rows, with the panel's `format` preselected. The web shows a format drop-down (CSV, JSON, SQL INSERTs where the engine has them, Excel) beside the button,
+  runs the export as a background job, and downloads the file.
 
 ## Connection
 
-With `connection` empty the board runs on the connection you open it from. In the terminal a board with
-`connection = "Shop (Postgres)"` runs on that connection's open workspace instead; if it is not open, the board says
-`connection "Shop (Postgres)" is not open: connect to it first (this board runs there)`.
+With `connection` empty the board runs on the connection you open it from. A board with
+`connection = "Shop (Postgres)"` runs on that connection's open workspace instead; if it is not open, nothing runs and
+the board says `connection "Shop (Postgres)" is not open: connect to it first (this board runs there)`. In the web, a
+**Connect to** button under that message opens the connection, and the board stays where it is.
 
-In the web, the board runs on the current connection; when more than one connection is open, a **Run on** drop-down
-picks another. The web keeps the `connection` value when it saves the board but does not switch to it.
+When more than one connection is open, the web also has a **Run on** drop-down, which names the connection the board
+runs on and picks another. A bound board that you moved this way says `This board belongs to Shop (Postgres)` beside it;
+the choice is not saved in the board.
 
 ## Creating and editing boards
 
@@ -246,13 +252,12 @@ The panel fields only show when the chosen kind uses them:
 | **Options** (`a, b, c`; empty: first column of the query) | **Fixed options** | dropdown |
 | **Default** | **Default** | input, dropdown |
 | **Export format** (`csv`, `json`, `sql`, `excel`) | **Format** | exporter |
-| — | **Runs panel** | button |
-| — | **Import into** | import |
-| — | **Refresh on** (a panel to follow) | number, table, bar, line |
+| **Runs panel** (the title of a panel) | **Runs panel** | button |
+| **Import into table** | **Import into** | import |
+| **Refresh on** (the title of a panel to follow; shown for every kind) | **Refresh on** (a panel to follow) | number, table, bar, line |
 
-The terminal's new-board form offers the kinds `number`, `table`, `bar`, `line`, `input`, `dropdown` and `exporter`
-(no `button` or `import`: add those in the file), and writes no `refresh_secs`, so the new board does not refresh by
-itself until you add it to the file.
+The terminal's new-board form writes no `refresh_secs`, so the new board does not refresh by itself until you add it to
+the file.
 
 The web checks the whole board when it saves: every panel needs its own title; number, table, bar, line and
 exporter panels need a query; a button must target a panel that runs a query; an import panel needs a table; an
@@ -281,10 +286,11 @@ Chart a query result (see [charts](../../sql-editor/charts/)), then add it to a 
 
 ## Safety
 
-Every query on a board must be read-only, checked with the same classifier the SQL editor uses for safe mode: a
-panel that would write fails with `panels must be read-only`, and the web refuses to run a board that has one
-(`panel "x" is not read-only; boards only run read-only queries`). Boards therefore never go through the safe-mode
-gate; writes only happen through the import panel, which uses the normal import path.
+Every query on a board must be read-only, checked with the same classifier the SQL editor uses for safe mode. The
+forms refuse a panel that would write (`panel "x" is not read-only; boards only run read-only queries`) and stay open.
+A panel like that in a board file shows `panels must be read-only` in its own tile, and the other panels run. What the
+classifier cannot tell for certain counts as a write: a `CALL`, or a `PRAGMA` that sets something, for example. Boards therefore never go
+through the safe-mode gate; writes only happen through the import panel, which uses the normal import path.
 
 ## MCP
 

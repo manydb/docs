@@ -63,7 +63,7 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 
 | Path | What it is | Written by |
 |---|---|---|
-| `config.toml` | settings, key bindings, theme, AI, MCP, web and security options. `--config path` reads another file. A missing file means the defaults. | you; the Settings dialog in either UI (comments in the file are not kept) |
+| `config.toml` | settings, key bindings, theme, AI, MCP, web and security options. `--config path` reads another file. Without `--config`, a missing file means the defaults. | you; the Settings dialog in either UI (comments in the file are not kept) |
 | `connections.toml` | saved connections, passwords included. Kept at mode 600: a group- or world-readable file is fixed at startup, see [Troubleshooting](../troubleshooting/#connectionstoml-permissions). | both UIs, through a temporary file and a rename |
 | `*.lock` | an empty lock file next to a shared file (`connections.toml.lock`, `config.toml.lock`, `state.json.lock`, `history/<connection>.jsonl.lock`, beside saved queries): one process writes at a time. Safe to delete while manydb is not running. | both UIs |
 | `[[source]]` folders | extra connection files (`*.toml` in `connections.toml` format) named in `config.toml`. Read only: manydb never changes or chmods them. | you |
@@ -86,7 +86,7 @@ Other files manydb writes:
 
 - **Exports and terminal backups** go to the path in the dialog's File field. A relative path is relative to the folder you started manydb in. The default name comes from `[export] filename` (`{table}-{date}`). Web exports download through the browser.
 - **Backups in progress** are written to `<file>.part` and renamed when the tool finishes, so a half-written dump never has the final name.
-- **Temporary files** in the system temp folder, removed when done: `manydb-import-*` (web imports), `manydb-export-*` (web exports and board exports), `manydb-mongo-*.yaml` (the 600 config file that passes a MongoDB password to `mongodump` / `mongorestore`).
+- **Temporary files** in the system temp folder, removed when done: `manydb-import-*` (web imports), `manydb-export-*` (web exports and board exports), `manydb-parquet-*` (a Parquet file that is unpacked while it is imported), and, for one run of a backup or restore, `manydb-mongo-*.yaml` (a MongoDB password), `manydb-mongo-*.pem` (its certificate and key in one file) and `manydb-clickhouse-*.xml` (the TLS settings of ClickHouse). Only your user can read them (mode 600).
 - **SQL files** you open or save with `open_file`, `save_sql_as` and `open_recent`; the recent list lives in `state.json`.
 
 Some things the web keeps in the browser only (`localStorage` or `sessionStorage`), not on disk: the access token, the list of last workspaces, sidebar item colours, ER diagram positions and colours, and the metrics board layout. A different browser or port starts without them. See [Known limits](../known-limits/#web-ui).
@@ -124,7 +124,8 @@ For web front-end development, `MANYDB_API` sets where the Vite dev server proxi
 | Code | When |
 |---|---|
 | `0` | normal exit: you quit, or a print-and-exit flag (`-keys`, `-version`, `-bugreport`, …) finished |
-| `1` | an error stopped manydb; the message is printed to standard error as `manydb: <message>`. Examples: a rejected `config.toml`, an unknown connection name, two mode flags combined, `--listen` without `--frontend`, a web server that cannot listen. |
+| `1` | an error stopped manydb; the message is printed to standard error as `manydb: <message>`. Examples: a rejected `config.toml`, an unknown connection name, a web server that cannot listen. |
+| `2` | the command line is not valid and nothing was started: an unknown flag, a flag whose value is missing or not valid, two mode flags combined, `--listen` without `--frontend`, a flag behind the connection name, a `--config` file that does not exist. |
 | `2` | a crash (Go panic): the details are in `crash.log`, and the terminal is restored first. The Go runtime also prints the panic and its stack to standard error, which sets this status. A panic inside one web request or job does not stop the server: that request fails with `internal error: … (see …/crash.log)`. |
 
 Warnings that do not stop startup also go to standard error with the `manydb:` prefix, for example a `[keys]` entry that left another action unbound, a connection marked unusable, or a recovered `state.json`.

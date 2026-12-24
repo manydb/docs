@@ -48,7 +48,9 @@ Without a comment (or with `x:` or `y:` left out) the columns are chosen like th
 
 - **Y** is the first numeric column: every value that is not NULL reads as a number, and there is at
   least one.
-- **X** is the first other column that is not numeric, else the first other column.
+- **X** is the first other column that is not numeric.
+- When every column is numeric, **X** is the first column and **Y** the second: `year, total` draws the
+  totals over the years.
 - A result that has no such pair says `chart: need one label column and one numeric column` (the
   browser: "Nothing to draw: the result has no numeric column." when no value is left).
 
@@ -79,6 +81,8 @@ The terminal takes the kind from the comment only (bar when there is none). The 
 | {{< key "b" >}} adds the chart to a metrics board. | **Save as PNG** downloads `chart.png` (twice the drawn size, the page's colours, on the canvas background; a pie is drawn as its bar list). |
 | {{< key "C-d g" >}} goes back to the grid. | **Add to Metrics Board** asks for a board name. |
 
+The rows are not on the screen while a chart is, so the keys and actions that read or change them (moving, editing, adding, deleting, copying, sending) do nothing until you go back: `the chart is shown, not the rows: C-d g goes back to them`. The same holds for the message of a result and for the DDL, JSON and Tree views of a table. Preview, export and load more work as usual.
+
 ## Add to Metrics Board
 
 {{< ui tui="results-chart-board" web="results-chart-board" >}}Add to Metrics Board asks for the board's name.{{< /ui >}}
@@ -107,4 +111,6 @@ the chart view.
   cut.
 - The browser sends the cells as the text the grid shows, so numbers stored as text chart as numbers in
   both UIs.
+- With a negative value a bar or line chart has a zero line: its bar goes to the left of it in the terminal
+  and below it in the browser, on the scale of the other values.
 - A pie with negative values draws them as empty bars; their share counts as zero.

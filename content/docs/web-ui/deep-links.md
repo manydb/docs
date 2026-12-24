@@ -30,7 +30,7 @@ Every place you can be in the web UI has an address, so you can bookmark it, pas
 {"Filters":[{"Column":"status","Op":"=","Value":"paid","Enabled":true}],"Or":false}
 ```
 
-`Or` true means a row matches when any enabled filter matches. `Enabled` defaults to true when left out. A link with a filter always opens a **new** tab, so a tab with unsent edits is never replaced; reloading the page does not open it again. Once applied, the link's filters are that table's filters like any others: they are saved in `state.json` and come back the next time you open the table, in the browser and in the terminal. **Clear all** in the filter bar removes them. The `Op` is one of the engine's filter operators (`=`, `<>`, `Contains`, `IN`, `IS NULL`, `Has prefix` and so on; see [Filters](../../browsing-data/)). A `filter` value that is not JSON, is not an object with a `Filters` list, or whose entries lack a `Column` and an `Op` is ignored, and the table opens unfiltered: a hand-edited link never breaks the page.
+`Or` true means a row matches when any enabled filter matches. `Enabled` defaults to true when left out. A link with a filter opens a **new** tab, unless one shows that table with this filter already, so a tab with unsent edits is never replaced. The filter is where the tab starts: after you change or clear it, reloading the page, coming back from another workspace and the browser's **Back** show the tab with the filter you left it with. Following the link anew shows its rows again. Once applied, the link's filters are that table's filters like any others: they are saved in `state.json` and come back the next time you open the table, in the browser and in the terminal. **Clear all** in the filter bar removes them. The `Op` is one of the engine's filter operators (`=`, `<>`, `Contains`, `IN`, `IS NULL`, `Has prefix` and so on; see [Filters](../../browsing-data/)). A `filter` value that is not JSON, is not an object with a `Filters` list, or whose entries lack a `Column` and an `Op` is ignored, and the table opens unfiltered: a hand-edited link never breaks the page.
 
 **Saved queries.** `<path>` is the query's path under the queries folder with its slashes kept: `/s/ab12…/q/reports/top-customers.sql`. The editor tab opens with the query's text (it is not run) and remembers where it came from, so the tab's own **Copy link** gives this address back. If no saved query has that path, a toast says `No saved query <path>`.
 
@@ -53,7 +53,7 @@ A toast says **Copied the link**. The link carries no token, on purpose: a token
 The tab menu's other web-only entry, **Open workspace in a new browser tab**, opens `/s/<session>` in a new tab and signs it in; see below.
 
 {{< ui web="web-ui-deeplink-table" >}}
-A deep link with `status = paid`, opened in a signed-in tab: `orders` opens with the filter in the bar and 150 of 1,200 rows.
+A deep link with `status = paid`, opened in a signed-in tab: `orders` opens with the filter in the bar and shows the 150 rows that match.
 {{< /ui >}}
 
 When you paste a link over the address of a browser tab that already shows that workspace, the page loads again and brings back its saved tabs; the tab that was in front before stays in front, and the linked table is added next to it. Click it to see it.
@@ -78,7 +78,7 @@ With `[web] password` set, the sign-in cookie covers every tab of that browser: 
 
 The session id in a link names a live server-side session. It lasts until you disconnect, until the session is idle for an hour, or until the server restarts. Any browser that has the token can open a link to a live session, and then shares that session with every other tab that has it.
 
-When the session no longer exists, the page does not guess. It shows **This session has ended**, the server's words (`no such session (it was closed or the server restarted)`) and a **Back to connections** button; the filter or saved-query path in the link is dropped. A browser tab that had the workspace open also gets **Connect to … again**, which brings back its tabs and their SQL. Otherwise connect again from the start page and open the table by hand, or copy a fresh link.
+When the session no longer exists, the page does not guess. It shows **This session has ended**, `It was closed, or the server restarted. Connect again from the connections list.` and a **Back to connections** button; the filter or saved-query path in the link is dropped. A browser tab that had the workspace open also gets **Connect to … again**, which brings back its tabs and their SQL. Otherwise connect again from the start page and open the table by hand, or copy a fresh link.
 
 {{< ui web="web-ui-session-ended" >}}
 A link to a session that no longer exists.

@@ -13,7 +13,7 @@ MariaDB (`driver = "mariadb"`) speaks the MySQL protocol and dialect, so it runs
 | Feature | Behaviour |
 |---|---|
 | Sequences | Listed in their own sidebar group; the row count is not shown, because a sequence is a one-row table. **DDL** is `SHOW CREATE SEQUENCE`, rename is `RENAME TABLE`. |
-| Column types | The structure editor and **Set Value** offer MariaDB 11's types: `tinyint` … `bigint`, `decimal(10,2)`, `float`, `double`, `bit(1)`, `boolean`, `char(36)`, `varchar(255)`, the text and blob sizes, `binary(16)`, `varbinary(255)`, `enum('a','b')`, `set('a','b')`, `date`, `time`, `datetime`, `timestamp`, `year`, `json`, `uuid`, `inet4`, `inet6`, `point`, `linestring`, `polygon`, `geometry`. |
+| Column types | The structure editor and **Set Value** offer MariaDB 11's types: `bigint` … `tinyint`, `decimal(10,2)`, `float`, `double`, `bit(1)`, `boolean`, `char(36)`, `varchar(255)`, the text and blob sizes, `binary(16)`, `varbinary(255)`, `enum('a','b')`, `set('a','b')`, `date`, `time`, `datetime`, `timestamp`, `year`, `json`, `uuid`, `inet4`, `inet6`, `point`, `linestring`, `polygon`, `geometry`. |
 | JSON columns | MariaDB stores `JSON` as `LONGTEXT COLLATE utf8mb4_bin` plus a `CHECK (json_valid(col))`. Such columns are reported as `json`, so a `MODIFY` never spells them `longtext` and drops the check. |
 | System-versioned tables | Recognised from `TABLE_TYPE = 'SYSTEM VERSIONED'`. MariaDB refuses `TRUNCATE` on them (error 4137), so truncate runs `DELETE FROM t` and then `DELETE HISTORY FROM t`. Every `ALTER` gets the prefix `SET STATEMENT system_versioning_alter_history=KEEP FOR`, because MariaDB refuses to alter them otherwise (error 4119). |
 | Process list | MariaDB's extra `Progress` column is read and ignored. |
@@ -23,7 +23,12 @@ MariaDB (`driver = "mariadb"`) speaks the MySQL protocol and dialect, so it runs
 
 Reading a sequence moves it. A `SELECT` or `WITH` that contains `NEXTVAL(…)`, `SETVAL(…)` or `NEXT VALUE FOR` is therefore not read-only. Alert Mode 2 and Safe Mode 2 ask before running it, as they would for an `UPDATE`. `SET STATEMENT … FOR ALTER …` counts as DDL, so a batch containing it runs without a transaction, as described under [MySQL](../mysql/#how-edits-become-statements).
 
+## Blocks
+
+MariaDB runs `IF`, `CASE`, `LOOP`, `WHILE`, `REPEAT`, `FOR` and `BEGIN NOT ATOMIC` outside a routine. The editor and the SQL import send such a block as one statement, up to its `END IF`, `END WHILE` and so on, without a `DELIMITER`. A plain `BEGIN` starts a transaction. Safe mode treats a block as a write.
+
 ## Limits
 
+- An `INVISIBLE` column is in the structure, marked as that, and not in the grid, as with `SELECT *`. An export leaves it out unless you turn **Include INVISIBLE columns** on; a SQL file without them names them in its first line. A duplicated row takes its value along. The rows of a table that has one and no primary key cannot be edited in the grid.
 - A sequence's options (`INCREMENT`, `CACHE`, `CYCLE`) are changed in the SQL editor, starting from its DDL.
 - MariaDB has no schemas and no materialized views. Its `RENAME DATABASE` does not exist, so rename is refused as on MySQL.

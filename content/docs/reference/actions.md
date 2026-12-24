@@ -207,7 +207,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `rename_tab` | {{< key "C-d M-n" >}} | global | Rename tab | Both | [Workspace](../../workspace/) |
 | `restore` | {{< key "C-d B" >}} | global | Restore database | Both | [Import, export](../../import-export/) |
 | `reveal` | (menu only) | menu: job, saved query | Show the file in the file manager (saved query) or open the folder of a job's file | Both; "Open folder" is terminal only (the browser downloads the file instead). | [SQL editor](../../sql-editor/) |
-| `run_all` | {{< key "C-d M-Enter" >}} | editor | Run all statements | Both | [SQL editor](../../sql-editor/) |
+| `run_all` | {{< key "C-d M-Enter" >}} | editor | Run all statements, or the selection | Both | [SQL editor](../../sql-editor/) |
 | `run_current` | {{< key "C-d Enter" >}} | editor | Run current statement/selection | Both | [SQL editor](../../sql-editor/) |
 | `safe_mode` | {{< key "C-d S" >}} | global | Change safe mode | Both | [Safety](../../safety/) |
 | `save_sql_as` | {{< key "C-d W" >}} | editor | Save SQL to file | Both | [SQL editor](../../sql-editor/) |
@@ -227,7 +227,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `set_value` | {{< key "C-d M-Enter" >}} | grid | Set value (NULL/DEFAULT/...) | Both | [Editing data](../../editing-data/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | results | Set value (editable result) | Both. Acts on every selected row. | [SQL editor](../../sql-editor/) |
 | `set_value` | {{< key "C-d M-Enter" >}} | structure | Set value / toggle | Both | [Structure](../../structure/) |
-| `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; most changes apply after a restart. | [Configuration](../../configuration/) |
+| `settings` | {{< key "C-d ," >}} | global | Settings | Both. The web cannot edit settings that name a path on the server; after a save it names the settings that wait for a restart of the server. | [Configuration](../../configuration/) |
 | `shared_folders` | (Open anything) | Open anything | Pull and push the shared query folders | Both | [AI and automation](../../automation/schedules-and-notebooks/) |
 | `show_all_columns` | {{< key "C-d +" >}} | grid | Show all columns | Both | [Browsing data](../../browsing-data/) |
 | `show_data` | {{< key "C-d (" >}} | global | Show table data | Both | [Structure](../../structure/) |
@@ -242,7 +242,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `sort_columns` | {{< key "C-d M-o" >}} | grid | Sort by several columns | Both | [Browsing data](../../browsing-data/) |
 | `sort_desc` | (menu only) | menu: column header | Sort by this column, descending | Both | [Browsing data](../../browsing-data/) |
 | `sort_none` | (menu only) | menu: column header | Remove the sort on this column | Both | [Browsing data](../../browsing-data/) |
-| `split_down` | {{< key `C-d M-"` >}} | global | Split pane down | Both. In the web the second editor's text is not saved with the tab. | [Workspace](../../workspace/) |
+| `split_down` | {{< key `C-d M-"` >}} | global | Split pane down | Both. The second editor's text is not saved by `auto_save_tabs`. | [Workspace](../../workspace/) |
 | `split_right` | {{< key `C-d "` >}} | global | Split pane right | Both | [Workspace](../../workspace/) |
 | `ssh_log` | (Open anything) | Open anything | Turn the SSH tunnel debug log on or off (writes ssh.log in the data folder) | Terminal. The web entry "Enable SSH log" only explains that the server needs --ssh-log. | [Connections](../../connections/) |
 | `switch_session` | {{< key "C-d l" >}} | global | Switch session | Both | [Workspace](../../workspace/) |

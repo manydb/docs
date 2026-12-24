@@ -14,7 +14,7 @@ The connection form creates a connection or changes a saved one. Both UIs write 
 |---|---|---|
 | New connection | {{< key "n" >}} (driver from the highlighted engine tile) | **Add connection**, or one of the engine buttons |
 | Edit | {{< key "e" >}}, or {{< key "m" >}} then **Edit…** | **⋯** then **Edit…**, or **Edit connection…** after a failed connect |
-| From a URL | {{< key "i" >}}, paste, {{< key "Enter" >}} | paste into **Paste a connection URL**, **Continue** |
+| From a URL or a database file | {{< key "i" >}}, paste the URL or the path, {{< key "Enter" >}} | paste into **Paste a connection URL**, **Continue** |
 
 The terminal titles the dialog **New connection** or **Edit connection**; the web **New connection** or **Edit *name***.
 
@@ -163,7 +163,7 @@ A failing bootstrap statement makes the connect fail, with `bootstrap (<statemen
 
 {{< ui tui="connections-form-test" web="connections-form-test" >}}A working test reports the server version.{{< /ui >}}
 
-The terminal says `Shop (Postgres): connection works (PostgreSQL 16.15)` in the status bar; the web shows **Connected: PostgreSQL 16.15** next to the buttons. A failure opens **Connection test failed: *name*** with the driver's error in the terminal; the web prints the error in red next to the buttons.
+The terminal says `Shop (Postgres): connection works (PostgreSQL 16.15)` in the status bar; the web shows **Connected: PostgreSQL 16.15** next to the buttons. A failure opens **Connection test failed: *name*** in the terminal; the web prints in red next to the buttons. Both say in one sentence [what to check](../connection-list/#when-a-connection-fails), with the driver's error below.
 
 {{< ui tui="connections-form-test-failed" web="connections-form-test-failed" >}}The same test with the port changed to one nothing listens on.{{< /ui >}}
 
@@ -171,14 +171,14 @@ The web refuses to test a connection that has a password command or bootstrap st
 
 ## Saving and validation
 
-**Save** ({{< key "Enter" >}} in the terminal) checks the form first. Messages you may see:
+**Save**, or {{< key "Enter" >}} in a field, checks the form first. Messages you may see:
 
 | Message | Cause |
 |---|---|
 | `connection needs a name` / **A name is required.** | empty Name |
 | `a connection named "x" already exists` | the name is taken |
 | `port must be 1-65535` | Port is not a number in range |
-| `ssh port must be a number`, `ssh host is required when Over SSH is on` | SSH fields |
+| `ssh port must be 1-65535`, `ssh host is required when Over SSH is on` | SSH fields |
 | `encoding "x" must be a plain charset name` | spaces or punctuation in Encoding |
 | `unknown safe mode "x" (want silent\|alert1\|alert2\|safe1\|safe2)` | Safe mode |
 | **Use a colour name like teal or a code like #7aa2f7.** | web: Color is neither |
@@ -203,7 +203,6 @@ A connection whose driver this build does not have (a typo such as `postgress`, 
 
 ## Details and limits
 
-- In the terminal form, removing a `key=value` from **Options** does not delete that option from a saved connection: options you type are added or changed, but existing ones stay. Delete an option in the file.
 - The web form checks a changed tool path under `[connection.tools]` (it must be an absolute path to a file named like the tool, such as `/opt/pg16/bin/pg_dump`). See [Backup and restore](../../import-export/).
 
 ## Settings

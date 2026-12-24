@@ -6,8 +6,8 @@ weight: 10
 
 `manydb --frontend` serves the browser app and a local HTTP API from the same binary and the same engine as the terminal UI. It is opt-in: without `--frontend` manydb starts the terminal UI and never opens a port.
 
-{{< ui tui="web-ui-serving-start" web="web-ui-start-page" >}}
-The terminal prints one line with the address; the browser opens on the connection list. (Here the server was started with a token.)
+{{< ui web="web-ui-start-page" >}}
+The browser opens on the connection list.
 {{< /ui >}}
 
 ## Start it
@@ -35,7 +35,7 @@ The terminal UI and `--frontend` are separate modes. You cannot combine `--front
 | `--open` | off | Open the printed address in your default browser. |
 | `--secure` | off | Ask for an access token. manydb makes a random one (32 hex characters) at every start and prints it once, in the address. |
 | `--token t` | none | Ask for this token instead of a random one. Turns `--secure` on. |
-| `--config path` | `~/.config/manydb/config.toml` | The config file. The server also reads `connections.toml` from the same folder. |
+| `--config path` | `~/.config/manydb/config.toml` | The config file. `connections.toml` is still read from the config folder; to move both, set `XDG_CONFIG_HOME`. |
 | `--ssh-log file` | none | Write an SSH tunnel debug log. The browser cannot switch this on later, so you set it when the server starts. |
 
 `--listen`, `--open`, `--secure`, `--token` and `--insecure-listen` without `--frontend` are an error: `--listen only works together with --frontend`.
@@ -176,7 +176,7 @@ Both front ends use the same files, so you can open a connection in the terminal
 | Shared | Where it lives |
 |---|---|
 | Saved connections, groups, tags, colours, safe mode per connection | `connections.toml` in the config folder. The server re-reads it whenever the file changes and checks it before saving, so a save from a stale browser tab fails with "the connection list changed elsewhere" instead of overwriting yours. |
-| Settings and key bindings | `config.toml`. Saving from the browser rewrites the file (comments in it are not kept, and the app says so). A saved setting reaches the browser on its next load; the server keeps the settings it started with for most of its own behaviour (limits, timeouts), so restart it after changing those. |
+| Settings and key bindings | `config.toml`. Saving from the browser rewrites the file (comments in it are not kept, and the app says so). Most saved settings apply at once in the page and in the server (the row limit, the query timeout, what an export or import does with CSV); the settings dialog names the ones that need a restart. Another browser tab gets them on its next load. |
 | Query history | `history/<connection>.jsonl` in the data folder. |
 | Saved queries | `queries/**/*.sql`, and any `[queries] shared_dirs` (read-only except for publishing). |
 | Metrics boards, plugins | `boards/*.toml` in the data folder, `plugins/` in the config folder. |
@@ -207,7 +207,7 @@ Connecting from the browser opens a **session**: a server-side connection pool w
 - Opening a workspace in a second browser tab (tab menu, **Open workspace in a new browser tab**) shows the same session in both. They share one pool and one set of caches; each tab has its own open table and editor tabs. They also share the current database: when one tab switches it, a request of the other is refused, and that tab says where the workspace is now and asks before it closes the tables of the old database.
 - Disconnecting closes the session on the server. Closing the browser tab does not: the server keeps it for an hour of no requests and then closes it (a running job keeps it alive). A session also stops if the server restarts, and the page then says that the connection was closed on the server and offers to reconnect.
 - Ctrl+C, `kill` and a closed terminal window stop the server: it waits up to three seconds for requests, then cancels what runs and rolls back open transactions. Under `nohup` it goes on when the window is closed.
-- At most 32 sessions are open per server. The 33rd connect fails with `too many open sessions (32); disconnect one first`.
+- At most 32 sessions are open per server; [Sessions and databases](../../connections/sessions-and-databases/#details-and-limits) says what happens at the next one.
 - With `[general] keep_alive` (the default) every session pings its database every 30 seconds.
 
 ## Docker
@@ -216,9 +216,10 @@ The `Dockerfile` in the engine repository puts the web app and the binary into a
 
 ```sh
 docker build -t manydb .
+mkdir -p ~/.config/manydb ~/.local/share/manydb
 docker run --rm -p 127.0.0.1:7788:7788 \
   -e MANYDB_PASSWORD='choose-a-long-one' \
-  --user "$(id -u)" \
+  --user "$(id -u):$(id -g)" \
   -v ~/.config/manydb:/home/nonroot/.config/manydb \
   -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
   manydb
@@ -228,7 +229,7 @@ docker run --rm -p 127.0.0.1:7788:7788 \
 |---|---|
 | `-p 127.0.0.1:7788:7788` | Publish on the host's loopback only. Without `127.0.0.1:` Docker publishes on every host address. Put TLS in front before you publish further. |
 | `-e MANYDB_PASSWORD=…` | The sign-in password. `MANYDB_TOKEN` works too and asks for that token instead. |
-| `--user "$(id -u)"` | The image runs as the `nonroot` user by default and could not read or `chmod` files in your bind-mounted folders, which `manydb` keeps at mode `0600`. Running as your own user fixes that. |
+| `--user "$(id -u):$(id -g)"` | The image runs as the `nonroot` user by default and could not read or `chmod` files in your bind-mounted folders, which `manydb` keeps at mode `0600`. Running as your own user fixes that. |
 | the first `-v` | Your `config.toml` and `connections.toml`, so the container sees your connections. |
 | the second `-v` | History, saved queries and `state.json`. Without it they live in the container and vanish with it. |
 
@@ -253,7 +254,7 @@ These `config.toml` keys change how the web UI is served or looks. The full list
 | `[web] line_height` | empty | CSS `line-height` value. |
 | `[web] notifications` | `false` | Desktop notification when a backup or import finishes (the browser asks permission when you start one). |
 | `[web] auto_hide_scrollbars` | `true` | Scrollbars show only while scrolling or hovering. |
-| `[web] toolbar` | `[]` | Buttons on the top bar, see [The browser app](../browser-app/#the-top-bar). |
+| `[web] toolbar` | `[]` | The buttons of the workspace, see [The browser app](../browser-app/#the-toolbar). |
 | `[general] reopen_workspaces` | `true` | Reopen the workspaces that were open last time, once per browser tab. |
 
 ## See also

@@ -61,7 +61,7 @@ MySQL commits DDL implicitly: a transaction cannot undo `CREATE`, `ALTER`, `DROP
 
 ## Structure
 
-The structure editor plans one `ALTER TABLE` with every change, plus a separate one first when a foreign key must be dropped and added under the same name. A rename is `CHANGE COLUMN`. A changed column is `MODIFY COLUMN`, and a moved one (drag it, or use the arrows) gets `FIRST` or ``AFTER `previous` ``. The primary key is dropped and added whole.
+The structure editor plans one `ALTER TABLE` with every change, plus a second one when a foreign key is changed and keeps its name: neither server takes a key away and adds one of the same name in one statement, so the first adds it as `<name>_manydb_new`, and the second gives it its own name. A key the server refuses is refused by the first, which then changes nothing. A key of a table to itself is dropped in a statement of its own when other parts of the table change too, and put back if the server refuses the rest. The index the server made for a key goes along when you move the key to other columns. A rename is `CHANGE COLUMN`. A changed column is `MODIFY COLUMN`, and a moved one (drag it, or use the arrows) gets `FIRST` or ``AFTER `previous` ``. The primary key is dropped and added whole.
 
 - **Generated columns** show their full clause in Extra, `GENERATED ALWAYS AS (expr) VIRTUAL` or `STORED`, instead of the bare `STORED GENERATED` that `information_schema` reports. Clone with data copies every other column, because `INSERT` cannot set a generated one.
 - **Expression defaults** (`DEFAULT (uuid())`, `CURRENT_TIMESTAMP`) keep their SQL. A binary column's literal default is read from `SHOW CREATE TABLE`, so it survives a `MODIFY`.
@@ -77,7 +77,23 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 | Create / drop schema | refused: a schema is a database |
 | Truncate | `TRUNCATE TABLE t`; with cascade: `MySQL has no TRUNCATE ... CASCADE: empty the child tables first` |
 | Rename table or view | `RENAME TABLE a TO b` |
-| Clone | `CREATE TABLE copy LIKE t`, then `INSERT INTO copy (cols) SELECT cols FROM t` |
+| Clone | `CREATE TABLE copy LIKE t`, then `INSERT INTO copy (cols) SELECT cols FROM t`, between two `SET` lines when the table has an [`AUTO_INCREMENT` column](#a-0-in-an-auto_increment-column). An empty table that was made with `AUTO_INCREMENT = 100` gives its copy the same start; the copy of one with rows goes on after the highest copied number, or begins at 1 without them |
+
+### A 0 in an AUTO_INCREMENT column
+
+MySQL and MariaDB take a `0` for an `AUTO_INCREMENT` column as "the next number", so a plain `INSERT` cannot copy a row whose number is 0. Where manydb copies a row that exists, it sets `NO_AUTO_VALUE_ON_ZERO` around the statement, as `mysqldump` does, and puts the session's own `sql_mode` back afterwards, also when the statement fails:
+
+```sql
+SET @manydb_sql_mode = @@SESSION.sql_mode, SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
+INSERT INTO `t` (`id`, `name`) VALUES (0, 'none');
+SET SESSION sql_mode = @manydb_sql_mode, @manydb_sql_mode = NULL;
+```
+
+The preview shows these lines. They stand around a clone with data, around the row in a [data diff](../../tools/data-diff/) and in the undo of a commit that deleted it, and at the top and the end of a SQL export. An [import](../../import-export/import/#how-values-fit-the-column) runs them around a row of the file with a 0 there. A new row still gets the next number for a 0, a duplicated one too.
+
+The same lines stand around an `ALTER TABLE` that gives a column `AUTO_INCREMENT`, in the structure editor, a [schema diff](../../tools/schema-diff/#mysql-and-mariadb) and its migration files: without them the server would give the row with a 0 the next number, and rows of other tables that point to 0 would point to nothing. A column that has `AUTO_INCREMENT` already keeps its 0 whatever you change, so such a plan has no `SET` lines. When you run a plan from an editor tab, run all of it at once: the lines count for one connection only.
+
+Rows with `NULL` in the column get a number. MariaDB can do that only without the mode. If the column has rows with `NULL` and rows with 0, the change is refused there (`column "id" does not become AUTO_INCREMENT: it has rows with NULL and rows with 0 …`): give the rows with `NULL` a number first.
 
 ## SQL editor
 
@@ -87,22 +103,23 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 - Editing a trigger opens a script that drops the trigger and creates it again. MySQL cannot take the drop back: if the server rejects the new body, the trigger is gone until a corrected version runs.
 - After a statement that leaves something on its connection (`SET`, `START TRANSACTION`, `LOCK TABLES`, `CALL`, a user variable) that connection is closed instead of being reused, so `SET foreign_key_checks = 0` never reaches a later grid save. Run it together with the statements that need it, or pin the tab.
 - A number typed into a `BIT` cell is stored as that number. `0x1F`, `b'101'`, `true` and `false` work too.
-- **Pin connection to this tab** keeps one connection for the tab, so `START TRANSACTION`, `SET @x` and temporary tables carry over. If that connection drops, the next statement fails with `the pinned connection was lost (its transaction is gone); close and pin again` instead of quietly running outside your transaction. While a tab is pinned, a structure change is refused (`structure changes are DDL, which MySQL commits implicitly together with your open transaction: release the pin first`). Grid commits on the pin run inside your transaction without a `BEGIN` of their own.
+- **Pin connection to this tab** keeps one connection for the tab, so `START TRANSACTION`, `SET @x` and temporary tables carry over. If that connection is lost, the statement that finds out fails with `… (the connection is lost, and the open transaction with it: it is rolled back)`, and the tab does not go on outside your transaction: see [One connection for a transaction](../../sql-editor/query-tab/#one-connection-for-a-transaction). While a tab is pinned, a structure change is refused (`structure changes are DDL, which MySQL commits implicitly together with your open transaction: release the pin first`). Grid commits on the pin run inside your transaction without a `BEGIN` of their own.
 - {{< key "C-d X" >}} runs `EXPLAIN FORMAT=JSON` and shows the plan as a tree, with [index suggestions](../../sql-editor/explain/#index-suggestions) below it.
 
 ## Safe mode
 
-The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` and `-- ` start comments, and `/*! … */` is executable code, not a comment. So `SELECT 1 /*! ; DROP TABLE t */` is a write. `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH` without a write keyword are reads. A `SELECT` that calls `NEXTVAL()`, `SETVAL()` or `NEXT VALUE FOR` counts as a write, because it moves a MariaDB sequence.
+The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` and `-- ` start comments, and `/*! … */` is executable code, not a comment. So `SELECT 1 /*! ; DROP TABLE t */` is a write. A comment with a version (`/*!80000 … */`) counts as code and as a comment: the statement is a read only when both are. `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH` without a write keyword are reads. A `SELECT` that calls `NEXTVAL()`, `SETVAL()` or `NEXT VALUE FOR` counts as a write, because it moves a MariaDB sequence.
 
 ## Tools
 
-- **Process list**: `SHOW FULL PROCESSLIST`. Kill sends `KILL QUERY <id>`, which stops the statement and keeps the connection. Refused on `read_only`.
+- **Process list**: `SHOW FULL PROCESSLIST`. Kill sends `KILL QUERY <id>`, which stops the statement and keeps the connection, or `KILL CONNECTION <id>` for a connection that is asleep, which ends it and rolls its open transaction back. The question says [which of the two](../../tools/process-list/#killing). Refused on `read_only`.
 - **Users**: accounts with host, global privileges, database and table grants (parsed from `SHOW GRANTS`), and the limits `MAX_QUERIES_PER_HOUR`, `MAX_UPDATES_PER_HOUR`, `MAX_CONNECTIONS_PER_HOUR` and `MAX_USER_CONNECTIONS`.
 - **Backup / restore**: `mysqldump` and `mysql`.
 - **Import**: on-conflict `update` and `replace` both become `INSERT … ON DUPLICATE KEY UPDATE` over the mapped columns. MySQL's `REPLACE` would delete the row first, wiping unmapped columns and firing cascades. The rows of a file go into one transaction. A new table is created before the transaction opens, because MySQL commits `CREATE TABLE`: after a failure the error ends with `(rolled back; the new table stays, MySQL commits CREATE TABLE)`.
 
 ## Limits
 
+- An `INVISIBLE` column is in the structure, marked as that, and not in the grid, as with `SELECT *`. An export leaves it out unless you turn **Include INVISIBLE columns** on; a SQL file without them names them in its first line. A duplicated row takes its value along. The rows of a table that has one and no primary key cannot be edited in the grid.
 - **Users** reads `SHOW GRANTS` once per account and skips roles.
 - A cancel opens a second connection and sends `KILL <id>`, because the server does not notice a closed connection while it works. It first checks that this connection still runs the statement. Inside a `CALL`, a trigger or a function the server names the statement there and not yours. It is then ended only on a connection that no proxy shares: the id in the server's first packet is the one `CONNECTION_ID()` gives, the account is yours, and it has not run longer than you have waited. When a proxy or load balancer hands out another server, or no connection is free, the statement goes on until it ends; the process list shows it.
 - A truncated result on a pinned connection is drained to the end rather than cancelled, since cancelling would end the transaction.

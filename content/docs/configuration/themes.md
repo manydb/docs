@@ -31,7 +31,7 @@ Built-in names are forgiving: `"Silver Dark"` and `"silver_dark"` both mean `sil
 
 ### Ghostty themes
 
-A Ghostty theme is a background, a text colour and the 16 terminal colours. manydb turns that into its full palette the same way for both UIs: the background paints the window and the editor, the text colour is the text, blue (or bright blue, whichever stands out more on the background) is the accent, magenta the keywords, green the strings and new rows, red errors and deleted rows, yellow warnings and edited rows. The grid, borders, status line and sidebar are mixed from the background and the text. A theme with a light background makes the web UI light. `[theme.colors]` still overrides single colours on top.
+A Ghostty theme is a background, a text colour and the 16 terminal colours. manydb turns that into its full palette the same way for both UIs: the background paints the window and the editor, the text colour is the text, blue (or bright blue, whichever stands out more on the background) is the accent, magenta the keywords, green the strings and new rows, red errors and deleted rows, yellow warnings and edited rows. The grid, borders, status line and sidebar are mixed from the background and the text. So are the labels, hints, comments and `NULL` marks, with as much of the text colour as a contrast of 4.5:1 takes; where the text itself has less, they take its colour. The red, green and yellow of errors, successes and warnings become a lighter or darker shade of themselves where they have less than 4.5:1 on the page or the sidebar, and so does the accent where it is the colour of text (`accent_text`: titles, keys in hints); the selected cell and the active tab keep the theme's own. A theme with a light background makes the web UI light. `[theme.colors]` still overrides single colours on top.
 
 ### Colours that follow the theme
 
@@ -85,7 +85,8 @@ A value is `#rgb`, `#rrggbb` or an ANSI colour number `0`–`255`. The keys:
 
 | Key | Terminal UI | Web |
 |---|---|---|
-| `accent` | focus, titles, keys in hints, active borders | `--accent` (outside a workspace; inside, the connection's colour is the accent) |
+| `accent` | the selected cell, the active tab | `--accent` (outside a workspace; inside, the connection's colour is the accent) |
+| `accent_text` | titles, keys in hints, marks and the border of the focused pane; the `accent` unless set | `--accent-ink` (text and icons in the accent) |
 | `fg` | the text; the terminal UI sets the terminal's text colour to it | `--ink` |
 | `dim` | secondary text, NULL (italic), hint labels | `--ink-2` |
 | `error` | error messages | `--del` (deleted marks, errors) |
@@ -109,13 +110,15 @@ A value is `#rgb`, `#rrggbb` or an ANSI colour number `0`–`255`. The keys:
 | `sidebar_bg` | the sidebar | `--sidebar-bg` |
 | `tabs_bg` | the tab bar, idle tabs | `--tabs-bg` |
 | `tab_active_bg` | the active tab | `--tab-active-bg` |
-| `notification_bg` | status-line notices | `--notification-bg` |
+| `notification_bg` | status-line notices | `--notification-bg` (the message at the bottom of a workspace; its text is `fg`, or black or white where `fg` cannot be read on it) |
 | `grid_line` | lines inside grids | `--grid-line` (only when set) |
 | `cell_selection` | the selected cell's background | `--cell-selection` (only when set) |
 | `tag.local`, `tag.testing`, `tag.development`, `tag.staging`, `tag.production`, `tag.<your tag>` | tag chips | – |
 | `driver.postgres`, `driver.mysql`, `driver.mariadb`, `driver.clickhouse`, `driver.redis`, `driver.mongodb`, `driver.cassandra`, `driver.dynamodb`, `driver.redshift`, `driver.greenplum`, `driver.vertica`, `driver.singlestore` | driver names in the connection list | – |
 
 The last eight surface keys (`editor_bg` to `cell_selection`) are the newest; a theme written before them still works, because they fall back to the palette.
+
+The terminal changes a text colour only where it could not be read: on the selection, the cursor line, the status line, a new or deleted row and the like, a colour with a contrast below 4.5:1 is mixed with the text colour until it reaches that. It counts with the colours your terminal draws, so a 256-colour terminal can get another shade than a truecolor one. Text on the plain page has exactly the colour you set.
 
 An unknown key or a value that is not a colour does nothing. The terminal UI says so at start in its status line, for example `[theme.colors]: accent = "blue" is not a color (#rrggbb or 0-255); nope is not a theme color`; a theme file that does not parse is reported the same way (`theme file <path>: …`). `tag.*` and `driver.*` accept any name.
 
@@ -174,6 +177,8 @@ On a terminal without 256-colour or truecolor support, the terminal UI maps ever
 | any other value (`truecolor`, `256`) | never use it |
 | unset | decide from the terminal |
 
+Some states would become the same grey, so they have fixed colours there unless `[theme.colors]` sets them: the selection is blue (cyan in a light theme), an edited value yellow and underlined, a new row green and a deleted row red. The marks `*`, `+` and `-` after the row number are shown as well, as described below.
+
 ## Terminals without colours
 
 With `NO_COLOR` set, or `TERM=dumb`, the terminal UI draws no colours and says with other means what they say elsewhere: the cursor, the selection and the active tab are in reverse video, an edited value is underlined, and a mark after the row number tells what happens to the row at the next commit: `*` changed, `+` new, `-` deleted.
@@ -182,7 +187,7 @@ With `NO_COLOR` set, or `TERM=dumb`, the terminal UI draws no colours and says w
 
 The web UI does not copy the terminal palette one to one. Its own design (`web/DESIGN.md`) keeps a few rules:
 
-- **The connection's colour runs the workspace.** Once connected, the connection's `color` is the only accent: the badge, the active tab, the selected row, the primary button, the focus ring. The theme's `accent` shows outside a workspace (the Connections page, the settings dialog). A connection without a colour uses the terminal's blue `#7aa2f7`.
+- **The connection's colour runs the workspace.** Once connected, the connection's `color` is the only accent: the line across the top, the active tab, the selected row, the primary button, the focus ring. The theme's `accent` shows outside a workspace (the Connections page, the settings dialog). A connection without a colour uses the terminal's blue `#7aa2f7`.
 - **Dark or light** comes from the name: `light` and `*-light` themes use light mode, `auto` follows `prefers-color-scheme`, everything else is dark.
 - **Ghostty themes** are sent in full, the same colours the terminal uses, plus the page surfaces (`canvas`, `panel`, `rule`, `faint`, which set `--canvas`, `--panel`, `--rule` and `--ink-3`), mixed from the theme's background and text.
 - **Named palettes** are a smaller copy in the web: each built-in variant sets `accent`, `error`, `ok`, `warn`, `dim`, `border` and `selection`. The other keys keep the web's own dark or light values unless your file or `[theme.colors]` sets them.

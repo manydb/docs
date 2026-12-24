@@ -8,7 +8,7 @@ User management lists the server's accounts with their attributes and grants, an
 planned as SQL, shown to you first, and sent through the normal commit path, so [safe mode](../../safety/),
 read-only connections and the query history apply to it like to any other change.
 
-{{< ui tui="tools-users-mysql" web="tools-users" >}}The accounts of the MySQL demo server: name and host, global privileges, and the per-object grants.{{< /ui >}}
+{{< ui tui="tools-users-mysql" web="tools-users" >}}The accounts of the MySQL demo server: name and host, global privileges, and the per-object grants. The first account has every global privilege, so its row fills the web dialog; the others are below it.{{< /ui >}}
 
 ## How to open it
 
@@ -89,7 +89,8 @@ What gets planned:
 - **PostgreSQL** (both UIs): one `ALTER ROLE "name" WITH …` with each newly ticked flag and `NO<flag>` for each
   cleared one, for example `ALTER ROLE "report" WITH LOGIN NOCREATEDB`. Nothing changed: `no changes`.
 - **MySQL, terminal**: `GRANT <new> ON *.* TO 'name'@'host'` for newly ticked privileges and
-  `REVOKE <cleared> ON *.* FROM 'name'@'host'` for cleared ones.
+  `REVOKE <cleared> ON *.* FROM 'name'@'host'` for cleared ones. The `REVOKE` comes first, because a `REVOKE ALL` after the
+  `GRANT` would take the new ones away again.
 - **MySQL, web**: **Privileges** starts with nothing ticked and only grants the ticked privileges globally; to take a
   global privilege away use **Revoke** with the object `*.*`.
 
@@ -153,9 +154,17 @@ the limits cannot be changed here.
 Both UIs ask you to type the account name (`type “report” to confirm` / `Type report to drop this role`); a wrong
 name drops nothing. The plan is `DROP ROLE "name"` or `DROP USER 'name'@'host'`.
 
+PostgreSQL does not drop a role that still has rights or owns something. For the rights in the open database (on tables, views,
+sequences, schemas, functions, types and the database itself) the plan has one `REVOKE ALL PRIVILEGES ON … FROM "name"` each before the `DROP ROLE`, and
+all of them run in one transaction. Nothing is planned while something is left that needs a decision. The message names it:
+
+- objects the role owns: give them to another role first (`REASSIGN OWNED BY "name" TO other`), or drop them;
+- default privileges and policies that name it: take them back, or run `DROP OWNED BY "name"`, which also drops everything the role owns;
+- rights or objects in other databases of the server, with how many: open those databases and revoke them there.
+
 ## Preview and safe mode
 
-{{< ui tui="tools-users-preview" web="tools-users-preview" >}}The planned grant before it is sent: ``GRANT SELECT (`email`, `city`), UPDATE (`email`, `city`) ON `shop`.`customers` TO 'manydb'@'%'``. Nothing runs until you apply it.{{< /ui >}}
+{{< ui tui="tools-users-preview" web="tools-users-preview" >}}The planned grant on two columns before it is sent, in the terminal for `'root'@'localhost'` and in the browser for `'manydb'@'%'`. Nothing runs until you apply it.{{< /ui >}}
 
 Every action ends in a preview of the planned statements. In the terminal it is `Preview: n statement(s)`:
 {{< key "Enter" >}} applies, {{< key "Esc" >}} or {{< key "q" >}} closes. In the web it is the usual
@@ -166,10 +175,9 @@ the terminal the user list reopens afterwards with the change in it.
 ## Details and limits
 
 - There is no rename: create the new account, grant what it needs and drop the old one.
-- In the web, an account with a long list of global privileges (`root`, or `manydb` on the demo server) makes the
-  table wider than the dialog: scroll the table sideways to reach the action buttons at the right end of each row.
+- In the web, a long list of global privileges (`root`, or `manydb` on the demo server) wraps inside its column, so
+  that row is tall; its action buttons are at the top right of the row.
 - PostgreSQL roles are listed with their table grants read from `pg_class` / `pg_attribute` ACLs (fast on big
   catalogs); default privileges, sequence and schema grants are not listed.
 - MySQL accounts the current login may not inspect are listed without grants.
-- In the web the PostgreSQL form is chosen by the driver name `postgres`; on Greenplum and Redshift connections
-  the dialog shows the MySQL fields (host, global privileges), so use the terminal for those.
+- CockroachDB, Greenplum and Redshift use the PostgreSQL form (attributes, no host) in both UIs.

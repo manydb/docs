@@ -13,7 +13,7 @@ the main pane (one bar per pane when it is split). Several connections open at o
 
 | Kind | Terminal | Web |
 |---|---|---|
-| Table | `▦ orders` (a view shows the sidebar's view icon). Views inside: Data, Structure ({{< key "C-d )" >}}), Index ({{< key "C-d M-i" >}}), DDL ({{< key "C-d M-d" >}}), and Json / Tree ({{< key "C-d J" >}}, {{< key "C-d T" >}}) on MongoDB and Redis. | `orders`, with the schema in front when it is not the current one. The same views from the toolbar's view menu. |
+| Table | `▦ orders` (a view shows the sidebar's view icon). Views inside: Data, Structure ({{< key "C-d )" >}}), Index ({{< key "C-d M-i" >}}), DDL ({{< key "C-d M-d" >}}), and Json / Tree ({{< key "C-d J" >}}, {{< key "C-d T" >}}) on MongoDB, Redis, DynamoDB and Elasticsearch. | `orders`, with the schema in front when it is not the current one. The same views from the toolbar's view menu. |
 | SQL editor | `≡ SQL 1`, or the file or saved-query name. `●` when the `.sql` file it came from has unsaved changes, `[pinned]` when the tab has its own pinned connection, `[tx]` while it holds an open transaction. | `Query 1`, or the saved query's name once saved. |
 | AI assistant | One per workspace: `AI assistant` (`· provider` when another provider is picked). | **Assistant**, one per workspace. |
 | ER diagram, metrics boards | Full-screen windows, not tabs. | **Diagram** and **Metrics** tabs, one of each. |
@@ -40,7 +40,8 @@ The terminal numbers the tabs of each pane from 1 (`1 ≡ SQL 1   2 ▦ customer
 
 In the sidebar {{< key "C-d M-n" >}} is `new_schema`, so rename a tab with the main pane focused. Clicking a tab
 shows it in both UIs (see [Mouse](../layout/#mouse-in-the-terminal)). In the web a focused tab also takes
-{{< key "Enter" >}} (show it), {{< key "Shift+F10" >}} or the menu key (its menu) and {{< key "M-S-Left" >}} /
+{{< key "Left" >}} / {{< key "Right" >}} (show the previous or next tab of the pane, round at the ends),
+{{< key "Home" >}} / {{< key "End" >}} (the first or last one), {{< key "Enter" >}} (show it), {{< key "Shift+F10" >}} or the menu key (its menu) and {{< key "M-S-Left" >}} /
 {{< key "M-S-Right" >}} (move it), and you can drag a tab onto another: it lands before it, or after it when you
 drop on the right half; dropping it on a tab of the other pane moves it there.
 
@@ -67,6 +68,7 @@ Right click a tab (terminal and web), use the **▾** on a tab (web), or pick **
 | The tab has | Terminal asks | Web asks |
 |---|---|---|
 | Pending edits | `Close orders with unsaved changes?` *Pending edits in this tab will be lost.* **Close** | `Discard pending changes in the tab(s) being closed?` **Discard** |
+| Text in the second editor of a [split tab](../panes/#split-a-sql-editor-down) | `Close SQL 2 with unsaved changes?` *The text of its second editor will be lost.* **Close** | `Close Query 2?` with the same line. **Close** |
 | An open transaction | `This tab has an open transaction. Close it and roll back?` **Roll back and close** | the same |
 | A modified `.sql` file | `Save changes to report.sql?` **Save** / **Don't save** / **Cancel** | (files are not written back in the web) |
 
@@ -97,12 +99,28 @@ part. At either end: `nothing to go back to` / `nothing to go forward to`. Switc
 
 | | Terminal | Web |
 |---|---|---|
-| After a reload of the page | — | Every tab of the session comes back from the browser's session storage: tables with their filters and view, editors with their text, names, panes and the active tab of each. A tab whose first line is `-- sensitive` is never stored, and an editor's stored text is capped at 64 KB. When the session has moved to another database meanwhile, the tables of the old one do not come back, and a notice says so. |
-| On the next connect | `[editor] auto_save_tabs`: `first` (default) restores the first non-empty SQL editor, `all` every non-empty SQL editor, `none` nothing. The text, the tab's name and the saved query it saves into are kept; saved when the workspace closes (also when the terminal window is closed). | A new session reads the same list. With `all` the web also stores table tabs (the terminal skips those) and reopens the ones of the database that is open; it saves shortly after each change. |
+| After a reload of the page | — | Every tab of the session comes back from the browser's session storage: tables with their filters and view, editors with their text, names, panes and the active tab of each. An editor's stored text is capped at 64 KB. When the session has moved to another database meanwhile, the tables of the old one do not come back, and a notice says so. |
+| On the next connect | `[editor] auto_save_tabs`: `first` (default) restores the first non-empty SQL editor, `all` every non-empty SQL editor, `none` nothing. The text, the tab's name and the saved query it saves into are kept; saved a second after you stop typing, every ten seconds while you go on, and when the workspace closes, so a crash or a power cut takes the last seconds at most. An editor that came back this way is also saved again with `first`, until you close it. | A new session reads the same list. With `all` the web also stores table tabs (the terminal skips those) and reopens the ones of the database that is open; it saves shortly after each change. |
 | On the next start | `[general] reopen_workspaces` (default on) reopens the connections that were open when you quit, each on the database it showed, unless you start with a connection named on the command line. | The start page reopens the last workspaces once per browser tab. That list lives in the browser's local storage, so another browser or port starts empty. |
 
 A table tab also remembers, per table and database in `state.json`, its filters, sort, hidden columns and column
 widths; see [Browsing data](../../browsing-data/).
+
+### Keep a tab out of the files
+
+An editor whose first line is the comment `-- sensitive` (more text may follow it) is not kept, in both UIs. Its text is
+in neither `state.json` nor the browser's storage, so it does not come back after a reload or on the next connect, and
+the statements you run from it are not added to the query history. They still show in the console log, which is only in memory.
+
+What you ask for yourself is written as always: a query or file you save, and the changes you commit in a result grid. With the
+[audit log](../../safety/audit-and-masking/) turned on, every statement is logged, also from such a tab. Text that
+was stored before you added the line goes with the next save of the tabs; the history keeps what ran before.
+
+### Several programs on one connection
+
+Several terminals and browsers can have the same connection open. Each one saves only its own changes to that list:
+the tabs that another one saved meanwhile stay, and when two changed the same editor, both texts come back, each in a
+tab of its own.
 
 ## Workspaces
 

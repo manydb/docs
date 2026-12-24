@@ -11,7 +11,7 @@ This page lists every key `config.toml` accepts, one table per TOML table, in th
 Types: `bool` is `true`/`false`; `int` a whole number; `string` text; `list` a TOML array of strings (typed comma-separated in the settings editor); `enum` one of the listed values.
 
 {{< callout type="info" >}}
-After a save in the terminal settings editor the theme, the key bindings and most options apply at once; editor options apply to tabs opened afterwards; `[mcp]` and `[web]` need a restart. In the browser only the theme applies at once; restart the server for the rest.
+After a save in the terminal settings editor the theme, the key bindings and most options apply at once; editor options apply to tabs opened afterwards; `[mcp]` and `[web]` need a restart. In the browser most options apply at once too; when one needs a restart of the server, the settings dialog names it (see [In the browser](../config-file/#in-the-browser)). A terminal that is open while you save in the browser, or the other way round, keeps its settings until its own next save or start.
 {{< /callout >}}
 
 ## `[general]`
@@ -19,17 +19,17 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
 | `prefix` | string | `"C-d"` | any key name (not `Esc`) | The prefix key, tmux style. Every prefixed action is this key, then the action's key. | both (the web reads the resolved prefix from `/api/meta`) |
-| `reopen_workspaces` | bool | `true` | | Reopen the tabs of the last session when you reconnect. | both |
-| `new_tab_opens` | enum | `"query"` | `query`, `empty` | What a new tab opens: a query editor or an empty tab. | both |
-| `query_timeout_secs` | int | `300` | `>= 0`; `0` = no limit | Cancel queries that run longer than this many seconds. | both |
+| `reopen_workspaces` | bool | `true` | | At the start, open the connections that were open the last time, each on the database it showed; in the browser, the first time a browser tab visits the start page. Which editor tabs come back is `[editor] auto_save_tabs`. | both |
+| `new_tab_opens` | enum | `"query"` | `query`, `empty` | What `new_tab` ({{< key "C-d t" >}}) does: open a query editor, or with `empty` go to the search of the sidebar. | both |
+| `query_timeout_secs` | int | `300` | 0 to 2147483; `0` = no limit | After this many seconds manydb [asks](../../sql-editor/query-tab/#slow-queries) whether to keep waiting for a statement in the SQL editor. Other work, such as loading a table, is cancelled at that limit. | both |
 | `keep_alive` | bool | `true` | | Ping idle connections so servers do not drop them. | both |
-| `row_limit` | int | `300` | `> 0` | Rows fetched per page in the grid. | both |
-| `show_database_name` | bool | `false` | | Show the database name on the connection stack. | both |
+| `row_limit` | int | `300` | 1 to 1000000000 | Rows fetched per page in the grid. | both |
+| `show_database_name` | bool | `false` | | In the list of open connections, name each by its database. With both or neither of this and `show_connection_name` on, connection and database are shown. | both |
 | `connection_sort` | enum | `"name"` | `name`, `tag`, `driver`, `recent` | Order of the connection list: by name, tag, driver, or most recently connected first. | both |
 | `recent_files` | int | `10` | | How many opened SQL files to remember for **Open a recent file** ({{< key "C-d M-O" >}}). | both |
-| `show_connection_name` | bool | `false` | | Show the connection name on the connection stack. | both |
+| `show_connection_name` | bool | `false` | | In the list of open connections, name each by its connection name. With both or neither of this and `show_database_name` on, connection and database are shown. | both |
 | `estimate_count_over` | int | `1000000` | | Above this many rows the grid shows the planner's estimate instead of counting; {{< key "C-d #" >}} counts exactly. | both |
-| `default_safe_mode` | string | `"silent"` | `silent`, `alert1`, `alert2`, `safe1`, `safe2` | Safe mode for new connections (see [Safety](../../safety/)). Edited as text in the settings editor. | both |
+| `default_safe_mode` | string | `"silent"` | `silent`, `alert1`, `alert2`, `safe1`, `safe2` | Safe mode of every connection that sets none (see [Safety](../../safety/)). Edited as text in the settings editor. | both |
 | `log_original_values` | bool | `false` | | Keep the changed rows of each commit in the query history, so the commit can be [undone](../../sql-editor/history/#undo-a-commit). | both |
 | `migrations_dir` | string | `""` | a folder; `~` is your home folder | Where a [schema diff](../../tools/schema-diff/#migration-files) saves migration files. Empty: `migrations/<connection>` in the data folder. Read only in the web. | both |
 | `auto_update` | bool | `true` | | At start, check GitHub for a newer release and install it in the background; it is used from the next start. Homebrew, Nix and Snap installs only get a notice. | both (and `--mcp`) |
@@ -40,23 +40,23 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
 | `autocomplete` | bool | `true` | | Offer completions while typing. | both |
-| `uppercase_keywords` | bool | `true` | | Uppercase SQL keywords you type. | both |
+| `uppercase_keywords` | bool | `true` | | Write SQL keywords that you pick from the completion list, and those of a beautified text, in upper case. What you type yourself stays as it is. | both |
 | `close_braces` | bool | `true` | | Insert the closing bracket or quote automatically. | both |
 | `complete_key` | enum | `"enter_or_tab"` | `enter_or_tab`, `enter`, `tab` | Key that accepts a completion. With `enter_or_tab`, Enter accepts only an entry picked with the arrows. | both |
 | `indent` | enum | `"spaces"` | `spaces`, `tabs` | Indent with spaces or tabs. | both |
-| `indent_width` | int | `4` | | Spaces per indent level. | both |
+| `indent_width` | int | `4` | 1 to 16; `0` = default | Spaces per indent level. | both |
 | `result_mode` | enum | `"tabs"` | `tabs`, `append` | Run results open in tabs, or are appended below the previous ones. | both |
 | `return_on_error` | bool | `false` | | Stop a run at the first statement that fails. | both |
 | `query_params` | bool | `false` | | Ask for values of `:named` parameters before running. | both |
 | `param_format` | enum | `"colon"` | `colon` (`:name`), `dollar` (`$name`), `at` (`@name`), `brace` (`${name}`), `mustache` (`{{name}}`), `question` (`?`) | Parameter syntax recognised in queries. | both |
-| `auto_save_queries` | bool | `true` | | Save the editor text to disk as you type. | both |
+| `auto_save_queries` | bool | `true` | | Write an open [saved query](../../sql-editor/saved-queries/) back to its file as you edit it. | both |
 | `auto_save_tabs` | enum | `"first"` | `none`, `first`, `all` | Which editor tabs are restored on reconnect (stored in `state.json`). | both |
 | `wrap` | bool | `true` | | Wrap long lines. | both |
 | `indent_type` | enum | `"standard"` | `standard`, `tabular_left`, `tabular_right` | Indent style of the SQL formatter (beautify, {{< key "C-d i" >}} in the editor). | both |
-| `add_space` | bool | `true` | | Add a space after accepting a completion. | both |
+| `add_space` | bool | `true` | | Add a space after a table or view accepted from the completion list. | both |
 | `prefix_schema` | bool | `false` | | Complete tables as `schema.table`. | both |
-| `params_in_strings` | bool | `false` | | Look for parameters inside string literals. | neither: accepted in `config.toml` but not implemented yet (reserved) |
-| `complete_tables` | bool | `true` | | Complete table and column names. | both |
+| `params_in_strings` | bool | `false` | | Reserved for parameters inside string literals; has no effect yet. | neither: accepted in `config.toml` but not implemented yet (reserved) |
+| `complete_tables` | bool | `true` | | Complete the names of tables and views. The columns of the tables in the statement are always offered. | both |
 | `complete_functions` | bool | `true` | | Complete function names. | both |
 | `complete_keywords` | bool | `true` | | Complete SQL keywords. | both |
 | `run_default` | enum | `"current"` | `current`, `all` | What **Run** does: the statement under the cursor, or all statements. | both |
@@ -74,7 +74,8 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `filter_column_sort` | enum | `"ordinal"` | `name`, `ordinal` | Order of the columns in the filter's column list. | both |
 | `auto_pretty_json` | bool | `false` | | Pretty-print JSON cells in the grid and row detail. | both |
 | `decode_spatial` | bool | `true` | | Show geometry cells as WKT instead of hex. | both |
-| `image_preview` | bool | `true` | | Recognise image bytes and preview them in quick look. | both |
+| `image_preview` | bool | `true` | | Recognise images in quick look: the browser shows the picture, the terminal its type and size. | both |
+| `check_changed` | enum | `"edited"` | `edited`, `row`, `off` | What a save compares with the row as it was loaded, so that it does not write over a change someone else made since: the columns you edited (of a deleted row, every column that was loaded), every loaded column, or nothing (the last one to save wins). See [When someone else changed the row](../../editing-data/commit-preview-discard/#when-someone-else-changed-the-row). | both |
 
 ## `[csv]`
 
@@ -98,10 +99,10 @@ Used by CSV export, CSV import and **Copy as CSV**.
 | `show_sequences` | bool | `true` | | Show sequences. | both |
 | `show_types` | bool | `true` | | Show types. | both |
 | `matching` | enum | `"fuzzy"` | `fuzzy`, `contains` | How the sidebar search matches names. | both |
-| `show_columns` | bool | `false` | | Show columns under each table. | both |
+| `show_columns` | bool | `false` | | Let tables and views in the sidebar unfold to their columns. | both |
 | `sort_columns` | bool | `false` | | Sort columns alphabetically instead of by position. | both |
-| `load_system_schemas` | bool | `false` | | Load `pg_catalog`, `information_schema` and similar. | both |
-| `lazy_load` | bool | `true` | | Load a schema's objects only when it is expanded. | terminal (the web loads the objects of one schema at a time by design) |
+| `load_system_schemas` | bool | `false` | | Load `pg_catalog`, `information_schema` and similar into the list of schemas; [which ones on which engine](../../workspace/sidebar/#system-schemas). | both |
+| `lazy_load` | bool | `true` | | Load the objects of the current schema only; `false` loads those of every schema at the start. | terminal (the web loads the objects of one schema at a time by design) |
 
 ## `[theme]`
 
@@ -188,18 +189,18 @@ Read by the web server (`manydb --frontend`).
 | `tls_cert` | string | `""` | path | Serve HTTPS when both cert and key are set. Editor: read-only in web. | web (the terminal UI serves no HTTP) |
 | `tls_key` | string | `""` | path | TLS private key. Editor: read-only in web. | web |
 | `password` | string | `""` | | A login page in front of the token; empty = token only. `MANYDB_PASSWORD` overrides it. Makes manydb chmod the file to `0600`. Editor: file. | web (the terminal UI has no login) |
-| `font_size` | int | `0` | px; `0` = default | Font size of the page. | web (the terminal uses its emulator's font) |
+| `font_size` | int | `0` | 6 to 72 px; `0` = default | Font size of the page. | web (the terminal uses its emulator's font) |
 | `line_height` | string | `""` | a CSS value; empty = default | Line height of the page. | web (the terminal uses its emulator's line height) |
 | `notifications` | bool | `false` | | Desktop notifications when a backup or import finishes (the browser asks for permission). | web (the terminal rings the bell / sends OSC 9 instead) |
 | `auto_hide_scrollbars` | bool | `true` | | Show scrollbars only while scrolling. | web (the terminal draws its own scroll rails) |
-| `toolbar` | list | `[]` (built-in set) | action names, `plugin:<name>`, `history`, `saved_queries`; no repeats | Buttons of the workspace toolbar, in order. Empty = `new_query_tab`, `history`, `saved_queries`, `open_anything`, `help`, `disconnect`. | web (the terminal has `[general] hints` instead) |
+| `toolbar` | list | `[]` (built-in set) | action names, `plugin:<name>`, `history`, `saved_queries`; no repeats | Buttons of the workspace: the order of the top bar, and which ones the sidebar and the tab row show (see [The toolbar](../../web-ui/browser-app/#the-toolbar)). Empty = `new_query_tab`, `history`, `saved_queries`, `open_anything`, `help`, `disconnect`. | web (the terminal has `[general] hints` instead) |
 
 ## `[security]`
 
 | Key | Type | Default | Allowed | Meaning | UI |
 |---|---|---|---|---|---|
 | `passcode` | string | `""` | a bcrypt hash (`$2…`) | The lock screen passcode. Make the line with `manydb -set-passcode` (it reads the passcode twice and prints `[security]` / `passcode = "…"`). Makes manydb chmod the file to `0600`. Editor: file. | both |
-| `lock_after_mins` | int | `0` | `>= 0`; `0` = never | Lock after this many idle minutes. {{< key "C-d M-L" >}} (`lock`) locks at once. | both |
+| `lock_after_mins` | int | `0` | 0 to 35791; `0` = never | Lock after this many idle minutes. {{< key "C-d M-L" >}} (`lock`) locks at once. | both |
 | `audit` | bool | `false` | | Log every statement that reaches a server. A write that cannot be logged is not run. See [Audit log](../../safety/audit-and-masking/). | both |
 | `audit_file` | string | `""` | a path; empty = `audit.log` in the data folder | Where the audit log is written. | both |
 

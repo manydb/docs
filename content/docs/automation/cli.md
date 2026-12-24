@@ -9,10 +9,11 @@ connection to open. Flags take one or two dashes (`-keys` and `--keys` are the s
 `=` (`--listen 127.0.0.1:8080`, `--listen=127.0.0.1:8080`).
 
 ```text
-usage: manydb [flags] [connection-name | URL]
+usage: manydb [flags] [connection-name | URL | file]
        manydb --frontend [--listen addr] [--open]
 
   URL: postgresql:// mysql:// mariadb:// redshift:// greenplum:// vertica:// singlestore:// cockroachdb:// clickhouse:// cassandra:// dynamodb:// redis:// mongodb:// sqlite:// duckdb:// sqlserver:// oracle:// snowflake:// bigquery:// libsql:// turso:// d1:// athena:// elasticsearch:// opensearch:// influxdb://
+  file: the path of a SQLite or DuckDB file that exists (a sqlite:// URL also creates one)
 ```
 
 `manydb -help` prints this with the flag list and exits.
@@ -21,14 +22,19 @@ usage: manydb [flags] [connection-name | URL]
 
 ```console
 $ manydb "Shop (Postgres)"                                   # a saved connection, by name
-$ manydb postgresql://manydb:secret@127.0.0.1:55432/shop   # a URL, kept in memory only
+$ manydb postgresql://manydb:secret@127.0.0.1:5432/shop   # a URL, kept in memory only
+$ manydb ./shop.db                                        # a SQLite or DuckDB file, the same way
 ```
+
+Flags go before the connection: `manydb demo --config work.toml` is refused, and so is a second name or URL.
 
 The argument is first looked up as a saved connection name (exact, case-sensitive). Otherwise, when it contains
 `://`, it is parsed as a [connection URL](../../connections/connection-urls/): the connection opens without being
 saved. A URL whose name (the `name=` option) matches a saved connection opens that connection with every part
 the URL gives laid over it (host, port, user, password, database, SSL mode, tag, options, SSH…); the saved entry is
-not changed. Anything else fails: `no saved connection named "x" (and it is not a URL)`.
+not changed. The path of a SQLite or DuckDB file that is there [opens that file](../../connections/connection-urls/#open-a-database-file).
+Anything else fails: `no saved connection named "x" (and it is not a URL or the path of a SQLite or DuckDB file)`, or, for a
+path to nothing, `no saved connection named "x.db", and there is no file …` with the URL that would create it.
 
 ## Modes
 
@@ -56,7 +62,7 @@ manydb: --version takes no connection or URL argument
 | `-changelog` | open the release notes in the browser and print their URL (`https://github.com/manydb/engine/releases`); prints `could not open a browser: …` first when that fails | `manydb -changelog` |
 | `-bugreport` | print version, OS, terminal, drivers in use and the config with secrets masked; sends nothing | `manydb -bugreport \| pbcopy` |
 | `-check-update` | ask GitHub for the latest release (one request, 5 second limit; the automatic update at start is `[general] auto_update`) | `manydb -check-update` |
-| `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode >> ~/.config/manydb/config.toml` |
+| `-set-passcode` | read a passcode twice without echo and print the `[security] passcode` lines | `manydb -set-passcode`, then paste the lines into `config.toml`. Append them with `>> ~/.config/manydb/config.toml` only when the file has no `[security]` table: a second one stops manydb at start |
 | `-set-alert-secret name` | read the webhook URL or SMTP password of an [`[[alert_target]]`](../schedules-and-notebooks/#slack-webhook-and-email) without echo (or from a pipe) and keep it in the system keychain | `manydb -set-alert-secret ops` |
 | `-audit` | print the [audit log](../../safety/audit-and-masking/), oldest first | `manydb -audit -audit-filter prod` |
 | `-notebook file` | run a SQL file as a [notebook](../schedules-and-notebooks/) on `-notebook-connection`, write the report and exit. Statements that change data are not run | `manydb -notebook report.sql -notebook-connection prod` |
@@ -70,7 +76,7 @@ manydb: --version takes no connection or URL argument
 
 | Flag | Default | Does | Example |
 | --- | --- | --- | --- |
-| `-config path` | `~/.config/manydb/config.toml` | the config file to read. `connections.toml` is still read from the config directory | `manydb -config ./work.toml` |
+| `-config path` | `~/.config/manydb/config.toml` | the config file to read; it has to exist. `connections.toml` is still read from the config directory | `manydb -config ./work.toml` |
 | `-ssh-log path` | — | append an SSH tunnel debug log to the file (created 0600) | `manydb -ssh-log /tmp/ssh.log "Shop prod replica"` |
 | `-listen addr` | `127.0.0.1:7788` | with `--frontend`: the address to serve on | `manydb --frontend --listen 127.0.0.1:8080` |
 | `-open` | off | with `--frontend`: open the browser | `manydb --frontend --open` |
@@ -83,7 +89,8 @@ manydb: --version takes no connection or URL argument
 | `-insecure-listen` | off | with `--frontend`: allow a non-loopback `--listen` address | `MANYDB_PASSWORD=… manydb --frontend --insecure-listen --listen 0.0.0.0:7788` |
 
 `-listen`, `-open`, `-secure`, `-token` and `-insecure-listen` without `--frontend` fail:
-`--listen only works together with --frontend`. `--insecure-listen` with no token, no password and no
+`--listen only works together with --frontend`. The `-audit-…` and `-notebook-…`
+flags without `-audit` and `-notebook` fail the same way. `--insecure-listen` with no token, no password and no
 `MANYDB_INSECURE=1` fails: `--insecure-listen without authentication: pass --secure, or set MANYDB_PASSWORD or MANYDB_TOKEN (or [web] password / --token), or MANYDB_INSECURE=1 to accept an open server`.
 See [Serving the web UI](../../web-ui/serving/) for the server's own rules.
 
@@ -141,26 +148,32 @@ Without a config file the last part is `(no config file)`.
 
 ## Shell completion
 
-The scripts complete the flags, the values of `-mcp-config` and `-completion`, file names for `-config` and
-`-ssh-log`, and saved connection names for the argument (by running `manydb -list-connections`).
+The scripts complete the flags, the values of `-mcp-config` and `-completion`, file names for `-config`,
+`-ssh-log`, `-notebook` and `-notebook-out`, and saved connection names for the argument and for
+`-notebook-connection` (by running `manydb -list-connections`).
 
-{{< tabs items="bash,zsh,fish" >}}
-{{< tab >}}
+{{< tabs >}}
+{{< tab name="bash" >}}
 ```sh
-# current shell
-source <(manydb -completion bash)
-# every new shell
+# current shell; put the line in ~/.bashrc for every new one
+eval "$(manydb -completion bash)"
+# or, with the bash-completion package installed, a file it loads
 manydb -completion bash > ~/.local/share/bash-completion/completions/manydb
 ```
+The `eval` line also works in the bash 3.2 of macOS, where `source <(...)` does nothing. That bash runs as a login shell in
+Terminal and reads `~/.bash_profile`, not `~/.bashrc`.
+
 bash inserts a connection name that contains spaces without quotes; quote it by hand.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="zsh" >}}
 ```sh
-# a folder on $fpath, before compinit runs
+# current shell, or in ~/.zshrc after compinit has run
+source <(manydb -completion zsh)
+# or a file in a folder on $fpath, before compinit runs
 manydb -completion zsh > "${fpath[1]}/_manydb"
 ```
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="fish" >}}
 ```sh
 manydb -completion fish > ~/.config/fish/completions/manydb.fish
 ```
@@ -190,7 +203,7 @@ manydb -completion fish > ~/.config/fish/completions/manydb.fish
 | --- | --- |
 | `0` | success, including `-help` |
 | `1` | any error; the message is printed as `manydb: …` on standard error |
-| `2` | an unknown flag or a flag without its value (the usage is printed) |
+| `2` | the command line is not valid and nothing was started: an unknown flag, a flag whose value is missing or not valid, flags that do not go together, a flag behind the connection name, a second name, or a `-config` file that does not exist |
 
 At start manydb also prints warnings to standard error without stopping: a saved connection that cannot be
 used (`manydb: connection "x" is unusable: …`), a `[keys]` entry that took another action's key, and a recovered

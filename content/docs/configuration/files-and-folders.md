@@ -37,6 +37,8 @@ manydb keeps what you configure in the config folder and what it remembers in th
       {{< filetree/file name="<connection>/000001_<name>.up.sql" >}}
       {{< filetree/file name="<connection>/000001_<name>.down.sql" >}}
     {{< /filetree/folder >}}
+    {{< filetree/file name="audit.log, audit.log.1" >}}
+    {{< filetree/file name="schedule.log" >}}
     {{< filetree/file name="crash.log" >}}
     {{< filetree/file name="ssh.log" >}}
   {{< /filetree/folder >}}
@@ -77,6 +79,7 @@ The query history: one file per connection, one JSON object per line, oldest fir
 | `orig` | The changed rows of the commit, as JSON, when `[general] log_original_values` is on. |
 | `commit` | An id shared by the statements of one commit whose rows were logged. |
 | `unknown` | `true` when the server did not confirm the commit. |
+| `partial` | `true` when the statement was saved and others of its commit failed. |
 
 Limits:
 
@@ -139,6 +142,14 @@ The web UI writes backups to, and restores from, this folder only: a file name w
 ### `migrations/<connection>/`
 
 The up and down scripts saved from a [schema diff](../../tools/schema-diff/#migration-files). `[general] migrations_dir` names another folder for all connections. A file that exists is never replaced.
+
+### `audit.log`
+
+The [audit log](../../safety/audit-and-masking/), when `[security] audit = true`: one JSON line per statement. At 64 MB it is renamed to `audit.log.1` (one older generation is kept). `[security] audit_file` names another file.
+
+### `schedule.log`
+
+One JSON line per run of a [scheduled query](../../automation/schedules-and-notebooks/), written by the UI that runs the schedules.
 
 ### `crash.log`
 

@@ -15,8 +15,8 @@ only work while it has the keys.
 
 | Action | Keys | Terminal | Web |
 |---|---|---|---|
-| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-h" >}} | From the row-detail pane back to the grid; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
-| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-l" >}} | From the sidebar to the tab; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
+| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-h" >}} | From the row-detail pane back to the grid; from the right of two split panes to the left one; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
+| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-l" >}} | From the sidebar to the tab (with a split, to the left pane); from the left pane to the right one; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
 | `focus_down` | {{< key "C-d M-j" >}}, {{< key "C-j" >}} | From a SQL editor to its results (when there are results and they are shown); from anywhere else to the console (when it is shown). | The nearest area below. |
 | `focus_up` | {{< key "C-d M-k" >}}, {{< key "C-k" >}} | From the console back to where you were; from results to the editor. | The nearest area above. |
 | `next_pane`, `prev_pane` | {{< key "C-d M-]" >}}, {{< key "C-d M-[" >}} | In a SQL editor split down: the other editor. Otherwise, with the main pane split: the other pane. | The same. |
@@ -36,7 +36,7 @@ own active tab; new tabs open in the group that has the focus, and `next_tab`, `
 |---|---|---|
 | First split | Needs two tabs (`open a second tab to split the pane`); the active tab moves to the right group, which takes the focus. | The active tab moves to the right pane, which takes the focus; with a single tab the left pane is left empty. |
 | Pressing it again | Moves the active tab to the other group. | With an empty right pane: closes the split. On a tab already on the right: `This tab is already in the right pane`. |
-| Switch group | {{< key "C-d M-]" >}} / {{< key "C-d M-[" >}}, or pick a tab of the other group with `next_tab`… | The same keys, or click in the other pane. The focused pane's tab bar has an accent line on top. |
+| Switch group | {{< key "C-d M-]" >}} / {{< key "C-d M-[" >}}, `focus_left` and `focus_right`, or pick a tab of the other group with `next_tab`… | The same keys, or click in the other pane. The focused pane's tab bar has an accent line on top. |
 | Move a tab across | `split_right` again | Drag the tab onto a tab of the other pane. |
 | Empty group | Closing the last tab of a group closes the split. | The pane says `This pane is empty. Open a tab here, or close the split.` |
 
@@ -64,8 +64,9 @@ is dropped.*). In the web **Save query** and **Save SQL as** use the editor with
 does not change the query the tab writes to.
 
 {{< callout type="warning" >}}
-The second editor is not saved with the tab: its text is not restored by `auto_save_tabs` or by a page reload,
-and in the terminal a tab opened from a saved query stops saving back to that query once it is split, so the
+The text of the second editor is not saved by `auto_save_tabs`. In the browser it comes back with the tab after a page
+reload. Closing the tab asks first when the second editor has text (*The text of its second editor will be lost.*).
+In the terminal a tab opened from a saved query stops saving back to that query once it is split, so the
 new pane cannot overwrite it. A tab opened from a `.sql` file compares only the focused editor with the file
 when it decides whether there are unsaved changes.
 {{< /callout >}}
@@ -98,7 +99,7 @@ have the keys, the result shortcuts (copy, find, chart…) apply. See [Results](
 | Table tab: filters, sort, hidden columns, column widths | Per table and database, in `state.json` | The same store |
 | SQL editor text and tab name | With `auto_save_tabs`, on the next connect | Page reload; `auto_save_tabs` on the next connect |
 | Split right | Not kept | Page reload |
-| Second editor (split down) | Not kept | Not kept |
+| Second editor (split down) | Not kept | Page reload |
 | Row detail and results shown or hidden | Not kept | Not kept |
 
 See [Tabs that come back](../tabs/#tabs-that-come-back).

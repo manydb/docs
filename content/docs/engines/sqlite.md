@@ -13,7 +13,7 @@ driver = "sqlite"
 database = "~/data/notes.db"
 ```
 
-As a URL: `sqlite:///absolute/path.db` or `sqlite://relative/path.db`.
+As a URL: `sqlite:///absolute/path.db` or `sqlite://relative/path.db`. A file that is there also opens by its path alone: `manydb ./notes.db`.
 
 ## What works
 
@@ -32,5 +32,5 @@ As a URL: `sqlite:///absolute/path.db` or `sqlite://relative/path.db`.
 - SQLite cannot change the type, NULL-ability or default of an existing column, nor add or drop a primary key or foreign key after `CREATE TABLE`. The structure editor says so instead of sending a statement that fails.
 - `TRUNCATE` is `DELETE FROM`, and there is no `DEFAULT` keyword in `VALUES`: a cell set to its default is left out of the `INSERT`.
 - A table tab shows `DATE`, `DATETIME` and `TIMESTAMP` columns as the text the table holds. Editor results and exports show a date SQLite understands in one form, `2024-01-02 03:04:05`. An offset stays (`2024-01-02 03:04:05+05:30`), and a `DATE` without a time of day stays a plain date.
-- `true` and `false` typed into a `BOOLEAN` cell are stored as `1` and `0`.
+- `true` and `false` typed into a `BOOLEAN` cell are stored as `1` and `0`. A filter on such a column finds `1` with `true` and `0` with `false`, and also the words where they are stored as text.
 - `:memory:` works, on a single connection, and is gone when the connection closes.

@@ -21,20 +21,7 @@
 //   {"eval":"document.title"}              run JS in the page
 //   {"shot":"other.png"}                   extra screenshot mid-way
 //   {"viewport":[1200,800]}                resize
-import { chromium } from 'playwright'
-// Browser: Playwright's own Chromium when installed, else an installed Chromium-based browser (Brave, Chrome, Edge).
-async function launch() {
-  const candidates = [
-    () => chromium.launch(),
-    () => chromium.launch({ channel: 'chromium' }),
-    () => chromium.launch({ channel: 'chrome' }),
-    () => chromium.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser' }),
-    () => chromium.launch({ channel: 'msedge' }),
-  ]
-  let err
-  for (const c of candidates) { try { return await c() } catch (e) { err = e } }
-  throw err
-}
+import { launch } from './browser.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -43,8 +30,8 @@ const args = process.argv.slice(2)
 const opt = (name, dflt) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : dflt }
 const flag = (name) => args.includes('--' + name)
 const out = opt('out'); if (!out) { console.error('need --out file.png'); process.exit(2) }
-// Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh).
-fs.appendFileSync(new URL('./shots.log', import.meta.url), 'web\t' + args.map((a) => /^[\w./=:-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'").join(' ') + '\n')
+// Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh, which replays it and adds no line).
+if (!process.env.MANYDB_RESHOOT) fs.appendFileSync(new URL('./shots.log', import.meta.url), 'web\t' + args.map((a) => /^[\w./=:-]+$/.test(a) ? a : "'" + a.replace(/'/g, "'\\''") + "'").join(' ') + '\n')
 const base = opt('base', process.env.MANYDB_WEB_URL || 'http://127.0.0.1:7797')
 const token = opt('token', process.env.MANYDB_WEB_TOKEN || 'devtoken')
 const mobile = flag('mobile')
@@ -77,7 +64,7 @@ const shot = async (file) => {
   await page.screenshot({ path: file, fullPage: flag('full'), clip, animations: 'disabled' })
   console.error('wrote ' + file)
 }
-const helpers = { shot, withToken, base, token }
+const helpers = { shot, withToken, base, token, name: path.basename(out, '.png') }
 
 const run = async (s) => {
   const [k, v] = Object.entries(s)[0]

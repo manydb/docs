@@ -35,22 +35,20 @@ Environment variables named `WEBTUIDB_...` are still read when the matching `MAN
    - `[theme] file` has `$VARIABLES` and a leading `~/` expanded.
    - When `[theme] name` is not a built-in palette, it is looked up in the themes folder and that theme's file is used (see [Themes](../themes/)).
    - An empty `[export] filename` means the default pattern `{table}-{date}`.
-4. If the file holds a plaintext secret (`[web] password`, `[ai] api_key`, an `api_key` under `[ai.providers.<name>]`, an `[[mcp.token]]` value, or `[security] passcode`) and other users can read it, manydb changes it to mode `0600`. If it cannot, it stops with `<path> holds secrets and is readable by other users; chmod 600 it`.
+4. If the file holds a plaintext secret (`[web] password`, `[ai] api_key`, an `api_key` under `[ai.providers.<name>]`, an `[[mcp.token]]` value, the `url` or `password` of an `[[alert_target]]`, or `[security] passcode`) and other users can read it, manydb changes it to mode `0600`. If it cannot, it stops with `<path> holds secrets and is readable by other users; chmod 600 it`.
 5. The whole result is validated (see below). Any error stops the program.
 
 The environment can override two web settings at start: `MANYDB_PASSWORD` replaces `[web] password`, and `MANYDB_TOKEN` is used when `--token` is not given (see [Web UI](../../web-ui/)).
 
 ### What makes the file invalid
 
-manydb never ignores a setting it does not understand: a typo would silently change nothing. These all stop the program (terminal UI, web server, `-keys`, `-theme`, `--mcp`) with one line on stderr:
+manydb never ignores a setting it does not understand: a typo would silently change nothing. These all stop the program (terminal UI, web server, `-keys`, `-theme`, `--mcp`) with one line on stderr. It names the file and, where it can be told, the line:
 
 | Problem | Message |
 |---|---|
 | TOML syntax error | `manydb: <path>: toml: line 3: expected '.' or '=', but got '/' instead` |
-| Unknown key or table | `manydb: <path>: unknown setting "general.prefx"` |
-| Value not in the allowed list | `manydb: table.filter_state: "open" is not one of remember\|show\|hide` |
-| `row_limit` of 0 or less | `general.row_limit must be > 0` |
-| Negative timeout or lock time | `general.query_timeout_secs must be >= 0 (0 = no limit)`, `security.lock_after_mins must be >= 0 (0 = never)` |
+| Unknown key or table | `manydb: <path>: line 2: unknown setting "general.prefx"` |
+| Value not in the allowed list | `manydb: <path>: line 7: table.filter_state: "open" is not one of remember\|show\|hide` |
 | Bad safe mode | `general.default_safe_mode: …` (the safe-mode parser's message) |
 | CSV delimiter or quote not one character | `csv.delimiter: ";;" must be exactly one character` |
 | Unknown action in `hints` or `toolbar` | `general.hints: "nope" is not an action name (see the help screen for the names)` |
@@ -61,6 +59,10 @@ manydb never ignores a setting it does not understand: a typo would silently cha
 | Bad MCP token | `mcp.token "ci": duplicate name`, `mcp.token "ci": scope "admin" is not one of read-only\|read-write\|full` |
 | Bad `[[tag]]` | `[[tag]] needs a name`, `duplicate [[tag]] name "qa"` |
 | Bad `[keys]` entry | see [`[keys]` syntax](#keys-syntax) below |
+
+The messages below the first three rows start with the same `manydb: <path>: line N:`.
+
+A number out of its range does **not** stop the program, because an older version may have saved it. manydb uses the nearest value that works and says so on stderr, on the start page of the terminal UI and in a message of the web UI: `<path>: line 3: web.font_size = 5 is out of range (6 to 72, 0 = the default): using 6`. A `row_limit` of 0 or less becomes the default. The file stays as it is until you save the settings, which writes the number in use. The settings editor refuses a new number out of range. This applies to `general.row_limit`, `general.query_timeout_secs`, `security.lock_after_mins`, `editor.indent_width` and `web.font_size`; the [settings reference](../settings-reference/) has their ranges.
 
 Unknown keys are allowed in two places only: under `[keys]` (every name is checked against the action list instead) and under `[theme.colors]` (checked at start, reported as a warning; see [Themes](../themes/#colour-overrides)).
 
@@ -97,7 +99,7 @@ The dialog lists every setting as `section.key  value`, grouped under `[section]
 | {{< key "e" >}} | open `config.toml` in `$VISUAL`, else `$EDITOR`, else `vi` (the program is suspended while the editor runs) |
 | {{< key "Esc" >}} or {{< key "q" >}} | close; with unsaved changes it first asks **Discard N unsaved changes?** |
 
-{{< ui tui="configuration-settings-enum" web="configuration-settings-theme" >}}Settings with a fixed set of values open a picker in the terminal and a drop-down in the browser. Here `table.filter_state` (terminal) and `theme.name` (web).{{< /ui >}}
+{{< ui tui="configuration-settings-enum" web="configuration-settings-theme" >}}Settings with a fixed set of values open a picker in the terminal (here `table.filter_state`) and a drop-down in the browser. `theme.name` has a **Browse…** button in the browser, which opens the list of themes.{{< /ui >}}
 
 In a number field the form refuses text that is not a whole number (`general.row_limit: "ten" is not a whole number`). List settings (`general.hints`, `web.toolbar`, `queries.shared_dirs`) are typed comma-separated; spaces around commas and empty entries are dropped.
 
@@ -111,7 +113,7 @@ The web dialog shows the sections as a list on the left and the fields of one se
 
 - **Save N** writes the changed fields of all sections in one go. A field you changed back to its old value does not count.
 - If the server refuses a value, the message is shown above the fields, the dialog jumps to the section of the field it names, and that field is outlined with the message under it.
-- After saving, a theme change applies to the page at once. Any other change shows **Saved. Restart manydb for these to apply.** Only the settings dialog and `GET /api/meta` see the new values right away; the rest of the server keeps the values it started with until you restart it.
+- After saving, most settings apply at once, on the page and in the server: the theme, the keys, the table, sidebar, CSV and export settings, the row limit and the query timeout. The server reads some only when it starts. If you changed one of those, the dialog names it: **Saved. Restart manydb for this to apply: general.keep_alive**. They are, under `[general]`, `keep_alive`, `connection_sort`, `recent_files`, `default_safe_mode`, `log_original_values` and `auto_update`, and under `[editor]`, `uppercase_keywords`, `indent`, `indent_width`, `indent_type`, `return_on_error`, `query_params` and `param_format`. A change made in the file itself, `[mcp]`, `[ai]` and `web.password` included, needs a restart of the server.
 - **Copy config path** copies the path of the file being edited.
 - Settings that name a file or folder on the server, and the ones of the audit log, are shown read-only, with the tooltip *Set in the config file; the web UI does not write paths or the audit log settings*: `general.migrations_dir`, `queries.shared_dirs`, `theme.file`, `web.tls_cert`, `web.tls_key`, `security.audit`, `security.audit_file`. The server also refuses them in a direct API call: `queries.shared_dirs can only be edited in config.toml, not from the browser`.
 - There is no search box for settings in the web dialog (the keymap editor has one).

@@ -13,7 +13,7 @@ The connection list is the first thing you see: in the terminal it is the welcom
 | | Terminal | Web |
 |---|---|---|
 | At start | `manydb` with no argument | the URL `manydb --frontend` prints |
-| From a workspace | {{< key `C-d \` >}} (`workspaces`), then **‹ connection list ›** | {{< key `C-d \` >}} or the connection name in the top bar, then **All connections** |
+| From a workspace | {{< key `C-d \` >}} (`workspaces`), then **‹ connection list ›** | {{< key `C-d \` >}} or the connection name at the top of the sidebar, then **All connections** |
 | Back to the open workspace | {{< key "Tab" >}} | **Resume** on the connection's row |
 
 ## The terminal welcome screen
@@ -69,6 +69,8 @@ These keys work without the prefix, because the welcome screen has no text field
 | {{< key "Tab" >}} | back to the open workspace, if there is one |
 | {{< key "Esc" >}} | cancel every connection attempt still in progress |
 
+With the mouse, a click moves the cursor to a connection, a double click connects, a right click opens the connection menu, and a click on an engine tile picks it.
+
 The global prefix keys still work here: {{< key "C-d ?" >}} for help, {{< key "C-d K" >}} to pick a connection from a list, {{< key "C-d q" >}} to quit. Workspace actions such as {{< key "C-d k" >}} answer `connect first: Enter on a connection`.
 
 ### Search
@@ -91,15 +93,16 @@ The page is headed **Connections**, with these buttons on the right:
 | **Export…** | [export connections](../import-export-connections/) (disabled when there are none) |
 | **Add connection** | the [connection form](../connection-form/) for a new PostgreSQL connection |
 
-Under the heading:
+The saved connections are on the left. The **New connection** panel is on the right, or below them in a narrow window:
 
-- **Paste a connection URL** and **Continue** (or {{< key "Enter" >}}) parse the URL on the server and open the form filled in. See [Connection URLs](../connection-urls/).
+- **Paste a connection URL** and **Continue** (or {{< key "Enter" >}}) parse the URL, or the path of a SQLite or DuckDB file, on the server and open the form filled in. See [Connection URLs](../connection-urls/).
 - One button per engine (**PostgreSQL**, **MySQL** … **MongoDB**) opens the form for a new connection of that driver.
-- **N connections** and **Sort by** appear once there are two or more connections.
 
-Each connection row shows a colour bar (the connection's colour, else its tag's), the engine logo, the name, chips for **● open** (a workspace for it is open in this browser tab), the tag, **read only** and **source**, and on the second line the engine, `host:port/database` and **connected 5 minutes ago**. On the right are the **⋯** menu button and **Connect**, which reads **Resume** when the workspace is already open and **Connecting…** while it opens.
+**N connections** and **Sort by** appear above the list once there are two or more connections.
 
-Clicking anywhere on a row connects, as does {{< key "Enter" >}} on a focused row. Right-click, the {{< key "ContextMenu" >}} key or {{< key "S-F10" >}} open the row menu.
+Each connection row shows a colour bar (the connection's colour, else its tag's), the engine logo, the name, chips for **● open** (a workspace for it is open in this browser tab), the tag, **read only**, the safe mode when the connection sets one and **source**, and on the second line the engine, `host:port/database` and **connected 5 minutes ago**. On the right are the **⋯** menu button and **Connect**, which reads **Resume** when the workspace is already open and **Connecting…** while it opens.
+
+Clicking anywhere on a row connects, as does {{< key "Enter" >}} on a focused row. One connection opens at a time: the other **Connect** buttons wait until it is open or has failed. Right-click, the {{< key "ContextMenu" >}} key or {{< key "S-F10" >}} open the row menu.
 
 ### Moving a connection to another group
 
@@ -107,20 +110,26 @@ Drag a row onto a group header to move the connection into that group. While you
 
 ### When a connection fails
 
-A failed connect or test shows a box with **Could not connect to *name***, one plain sentence about what to check, and three controls: **Edit connection…** (not for source connections), **Try again**, and **Technical details** with the driver's full error.
+Both UIs start with one plain sentence about what to check, and show the driver's full error below it. The sentence is the same in both, because the engine writes it. When it has none that fits, only the error is shown.
 
-| The driver's error mentions | The sentence shown |
+- **Browser**: a box above the list with **Could not connect to *name***, the sentence, and three controls: **Edit connection…** (not for source connections), **Try again**, and **Technical details** with the driver's error.
+- **Terminal**: a **Connection failed** dialog with the sentence first; {{< key "Esc" >}} or {{< key "q" >}} closes it.
+
+| What went wrong | The sentence |
 |---|---|
-| connection refused | Nothing answered at that address. Check that the database server is running, and that the host and port are right. |
-| no such host, name resolution | That host name could not be found. Check the spelling of the host. |
-| password authentication failed, access denied, SQLSTATE 28P01 / 28000, MySQL 1045 | The user name or password was not accepted. |
-| does not exist, unknown database, SQLSTATE 3D000 | That database does not exist on the server. Check the database name. |
-| timeout, deadline exceeded | The server did not answer in time. Check the host and port, and that the network or VPN is up. |
-| ssl, tls, certificate, x509 | The secure connection could not be set up. Check the SSL settings of this connection. |
-| permission denied, insufficient privilege | This user is not allowed to do that on the server. |
-| anything else | Check the connection details and try again. |
+| nothing listens there | Nothing answered at *host:port*. Check that the database server is running, and that the host and port are right (5432 is the usual port). |
+| the host name is unknown | That host name could not be found. Check the spelling of the host. |
+| no answer | The server did not answer in time. Check the host and port, and that the network or VPN is up. |
+| wrong user or password | The user name or password was not accepted. Check them, or ask whoever runs the database. (MongoDB: also the option `authSource`.) |
+| no password where one is needed | The server asks for a login, and this connection has no password. |
+| no such database | That database does not exist on the server. Check the database name. |
+| another kind of server | What answers at *host:port* is not the kind of server this connection is for. Check the driver and the port. |
+| ClickHouse's HTTP port | Port 8123 is ClickHouse's HTTP port: use the native protocol's, 9000 or 9440 with TLS. |
+| TLS asked of a server without it | The server does not offer TLS, and the SSL mode of this connection asks for it. Check the port and the SSL mode. |
+| the certificate does not check out | The certificate of the server could not be verified. Check the CA certificate and the SSL mode of this connection. |
+| a SQLite or DuckDB path | The folder of that path does not exist. / That path is a folder. / That file is not a SQLite database, or it is encrypted. |
 
-The terminal shows the driver's error in a **Connection failed** dialog instead; {{< key "Esc" >}} or {{< key "q" >}} closes it.
+A default port is named only when the connection uses another one. An SSH tunnel, a SOCKS proxy, a server without free connections and a failed bootstrap statement have sentences of their own.
 
 ## Sort by
 
@@ -146,7 +155,7 @@ Both UIs show the same entries in the same order:
 | Connect | open a workspace (web: resume it if it is open) |
 | Edit… | the [connection form](../connection-form/) |
 | Duplicate | a copy named `<name> copy` (`<name> copy2` when that is taken), saved at once. A copy of a source connection is a normal, editable one |
-| Delete… | remove it from `connections.toml` after a confirmation; the database is not touched |
+| Delete… | remove it from `connections.toml` after a confirmation; the database is not touched, and its open workspace is [closed with it](#delete) |
 | Test | connect, report the server version, disconnect |
 | Copy URL | the connection as a URL without the password |
 | Copy URL with password | the same with the password, after a confirmation |
@@ -161,7 +170,13 @@ For a connection from a connection source, **Edit…** and **Delete…** are ref
 
 {{< ui tui="connections-delete" web="connections-delete" >}}Deleting asks first. In the terminal only {{< key "y" >}} confirms.{{< /ui >}}
 
-The terminal asks **Delete connection *name*?** with the note that only `connections.toml` changes. As in every destructive dialog of the terminal UI, {{< key "Enter" >}} does not confirm: press {{< key "y" >}}; {{< key "Enter" >}}, {{< key "Esc" >}} and {{< key "n" >}} cancel. The web asks **Delete *name*?** with a **Delete** button.
+The terminal asks **Delete connection *name*?** with the note that only `connections.toml` changes. As in every destructive dialog of the terminal UI, {{< key "Enter" >}} does not confirm: press {{< key "y" >}}; {{< key "Enter" >}}, {{< key "Esc" >}} and {{< key "n" >}} cancel. The web asks **Delete *name*?** with a **Delete** button. An open workspace of the connection is closed with it, and the question
+says so; the terminal refuses while that workspace is still sending a change or running a background job.
+
+When you edit a connection so that it leads somewhere else (another server, file, login or database, read only, masked
+columns, bootstrap SQL) while it is open, the terminal keeps the workspace open on the place before, under a name of its
+own such as `shop~20261224-101500.000`. Its history, tabs and safe mode are no longer stored for the edited connection;
+connect again to work on the new place. The SQL that was in its tabs at the time of the edit comes along.
 
 ### Copy as URL
 
@@ -182,7 +197,7 @@ A connection's **Group** (`group = "Shop"`) puts it under a header; `A/B` makes 
 - **Rename…** asks for the **New path** (`A/B` nests). Every connection in the group and its sub-groups moves: renaming `Shop` to `Retail` turns `Shop/Reporting` into `Retail/Reporting`. Connections from a connection source stay where their file puts them. The status line says `moved 3 connections to Retail`.
 - **Delete the group and its connections…** lists the connections it removes (the group and every sub-group) and asks you to **Type the group name**. If any of them is open with unsaved changes, a `⚠ Open and closed with it, discarding unsaved changes` line names them; their workspaces close too. While one of them is still sending a commit, the form refuses with `<name> is still sending a change: wait for it to finish`.
 
-**Web.** Each group header shows the name, the number of connections directly in it, and **Rename** / **Delete** buttons (brighter on hover). **Rename** asks for the new name; **Delete** asks you to `Type Shop to delete this group and its 3 connections`, and a mismatch answers **The name did not match; nothing deleted.** Both refuse when the group holds a connection from a connection source. As in the terminal, deleting `Shop` also removes `Shop/Reporting`.
+**Web.** Each group header shows the name, the number of connections directly in it, and **Rename** / **Delete** buttons (brighter on hover). **Rename** asks for the new name; **Delete** asks you to `Type Shop to delete this group and its 3 connections`, and **OK** stays disabled until the name matches. Both refuse when the group holds a connection from a connection source. As in the terminal, deleting `Shop` also removes `Shop/Reporting`.
 
 {{< ui tui="connections-group-delete" web="connections-group-delete" >}}Deleting a group asks you to type its name.{{< /ui >}}
 
@@ -192,7 +207,7 @@ Deleting a group deletes every connection in it and in its sub-groups from `conn
 
 ## Connection details
 
-Once connected, {{< key "C-d M-K" >}} (`connection_details`) shows what the workspace is connected to. In the web, the **details** button in the status bar opens the same dialog.
+Once connected, {{< key "C-d M-K" >}} (`connection_details`) shows what the workspace is connected to. In the web, the **details** button in the status line opens the same dialog.
 
 {{< ui tui="connections-details" web="connections-details" >}}Connection details for Shop (Postgres).{{< /ui >}}
 
@@ -221,7 +236,9 @@ Both let you change the connection's status colour from here: {{< key "o" >}} in
 ## Details and limits
 
 - Every change on the list (add, edit, duplicate, delete, rename or delete a group, sort) is written to `connections.toml` immediately, with mode 0600. There is no undo.
-- The terminal reads `connections.toml` once at start. If another program (or the web UI) changes the file while it runs, a save from the terminal keeps those changes, and from then on its list shows them too; without a save they show after a restart. The web re-reads the file whenever it changed (see [connection sources](../tags-colours-groups/#connectionstoml-reload)).
+- A connection you rename keeps its query history, open tabs, pinned and recent objects, sidebar groups, table layouts, row limit, backup options and assistant chats, also in a workspace that is open. Its [schedules](../../automation/schedules-and-notebooks/) and the [MCP tokens](../../automation/mcp-server/) limited to it in `config.toml`, your own metrics boards and the folder of its migration files get the new name too; only the lines with the name change, so your comments stay. Boards in a shared folder are not changed, and what manydb could not change it names in the message after the save.
+- A new connection starts empty, also under the name of a deleted one. What the deleted one had is not shown any more, but it stays in the data folder, under the name with `~` and the time added (`history/shop%7E20261224-101500.000.jsonl`). An MCP token that was limited to the deleted one may not use the new one.
+- When another program changes `connections.toml`, both lists follow it while they run, and a save from the terminal keeps what the other one changed: see [connections.toml reload](../tags-colours-groups/#connectionstoml-reload).
 - Two browser tabs editing the list at once: the second save is refused and the page says **The connection list changed elsewhere. It was reloaded: make your change again.**
 - The web lists connections in the same groups, but it has no engine filter, search or keyboard shortcuts for the list itself; on the start page the prefix keys open only `open_file`, `open_recent`, `settings` and `help`.
 - Neither list has multi-select: each action applies to one connection, or to a whole group from the group commands.

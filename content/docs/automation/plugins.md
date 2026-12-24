@@ -24,7 +24,7 @@ Both kinds can declare a shortcut and the panes they apply to. Both UIs run the 
 | One plugin by name | {{< key "C-d p" >}} → the plugin's name (detail `plugin`) | **Open anything** → `plugin: <name>` (only plugins with a shortcut are listed) |
 | A plugin's shortcut (`plugin:<name>`) | {{< key "C-d" >}} then the plugin's key, for example {{< key "C-d M-P" >}} | the same sequence |
 
-A plugin's action `plugin:<name>` can also go in `[web] toolbar` (a button in the browser's top bar) and in
+A plugin's action `plugin:<name>` can also go in `[web] toolbar` (a button in the browser, under the object list) and in
 `[general] hints`, like any other action.
 
 ## The plugins list

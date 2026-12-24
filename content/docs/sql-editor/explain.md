@@ -18,6 +18,10 @@ to see whether a query scans a whole table or uses an index before you run it on
 
 It explains the selection when there is one, else the statement under the cursor.
 
+When the statement has [query parameters](../parameters/), Explain asks for their values as a run does, with those of
+the last run filled in and in the format of that run, and explains the statement with them. With `query_params` off it sends the statement as it is
+first, and asks only when the server refuses it.
+
 ## What the tree shows
 
 Each line is one step of the plan, indented under the step that consumes its rows, with `└` before
@@ -25,8 +29,8 @@ nested steps. On the right:
 
 | Column | Meaning |
 | --- | --- |
-| `cost` | the planner's estimated total cost of the step (PostgreSQL: `Total Cost`; MySQL: `query_cost`, `prefix_cost` or `read_cost`) |
-| `rows` | the planner's row estimate (PostgreSQL: `Plan Rows`; MySQL: `rows_produced_per_join` or `rows_examined_per_scan`) |
+| `cost` | the planner's estimated total cost of the step (PostgreSQL: `Total Cost`; MySQL: `query_cost`, `prefix_cost` or `read_cost`; MariaDB 11 and later: `cost`, in milliseconds) |
+| `rows` | the planner's row estimate (PostgreSQL: `Plan Rows`; MySQL: `rows_produced_per_join` or `rows_examined_per_scan`; MariaDB: `rows`) |
 
 These are estimates from table statistics, not measurements: Explain never runs `EXPLAIN ANALYZE`.
 
@@ -78,7 +82,7 @@ partitions, and MariaDB and the other engines.
 | --- | --- | --- |
 | PostgreSQL, Greenplum | `EXPLAIN (FORMAT JSON, VERBOSE, ANALYZE false) …` | node type, `using <index>`, `on <table>`, cost and rows |
 | CockroachDB | `EXPLAIN …` | the plan tree: node, table and estimated row count |
-| MySQL, MariaDB | `EXPLAIN FORMAT=JSON …` | one line per JSON object: `table orders (ALL)` with the access type, or the block name (`query_block`, `nested_loop`, `ordering_operation`…), cost and rows |
+| MySQL, MariaDB | `EXPLAIN FORMAT=JSON …` | one line per JSON object: `table orders (ALL)` with the access type, or the block name (`query_block`, `nested_loop`, `ordering_operation`…), cost and rows (MariaDB before 11 sends no cost) |
 | ClickHouse | `EXPLAIN …` | the plain-text plan, one step per line |
 | Redshift, Vertica, SingleStore | `EXPLAIN …` | the plain-text plan, one step per line |
 | SQLite | `EXPLAIN QUERY PLAN …` | the plan tree, one step per row |
@@ -94,9 +98,8 @@ there are no separate `cost` and `rows` columns, the numbers stay in the line's 
 {{< ui tui="results-explain-mysql" web="results-explain-mysql" >}}The same kind of query on "Shop (MySQL)": one line per JSON block, tables with their access type.{{< /ui >}}
 
 {{< callout type="info" >}}
-On an engine without EXPLAIN the terminal says `explain is not available for redis` and the browser
-`EXPLAIN is not supported by cassandra`. The browser shows the **Explain** button on every SQL editor except
-Elasticsearch's, so on Cassandra and DynamoDB it is there but answers with that message.
+On an engine without EXPLAIN both UIs say `explain is not available for redis`, and the browser has no **Explain**
+button.
 {{< /callout >}}
 
 ## Details and limits

@@ -90,16 +90,31 @@ The operator list depends on the engine. PostgreSQL has the longest list:
 | `IS NULL`, `IS NOT NULL` | none | `"shipped_at" IS NULL` |
 | `BETWEEN`, `NOT BETWEEN` | `low AND high` (the `and` in any case) | `"total" BETWEEN $1 AND $2` |
 | `LIKE` | a pattern you write, with `%` and `_` | `"email" LIKE $1` |
-| `ILIKE` | a pattern, case-insensitive (PostgreSQL only) | `"email" ILIKE $1` |
+| `ILIKE` | a pattern, case-insensitive (PostgreSQL and its relatives, DuckDB, Snowflake and InfluxDB 3) | `"email" ILIKE $1` |
 | `Contains`, `Not contains` | plain text | `CAST("email" AS TEXT) ILIKE '%text%'` |
 | `Has prefix`, `Has suffix` | plain text | `… ILIKE 'text%'`, `… ILIKE '%text'` |
 
 - Values are sent as parameters, never pasted into the SQL.
 - `Contains`, `Not contains`, `Has prefix` and `Has suffix` escape `%`, `_` and `\` in what you type, so
-  they match the text literally. They use `ILIKE` (case-insensitive) on PostgreSQL and DuckDB and `LIKE`
+  they match the text literally. They use `ILIKE` (case-insensitive) on the engines that have it, see above, and `LIKE`
   elsewhere (on MySQL and MariaDB case follows the column's collation).
 - On PostgreSQL, ClickHouse and DuckDB the `LIKE` family casts a non-text column to text first, so
   `Contains 12` works on a number column.
+- On a `json` or `jsonb` column (PostgreSQL, CockroachDB, MySQL) the operators that compare values (`=`, `<>`, `<`, `IN`,
+  `BETWEEN`…) read the value as JSON: `{"a":1}` finds `{"a": 1}`, `5` finds the number and `"5"` the string. Text that is
+  not JSON stands for a string, so `abc` finds `"abc"`. In an `IN` list, put a document with commas in single quotes:
+  `'{"a": 1, "b": 2}', 5`. MariaDB keeps JSON as text, and there the text of the cell is compared.
+- On MySQL and MariaDB `true` and `false` are 1 and 0 on a `BOOLEAN` (`tinyint(1)`) or `BIT` column. Other text on a
+  numeric column is refused: `"x" is not a number: the column is decimal(6,2)`.
+- On SQLite and libSQL `true` finds `1` and `false` finds `0` in a `BOOLEAN` column, and also the words where they are
+  stored as text.
+- On a binary column, type the bytes as the cell shows them: `\x` and hex digits, such as `\x00ff`. This works for the
+  operators that compare values on PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, libSQL, SQL Server and Oracle.
+- On an array, map, tuple or struct column (ClickHouse, DuckDB) type the value as the cell shows it, as JSON: `["a","b"]`
+  or `{"k":1}`; blanks do not matter. `=`, `<>`, `IN`, `NOT IN` and the text operators compare with that text. The engine's own
+  spelling, such as `['a']`, works too. A composite, `xml` or `point` column of PostgreSQL and a `BIT` column of MySQL and MariaDB are found by the text of the cell as well.
+- `<`, `>` and `BETWEEN` are refused where the values have no order (a map of ClickHouse; `xml`, `point` and composites on PostgreSQL):
+  `x: values of type xml have no order`.
 - `BETWEEN` without the `AND` fails with `BETWEEN needs two values: low AND high`.
 - An empty value is a value: `= ` with nothing typed compares with the empty string. In the browser a
   row with an empty value is left out when you apply.
@@ -126,10 +141,10 @@ A raw condition is SQL you write; it is not checked before it runs. A typo shows
 
 ### Engine differences
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB / ClickHouse / SQLite,MongoDB,Redis,DynamoDB,Cassandra,Elasticsearch,InfluxDB" >}}
-{{< tab >}}All operators above, including `ILIKE`. `Contains` and friends are case-insensitive.{{< /tab >}}
-{{< tab >}}Every operator except `ILIKE`. `Contains` and friends use `LIKE`. ClickHouse casts with `toString()`, MySQL with `CAST(… AS CHAR)`.{{< /tab >}}
-{{< tab >}}The same list as MySQL. Filters become a query document:
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}All operators above, including `ILIKE`. `Contains` and friends are case-insensitive.{{< /tab >}}
+{{< tab name="MySQL / MariaDB / ClickHouse / SQLite" >}}Every operator except `ILIKE`. `Contains` and friends use `LIKE`. ClickHouse casts with `toString()`, MySQL with `CAST(… AS CHAR)`.{{< /tab >}}
+{{< tab name="MongoDB" >}}The same list as MySQL. Filters become a query document:
 
 - `=`, `<>`, `<`… compare with the value converted to the field's type (the type is sampled from the
   first 100 documents); a field with mixed types matches the number or the text.
@@ -140,19 +155,18 @@ A raw condition is SQL you write; it is not checked before it runs. A typo shows
   `$function` and `$accumulator` are refused (`$where, $function and $accumulator are not allowed in a
   filter`). A document that does not parse fails with `raw filter: …`.
 - The filter SQL popover is not available (no SQL dialect).{{< /tab >}}
-{{< tab >}}A key's elements are filtered in memory: the key is read whole (up to 100,000 elements) and
-each row compared as text, case-sensitively. Only `=`, `<>`, `LIKE`, `Contains`, `Not contains`,
-`Has prefix` and `Has suffix` work; the others are listed but fail with
-`filter operator "<" is not supported for redis`. **Raw SQL** fails with
+{{< tab name="Redis" >}}A key's elements are filtered in memory: the key is read whole (up to 100,000 elements) and
+each row compared as text, case-sensitively. The list has only `=`, `<>`, `LIKE`, `Contains`, `Not contains`,
+`Has prefix` and `Has suffix`. **Raw SQL** fails with
 `raw filters are not supported for redis`. When the key holds more than 100,000 elements the filtered
 count is marked as an estimate.{{< /tab >}}
-{{< tab >}}PartiQL has no `LIKE`: the list leaves out `LIKE`, `ILIKE` and `Has suffix`. `Contains` and
+{{< tab name="DynamoDB" >}}PartiQL has no `LIKE`: the list leaves out `LIKE`, `ILIKE` and `Has suffix`. `Contains` and
 `Not contains` become `contains(col, ?)`, `Has prefix` becomes `begins_with(col, ?)`.{{< /tab >}}
-{{< tab >}}CQL only offers `=`, `<`, `>`, `<=`, `>=`, `IN` and `LIKE` (`LIKE` needs a SASI index on the
+{{< tab name="Cassandra" >}}CQL only offers `=`, `<`, `>`, `<=`, `>=`, `IN` and `LIKE` (`LIKE` needs a SASI index on the
 column). A raw condition is added without parentheses, since CQL has none.{{< /tab >}}
-{{< tab >}}`=` on a `text` field compares the whole text through its `keyword` sub-field, or looks for the phrase when it has
+{{< tab name="Elasticsearch" >}}`=` on a `text` field compares the whole text through its `keyword` sub-field, or looks for the phrase when it has
 none. `Contains` and friends ignore case. A raw condition is a query string: `status:paid AND total:>100`.{{< /tab >}}
-{{< tab >}}InfluxQL has no `NULL` test and no `LIKE`; `Contains` and friends are regular expressions on tags and text fields, and
+{{< tab name="InfluxDB" >}}InfluxQL has no `NULL` test and no `LIKE`; `Contains` and friends are regular expressions on tags and text fields, and
 a filter on `time` can only be joined with `and`. InfluxDB 3 filters in SQL, with `ILIKE`.{{< /tab >}}
 {{< /tabs >}}
 

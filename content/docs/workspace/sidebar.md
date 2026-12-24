@@ -28,7 +28,7 @@ terminal; the schema picker in the web). Then, in this order:
 | Section | Contents |
 |---|---|
 | **★ Pinned** | Items you pinned, for this connection. |
-| **Recent** | The objects you opened last, newest first (the last 10 per connection; the web shows the first 8). Pinned items are not repeated here. `[sidebar] show_recent = false` hides the section. |
+| **Recent** | The objects you opened last, newest first (the last 10 per connection; the web shows the first 8, and adds what you clicked in the list once the pointer has left the list). Pinned items are not repeated here. `[sidebar] show_recent = false` hides the section. |
 | Your groups (**▣ name · count**) | Custom item groups, see below. |
 | **Tables · N**, **Views**, **Materialized views**, **Functions**, **Procedures**, **Sequences**, **Packages**, **Triggers**, **Types** | Every object of the current schema by kind, sorted by name, with a count. The web calls the tables of MongoDB **Collections**. |
 
@@ -104,15 +104,15 @@ When the cursor rests on a table for a moment, its column list is fetched in the
 has to load rows. Rows of a view are never read just because the cursor passed over it.
 
 In the web, {{< key "Enter" >}} opens the focused row, ↑ / ↓ move between rows, a single click opens the item
-(after a short pause), and a double click opens it in a new tab. Drop a CSV, TSV, JSON or SQL file on a table
-row to open the import wizard on that table.
+(after a short pause), and a double click opens it in a new tab. Drop a [data file](../../import-export/import/#how-to-open-it)
+on a table row to open the import wizard on that table.
 
 ## Search
 
-{{< ui tui="workspace-sidebar-search" web="workspace-sidebar-search" >}}Typing `ord` lists the matching objects flat, best match first.{{< /ui >}}
+{{< ui tui="workspace-sidebar-search" web="workspace-sidebar-search" >}}The search `ord`: one flat list in the terminal, the sections with their matches in the browser.{{< /ui >}}
 
-Typing a search replaces the sections with one flat list of matching objects, best match first (in the web the
-Pinned and Recent sections are hidden and the kind sections keep only matches). How names match is
+In the terminal a search replaces the sections with one flat list of matching objects, best match first. In the web the
+Pinned and Recent sections are hidden, and the kind sections keep only their matches, best match first. How names match is
 `[sidebar] matching`:
 
 | `matching` | A name matches when |
@@ -137,7 +137,7 @@ from the same place.
 |---|---|---|
 | Open | every object | Opens it, replacing the current table tab when it has no pending edits ([tab reuse](../tabs/#tab-reuse)). A function or procedure opens its definition in a SQL editor; a sequence, type, package or trigger shows its DDL. |
 | Open in new tab | every object | Always a new tab. |
-| New table… | every object | The new-table designer ([Structure](../../structure/)). |
+| New table… | every object, except on Elasticsearch, InfluxDB and Athena | The new-table designer ([Structure](../../structure/)). |
 | Open structure | tables, views, materialized views | The table tab on its Structure view. |
 | Edit definition | views, materialized views, functions, procedures | The definition as runnable SQL in a SQL editor, so the change goes through safe mode. |
 | Triggers… | tables, on engines with triggers | The table's triggers. |
@@ -146,7 +146,7 @@ from the same place.
 | Copy script: CREATE / DROP | every object; DROP not for Oracle packages, triggers and types | Copies the statement. |
 | Copy script: TRUNCATE, Copy script: SELECT top 100 | tables | Copies the statement. |
 | Export… | every object except packages, triggers and types, which hold no rows | The export dialog for this object ([Import, export](../../import-export/)). |
-| Export several tables… | tables, views, materialized views | A checklist of the tables of every schema, this one ticked; each ticked table goes to its own file. |
+| Export several tables… | tables, views, materialized views | A checklist of the tables of every schema (of the open database on an engine without schemas), this one ticked; each ticked table goes to its own file. |
 | Import into this table… | tables | The import wizard on this table. |
 | Clone… | tables | Terminal form **Clone orders**: *New name* (default `orders_clone`) and *Duplicate content* (on, off on Cassandra, which cannot copy rows). Web: asks the name, then `Copy the rows too, or only the structure?`. On SQLite, MySQL and PostgreSQL the copy keeps the primary key, defaults and indexes but not the foreign keys, so deleting a parent row never deletes rows of the copy. |
 | Rename… | tables | Asks the new name. In the terminal, open tabs of the table close; it asks first when one has pending edits. |
@@ -176,17 +176,17 @@ The terminal opens a form titled **Delete orders?** (or **Truncate orders?**) wi
 
 | Field | Meaning |
 |---|---|
-| Cascade | Also drop or truncate what depends on it. |
+| Cascade | Also drop or truncate what depends on it. Shown on PostgreSQL and its relatives, and for tables on Oracle. |
 | Restart identity | Truncate on PostgreSQL only: reset the table's sequences. |
 | Type its name | The cursor starts here; the form only goes through when you type the exact name (`type “orders” to confirm`). |
 
-The web asks for the name first (`Delete orders? This cannot be undone. Type its name to confirm`; a wrong name
-says `Type "orders" to confirm; nothing changed.`), then, on SQL engines, whether to include what depends on it
-(**Drop with dependents** / **Drop only this**), and for a PostgreSQL truncate whether to reset the sequences.
-It then shows the statements before anything is sent.
+The web asks for the name first (`Delete orders? This cannot be undone. Type its name to confirm`; **OK** stays
+disabled until the name matches), then, on PostgreSQL and its relatives, and for tables on Oracle, whether to include
+what depends on it (**Drop with dependents** / **Drop only this**), and for a PostgreSQL truncate whether to reset the
+sequences. It then shows the statements before anything is sent.
 
-In the terminal, the tabs of a deleted table close. {{< key "C-d Delete" >}} and {{< key "C-d M-Delete" >}} act on
-the item under the cursor (web: the item you clicked last). Only tables can be truncated.
+The tabs of a deleted table close. {{< key "C-d Delete" >}} and {{< key "C-d M-Delete" >}} act on
+the item under the cursor (web: the row that has the focus, by a click or the arrow keys). Only tables can be truncated.
 
 ## Multi-select
 
@@ -196,9 +196,9 @@ Mark several tables, then delete, truncate, export or group them in one go.
 
 | | Terminal | Web |
 |---|---|---|
-| Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the item you clicked last. |
-| Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): the statements are shown for review. |
-| Export | {{< key "C-d E" >}} with the sidebar focused: one form, **Export 3 tables: one file each**: *Format* (`csv`, `json`, `sql`, `xlsx`), *Gzip* (not for xlsx), *Include structure* (sql), *Folder* (default `.`). It runs as one background job. | **Export…** on the bar opens the several-tables export with the marked tables. |
+| Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the row that has the focus. With the focus in the filter box or on a section title, this key, Delete and Truncate do nothing. |
+| Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. A single marked table is confirmed by its name, like an unmarked one: a search may hide it. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): you type the **number** of tables here too, then the statements are shown for review. |
+| Export | {{< key "C-d E" >}} with the sidebar focused: one form, **Export 3 tables: one file each**: *Format* (`csv`, `json`, `sql` on engines that have `INSERT`, `xlsx`, `parquet`), *Gzip* (csv, json, sql), *Include structure* (sql), *Folder* (default `.`). It runs as one background job. | **Export…** on the bar opens the several-tables export with the marked tables. |
 | Group | New item group… in the + menu takes the marked tables. | **Group…** on the bar. |
 | Clear | {{< key "Esc" >}} | **Clear** |
 
@@ -229,12 +229,12 @@ belong to the connection and are stored in `state.json`, so both UIs show the sa
 
 | Entry | Shows when | What it does |
 |---|---|---|
-| New table… | always | The new-table designer (web: asks the name first; only SQL engines have it, others say `<driver> has no table designer: create it with a query`). |
+| New table… | always, except on Elasticsearch, InfluxDB and Athena | The new-table designer (both UIs ask the name first; MongoDB and Redis have none, there both say `<driver> has no table designer; use the editor to create keys/collections`). |
 | New view… | the engine has views | A SQL editor with a `CREATE VIEW` template. |
 | New materialized view… | the engine has materialized views | A SQL editor with a `CREATE MATERIALIZED VIEW` template. |
 | New function / procedure… | the engine has functions | A SQL editor with a `CREATE FUNCTION` template. |
-| New schema… | the engine has schemas | See below. |
-| New database… | always | See [Databases](#databases). |
+| New schema… | the engine has schemas and creates them from here (not Oracle, where a schema is a user) | See [Schemas](#schemas). |
+| New database… | the engine creates databases from here (not SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB, Athena) | See [Databases](#databases). |
 | New item group… | always | See [Custom groups](#custom-groups). |
 
 The templates are written for the connection's dialect and name the object in the current schema, for example
@@ -258,33 +258,70 @@ The + menu is also an Open Anything entry, **New… (table, view, function, sche
 {{< key "s" >}} in the terminal opens the **Schema** picker (the current one is marked `current`, type to filter);
 the web has the schema list under the filter box. Switching makes that schema the session's current schema, so
 the SQL editor, Search in database, autocompletion, Open Anything and the status line follow it, and it survives
-a reload.
+a reload. That is so on PostgreSQL and its relatives. On DuckDB, SQL Server, Oracle, Snowflake and BigQuery only the
+sidebar goes to the other schema: the session stays in its own, so name the schema in your SQL.
+The terminal says so when you pick one, and its completion writes the schema before the names of that list.
 
-The server's own schemas are hidden unless `[sidebar] load_system_schemas = true` (the schema you are in always
-shows). The terminal treats `information_schema`, `crdb_internal` and every `pg_*` schema as system schemas;
-the web also hides `mysql`, `performance_schema`, `sys` and `system`.
+The server's own schemas are left out of that list. `[sidebar] load_system_schemas = true` puts them at its end, see
+[System schemas](#system-schemas).
 
 With `[sidebar] lazy_load = false` the terminal loads the objects of every schema at start and shows each item's
 schema after its name; the default (`true`) loads the current schema only. The web always loads one schema at a
 time.
 
+### System schemas
+
+With `[sidebar] load_system_schemas = true` the schema list of both UIs ends with the schemas that belong to the
+server; the terminal marks them `system`:
+
+| Engine | Listed with the setting |
+|---|---|
+| PostgreSQL and its relatives | `information_schema`, `pg_catalog`. `pg_toast` and the temporary schemas (`pg_temp_*`) are never listed. |
+| CockroachDB | `crdb_internal`, `information_schema`, `pg_catalog`, `pg_extension` |
+| DuckDB | `information_schema`, `pg_catalog` |
+| SQL Server | `INFORMATION_SCHEMA`, `sys` |
+| Oracle | the users that Oracle maintains itself, such as `SYS` and `SYSTEM` |
+| Snowflake | `INFORMATION_SCHEMA` |
+| MySQL, MariaDB, ClickHouse | nothing: `mysql`, `sys`, `performance_schema`, `system` and `information_schema` are databases there. The [database picker](../../connections/sessions-and-databases/#change-the-database) always lists them. |
+
+The setting changes that list, and in the terminal's SQL editor completion offers the names in such a schema after
+`pg_catalog.` (the browser's does so without the setting). Search in database, the ER diagram's schema list, schema
+diff, dropping a schema and the list of tables to export leave system schemas out as before. Search, the diagram and
+the export work on one after you switched to it.
+
+What is in a system schema opens read-only: no edits, structure changes, import, clone, rename, truncate or delete,
+on PostgreSQL also for a superuser. Oracle's system users are the exception: there the rights of your user decide. A statement in the SQL editor is still sent. CockroachDB
+refuses to read `crdb_internal` tables unless the session sets `allow_unsafe_internals`.
+
+### Create and drop a schema
+
 **New schema…** asks for a name (`a schema needs a name`) and runs `CREATE SCHEMA` through the safe-mode gate.
 **Drop schema…** in the terminal picks the schema (**Drop which schema?**), then a form with *Cascade (drops
-what is in it)* and *Type its name*. In the web, schema create and drop are offered on PostgreSQL only: drop asks
+what is in it)* and *Type its name*. In the web drop asks
 for the schema's name (the current one is filled in), asks you to type it again, then **Drop with its contents**
-or **Drop only if empty**, and shows the statements. Dropping the schema you are in moves you to `public`, or
-the first other schema. On MySQL and ClickHouse a schema is a database: the terminal says `<driver> has no
-schemas (a MySQL or ClickHouse schema is a database)`, the web says `A schema is a database here: use New
-database`.
+or **Drop only if empty**, and shows the statements. SQL Server has no `CASCADE`: neither UI offers it there, and the
+schema must be empty. Dropping the schema you are in moves you to `public`, or
+the first other schema.
+
+Both entries are in both UIs on every engine that has schemas and creates them from here: PostgreSQL and its relatives,
+DuckDB, SQL Server, Snowflake and BigQuery (a schema is a dataset there). Elsewhere the menus leave them out and the key
+gives the reason, the same in both UIs:
+
+| Engine | Answer |
+|---|---|
+| MySQL, MariaDB, SingleStore, ClickHouse, MongoDB | `mysql has no schemas: a schema is a database here` |
+| Cassandra | `cassandra has no schemas: a schema is a keyspace here` |
+| Oracle | `an Oracle schema is a user: use CREATE USER / DROP USER in the SQL editor` |
+| the others | `sqlite has no schemas` |
 
 ## Databases
 
 {{< ui tui="workspace-database-picker" web="workspace-database-picker" >}}The database picker ({{< key "C-d k" >}}) on the demo server.{{< /ui >}}
 
 `open_database` ({{< key "C-d k" >}}) lists the server's databases (the engine's word is used: database,
-keyspace…). In the terminal the first entry is **＋ New database…**, the open one is marked `current`, typing
+keyspace…). In the terminal the first entry is **＋ New database…** where the engine can create one, the list opens on the open one (marked `current`), typing
 filters, {{< key "Enter" >}} switches to the database and {{< key "C-Enter" >}} or {{< key "M-Enter" >}} opens
-its menu. In the web the database name in the top bar (`shop ▾`, shown only when there is more than one)
+its menu. In the web the database name near the top of the sidebar (`shop ▾`, shown only when there is more than one)
 opens the list; each row has a **⋯** button, and right click or {{< key "Shift+F10" >}} opens the menu. With a
 single database the key says `Only one database here`.
 
@@ -292,12 +329,12 @@ single database the key says `Only one database here`.
 
 | Entry | Shows when | What it does |
 |---|---|---|
-| Open in current tab | always | Switches this workspace to it (all tabs close; you are asked first when some have pending edits). |
+| Open in current tab | always | Switches this workspace to it (all tabs close; [you are asked first](../../connections/sessions-and-databases/#change-the-database) when that would lose something). |
 | Open in new workspace | always | Opens the same connection again, on that database, as a second workspace. |
 | Copy database name | always | Copies the name. |
-| New database… | always | **New database**: *Name*; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
+| New database… | as in the [+ menu](#the-create-menu) | **New database**: *Name*; *First collection* on MongoDB, which makes a database with its first collection; *Encoding* and *Collation* on PostgreSQL and MySQL (empty = the server default); *Replication strategy* (default `SimpleStrategy`) and *Replication* (a factor such as `1`, or `dc1:3,dc2:2`) on Cassandra. |
 | Rename… | the engine can rename databases | Asks the new name. The open database cannot be renamed (`the open database cannot be renamed; open another one first`). |
-| Drop… | always | You type the name to confirm. The open database cannot be dropped. |
+| Drop… | the engine drops databases from here: as New database…, and Redis | You type the name to confirm. The open database cannot be dropped (`the open database cannot be dropped; open another one first`). Redis is the other way round: only the open db index can be dropped, which deletes everything in it (`FLUSHDB`) and keeps it open. |
 
 All three changes go through the safe-mode gate. What switching does to sessions and tabs is described in
 [Sessions and databases](../../connections/sessions-and-databases/).
@@ -305,7 +342,7 @@ All three changes go through the safe-mode gate. What switching does to sessions
 ## Queries and History
 
 The terminal sidebar has two more tabs; the web puts the same lists in drawers opened by the **Saved queries**
-and **History** toolbar buttons.
+and **History** buttons under the object list.
 
 {{< ui tui="workspace-sidebar-queries" web="workspace-sidebar-queries" >}}Saved queries: the sidebar's Queries tab and the web drawer.{{< /ui >}}
 
@@ -340,10 +377,10 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] show_sequences` | `true` | Show sequences. |
 | `[sidebar] show_types` | `true` | Show types. |
 | `[sidebar] matching` | `fuzzy` | `fuzzy` or `contains`, for the search. |
-| `[sidebar] show_columns` | `false` | Columns under each table. |
+| `[sidebar] show_columns` | `false` | Tables and views unfold to their columns. |
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
-| `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
-| `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
+| `[sidebar] load_system_schemas` | `false` | List the server's own schemas, see [System schemas](#system-schemas). |
+| `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start, except the server's own). |
 | `[queries] shared_dirs` | empty | Extra saved-query folders, read-only except for publishing. |
 
 See the [settings reference](../../configuration/settings-reference/).

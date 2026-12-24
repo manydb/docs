@@ -12,13 +12,13 @@ A connection URL such as `postgresql://app:secret@db.internal:5432/shop?name=Sho
 
 | | Terminal | Web |
 |---|---|---|
-| Open | {{< key "i" >}} on the connection list, or **Import URL…** in the connection menu ({{< key "m" >}}) | the **Paste a connection URL** box on the start page, or **Import URL…** in a row's **⋯** menu (focuses the box) |
+| Open | {{< key "i" >}} on the connection list, or **Import URL…** in the connection menu ({{< key "m" >}}) | the **Paste a connection URL** box in the **New connection** panel of the start page, or **Import URL…** in a row's **⋯** menu (focuses the box) |
 | Confirm | {{< key "Enter" >}} | {{< key "Enter" >}} or **Continue** |
 | Inside the form | | the **Connection URL** field, or **Paste URL…** |
 
 The URL is parsed and the [connection form](../connection-form/) opens filled in. Nothing is saved until you save the form, so you can fix the name, add a tag or test first.
 
-{{< ui tui="connections-import-url-form" web="connections-import-url-form" >}}The form after importing `postgresql://manydb:manydb@127.0.0.1:55432/shop?name=Shop%20reporting&env=staging&sslmode=disable&application_name=manydb`: the name, tag and SSL mode come from the query, `application_name` lands in Options.{{< /ui >}}
+{{< ui tui="connections-import-url-form" web="connections-import-url-form" >}}The form after importing `postgresql://manydb:manydb@127.0.0.1:5432/shop?name=Shop%20reporting&env=staging&sslmode=disable&application_name=manydb`: the name, tag and SSL mode come from the query, `application_name` lands in Options.{{< /ui >}}
 
 In the web form, the **Connection URL** field stays in step with the fields. When you replace it and leave the field (or press {{< key "Enter" >}}), the driver, host, port, user, password, database, SSL mode, options and SSH tunnel come from the URL; the name you already typed is kept, and the tag and colour change only when the URL names them.
 
@@ -54,7 +54,7 @@ Add `+ssh` to any of them except SQLite and DuckDB (`postgresql+ssh://`) to desc
 
 The parts of the URL map to fields: `user:password@` to User and Password, `host:port` to Host and Port (no port means the driver's default), the path to Database. Percent-encode special characters in the password (`@` is `%40`, `%` is `%25`). A URL the parser cannot read is reported as `bad URL (not shown: it may contain a password; percent-encode special characters such as % @ in it)`: error messages never repeat the URL, because it may hold a password.
 
-When the URL has no `name=`, the connection is named `host/database`, or `host` without a database; a SQLite or DuckDB one after its file.
+When the URL has no `name=`, the form suggests `host/database` as the name, or `host` without a database; for SQLite and DuckDB, the name of the file. (A URL [on the command line](#on-the-command-line) gets a longer name.)
 
 ## Query options
 
@@ -92,17 +92,31 @@ postgresql+ssh://app@10.0.0.5/shop?ssh_host=bastion.example.com&ssh_user=me&ssh_
 ## On the command line
 
 ```sh
-manydb 'postgresql://manydb:manydb@127.0.0.1:55432/shop?name=Scratch'
+manydb 'postgresql://manydb:manydb@127.0.0.1:5432/shop?name=Scratch'
 ```
 
 The terminal UI connects straight away. The connection is kept in memory only and is not saved to `connections.toml`. Quote the URL so the shell leaves `&` and `?` alone.
 
-The argument is first looked up as a saved connection name; a URL is recognised by `://`. Anything else fails with `no saved connection named "x" (and it is not a URL)`.
+Its open tabs, history and table settings are kept for the next time under its name. Without `name=` that is everything that tells two places apart: `mariadb://root@127.0.0.1:3307/shop` for engine, user, host, port and database (the port only when it is not the engine's default), with ` via bastion.example.com` behind it for an SSH tunnel, and `shop.db (~/work)` for a file. The password and tokens are never part of it. With `name=`, two URLs of the same name share what is kept.
 
-**A URL with the name of a saved connection** starts from that connection and lays every part the URL supplies over it: driver, host, port, user, database, SSL mode, tag, driver version, `lazyload`, the SSH tunnel and the table to open replace the saved values, options are merged, and a password in the URL replaces both the saved password and `password_cmd`. Settings the URL does not mention (safe mode, colour, group, read only, bootstrap) stay. The saved entry is not changed. For example, to open the production replica in another database for one session:
+{{< callout type="info" >}}
+Older versions kept it under `host/database` alone (or the file name), shared by every port and engine. The first URL to the engine's default port, or to a file of that name, takes that over. For another port, `?name=` with the old name opens it: `mariadb://root@127.0.0.1:3307/shop?name=127.0.0.1/shop`.
+{{< /callout >}}
+
+The argument is first looked up as a saved connection name; a URL is recognised by `://`. Without one it may be the path of a [database file](#open-a-database-file). Anything else fails with `no saved connection named "x" (and it is not a URL or the path of a SQLite or DuckDB file)`.
+
+### Open a database file
 
 ```sh
-manydb 'postgresql://127.0.0.1:55432/analytics?name=Shop%20prod%20replica'
+manydb ./shop.db
+```
+
+The path of a SQLite or DuckDB file that is there opens it, whatever its name: the first bytes of the file say which of the two it is. It works on the command line, in the terminal's import form ({{< key "i" >}}) and in the box for a connection URL on the start page, where the path is one on the machine that runs manydb. A path to nothing is an error and makes no file. To create a database, use a URL: `manydb sqlite:///full/path/new.db`.
+
+**A URL with the name of a saved connection** starts from that connection and lays every part the URL supplies over it: driver, host, port, user, database, SSL mode, tag, driver version, `lazyload`, the SSH tunnel and the table to open replace the saved values, options are merged, and a password in the URL replaces both the saved password and `password_cmd`. Settings the URL does not mention (safe mode, colour, group, read only, bootstrap) stay. The saved entry is not changed. A URL without a name does the same with a saved connection called `host/database` that leads to the same engine, user, host, port and database. For example, to open the production replica in another database for one session:
+
+```sh
+manydb 'postgresql://127.0.0.1:5432/analytics?name=Shop%20prod%20replica'
 ```
 
 ### Open a table from the URL
@@ -110,7 +124,7 @@ manydb 'postgresql://127.0.0.1:55432/analytics?name=Shop%20prod%20replica'
 `table=` (with an optional `schema=`) opens that table as soon as the connection is up; `column=`, `operation=` and `value=` add a filter, and `condition=or` joins filters with OR. `operation` accepts the filter bar's operators (`=`, `<>`, `LIKE`, `IN`, `IS NULL` …) and the aliases `eq`, `ne`, `gt`, `lt`, `gte`, `lte`, `contains`, `like`, `in`, `isnull`, `isnotnull`, `startswith`, `endswith`; the default is `=`. Without a schema the connection's current schema is used, and the sidebar switches to the URL's schema.
 
 ```sh
-manydb 'postgresql://manydb:manydb@127.0.0.1:55432/shop?name=Shop%20(Postgres)&table=orders&column=status&operation=eq&value=paid'
+manydb 'postgresql://manydb:manydb@127.0.0.1:5432/shop?name=Shop%20(Postgres)&table=orders&column=status&operation=eq&value=paid'
 ```
 
 The web UI takes no URL argument (`--frontend` refuses positional arguments); it has its own [deep links](../../web-ui/) to a table or a saved query.
@@ -120,7 +134,7 @@ The web UI takes no URL argument (`--frontend` refuses positional arguments); it
 {{< key "u" >}} on the connection list or **Copy URL** in the connection menu copies a saved connection as a URL without the password; {{< key "U" >}} or **Copy URL with password** includes it after a confirmation. See [the connection list](../connection-list/#copy-as-url). For Shop (Postgres) without the password:
 
 ```text
-postgresql://manydb@127.0.0.1:55432/shop?env=development&name=Shop+%28Postgres%29&statusColor=7aa2f7
+postgresql://manydb@127.0.0.1:5432/shop?env=development&name=Shop+%28Postgres%29&statusColor=7aa2f7
 ```
 
 The URL uses `postgresql://` for PostgreSQL and the driver name otherwise, adds `+ssh` and the `ssh_host`, `ssh_user`, `ssh_port`, `ssh_key` and `usePrivateKey=true` options for a tunnel, `sslmode=` in manydb's spelling, every option, `name`, `driverVersion`, `lazyload`, `env` and `statusColor`. An IPv6 host is written in brackets. The SSH password, `password_cmd`, bootstrap, group, safe mode and read only are not part of a URL; use [export](../import-export-connections/) to move those.
