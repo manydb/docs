@@ -52,7 +52,8 @@ rely on colour alone:
 | `⚷` | part of the primary key |
 
 The tab title gets a `●` and the status line `● unsaved` while anything is pending. The bottom edge lists the keys:
-`↵ edit/toggle   C-d i add   Del remove   C-d s commit`.
+`↵ edit   C-d i add   Del remove   C-d s commit`. What it says about Enter follows the column: `edit`, `toggle`,
+`foreign key` or `column form`, and nothing where Enter does nothing.
 
 Keys inside the grid, without the prefix:
 
