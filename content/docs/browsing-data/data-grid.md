@@ -82,8 +82,10 @@ to `false` to see the raw bytes. Quick look draws the shape on a map in the brow
 
 The terminal names the grid read-only in its hints (`↵ quick look` instead of `↵ edit`) and the browser
 shows a **read only** chip in the toolbar when the rows cannot be edited: a view, a materialized view, a
-read-only connection, a table whose primary key column is hidden, or (in the browser) a table without a
-primary key. When a hidden key column is the reason, an editing key names the column to show. Editing is covered in [Editing data](../../editing-data/).
+read-only connection, or (in the browser) a table without a primary key. While a
+[key column is hidden](../../editing-data/pending-changes/#hidden-key-columns) the rows are read only too: the browser shows the
+chip, whose tooltip names the column to show, and in the terminal an editing key such as {{< key "e" >}} names it. Editing is covered in
+[Editing data](../../editing-data/).
 
 ## Moving around
 
@@ -214,13 +216,18 @@ The terminal shows, at the bottom right of the tab:
 - `n hidden col(s)`: hidden columns (only when there are some).
 - `rows a–b of n`: the rows on screen and the total. The total is `…` until the count arrives, and
   `≈n` when it is an estimate.
+- `no fixed order`: nothing puts the pages of this table in a fixed order, so a row may be on two of them and another on none.
+  Sort by a column with different values; [Known limits](../../reference/known-limits/#results-and-paging) says when this happens.
+- `only this page sorted`: the server cannot sort the whole read, so only the rows of this page are in the order you asked for
+  ([DynamoDB](../../engines/dynamodb/)).
 - the time the page took to load.
 - `C-d L pages` when there is more than one page.
 - a spinner and `loading` while rows load.
 
 The browser shows them in the footer of the table tab: **‹**, `1–300 of ≈1,200`, **›**, **Count exactly**
 (when the total is an estimate), `Page 1` (`Page 1 of 4` once the count is exact), the **Rows per page** box,
-`Loading…` while it fetches, and a **stopped at the row limit** chip when `row_limit` cut the page short.
+`Loading…` while it fetches, and the chips **no fixed order**, **only this page sorted** and **stopped at the row limit** (when `row_limit` cut the page short).
+Point at one of the first two to read why.
 
 ### Estimated and exact counts
 
