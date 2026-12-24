@@ -146,7 +146,7 @@ from the same place.
 | Copy script: CREATE / DROP | every object; DROP not for Oracle packages, triggers and types | Copies the statement. |
 | Copy script: TRUNCATE, Copy script: SELECT top 100 | tables | Copies the statement. |
 | Export… | every object except packages, triggers and types, which hold no rows | The export dialog for this object ([Import, export](../../import-export/)). |
-| Export several tables… | tables, views, materialized views | A checklist of the tables of every schema, this one ticked; each ticked table goes to its own file. |
+| Export several tables… | tables, views, materialized views | A checklist of the tables of every schema (of the open database on an engine without schemas), this one ticked; each ticked table goes to its own file. |
 | Import into this table… | tables | The import wizard on this table. |
 | Clone… | tables | Terminal form **Clone orders**: *New name* (default `orders_clone`) and *Duplicate content* (on, off on Cassandra, which cannot copy rows). Web: asks the name, then `Copy the rows too, or only the structure?`. On SQLite, MySQL and PostgreSQL the copy keeps the primary key, defaults and indexes but not the foreign keys, so deleting a parent row never deletes rows of the copy. |
 | Rename… | tables | Asks the new name. In the terminal, open tabs of the table close; it asks first when one has pending edits. |
