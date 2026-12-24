@@ -31,7 +31,7 @@ Built-in names are forgiving: `"Silver Dark"` and `"silver_dark"` both mean `sil
 
 ### Ghostty themes
 
-A Ghostty theme is a background, a text colour and the 16 terminal colours. manydb turns that into its full palette the same way for both UIs: the background paints the window and the editor, the text colour is the text, blue (or bright blue, whichever stands out more on the background) is the accent, magenta the keywords, green the strings and new rows, red errors and deleted rows, yellow warnings and edited rows. The grid, borders, status line and sidebar are mixed from the background and the text. So are the labels, hints, comments and `NULL` marks, with as much of the text colour as a contrast of 4.5:1 takes; where the text itself has less, they take its colour. The red, green and yellow of errors, successes and warnings become a lighter or darker shade of themselves where they have less than 4.5:1 on the page or the sidebar. A theme with a light background makes the web UI light. `[theme.colors]` still overrides single colours on top.
+A Ghostty theme is a background, a text colour and the 16 terminal colours. manydb turns that into its full palette the same way for both UIs: the background paints the window and the editor, the text colour is the text, blue (or bright blue, whichever stands out more on the background) is the accent, magenta the keywords, green the strings and new rows, red errors and deleted rows, yellow warnings and edited rows. The grid, borders, status line and sidebar are mixed from the background and the text. So are the labels, hints, comments and `NULL` marks, with as much of the text colour as a contrast of 4.5:1 takes; where the text itself has less, they take its colour. The red, green and yellow of errors, successes and warnings become a lighter or darker shade of themselves where they have less than 4.5:1 on the page or the sidebar, and so does the accent where it is the colour of text (`accent_text`: titles, keys in hints); the selected cell and the active tab keep the theme's own. A theme with a light background makes the web UI light. `[theme.colors]` still overrides single colours on top.
 
 ### Colours that follow the theme
 
@@ -85,7 +85,8 @@ A value is `#rgb`, `#rrggbb` or an ANSI colour number `0`–`255`. The keys:
 
 | Key | Terminal UI | Web |
 |---|---|---|
-| `accent` | focus, titles, keys in hints, active borders | `--accent` (outside a workspace; inside, the connection's colour is the accent) |
+| `accent` | the selected cell, the active tab | `--accent` (outside a workspace; inside, the connection's colour is the accent) |
+| `accent_text` | titles, keys in hints, marks and the border of the focused pane; the `accent` unless set | `--accent-ink` (text and icons in the accent) |
 | `fg` | the text; the terminal UI sets the terminal's text colour to it | `--ink` |
 | `dim` | secondary text, NULL (italic), hint labels | `--ink-2` |
 | `error` | error messages | `--del` (deleted marks, errors) |

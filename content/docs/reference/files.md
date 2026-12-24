@@ -63,7 +63,7 @@ The first run after the rename from `tuidb` moves `~/.config/tuidb` and `~/.loca
 
 | Path | What it is | Written by |
 |---|---|---|
-| `config.toml` | settings, key bindings, theme, AI, MCP, web and security options. `--config path` reads another file. A missing file means the defaults. | you; the Settings dialog in either UI (comments in the file are not kept) |
+| `config.toml` | settings, key bindings, theme, AI, MCP, web and security options. `--config path` reads another file. Without `--config`, a missing file means the defaults. | you; the Settings dialog in either UI (comments in the file are not kept) |
 | `connections.toml` | saved connections, passwords included. Kept at mode 600: a group- or world-readable file is fixed at startup, see [Troubleshooting](../troubleshooting/#connectionstoml-permissions). | both UIs, through a temporary file and a rename |
 | `*.lock` | an empty lock file next to a shared file (`connections.toml.lock`, `config.toml.lock`, `state.json.lock`, `history/<connection>.jsonl.lock`, beside saved queries): one process writes at a time. Safe to delete while manydb is not running. | both UIs |
 | `[[source]]` folders | extra connection files (`*.toml` in `connections.toml` format) named in `config.toml`. Read only: manydb never changes or chmods them. | you |
@@ -124,7 +124,8 @@ For web front-end development, `MANYDB_API` sets where the Vite dev server proxi
 | Code | When |
 |---|---|
 | `0` | normal exit: you quit, or a print-and-exit flag (`-keys`, `-version`, `-bugreport`, …) finished |
-| `1` | an error stopped manydb; the message is printed to standard error as `manydb: <message>`. Examples: a rejected `config.toml`, an unknown connection name, two mode flags combined, `--listen` without `--frontend`, a web server that cannot listen. |
+| `1` | an error stopped manydb; the message is printed to standard error as `manydb: <message>`. Examples: a rejected `config.toml`, an unknown connection name, a web server that cannot listen. |
+| `2` | the command line is not valid and nothing was started: an unknown flag, a flag whose value is missing or not valid, two mode flags combined, `--listen` without `--frontend`, a flag behind the connection name, a `--config` file that does not exist. |
 | `2` | a crash (Go panic): the details are in `crash.log`, and the terminal is restored first. The Go runtime also prints the panic and its stack to standard error, which sets this status. A panic inside one web request or job does not stop the server: that request fails with `internal error: … (see …/crash.log)`. |
 
 Warnings that do not stop startup also go to standard error with the `manydb:` prefix, for example a `[keys]` entry that left another action unbound, a connection marked unusable, or a recovered `state.json`.
