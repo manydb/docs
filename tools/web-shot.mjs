@@ -21,20 +21,7 @@
 //   {"eval":"document.title"}              run JS in the page
 //   {"shot":"other.png"}                   extra screenshot mid-way
 //   {"viewport":[1200,800]}                resize
-import { chromium } from 'playwright'
-// Browser: Playwright's own Chromium when installed, else an installed Chromium-based browser (Brave, Chrome, Edge).
-async function launch() {
-  const candidates = [
-    () => chromium.launch(),
-    () => chromium.launch({ channel: 'chromium' }),
-    () => chromium.launch({ channel: 'chrome' }),
-    () => chromium.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser' }),
-    () => chromium.launch({ channel: 'msedge' }),
-  ]
-  let err
-  for (const c of candidates) { try { return await c() } catch (e) { err = e } }
-  throw err
-}
+import { launch } from './browser.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
