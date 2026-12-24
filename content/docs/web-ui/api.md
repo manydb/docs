@@ -62,6 +62,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 | `403` | The connection is read only and the statement writes. | |
 | `404` | No such session, job or endpoint. | |
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
+| `410` | An open session whose saved connection was edited or deleted since; see [Session](#session). | `changed`, `on` |
 | `415` | Wrong `Content-Type`. | |
 | `422` | More input needed. | `passwordRequired` (the connection asks for its password); `params` (the statements have query parameters: send `Vars`). |
 | `423` | A [passcode](../../safety/passcode-lock/) is set and the server is locked: `locked: enter the passcode`. Only `GET /api/meta`, `POST /api/passcode/check` and `POST /api/passcode/lock` answer until the passcode is entered. | `locked`: true |
@@ -172,7 +173,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `GET /api/sessions/{id}` | The session info above. |
+| `GET /api/sessions/{id}` | The session info above. `410` with `changed` (`edited` or `deleted`) and `on` (the place it is still on) when the saved connection does not lead there any more; a page that shows the session already adds `?open=1` and is answered. |
 | `DELETE /api/sessions/{id}` | Close the session and its pins and jobs. |
 | `POST /api/sessions/{id}/safe-mode` | Set the level (`Level`: `silent`, `alert1`, `alert2`, `safe1`, `safe2`); also saves it in `connections.toml`. Leaving a safe level needs `Password` (or `Confirmed` when no password is stored). |
 | `POST /api/sessions/{id}/color` | Set the connection's colour (`Color`, `#rgb` or `#rrggbb`, empty for none); saved to `connections.toml`. |
@@ -273,7 +274,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/state/table`, `PUT /api/state/table` | A table's saved filters, sort, hidden columns and widths (`?conn=&db=&table=`). |
 | `GET /api/state/shortcuts`, `POST /api/state/pin`, `POST /api/state/touch` | Pinned and recent items of a connection; toggle a pin; record a use. |
 | `GET`, `PUT /api/state/groups` | Sidebar groups of a connection. |
-| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs`. |
+| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`; with `&session=` a `PUT` goes to the connection of that session, also when it was renamed since). |
 | `GET`, `PUT /api/state/folds` | Folded editor statements. |
 | `GET`, `PUT /api/state/recent-files`, `POST /api/files/open` | The shared recent `.sql` files; read one that is on the list (a `.sql` file up to 8 MB). |
 | `GET`, `PUT /api/state/connection-sort` | The start page's sort order. |
