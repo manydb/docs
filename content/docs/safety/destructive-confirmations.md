@@ -134,7 +134,7 @@ If the restore then fails, the database it created is empty or half filled:
   you do not want it)".
 
 Backup and restore are refused on a `read_only` connection in both UIs ("*name* is read-only: backup and
-restore are refused" / "this connection is read only; backup and restore are refused"), because the dump tools
+restore are refused"), because the dump tools
 log in on their own and the session's read-only guard does not reach them.
 
 ## Password levels without a stored password

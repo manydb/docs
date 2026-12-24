@@ -69,6 +69,8 @@ These keys work without the prefix, because the welcome screen has no text field
 | {{< key "Tab" >}} | back to the open workspace, if there is one |
 | {{< key "Esc" >}} | cancel every connection attempt still in progress |
 
+With the mouse, a click moves the cursor to a connection, a double click connects, a right click opens the connection menu, and a click on an engine tile picks it.
+
 The global prefix keys still work here: {{< key "C-d ?" >}} for help, {{< key "C-d K" >}} to pick a connection from a list, {{< key "C-d q" >}} to quit. Workspace actions such as {{< key "C-d k" >}} answer `connect first: Enter on a connection`.
 
 ### Search
