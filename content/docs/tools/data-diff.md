@@ -71,6 +71,9 @@ On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole
   removed (`$unset`, `REMOVE`), one that only TO has is added.
 - Values are compared with their type: `1` and `"1"` differ, and so do a date and its text. The order of the fields
   in a document does not count; the order inside a nested MongoDB document does.
+- How a value is written does not count: Elasticsearch keeps the text a client sent, but spaces, escaped characters and the
+  order of the fields in an object mean nothing there, and `1e3` equals `1000.0` (`1` and `1.0` differ). A DynamoDB set has
+  no order, and `1.50` is the number `1.5`. As a MongoDB key, `1` and `NumberLong(1)` are the same `_id`, as they are for the server.
 - A copied value keeps its type and everything nested in it.
 - A key field that you name has to be in every document: `a document has no field "email", so it cannot be compared`.
   The statements find a document by its primary key (`_id` on MongoDB and Elasticsearch), whatever key matched it.

@@ -75,7 +75,7 @@ The `extra` cell is not edited in place: change it in the structure-row form.
 
 ### Add a column
 
-A new column starts as `new_column`, the engine's first data type (`integer` on PostgreSQL), nullable, not in the primary
+A new column starts as `new_column`, the engine's first data type (`bigint` on PostgreSQL), nullable, not in the primary
 key, no default. Give it a name and a type at least. On PostgreSQL a new column whose `extra` is `serial` is created as
 `serial` / `bigserial` / `smallserial`, so it gets its own sequence.
 
@@ -93,7 +93,8 @@ Type the new type, or pick one:
   engine's own (`db.DataTypesOf`): for PostgreSQL `bigint`, `integer`, `smallint`, `serial`, `bigserial`, `text`,
   `varchar(255)`, `char(1)`, `boolean`, `numeric(10,2)`, `real`, `double precision`, `money`, `date`, `time`,
   `timestamp`, `timestamptz`, `interval`, `uuid`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr`, `xml`
-  (CockroachDB has no `money`, `cidr`, `macaddr` and `xml`); MySQL and
+  (CockroachDB has no `money`, `cidr`, `macaddr` and `xml`; Redshift and Vertica have
+  [lists of their own](../../engines/profiles/)); MySQL and
   MariaDB from `bigint` to `set('a','b')`; ClickHouse from `UInt64` to `LowCardinality(String)`; Cassandra's CQL types
   including `list<text>` and `map<text,text>`; DynamoDB's `S`, `N`, `B`. The last entry, **Other…**, asks for any type
   (`e.g. varchar(64), numeric(12,4)`).
@@ -220,8 +221,8 @@ planning, the web checks that every key has columns, a referenced table and refe
 
 PostgreSQL's `ON DELETE SET NULL (column)`, which clears only some columns of the key, is kept when the key is edited.
 
-A changed key is dropped and added again (on MySQL the drop is its own `ALTER TABLE`, since a key cannot be dropped
-and re-added under the same name in one statement). You can also add a key by dragging between tables in the
+A changed key is dropped and added again, on MySQL and MariaDB in
+[two `ALTER TABLE` statements](#from-edits-to-a-plan). You can also add a key by dragging between tables in the
 [ER diagram](../../tools/er-diagram/).
 
 {{< callout type="info" >}}
@@ -304,7 +305,7 @@ Before planning, both UIs check the draft:
 On PostgreSQL the statements come in an order that is always valid: changed foreign keys, the primary key and changed
 indexes are dropped first; then columns are dropped, renamed, altered and added; then the primary key, indexes and
 foreign keys are added; the table rename comes last. MySQL and MariaDB get one `ALTER TABLE` with every clause. A changed
-foreign key takes two: the first `ALTER TABLE` adds it as `<name>_manydb_new` and drops the old
+foreign key that keeps its name takes two: the first `ALTER TABLE` adds it as `<name>_manydb_new` and drops the old
 one, the second gives it its own name, so that a key the server refuses leaves the old one in place. On a system-versioned MariaDB table each statement is prefixed with
 `SET STATEMENT system_versioning_alter_history=KEEP FOR`, which MariaDB requires.
 
@@ -318,7 +319,10 @@ one, the second gives it its own name, so that a key the server refuses leaves t
   `structure of orders saved`, and the sidebar, structure and rows reload.
 - **Web**: **Preview changes** always opens the send dialog (`Send 3 statements?`), with the statements, **Open in
   window**, the safe-mode fields when the level needs them, **Cancel** and **Send changes**. After success the draft
-  reloads from the server.
+  reloads from the server. When only a part of a change was saved, or no answer came, the page reads the table again and your
+  edits are gone from it. A note above the structure says so until you send the next change or press **Reload**:
+  `Only a part of your last change may have been saved. This is the table as it is now: make the rest of the change again.`
+  (or `It is not known whether your last change was saved.`), with the server's message.
 
 Every statement is written to the console and to the connection's history. See [Safe mode](../../safety/).
 
@@ -348,12 +352,13 @@ no transactions; the web's send dialog warns there: `This database applies state
 
 {{< tabs items="PostgreSQL,MySQL / MariaDB,ClickHouse,Cassandra,DynamoDB" >}}
 {{< tab >}}
-Everything on this page. Type changes use `USING col::type`. Identity and generated columns cannot be altered. A column
+Everything on this page. Type changes use `USING col::type`. An identity can be added, changed and dropped; a generated
+column cannot get another expression (see [Extra, identity and generated columns](#extra-identity-and-generated-columns)). A column
 whose default is `nextval()` of a sequence it owns is shown with `extra` = `serial`. Greenplum and Vertica use the same
 planner; Redshift too, without indexes.
 {{< /tab >}}
 {{< tab >}}
-One `ALTER TABLE` per plan; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
+One `ALTER TABLE` per plan, and a second one when a foreign key is changed and keeps its name; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
 moves. Comments, collations, `on update`, generated expressions and, on MariaDB, a column's own `CHECK` are kept. DDL is not transactional (see the warning
 above). SingleStore has no foreign keys.
 {{< /tab >}}
