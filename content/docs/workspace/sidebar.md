@@ -260,6 +260,7 @@ the web has the schema list under the filter box. Switching makes that schema th
 the SQL editor, Search in database, autocompletion, Open Anything and the status line follow it, and it survives
 a reload. That is so on PostgreSQL and its relatives. On DuckDB, SQL Server, Oracle, Snowflake and BigQuery only the
 sidebar goes to the other schema: the session stays in its own, so name the schema in your SQL.
+The terminal says so when you pick one, and its completion writes the schema before the names of that list.
 
 The server's own schemas are hidden unless `[sidebar] load_system_schemas = true` (the schema you are in always
 shows). The terminal treats `information_schema`, `crdb_internal` and every `pg_*` schema as system schemas;

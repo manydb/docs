@@ -35,11 +35,11 @@ With `[general] reopen_workspaces = true` (the default) the terminal opens the c
 
 {{< action "open_database" >}}, or the database name near the top of the browser's sidebar, lists the databases of the server. The word follows the engine: a keyspace on Cassandra, a region on DynamoDB, a db index on Redis, a project on BigQuery.
 
-The workspace moves to the database you pick, and **its tabs are closed**. You are asked first when that would lose something: the terminal warns about unsaved changes, the browser asks whenever tabs are open. The terminal does not switch while a query runs (`a query is still running; cancel it before switching database`). To keep the tabs, open the other database in a new session.
+The workspace moves to the database you pick, and **its tabs are closed**. You are asked first when that would lose something: the terminal names the tabs with typed SQL that is not saved, unsent edits or an open transaction, the browser asks whenever tabs are open. The sidebar opens on the schema the new database starts with, and SQL runs there. The terminal does not switch while a query runs (`a query is still running; cancel it before switching database`). To keep the tabs, open the other database in a new session.
 
 The saved connection does not change. The next connect opens the database in its **Database** field again.
 
-A **schema** is not a database: pick it above the sidebar, and the tabs stay open. See [Sidebar](../../workspace/sidebar/).
+A **schema** is not a database: pick it above the sidebar, and the tabs stay open. It does not change while a statement runs. See [Sidebar](../../workspace/sidebar/).
 
 ## Keep-alive
 
