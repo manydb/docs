@@ -303,8 +303,9 @@ Before planning, both UIs check the draft:
 
 On PostgreSQL the statements come in an order that is always valid: changed foreign keys, the primary key and changed
 indexes are dropped first; then columns are dropped, renamed, altered and added; then the primary key, indexes and
-foreign keys are added; the table rename comes last. MySQL and MariaDB get one `ALTER TABLE` with every clause (plus a
-separate one for dropped foreign keys); on a system-versioned MariaDB table each statement is prefixed with
+foreign keys are added; the table rename comes last. MySQL and MariaDB get one `ALTER TABLE` with every clause. A changed
+foreign key keeps its name only after a second one: the first `ALTER TABLE` adds it as `<name>_manydb_new` and drops the old
+one, so that a key the server refuses leaves the old one in place. On a system-versioned MariaDB table each statement is prefixed with
 `SET STATEMENT system_versioning_alter_history=KEEP FOR`, which MariaDB requires.
 
 ### Preview, safe mode and sending
@@ -330,10 +331,16 @@ terminal's error dialog is titled `Statement failed (earlier statements in the b
 says `A part of the changes may have been saved`. When the server refuses the first statement, nothing was changed, and
 both say that instead. Oracle and Snowflake commit DDL by themselves too.
 
+A foreign key, a primary key or an index that a plan replaces is not lost when the server refuses the new one. On MySQL and
+MariaDB one statement does both. On Oracle and CockroachDB manydb runs statements that put the old one back, and
+the error says so: `(what was done before it is taken back: nothing was changed)`. When it cannot put something back, or
+does not know what the server did (no answer came), the error lists the statements to run, on Snowflake always.
+
 On PostgreSQL, SQLite, DuckDB and SQL Server a structure plan runs in one transaction: a failure leaves the table as it
 was, both UIs say that nothing was saved, and the same plan can be sent again. The exceptions are statements that
 cannot run in a transaction, such as `CREATE DATABASE` or, on PostgreSQL, `CREATE INDEX CONCURRENTLY`. For CockroachDB,
-which finishes some schema changes after the commit, both UIs keep the warning. ClickHouse, Cassandra and DynamoDB have
+which finishes some schema changes after the commit, both UIs keep the warning unless the server refused before that or
+everything was taken back. ClickHouse, Cassandra and DynamoDB have
 no transactions; the web's send dialog warns there: `This database applies statements one at a time. If one fails, the ones before it stay applied.`
 {{< /callout >}}
 
