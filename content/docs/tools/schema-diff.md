@@ -198,9 +198,13 @@ arrives as it was written, with its checks, collations, `STRICT` and `WITHOUT RO
 
 - `ALTER TABLE` there can only add, rename and drop columns. For any other change of a table (a type, a default, `NOT NULL`,
   a key, a collation, a dropped `UNIQUE`) the plan makes the table again: `CREATE TABLE "manydb_new_…"`, a copy of the rows, `DROP TABLE`,
-  `ALTER TABLE … RENAME`, then its indexes and triggers. The web sends the plan in one transaction. When making or filling
-  the copy fails in the editor, the statements after it are not run. Run a migration file in one transaction, with a tool
+  `ALTER TABLE … RENAME`, then its indexes and triggers. The web sends the plan in one transaction. When filling
+  the copy fails in the editor, the statements after it are not run and the empty copy is dropped again, so the same tab can be run
+  once the rows are in order. Run a migration file in one transaction, with a tool
   that stops at the first error (`sqlite3 -bail`).
+- A run that was cut off (the program ended, the connection was lost) can leave the copy behind. The next diff drops it when it is
+  the same table and has no rows. Any other table called `manydb_new_…` is never dropped by a diff while the table it is named after
+  is on one of the two sides: it is left out, with the reason and the statement to run by hand.
 - A column that becomes `UNIQUE` gets a unique index instead (`uq_<table>_<column>`).
 - A table that cannot be made again safely is left out, with the reason: another table references it
   (dropping it would run the `ON DELETE` of that key), a view or a trigger of another table uses it, a view is broken, or

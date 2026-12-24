@@ -15,8 +15,8 @@ only work while it has the keys.
 
 | Action | Keys | Terminal | Web |
 |---|---|---|---|
-| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-h" >}} | From the row-detail pane back to the grid; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
-| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-l" >}} | From the sidebar to the tab; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
+| `focus_left` | {{< key "C-d M-h" >}}, {{< key "C-h" >}} | From the row-detail pane back to the grid; from the right of two split panes to the left one; otherwise to the sidebar (when it is shown). | The nearest visible area to the left. |
+| `focus_right` | {{< key "C-d M-l" >}}, {{< key "C-l" >}} | From the sidebar to the tab (with a split, to the left pane); from the left pane to the right one; from a data grid into the row-detail pane, when it is shown. | The nearest area to the right. |
 | `focus_down` | {{< key "C-d M-j" >}}, {{< key "C-j" >}} | From a SQL editor to its results (when there are results and they are shown); from anywhere else to the console (when it is shown). | The nearest area below. |
 | `focus_up` | {{< key "C-d M-k" >}}, {{< key "C-k" >}} | From the console back to where you were; from results to the editor. | The nearest area above. |
 | `next_pane`, `prev_pane` | {{< key "C-d M-]" >}}, {{< key "C-d M-[" >}} | In a SQL editor split down: the other editor. Otherwise, with the main pane split: the other pane. | The same. |
@@ -36,7 +36,7 @@ own active tab; new tabs open in the group that has the focus, and `next_tab`, `
 |---|---|---|
 | First split | Needs two tabs (`open a second tab to split the pane`); the active tab moves to the right group, which takes the focus. | The active tab moves to the right pane, which takes the focus; with a single tab the left pane is left empty. |
 | Pressing it again | Moves the active tab to the other group. | With an empty right pane: closes the split. On a tab already on the right: `This tab is already in the right pane`. |
-| Switch group | {{< key "C-d M-]" >}} / {{< key "C-d M-[" >}}, or pick a tab of the other group with `next_tab`… | The same keys, or click in the other pane. The focused pane's tab bar has an accent line on top. |
+| Switch group | {{< key "C-d M-]" >}} / {{< key "C-d M-[" >}}, `focus_left` and `focus_right`, or pick a tab of the other group with `next_tab`… | The same keys, or click in the other pane. The focused pane's tab bar has an accent line on top. |
 | Move a tab across | `split_right` again | Drag the tab onto a tab of the other pane. |
 | Empty group | Closing the last tab of a group closes the split. | The pane says `This pane is empty. Open a tab here, or close the split.` |
 

@@ -69,7 +69,8 @@ CREATE TABLE "public"."docs_structure_invoices" (
 )
 ```
 Columns, then `PRIMARY KEY`, then the foreign keys inside the statement; each index is its own `CREATE INDEX` after it.
-A column typed `serial` / `bigserial` gets its own sequence. Greenplum, Vertica and Redshift plan the same way.
+A column typed `serial` / `bigserial` gets its own sequence. Greenplum, Redshift and Vertica plan the same way, but
+Redshift and Vertica have no `serial`.
 {{< /tab >}}
 {{< tab >}}
 One `CREATE TABLE` with the columns (`NULL` / `NOT NULL`, `DEFAULT`, extra such as `AUTO_INCREMENT`), `PRIMARY KEY`, the
@@ -125,7 +126,7 @@ Both UIs list the same entries (`menus.SidebarNew`):
 | New view… | the engine has views | a query tab with a `CREATE VIEW` template |
 | New materialized view… | the engine has materialized views | a query tab with a `CREATE MATERIALIZED VIEW` template |
 | New function / procedure… | the engine has functions | a query tab with a `CREATE FUNCTION` template |
-| New schema… | the engine has schemas | see [Schemas and databases](../schemas-and-databases/) |
+| New schema… | the engine has schemas and creates them from here (not Oracle, where a schema is a user) | see [Schemas and databases](../schemas-and-databases/) |
 | New database… | the engine creates databases from here: not on SQLite, DuckDB, libSQL, Turso, D1, Oracle, DynamoDB, Redis, BigQuery, Elasticsearch, InfluxDB and Athena | see [Schemas and databases](../schemas-and-databases/) |
 | New item group… | always | a custom sidebar group made from the marked items (see [Workspace](../../workspace/)) |
 

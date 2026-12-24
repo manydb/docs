@@ -126,7 +126,7 @@ the file in the form above when it saves it (rename, add panel, duplicate).
 | `Title` | all | the panel's title; titles must be unique, since buttons and `refresh_on` name panels by title |
 | `Kind` | all | `number`, `table`, `bar`, `line`, `button`, `import`, `input`, `dropdown` or `exporter` |
 | `Query` | number, table, bar, line, exporter, dropdown | a read-only query, with `$variables` |
-| `Chart` | bar, line | the columns to plot: `x: day, y: orders` or several series `x: day, y: orders, refunds`; empty: Y is the first numeric column and X the first other non-numeric one |
+| `Chart` | bar, line | the columns to plot: `x: day, y: orders` or several series `x: day, y: orders, refunds`; empty: Y is the first numeric column and X the first other non-numeric one; when every column is numeric, X is the first and Y the second |
 | `target` | button | the title of the panel the button runs |
 | `refresh_on` | number, table, bar, line | run this panel again whenever the named panel runs, or the named button is pressed |
 | `table` | import | the table the import wizard writes into: `table` or `schema.table` |
