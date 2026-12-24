@@ -15,7 +15,7 @@ Modes along the top of the viewer:
 | PRETTY / MINIFY | JSON re-indented or compacted (`[table] auto_pretty_json` does this in the grid itself) |
 | Hex | bytes with offsets; binary cells can be edited here |
 
-Binary values are sniffed: images are previewed when `[table] image_preview` is on, PDFs open in the browser's viewer, and geometry columns show WKT and a small map when `[table] decode_spatial` is on. **Save** writes the bytes to a file and **Load** replaces them from one (a pending edit until committed).
+Binary values are sniffed: images are previewed when `[table] image_preview` is on, PDFs open in the browser's viewer, and geometries show their text and, in the browser, a small map when `[table] decode_spatial` is on. **Save** writes the bytes to a file and **Load** replaces them from one (a pending edit until committed).
 
 Copy from quick look copies the whole value, not the truncated cell text.
 
