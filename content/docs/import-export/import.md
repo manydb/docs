@@ -209,6 +209,6 @@ See the [settings reference](../../configuration/settings-reference/).
 
 ## Parquet
 
-A `.parquet` file is imported like CSV or JSON: the preview shows its columns and first rows, and columns are mapped the same way. Text is text, numbers are numbers, dates, times and timestamps arrive as ISO text, decimals as exact decimal text, UUIDs as text, and binary columns stay binary.
+A `.parquet` file is imported like CSV or JSON: the preview shows its columns and first rows, and columns are mapped the same way. Text is text, numbers are numbers, dates, times and timestamps arrive as ISO text, decimals as exact decimal text, UUIDs as text, and binary columns stay binary. A timestamp that the file marks as adjusted to UTC goes into a column with a time zone as that point in time, and into one without as the clock in UTC.
 
 Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it. On MongoDB, DynamoDB and Elasticsearch a NULL leaves the field out of the document: see [CSV files on document engines](#csv-files-on-document-engines).
