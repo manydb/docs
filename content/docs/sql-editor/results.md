@@ -152,7 +152,7 @@ the rows that were fetched; use **Load more** or a `WHERE` for the rest.
 {{< ui tui="results-copy-as" web="results-copy-as" >}}Copy rows as: the seven formats.{{< /ui >}}
 
 The **Copy as** list has seven formats in both UIs: Plain (the terminal says **Plain Text**; values
-separated by tabs), JSON, HTML, Markdown Table, CSV, CSV with Header and INSERT Statement. CSV follows the `[csv]` settings (delimiter, quote, line break, quote mode);
+separated by tabs), JSON, HTML, Markdown Table, CSV, CSV with Header and INSERT Statement. CSV follows the `[csv]` settings (delimiter, quote, line break, decimal separator, text for NULL, quote mode);
 INSERT names the table the result reads when it reads one, `result` (terminal) or `table_name` (web)
 otherwise. Copying is also in the result menu: **Copy rows**, **Copy rows as…**, **Copy selected cells**,
 **Copy selected cells as…**, **Copy all column values**.
