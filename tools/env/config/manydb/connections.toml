@@ -2,7 +2,7 @@
   name = "Shop (Postgres)"
   driver = "postgres"
   host = "127.0.0.1"
-  port = 55432
+  port = 5432
   user = "manydb"
   password = "manydb"
   database = "shop"
@@ -14,7 +14,7 @@
   name = "Shop prod replica"
   driver = "postgres"
   host = "127.0.0.1"
-  port = 55432
+  port = 5432
   user = "manydb"
   password = "manydb"
   database = "shop"
@@ -28,7 +28,7 @@
   name = "Shop (MySQL)"
   driver = "mysql"
   host = "127.0.0.1"
-  port = 53306
+  port = 3306
   user = "root"
   password = "root"
   database = "shop"
@@ -40,7 +40,7 @@
   name = "Shop (MariaDB)"
   driver = "mariadb"
   host = "127.0.0.1"
-  port = 53307
+  port = 3307
   user = "manydb"
   password = "manydb"
   database = "manydb"
@@ -51,7 +51,7 @@
   name = "Analytics (ClickHouse)"
   driver = "clickhouse"
   host = "127.0.0.1"
-  port = 59000
+  port = 9000
   user = "manydb"
   password = "manydb"
   database = "manydb"
@@ -63,7 +63,7 @@
   name = "Cache (Redis)"
   driver = "redis"
   host = "127.0.0.1"
-  port = 56379
+  port = 6379
   password = "manydb"
   database = "0"
   tag = "local"
@@ -74,7 +74,7 @@
   name = "Shop (MongoDB)"
   driver = "mongodb"
   host = "127.0.0.1"
-  port = 57017
+  port = 27017
   user = "manydb"
   password = "manydb"
   database = "shop"
@@ -88,7 +88,7 @@
   name = "Events (Cassandra)"
   driver = "cassandra"
   host = "127.0.0.1"
-  port = 59042
+  port = 9042
   user = "manydb"
   password = "manydb"
   database = "manydb"
@@ -98,7 +98,7 @@
 [[connection]]
   name = "Sessions (DynamoDB local)"
   driver = "dynamodb"
-  host = "http://127.0.0.1:58000"
+  host = "http://127.0.0.1:8000"
   port = 0
   user = "local"
   password = "local"

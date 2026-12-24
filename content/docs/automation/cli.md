@@ -21,7 +21,7 @@ usage: manydb [flags] [connection-name | URL]
 
 ```console
 $ manydb "Shop (Postgres)"                                   # a saved connection, by name
-$ manydb postgresql://manydb:secret@127.0.0.1:55432/shop   # a URL, kept in memory only
+$ manydb postgresql://manydb:secret@127.0.0.1:5432/shop   # a URL, kept in memory only
 ```
 
 Flags go before the connection: `manydb demo --config work.toml` is refused, and so is a second name or URL.

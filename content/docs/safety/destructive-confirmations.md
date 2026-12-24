@@ -100,10 +100,10 @@ Other questions in the browser, such as **Disconnect**, **Switch** and **Reconne
 ## Restore into a new database
 
 A restore overwrites data, so the terminal treats it like a `DROP`: the restore command line (for example
-the `pg_restore …` call) is the "statement" that passes the safe mode gate, and the "Restore *db*?" dialog is
-destructive (only `y`). The browser asks the same question after **Restore**, with the focus on **Cancel**. With **Restore into a new database** the dialog says "First creates database *name*:"
+the `pg_restore …` call) is the "statement" that passes the safe mode gate, and the dialog "Restore into *database* on *connection*?" is
+destructive (only `y`). The browser asks the same question after **Restore**, with the focus on **Cancel**. With **Restore into a new database** the question is "Restore into the new database *name* on *connection*?" and the dialog says "First creates database *name*:"
 followed by the `CREATE DATABASE` statement, then the restore command. The create goes through the gate first;
-the restore runs only if it succeeded. On MongoDB the dialog says "Into the new database *name*:" and there is no
+the restore runs only if it succeeded. On MongoDB there is no
 statement before the restore, because `mongorestore` makes the database.
 
 If the restore then fails, the database it created is empty or half filled:
