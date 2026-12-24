@@ -177,6 +177,8 @@ A `.parquet` file is imported like CSV or JSON: the preview shows its columns an
 
 On MongoDB and DynamoDB each value goes in with the type that the file states, whatever it looks like: a text `true` or `{"a":1}` stays text, whole numbers, `DOUBLE`s and booleans stay what they are, and a column marked as `JSON` becomes documents, lists and values, as in a JSON file. On MongoDB a `DECIMAL` becomes a `Decimal128` (one with more than 34 digits is refused, with its row), a `UUID` a UUID, and a timestamp that is adjusted to UTC a date, which keeps milliseconds. Other dates and times are text. Only the `_id` of MongoDB goes by its text too: 24 hexadecimal digits are an `ObjectId`, unless the text is in double quotes. In a Parquet file that an earlier version of manydb wrote from a collection, documents and lists are plain text, and they come back as text: export it again, or use JSON.
 
+A binary column that manydb wrote from a column with values of several kinds (see [Export](../export/#parquet)) goes into SQLite with the kind that each value had. Into a binary column of another engine it goes as bytes, and into any other column the texts and numbers go as text.
+
 Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it. On MongoDB, DynamoDB and Elasticsearch a NULL leaves the field out of the document: see [CSV files on document engines](#csv-files-on-document-engines).
 
 ## Limits

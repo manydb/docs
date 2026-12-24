@@ -155,8 +155,8 @@ Search is FlexSearch, built into the theme (`params.search` in `hugo.yaml`: `typ
 
 ## Publishing
 
-The base URL in `hugo.yaml` is `https://manydb.github.io/docs/`. `.github/workflows/pages.yml` builds the site and publishes it to GitHub Pages on every push to `main`, or when it is started by hand; a merge into `dev` publishes nothing. It needs **Settings > Pages > Source** set to "GitHub Actions" once. The pages can also be read [on GitHub](https://github.com/manydb/docs/tree/main/content/docs).
+The base URL in `hugo.yaml` is `https://manydb.github.io/docs/`. `.github/workflows/pages.yml` builds the site and publishes it to GitHub Pages on every push to `main`, or when it is started by hand; a push or a pull request to `dev` runs the same build as a check and publishes nothing. It needs **Settings > Pages > Source** set to "GitHub Actions" once. The pages can also be read [on GitHub](https://github.com/manydb/docs/tree/main/content/docs).
 
-The workflow installs the Hugo version in its `HUGO_VERSION`. That is 0.146.0 today, older than the `action` and `keymap-table` shortcodes need, so the build cannot succeed until it is raised ([issue 143](https://github.com/manydb/docs/issues/143)).
+The workflow installs the Hugo version in its `HUGO_VERSION`, 0.169.0. Use the same one locally. The site needs at least 0.158.0: the `action` and `keymap-table` shortcodes need `hugo.Data` (0.156.0) and `hugo.yaml` uses `label` for its language (0.158.0).
 
 To update Hextra, use the standard Hugo module commands from `docs/` (`hugo mod get -u github.com/imfing/hextra`, then `hugo mod vendor`) and rebuild.
