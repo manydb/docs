@@ -42,10 +42,9 @@ Terminal:
 ```
 docs/tools/tui-shot.sh -o docs/static/img/tui/<stem>.png -c "Shop (Postgres)" -- sleep:2 j j Enter sleep:1 C-d f
 ```
-Keys are tmux names (`C-d`, `M-f`, `S-Tab`, `Enter`, `Escape`, `Tab`, `Up`, `BSpace`, letters); `sleep:N`
+Keys have the names tmux gives them (`C-d`, `M-f`, `S-Tab`, `Enter`, `Escape`, `Tab`, `Up`, `BSpace`, letters); `sleep:N`
 waits, `type:text` types literally. The script prints the plain-text screen: read it and confirm the state is
-the one you want before moving on. `-s 110x30` for a dialog-only shot, `-k` keeps the tmux session for a
-look (`command tmux -L <socket> attach`), `-a "-keys"` passes flags to the binary instead of a connection.
+the one you want before moving on. `-s 110x30` for a dialog-only shot, `-a "-keys"` passes flags to the binary instead of a connection.
 Each run starts a fresh process, so every shot replays its key path from the start; keep paths short and
 put a `sleep:2` after connecting and after anything that loads.
 

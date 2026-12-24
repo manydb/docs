@@ -24,7 +24,7 @@ Both UIs build their context menus from one list in the engine (`internal/menus`
 | Structure row | `m` on a row of the structure editor (columns, indexes, foreign keys) | right-click a row of the structure editor |
 | Process list | `m` on a process ({{< key "C-d ." >}} opens the list) | right-click a process, or its actions button |
 | Console | `m` (`console_menu`, no prefix) while the console has focus, or right-click it | right-click the console, or `m` while it has focus |
-| Jobs centre | `Enter` or `m` on a job ({{< key "C-d M-J" >}} opens the centre) | the job's buttons in the jobs drawer |
+| Jobs centre | `m` on a job, or `Enter` on one without a message ({{< key "C-d M-J" >}} opens the centre) | the job's buttons in the jobs drawer |
 
 In the terminal a menu is a picker: {{< key "Up" >}} / {{< key "Down" >}} (or {{< key "C-p" >}} / {{< key "C-n" >}}) move, {{< key "PgUp" >}} / {{< key "PgDn" >}} jump eight rows, {{< key "Enter" >}} runs the entry, {{< key "Esc" >}} closes the menu. In the browser, the arrow keys move, {{< key "Enter" >}} runs, {{< key "Esc" >}} closes, and a click outside closes the menu.
 
@@ -308,8 +308,8 @@ The menu on a row of the structure editor: a column, an index or a foreign key (
 | 1 | Add | `add_row` | always | Both |
 | 2 | Delete | `delete_rows` | always | Both |
 | 3 | Set value / toggle | `set_value` | always | Both |
-| 4 | Move up | `move_up` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse) | Both |
-| 5 | Move down | `move_down` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse) | Both |
+| 4 | Move up | `move_up` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | Both |
+| 5 | Move down | `move_down` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | Both |
 | 6 | Copy as… | `copy_rows_as` | always | Both |
 
 ## Process list
@@ -344,9 +344,10 @@ The menu on a background job: an import, export, backup, restore, search or diff
 | # | Entry | Action | Shown | UI |
 |---|---|---|---|---|
 | 1 | Stop | `cancel` | always | Both |
-| 2 | Open folder | `reveal` | always | Terminal only; greyed out in the web: the browser downloads the file instead |
-| 3 | Download | `download` | always | Web only; dimmed in the terminal: the terminal reveals the file instead |
-| 4 | Dismiss | `close` | always | Both |
+| 2 | Show message | `message` | always | Both |
+| 3 | Open folder | `reveal` | always | Terminal only; greyed out in the web: the browser downloads the file instead |
+| 4 | Download | `download` | always | Web only; dimmed in the terminal: the terminal reveals the file instead |
+| 5 | Dismiss | `close` | always | Both |
 
 ## See also
 

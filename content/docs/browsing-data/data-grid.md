@@ -74,9 +74,17 @@ The setting is off by default. [Quick look](../quick-look/) always pretty-prints
 
 ### Geometry cells
 
-With `[table] decode_spatial = true` (the default), a binary cell that holds WKB or EWKB geometry shows
-as WKT text (`POINT(13.4 52.5)`) instead of hex. The terminal caches the decoded text per cell. Set it
-to `false` to see the raw bytes. Quick look draws the shape on a map in the browser.
+With `[table] decode_spatial = true` (the default), a cell that holds a geometry shows as text instead of
+hex, the same in both UIs: `SRID=4326;POINT(13.4 52.5)`. That covers the spatial columns of MySQL, MariaDB,
+CockroachDB and PostGIS, and a binary cell of any engine that holds WKB or EWKB. Set it to `false` to see the
+bytes. Quick look draws the shape on a map in the browser.
+
+- The SRID stands in front, and is left out when it is 0. Z and M are named: `POINT Z (1 2 3)`, `POINT ZM (1 2 3 4)`.
+- The numbers come in the order they are stored in, x (longitude) first. MySQL 8 prints and reads SRID 4326
+  latitude first in `ST_AsText` and `ST_GeomFromText`, so there the same point reads the other way round.
+- The cell is edited as this text, and a filter with `=` on a spatial column takes it. A geometry typed without `SRID=…;` has the SRID 0.
+- Copying a cell and exporting a table write the bytes as hex. Pasting or importing them gives the same geometry back.
+  An import into a spatial column of MySQL or MariaDB takes the text as well.
 
 ### Read-only grids
 
@@ -108,7 +116,7 @@ The grid keys are plain keys, active while the grid has the focus.
 | {{< key ">" >}} / {{< key "<" >}} | widen / narrow the cursor column by 2 cells | — (drag the header edge) |
 | {{< key "ContextMenu" >}}, {{< key "S-F10" >}} | — | open the cell menu at the cursor |
 
-The terminal also turns the mouse wheel into arrow keys: one tick scrolls three rows, a horizontal tick
+The terminal also turns the mouse wheel over the grid into arrow keys: one tick scrolls three rows, a horizontal tick
 moves one column. There is no "go to row number" command; page with the keys below or set an offset with
 {{< key "C-d L" >}}.
 
@@ -128,7 +136,7 @@ moves one column. There is no "go to row number" command; page with the keys bel
 | Right-click the filter bar | filter bar menu | — (the bar's buttons) |
 | Click a row number | — | selects the row |
 | Click the box before a row number | — | marks the row; a shift-click marks every row from the last one marked, the box in the header the whole page (editable tables) |
-| Double-click below the last row | — | adds a row (editable tables) |
+| Double-click below the last row | — | adds a row at the end (editable tables) |
 | Double-click beside the last header | — | adds a column in the structure editor (SQL tables) |
 
 {{< ui web="browsing-grid-cell-menu" >}}Right-click on a cell in the browser opens the cell menu; the terminal opens the same menu on a right-click.{{< /ui >}}

@@ -27,7 +27,7 @@ the sidebar has the focus too, and act on the open table tab. The obvious keys (
 in a terminal (they are Esc, Tab and the prefix itself), which is why the views use `(`, `)`, `M-i` and `M-d`.
 
 The terminal shows the view names along the bottom of the tab, with their keys:
-`Data C-d (   Structure   Index C-d M-i   DDL C-d M-d`. The active one is highlighted. On MongoDB and Redis two more
+`Data C-d (   Structure   Index C-d M-i   DDL C-d M-d`. The active one is highlighted, and a click on a name shows that view. On MongoDB and Redis two more
 views follow, **Json** and **Tree** (see [Browsing data](../../browsing-data/)).
 
 The web has no separate Index view: the Structure page holds every section (Columns, Indexes, Foreign keys,

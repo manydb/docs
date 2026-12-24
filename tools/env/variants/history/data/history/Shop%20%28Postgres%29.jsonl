@@ -1,0 +1,7 @@
+{"id": "docs1", "time": "2026-12-24T01:40:54Z", "db": "shop", "sql": "SELECT status, count(*) AS orders, round(avg(total), 2) AS avg_total\nFROM orders\nGROUP BY status\nORDER BY orders DESC", "dur": 6000000, "src": "editor"}
+{"id": "docs2", "time": "2026-12-24T01:41:28Z", "db": "shop", "sql": "-- name: By status\nSELECT status, count(*) AS orders, round(avg(total), 2) AS avg_total FROM orders GROUP BY status ORDER BY orders DESC", "dur": 4000000, "src": "editor"}
+{"id": "docs3", "time": "2026-12-24T01:41:28Z", "db": "shop", "sql": "-- name: Latest orders\nSELECT id, customer_id, status, total, placed_at FROM orders ORDER BY placed_at DESC LIMIT 8", "dur": 4000000, "src": "editor"}
+{"id": "docs4", "time": "2026-12-24T01:41:28Z", "db": "shop", "sql": "SELECT country, count(*) AS customers FROM customers GROUP BY country ORDER BY customers DESC", "dur": 4000000, "src": "editor"}
+{"id": "docs5", "time": "2026-12-24T01:41:34Z", "db": "shop", "sql": "SELECT * FROM orders", "dur": 9000000, "src": "editor"}
+{"id": "docs6", "time": "2026-12-24T01:41:41Z", "db": "shop", "sql": "DO $$\nBEGIN\n  RAISE NOTICE 'orders: %', (SELECT count(*) FROM orders);\n  RAISE NOTICE 'payments: %', (SELECT count(*) FROM payments);\nEND $$", "dur": 3000000, "src": "editor"}
+{"id": "docs7", "time": "2026-12-24T01:41:53Z", "db": "shop", "sql": "-- name: Orders by status\n-- piechart x: status, y: orders\nSELECT status, count(*) AS orders FROM orders GROUP BY status ORDER BY orders DESC", "dur": 5000000, "src": "editor"}

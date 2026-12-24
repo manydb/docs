@@ -21,6 +21,8 @@ As a URL: `duckdb:///absolute/path.duckdb`. A file that is there also opens by i
 - Schemas, tables, views and sequences; columns, primary keys, unique constraints, indexes and foreign keys; the DDL DuckDB keeps.
 - Browsing, filters (case-insensitive `ILIKE`), paging, row estimates; editing rows, applied in one transaction.
 - The structure editor adds, renames and drops columns and changes a column's type, NULL-ability and default.
+- **Generated columns** show `GENERATED ALWAYS AS (expr) VIRTUAL` in Extra; DuckDB has no `STORED` ones. Their values are only for reading, and every `INSERT` leaves them out. A clone gets an ordinary column with the values.
+- A column's **collation** is part of its type: `VARCHAR COLLATE nocase`. The structure editor adds, changes and removes it there.
 - `EXPLAIN` as a tree (from DuckDB's JSON plan); lists, structs, maps and unions are shown and edited as JSON text, and a `BLOB` as `\x` and hex digits.
 - Everything DuckDB itself reads: `SELECT * FROM 'file.parquet'`, `read_csv(...)`, and so on.
 
@@ -33,7 +35,7 @@ As a URL: `duckdb:///absolute/path.duckdb`. A file that is there also opens by i
 - Values are bound as literals (the tool has no parameters); they are quoted by manydb.
 - The tool reads a statement line by line: it drops the `\r` of a Windows line break and stops at a NUL character. A text with one of them is therefore sent as `e'…\r…'`, or with `chr(0)`, and arrives as it is. A table or column name with one is refused with a message.
 - An in-memory database (`:memory:`) is refused: it could not outlive one statement.
-- DuckDB cannot drop a constraint or alter a table that an index depends on; keys and foreign keys are set at `CREATE TABLE`.
+- DuckDB cannot drop a constraint or alter a table that an index depends on; keys and foreign keys are set at `CREATE TABLE`, and so are generated columns.
 - In the SQL editor a JSON `null` and a missing value both show as NULL; in a table tab they are told apart.
 - Warnings of the DuckDB 2 tool (such as "OFFSET is applied to a query whose row order is not guaranteed") are not shown.
 - Timestamps with time zone are printed in UTC whatever the machine's zone.
