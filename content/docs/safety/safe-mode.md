@@ -257,8 +257,8 @@ What safe mode does not cover:
   `[mcp] approval_for_unsafe = true`, every statement that
   [may write](../../automation/mcp-server/#what-may-write-means) waits for the approval sheet:
   "MCP wants to run a statement" in the terminal and "MCP client wants to run a statement" in the browser,
-  naming the token and the connection. **Deny** has the focus and keys and clicks are ignored for the first
-  700 ms, so a keystroke meant for the editor cannot approve a write. The web server gives up after 5
+  naming the token and the connection. Keys are ignored for the first 700 ms, and in the browser clicks too and
+  until you stop typing, so a keystroke meant for the editor does not answer. The web server gives up after 5
   minutes ("approval timed out after 5 minutes"); a denial reaches the client as "denied by the user". Without
   a UI attached (`manydb --mcp`), such statements are refused. See the
   [Automation](../../automation/) page.

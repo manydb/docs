@@ -30,6 +30,17 @@ Authentication, first match wins:
 - Editing rows: values are bound with the column's type (`INT64`, `NUMERIC`, `DATE`, ...), read from the table's schema.
 - The structure editor (add, rename, drop columns; change type; drop NOT NULL; set and drop defaults; rename table); clone with `COPY` / `LIKE`; create and drop datasets.
 
+## Scripts
+
+Statements end at `;`. These stay together and are sent as one script, so that no part of them runs on its own:
+
+- a block: `BEGIN … END`, `IF`, `CASE`, `LOOP`, `WHILE`, `REPEAT` and `FOR`, up to its own `END`, with or without a label;
+- a `CREATE PROCEDURE` with its body;
+- a `DECLARE` and everything after it, because a variable lives as long as its script;
+- everything from a block with a `RETURN` or `RAISE` to the end of the text, because it can end the script.
+
+**Run the statement under the cursor** runs the whole script the cursor is in, and safe mode treats it as a write. On a connection with [masked columns](../../safety/audit-and-masking/), every column of a script's result is masked when the script names a masked column. `BEGIN` alone and `BEGIN TRANSACTION` start a transaction.
+
 ## Details and limits
 
 - **Tested against a simulated API and the open-source emulator**, not a Google project. Check a statement in Preview before sending it.
