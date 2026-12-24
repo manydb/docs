@@ -25,8 +25,8 @@ nested steps. On the right:
 
 | Column | Meaning |
 | --- | --- |
-| `cost` | the planner's estimated total cost of the step (PostgreSQL: `Total Cost`; MySQL: `query_cost`, `prefix_cost` or `read_cost`) |
-| `rows` | the planner's row estimate (PostgreSQL: `Plan Rows`; MySQL: `rows_produced_per_join` or `rows_examined_per_scan`) |
+| `cost` | the planner's estimated total cost of the step (PostgreSQL: `Total Cost`; MySQL: `query_cost`, `prefix_cost` or `read_cost`; MariaDB 11 and later: `cost`, in milliseconds) |
+| `rows` | the planner's row estimate (PostgreSQL: `Plan Rows`; MySQL: `rows_produced_per_join` or `rows_examined_per_scan`; MariaDB: `rows`) |
 
 These are estimates from table statistics, not measurements: Explain never runs `EXPLAIN ANALYZE`.
 
@@ -78,7 +78,7 @@ partitions, and MariaDB and the other engines.
 | --- | --- | --- |
 | PostgreSQL, Greenplum | `EXPLAIN (FORMAT JSON, VERBOSE, ANALYZE false) …` | node type, `using <index>`, `on <table>`, cost and rows |
 | CockroachDB | `EXPLAIN …` | the plan tree: node, table and estimated row count |
-| MySQL, MariaDB | `EXPLAIN FORMAT=JSON …` | one line per JSON object: `table orders (ALL)` with the access type, or the block name (`query_block`, `nested_loop`, `ordering_operation`…), cost and rows |
+| MySQL, MariaDB | `EXPLAIN FORMAT=JSON …` | one line per JSON object: `table orders (ALL)` with the access type, or the block name (`query_block`, `nested_loop`, `ordering_operation`…), cost and rows (MariaDB before 11 sends no cost) |
 | ClickHouse | `EXPLAIN …` | the plain-text plan, one step per line |
 | Redshift, Vertica, SingleStore | `EXPLAIN …` | the plain-text plan, one step per line |
 | SQLite | `EXPLAIN QUERY PLAN …` | the plan tree, one step per row |

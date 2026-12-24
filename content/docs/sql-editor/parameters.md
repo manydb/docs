@@ -47,17 +47,53 @@ A name starts with a letter or `_`. PostgreSQL casts such as `total::int` are no
 
 ## What is sent
 
-manydb writes the values into the statement as literals:
+A value is data. manydb writes it into the statement as a literal of the engine's own language, so whatever
+you type arrives as you typed it and never runs as code. You do not type the quotes.
+
+On engines with SQL, CQL, PartiQL or InfluxQL:
 
 | You type | It becomes |
 | --- | --- |
-| `42`, `3.5` | the number as it is; a negative one in parentheses, `(-5)` |
+| `42`, `3.5` | the number as it is; a negative one in parentheses, `(-5)` (in CQL without them) |
 | `NULL` | `NULL` |
 | `Portugal` | `'Portugal'` |
-| `O'Brien` | `'O''Brien'` |
+| `O'Brien` | `'O''Brien'`, or with the escape the engine uses |
 | `007`, or a number longer than 15 characters | text, `'007'`, so that no digit is lost |
 
-You do not type the quotes. A value cannot stand for a table or column name, because text is always quoted.
+On MongoDB, in a shell statement and in a command document:
+
+| You type | It becomes |
+| --- | --- |
+| `42`, `-5`, `NULL` | the number, `null` |
+| `ObjectId("65f0c0ffee65f0c0ffee65f0")`, `ISODate("2026-01-31")` | that id, that date |
+| anything else, `O'Brien`, `C:\temp`, `true`, `{a: 1}` | a string with exactly that text |
+
+For another type, write the constructor in the statement: `NumberLong(:n)`, `NumberDecimal(:price)`,
+`ObjectId(:id)`.
+
+On Redis every value is one argument of the command, with its spaces, quotes and line breaks. Numbers and
+`NULL` are not special there: `SET greeting :text`.
+
+## Where a parameter can stand
+
+A parameter stands for a value, not for a name or a part of the language. Where it cannot, nothing runs and
+the message says why.
+
+| Engine | A parameter can be | It cannot be |
+| --- | --- | --- |
+| SQL, CQL, PartiQL | a value | a table or column name, a keyword, a part of another text. With `${name}` and `{{name}}` a number can be a part of a name: `sales_${year}` |
+| MongoDB | a value in a document, an argument: `find({city: :city})`, `limit(:n)`, `db.getCollection(:name)` | a field name, a method, a collection written as `db.name`, or a part of JavaScript that runs: `$where`, `$function`, `$accumulator`, `eval` |
+| Redis | a whole argument; with `${name}`, `{{name}}`, `$name` and `@name` also a part of one: `GET user:${id}` | the command, a subcommand (`CONFIG :what`), the script of `EVAL`. Give a script its values as arguments, `EVAL "…" 1 key :v` |
+| Elasticsearch | a value in SQL | anything in a request such as `POST /orders/_search`: its JSON is sent as it is, and manydb does not ask |
+| InfluxDB | a value in a query | anything in an `INSERT` in line protocol |
+
+A colon that belongs to the language is not a parameter: `{"active":true}` in MongoDB and `{'active':true}`
+in PartiQL, and in Redis the colons inside a key (`user:name`, `*:session`).
+
+{{< callout type="info" >}}
+In an aggregation MongoDB itself reads a text that starts with `$` as the name of a field. When a value there
+can start with `$`, write `{$literal: :value}`.
+{{< /callout >}}
 
 ## Remembered values
 
@@ -69,10 +105,9 @@ The browser's keeps it with the values filled in, so do not put a secret in a pa
 
 ## Details and limits
 
-- Text inside strings, quoted names and comments is never a parameter: `':country'` stays as it is. The
-  setting `params_in_strings` is accepted but does nothing yet.
-- Dollar-quoted text of PostgreSQL (`$$ … $$`) is not recognised, so a function body can appear to have
-  parameters. Leave `query_params` off when you run such a script.
+- Text inside strings, quoted names, regular expressions and comments is never a parameter: `':country'`
+  stays as it is, and so does the text between `$$` and `$$`. The setting `params_in_strings` is accepted but
+  does nothing yet.
 
 ## Settings
 

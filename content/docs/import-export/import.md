@@ -92,9 +92,9 @@ On MongoDB and DynamoDB, and with a JSON file on Elasticsearch, a field the tabl
 
 ### CSV files on document engines
 
-On MongoDB, DynamoDB and Elasticsearch an empty CSV cell leaves the field out of that document, because that is what the CSV export writes for a field a document does not have. With **Empty is NULL** the field is stored as null instead. A CSV file cannot tell a missing field from an empty text or a null: use JSON to keep the three apart. A MongoDB row with an empty `_id` gets a new ObjectId.
+On MongoDB, DynamoDB and Elasticsearch an empty CSV cell leaves the field out of that document, because that is what the CSV export writes for a field a document does not have. With **Empty is NULL** the field is stored as null instead. A CSV file cannot tell a missing field from an empty text or a null: use JSON to keep the three apart. In a Parquet file a NULL leaves the field out in the same way, and an empty text stays an empty text; **Empty is NULL** stores both as null. A MongoDB row with an empty `_id` gets a new ObjectId.
 
-A row the engine cannot store stops the import, and the error names its line in the file: `line 3: attribute g is a key of index by_g, which takes no empty value and no NULL: leave the attribute out`. In a JSON file it names the object: `row 3: …`. The batches before it stay.
+A row the engine cannot store stops the import, and the error names its line in the file: `line 3: attribute g is a key of index by_g, which takes no empty value and no NULL: leave the attribute out`. In a JSON or Parquet file it names the row: `row 3: …`. The batches before it stay.
 
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
@@ -128,10 +128,12 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 
 {{< ui tui="io-import-done" web="io-import-done" >}}A finished import: the terminal's status line says "processed 8 rows into docs_io_suppliers" and the jobs centre ({{< key "C-d M-J" >}}) lists the job; the browser dialog says "Done. 8 rows in 1 batch." and a toast says "Processed 8 rows".{{< /ui >}}
 
-- Rows are sent in batches of 500. Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
-- On **PostgreSQL** (10 and later), **MySQL / MariaDB** and **SQLite** up to 100 rows go into one `INSERT`, which makes a large file several times faster on a server. When such a statement fails, its batch is taken back to a savepoint and sent again row by row, so the error still names the row, and the outcome is that of one `INSERT` for each row. A table where it could differ gets one `INSERT` for each row: one with triggers or a foreign key to itself (MySQL only looks for triggers), on PostgreSQL also one with rules, partitions that are foreign tables, or row security, on MySQL one that is not InnoDB or a session without strict mode, and on SQLite one whose constraints roll back. The other engines, and databases that only speak the protocol of one of these, get one `INSERT` for each row.
+- Rows are sent in batches of 500, on ClickHouse of 10,000 (fewer when they hold more than 3 MB together). Progress shows in the status line ("importing… 1500 rows in 3 batches") or in the dialog ("Importing. 1500 rows in 3 batches."), and in the jobs centre.
+- On **PostgreSQL** (10 and later), **MySQL / MariaDB** and **SQLite** up to 100 rows go into one `INSERT`, which makes a large file several times faster on a server. When such a statement fails, its batch is taken back to a savepoint and sent again row by row, so the error still names the row, and the outcome is that of one `INSERT` for each row. A table where it could differ gets one `INSERT` for each row: one with triggers or a foreign key to itself (MySQL only looks for triggers), on PostgreSQL also one with rules, partitions that are foreign tables, or row security, on MySQL one that is not InnoDB or a session without strict mode, and on SQLite one whose constraints roll back. The other engines, and databases that only speak the protocol of one of these, get one `INSERT` for each row; the next two points are the exceptions.
+- On **ClickHouse** a batch is one `INSERT`, because every `INSERT` writes a data part that the server has to merge. A value that does not fit stops the import before anything of its batch is stored. To name the row, manydb tries the rows of the batch on the table function `null()`, which stores nothing; an account that may not use it gets the range of rows only.
+- On **MongoDB** a batch is one `insertMany`. It stops at the first document the server refuses; the documents before it stay.
 - On **PostgreSQL**, **MySQL / MariaDB**, **SQLite**, **Oracle** and **SQL Server** a CSV or JSON import pins one connection and wraps the whole file in `BEGIN` … `COMMIT` (on SQLite other writers wait until it is done): a failure anywhere rolls everything back and the message ends in "(rolled back, no rows were imported)".
-- On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)".
+- On other engines each batch is committed on its own. A failure after the first batch ends in "(processed 1000 rows; rows before the failure were committed)"; the count is that of the finished batches.
 - The count says *processed*, not *inserted*: the database reports no per-row count back, so with an upsert that skips rows the number can be higher than what really changed.
 - When it is done, the terminal reloads every open tab of that table (and the sidebar when a table was created or a SQL file ran); the browser refreshes the grid or the sidebar.
 - The import runs in the background. In the terminal one background job runs at a time per workspace ("another export, import or search is still running (cancel it first)"); cancel it with {{< key "C-d M-x" >}} (`cancel_queries`) or {{< key "s" >}} in the jobs centre. The browser runs up to four jobs per connection; stop one with **Stop** in the import dialog or from the jobs centre. While an import runs, the browser dialog cannot be closed. A stopped import says what is left: "stopped (rolled back, no rows were imported)", or how many rows or statements stay where the engine commits batch by batch.
@@ -168,8 +170,8 @@ A MySQL `DELIMITER` stays in effect until the next `DELIMITER` line, in a file o
 
 | Limit | Value |
 |---|---|
-| Rows per batch | 500 |
-| Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); 1 elsewhere |
+| Rows per batch | 500; 10,000 on ClickHouse; 100 on DynamoDB |
+| Rows per `INSERT` | 100 on PostgreSQL, MySQL / MariaDB and SQLite, fewer when the rows are wide or long (512 KiB of values); the whole batch on ClickHouse and MongoDB; 1 elsewhere |
 | Preview | 100 rows read (the terminal shows 5 of them), one minute in the terminal |
 | Browser upload | 512 MiB per file (multipart upload, streamed to a temporary file on the server) |
 | Browser temporary disk | 1 GiB per connection for upload spools and finished, not yet downloaded exports together; older finished exports are deleted to make room, and an import that still does not fit is refused with "this session's temporary files are over their 1024 MB budget; download or delete finished exports and retry" |
@@ -207,4 +209,4 @@ See the [settings reference](../../configuration/settings-reference/).
 
 A `.parquet` file is imported like CSV or JSON: the preview shows its columns and first rows, and columns are mapped the same way. Text is text, numbers are numbers, dates, times and timestamps arrive as ISO text, decimals as exact decimal text, UUIDs as text, and binary columns stay binary.
 
-Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it.
+Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it. On MongoDB, DynamoDB and Elasticsearch a NULL leaves the field out of the document: see [CSV files on document engines](#csv-files-on-document-engines).

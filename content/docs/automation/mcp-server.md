@@ -94,6 +94,7 @@ client with the header `Authorization: Bearer <value>`, for example
 | One listener per port | when the port is taken (say the terminal UI already serves it), the terminal's **MCP activity** shows `✗ could not listen: listen tcp 127.0.0.1:51003: bind: address already in use`; the web server prints `manydb: mcp: …` and serves the UI without MCP |
 | Errors after the bind | a certificate that does not load stops the listener just after it binds: the terminal shows `MCP server stopped: …` in the status line and in **MCP activity**; the web server prints `manydb: mcp: …` |
 | Connections | the server sees the connections saved when it started: restart to pick up new ones |
+| A renamed or deleted connection | a rename in either UI changes the name in the `connections` of the tokens too (for a server that runs already: after its restart). A deleted connection stays in the list; when a new connection takes its name, the entry gets `~` and the time added, so the token cannot use the new one until you name it there. For a token written before its connection exists this means: add the connection first |
 
 A config with a token value is chmodded to 0600, like one with a password. Token checks: a duplicate name
 (`mcp.token "x": duplicate name`) and a scope outside the three
@@ -110,8 +111,8 @@ A config with a token value is chmodded to 0600, like one with a password. Token
 | `execute_read_query` | `connection`: an open connection; `sql`: one or more statements | the last statement's result | all, with the read-only checks below |
 | `execute_query` | `connection`, `sql` | the last statement's result; when it answers with several, the ones after the first in `more_results` | `read-write` (no DDL) or `full`; approval below |
 | `list_saved_queries` | — | `[{"path","name","keywords"}]` | all |
-| `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text | all |
-| `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden | not `read-only` (history holds literals and row pre-images) |
+| `get_saved_query` | `name`: a `path` from `list_saved_queries` (`reports/monthly-revenue.sql`) | the SQL text, up to 1 MB | all |
+| `list_history` | `connection`; `limit` (default 50) | the newest history entries, string literals hidden. Together they hold about 1 MB: the more entries, the earlier a long statement is cut (never below 2 KB), and the oldest are left out when that is not enough. A second text after the list says so | not `read-only` (history holds literals and row pre-images) |
 | `list_boards` | — | `[{"name","connection","panels"}]`, without boards bound to a connection the token may not use | all |
 | `run_board` | `name`; `connection` (default: the board's own); `vars`: `{"status":"paid"}` | one entry per panel: `title`, `kind`, and `number` (null for `NULL` or no row), `columns`/`rows`/`truncated` (and `notice`) or `error`. A panel that fails does not stop the others. Button, import, input, dropdown and exporter panels are skipped | all; runs read-only like `execute_read_query` |
 
@@ -130,7 +131,7 @@ An answer also has a limited size, so that one `SELECT *` on a table with large 
 | 64 KB of one value | its beginning, ending in `… [cut: 1048576 bytes in all]`. Binary data is written with two digits for each byte, so 32 KB of it are shown |
 | about 1 MB of rows | the rows that fit, at least one. The panels of a board share it in equal parts |
 
-`notice` says how many rows are missing and how to read the rest: with `LIMIT` and `OFFSET` or a condition, fewer columns, or a long value in parts with a function such as `substr()`.
+`notice` says how many rows are missing, or that a value or the message is cut, and how to read the rest on the engine of the connection: `LIMIT` and `OFFSET` and `substr(col::text, 1, 60000)` on PostgreSQL, `LRANGE key 20 39` and `GETRANGE` on Redis, `$skip`, `$limit`, `$substrCP` and `$slice` on MongoDB. Where an engine has no function for a part of a value (Cassandra, DynamoDB, Elasticsearch), it only says what is cut.
 The database still reads up to `row_limit` rows for it, so a smaller `LIMIT` is also faster.
 An error is cut at 64 KB too: a server can quote a whole value in one.
 
