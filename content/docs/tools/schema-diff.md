@@ -173,7 +173,9 @@ tables. The other connection is opened for the diff and closed when it ends. The
   seems to have a new name only, the reason holds the `RENAME VALUE` statement, and tables that need the new name are left out.
   A new value can be used only after it is committed, so the web app commits such values before the rest of the plan. In a
   migration file a `NOTE` marks them: run them first, by themselves. The down script leaves a new value in place.
-- A table that needs a function, a sequence or a domain that FROM does not have is left out, and the reason names it.
+- **Sequences, domains and composite types** that only TO has are made before the tables that need them, with all their options, and the down script drops
+  them again. One that differs, or that only FROM has, is named. So is a range type, and one that needs a function that FROM does not have.
+- A table that needs a function, a range type or a collation that FROM does not have is left out, and the reason names it.
 - An exclusion constraint, a unique constraint and a primary key are made as constraints, with `INCLUDE`, `WITH`, `WHERE`,
   `NULLS NOT DISTINCT` and `DEFERRABLE`. A difference in one of them drops the constraint and adds it again, which writes its
   index anew. CockroachDB has no exclusion constraints and no `DEFERRABLE` ones: a table that needs one is named in the answer
@@ -193,6 +195,15 @@ tables. The other connection is opened for the diff and closed when it ends. The
   created by the diff, so create it first. A column of the partition key cannot get another collation; its table is left out.
 - On CockroachDB a table with such a change of a column is left out, and partitions are not compared. Of the column properties only the
   collation is read: a new table gets it, and a table with another collation in a column is left out.
+- **Table settings** are compared and changed in place: `UNLOGGED`, storage parameters (`fillfactor`, `autovacuum_…`, `toast.…`), the comment, `REPLICA IDENTITY`
+  `FULL` and `NOTHING`, the statistics target and `n_distinct` of a column, extended statistics, and the options of the sequence behind an
+  identity or serial column (`INCREMENT BY`, `START WITH`, limits, `CACHE`, `CYCLE`). The number a sequence is at stays; a new limit that it
+  is outside of is refused by the server.
+- `SET UNLOGGED` and `SET LOGGED` write the whole table anew, and nobody can read it meanwhile: a comment behind the statement says so. A logged table cannot reference
+  an unlogged one, so the tables are changed in the order that allows it. Two tables that reference each other are left as they are and named.
+- **Row security.** `ENABLE` and `FORCE ROW LEVEL SECURITY` and the policies are compared. Policies that go or change are dropped before all
+  other changes and the new ones made after them, so run the plan in one transaction, as the web app does. The roles that a policy names must exist.
+- Named, not planned: a replica identity that uses an index, another access method, and `UNLOGGED` on a partitioned table.
 - **Partitions.** A partitioned table is made with its `PARTITION BY`, and each partition with `PARTITION OF` and its bounds, also
   a new partition of a table that is already there. Columns, keys and indexes of a partition follow its table, so a change of
   the table is planned once. What a partition has for itself is compared: a default, `NOT NULL`, an index, a foreign key.
@@ -211,6 +222,13 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Partitions are changed in place, with `ALTER TABLE … PARTITION BY …` or `REMOVE PARTITIONING`. The rows stay. The server copies the
   whole table for it, and refuses when a row belongs in none of the new partitions.
 - The storage engine of a partition is left out; it is the table's.
+- **Table settings.** The comment, the default collation, `ROW_FORMAT`, `KEY_BLOCK_SIZE`, `MAX_ROWS`, `STATS_PERSISTENT` and the like are changed in place, and so is the
+  storage engine between InnoDB, MyISAM and Aria. A new engine or row format writes the whole table anew; a comment behind the change says so.
+  A table with another engine (`MEMORY`, `CSV`, …) is made with it, but one that is there is not changed to or from it, because rows or keys could be lost.
+- Another default collation is planned with the columns that follow it: a default alone would change none of them. A table that has the
+  collation of its database gets that of the changed database. Between MySQL and MariaDB the default collations are named, not planned.
+- Named, not planned: encryption, page compression and other options; on MariaDB also a `KEY_BLOCK_SIZE` that is taken back or changed, which the
+  server would leave in every index. The next `AUTO_INCREMENT` number is not compared.
 - Indexes keep their kind (`SPATIAL`, `FULLTEXT` with its parser, `USING HASH`), the length and direction of each part, also in the primary key,
   expressions, comments, and `INVISIBLE` or `IGNORED`.
 - A generated column that goes from `STORED` to `VIRTUAL` or back is dropped and added in one `ALTER TABLE`, with its indexes; the server computes
@@ -242,13 +260,19 @@ are all compared.
 
 - The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
   every schema, so it is compared by its columns.
-- `INCLUDE` columns, `DESC`, a fill factor and other settings of an index are compared and named, not planned.
+- `INCLUDE` columns, `DESC`, the fill factor, `PAD_INDEX` and `IGNORE_DUP_KEY` of an index are compared; an index that differs in one is dropped and made again.
+- `PERSISTED` of a computed column is added or dropped in place.
+- `CLUSTERED`, a disabled index, and the options of a primary key or a unique constraint are compared and named, not planned.
 
 ### CockroachDB
 
 Types are written as the server reports them (`INT4`, `STRING(9)`, `GEOMETRY(POINT,4326)`). Compared with a PostgreSQL schema, the
 same type under the other server's name is not a difference, and a plan has the names of the server it runs on. Rules, extended
-statistics, collations, and the settings of tables and sequences are not read there; the answer names them.
+statistics and collations are not read there; the answer names them.
+
+The comment of a table and the options of an identity column (`START`, `INCREMENT`, limits, `CACHE`) are changed in place. Storage parameters such as
+those of a row-level TTL, row security and policies are compared and named, not planned. Against a PostgreSQL schema only the comment and
+the identity options are compared.
 
 ### DuckDB
 
