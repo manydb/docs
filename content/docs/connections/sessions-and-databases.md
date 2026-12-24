@@ -60,9 +60,13 @@ When a ping fails, the terminal's status dot turns red and the status line says 
 
 {{< action "cancel_queries" >}} stops a reconnect that takes too long in the terminal. A pinned query tab stays on the old connection there: unpin and pin it again. Open transactions, temporary tables and `SET` values end with the old connection. In the browser a running statement or job ends too, and the question names it.
 
-When the connection was edited meanwhile and goes to another server, the browser asks before it moves there, and unsent changes do not come along. Another SSH host, proxy, database file or cloud account counts as another server. The terminal reconnects to the server it was on; disconnect and connect again to use the new settings. The same holds for the safe mode and the read-only mark: an open workspace keeps the ones it was opened with.
+When the connection was edited meanwhile and goes to another server, the browser asks before it moves there, and unsent changes do not come along. Another SSH host, proxy, database file or cloud account counts as another server. The terminal reconnects to the server it was on; disconnect and connect again to use the new settings.
 
-A workspace that is still open on the old place, or whose connection was deleted, goes on under a name of its own. Its history, safe mode, pins and saved tabs are no longer stored for the connection.
+An open workspace follows its connection when another terminal or the browser changes it, and the terminal says so in its status line:
+
+- **Renamed**: history, pins, saved tabs and the last session go on under the new name.
+- **A stricter safe mode or read-only**: both hold in the open workspace at once. In the terminal new masks do too. A looser setting changes nothing until you connect again.
+- **Deleted, or moved to another place**: the workspace goes on under a name of its own. Its history, safe mode, pins and saved tabs are no longer stored for the connection, also when a new connection takes the old name.
 
 ## Slow queries
 
