@@ -151,6 +151,29 @@ Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Serv
 
 One sheet named after the table (characters `: \ / ? * [ ]` become `_`, cut to 31 characters), the header row first, numbers and booleans as Excel values, NULL as an empty cell. `NUMERIC` and `DECIMAL` values are numbers too and show the decimals they have (`20.00`). A number of more than 15 digits is written as text, because Excel would round it. A text of more than 32,767 characters does not fit an Excel cell: the export stops and names the column and row, so leave that column out or use CSV or Parquet. Gzip does not apply. The header and NULL options are CSV-only and are ignored. Rows go through a temporary file on disk, and the workbook is written when the last row is in; the other text formats are written as the rows arrive.
 
+### Parquet
+
+**Parquet** is offered next to CSV, JSON, SQL and Excel. A column gets the Parquet type that stands for its database type:
+
+| Column | In the file |
+|---|---|
+| whole numbers | `INT64`; `UINT64` for unsigned ones |
+| floating-point numbers, and every number with a fraction in SQLite | `DOUBLE` |
+| `DECIMAL`, `NUMERIC`, `NUMBER`, `HUGEINT` | `DECIMAL` with the precision and scale of the column; 38 digits and the longest fraction in the column where it has none |
+| booleans | `BOOLEAN` |
+| `DATE` | `DATE` (Oracle's has a time of the day: a timestamp) |
+| `TIME` | `TIME` in microseconds, without a zone |
+| `TIMESTAMP`, `DATETIME`, `DATETIME2` | `TIMESTAMP` that is not adjusted to UTC: the clock as the table shows it |
+| `TIMESTAMP WITH TIME ZONE`, `DATETIMEOFFSET`, ClickHouse `DateTime`, BigQuery and Cassandra `TIMESTAMP`, MongoDB dates | `TIMESTAMP` adjusted to UTC: the same point in time in every zone. The offset it was written with is not kept. |
+| `UUID` | `UUID` |
+| binary | `BYTE_ARRAY` |
+| `JSON`, and the lists, structs and maps of DuckDB, ClickHouse, BigQuery and Snowflake | JSON text, marked as `JSON`. They are not written as nested columns. |
+| everything else (intervals, `TIME WITH TIME ZONE`, PostgreSQL arrays and `MONEY`) | text |
+
+Timestamps are in microseconds, and in nanoseconds when a value has them. Every column is nullable, and the column order is the result's.
+
+Details and limits: when one value does not fit the type, the whole column is written as text, so that nothing is lost. That is so for `NaN` in a `NUMERIC` column, PostgreSQL's `infinity`, MySQL's `0000-00-00`, a MySQL `TIME` below zero or above 24 hours, a year before 1 or after 9999, and a number of more than 38 digits. MySQL's `TIMESTAMP` is written as the session shows it, without a zone. All rows are read before the first one is written; those after the first 10,000 go through a temporary file, next to the export or in the temporary folder. Two result columns with the same name need an alias. gzip is not offered: a Parquet file is compressed inside.
+
 ## File names
 
 The default name comes from `[export] filename`, default `{table}-{date}`, and the extension of the format (`csv`, `csv.gz`, `json`, `json.gz`, `sql`, `sql.gz`, `xlsx`, `parquet`) is added unless the pattern already ends with it.
@@ -208,26 +231,3 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 | `[sidebar] load_system_schemas` | `false` | list system schemas in the several-tables picker |
 
 See the [settings reference](../../configuration/settings-reference/). The HTTP endpoint is `POST /api/sessions/{sid}/export` (`mode` `table`, `page` or `query`; `job: true` runs a table export in the background, fetched from `GET …/jobs/{id}/file`); see the [API](../../web-ui/api/).
-
-## Parquet
-
-**Parquet** is offered next to CSV, JSON, SQL and Excel. A column gets the Parquet type that stands for its database type:
-
-| Column | In the file |
-|---|---|
-| whole numbers | `INT64`; `UINT64` for unsigned ones |
-| floating-point numbers, and every number with a fraction in SQLite | `DOUBLE` |
-| `DECIMAL`, `NUMERIC`, `NUMBER`, `HUGEINT` | `DECIMAL` with the precision and scale of the column; 38 digits and the longest fraction in the column where it has none |
-| booleans | `BOOLEAN` |
-| `DATE` | `DATE` (Oracle's has a time of the day: a timestamp) |
-| `TIME` | `TIME` in microseconds, without a zone |
-| `TIMESTAMP`, `DATETIME`, `DATETIME2` | `TIMESTAMP` that is not adjusted to UTC: the clock as the table shows it |
-| `TIMESTAMP WITH TIME ZONE`, `DATETIMEOFFSET`, ClickHouse `DateTime`, BigQuery and Cassandra `TIMESTAMP`, MongoDB dates | `TIMESTAMP` adjusted to UTC: the same point in time in every zone. The offset it was written with is not kept. |
-| `UUID` | `UUID` |
-| binary | `BYTE_ARRAY` |
-| `JSON`, and the lists, structs and maps of DuckDB, ClickHouse, BigQuery and Snowflake | JSON text, marked as `JSON`. They are not written as nested columns. |
-| everything else (intervals, `TIME WITH TIME ZONE`, PostgreSQL arrays and `MONEY`) | text |
-
-Timestamps are in microseconds, and in nanoseconds when a value has them. Every column is nullable, and the column order is the result's.
-
-Details and limits: when one value does not fit the type, the whole column is written as text, so that nothing is lost. That is so for `NaN` in a `NUMERIC` column, PostgreSQL's `infinity`, MySQL's `0000-00-00`, a MySQL `TIME` below zero or above 24 hours, a year before 1 or after 9999, and a number of more than 38 digits. MySQL's `TIMESTAMP` is written as the session shows it, without a zone. All rows are read before the first one is written; those after the first 10,000 go through a temporary file, next to the export or in the temporary folder. Two result columns with the same name need an alias. gzip is not offered: a Parquet file is compressed inside.

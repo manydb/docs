@@ -17,7 +17,7 @@ Everything manydb does, in the terminal and in the browser, with screenshots of 
   {{< card link="structure" title="Structure" subtitle="Columns, keys, indexes, views, functions, schemas, databases." >}}
   {{< card link="sql-editor" title="SQL editor" subtitle="Autocomplete, parameters, results, charts, history, saved queries." >}}
   {{< card link="safety" title="Safety" subtitle="Safe mode levels, read-only, passcode lock, the web token." >}}
-  {{< card link="import-export" title="Import, export, backup" subtitle="CSV, JSON, SQL and Excel; pg_dump and friends." >}}
+  {{< card link="import-export" title="Import, export, backup" subtitle="CSV, JSON, SQL, Excel and Parquet; pg_dump and friends." >}}
   {{< card link="tools" title="Tools" subtitle="Search, process list, users, ER diagram, metrics boards, diff." >}}
   {{< card link="automation" title="AI and automation" subtitle="Assistant, MCP server, plugins, CLI." >}}
   {{< card link="engines" title="Engines" subtitle="What each database driver supports." >}}
