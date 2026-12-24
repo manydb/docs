@@ -1,26 +1,52 @@
 # Builds the site with Hugo and publishes it to GitHub Pages at https://manydb.github.io/docs/, the address in
 # hugo.yaml that the landing page and the app link to. Needs Settings > Pages > Source set to "GitHub Actions" once.
+# A push or a pull request to dev only builds the site (job "check"): nothing is uploaded or published.
 name: pages
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
+  pull_request:
+    branches: [dev]
   workflow_dispatch:
+
+# The one Hugo that builds the site; README.md and the development pages name it too. At least 0.158.0 is needed:
+# `label` of a language in hugo.yaml is from there, `hugo.Data` in layouts/shortcodes from 0.156.0.
+env:
+  HUGO_VERSION: 0.169.0
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# One deployment at a time; a run that is already publishing is left to finish.
+# One deployment at a time; a run that is already publishing is left to finish. The checks of dev have groups of
+# their own, so that they never hold up or replace a deployment.
 concurrency:
-  group: pages
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && 'pages' || format('pages-check-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  check:
+    if: github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
-      HUGO_VERSION: 0.146.0 # the oldest version the vendored Hextra theme accepts (_vendor/.../theme.toml)
+    permissions:
+      contents: read
+    steps:
+      - name: Install Hugo
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # enableGitInfo reads each page's last commit
+      - name: Build
+        env:
+          HUGO_ENVIRONMENT: production
+        run: hugo --gc --minify
+
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     steps:
       - name: Install Hugo
         run: |
