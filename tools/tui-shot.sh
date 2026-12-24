@@ -16,8 +16,8 @@
 # Special tokens:  sleep:N  (wait N seconds)   type:TEXT  (type TEXT literally, spaces allowed when quoted)
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-# Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh).
-printf 'tui\t%s\n' "$(printf '%q ' "$@")" >> "$(dirname "$0")/shots.log"
+# Every invocation is appended to docs/tools/shots.log so a screenshot can be regenerated later (docs/tools/reshoot.sh, which replays it and adds no line).
+[ -n "${MANYDB_RESHOOT:-}" ] || printf 'tui\t%s\n' "$(printf '%q ' "$@")" >> "$(dirname "$0")/shots.log"
 out=""; conn=""; extra=""; size="150x42"; boot=2; delay=0.4; keep=0; ansi=0
 while getopts "o:c:a:s:b:d:kt" opt; do
   case $opt in
