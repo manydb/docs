@@ -187,9 +187,8 @@ literals and row values. See [AI and automation](../../automation/).
 
 ## Details and limits
 
-- The terminal's list is read when you open the History tab; after you run something, switch to another
-  sidebar tab and back (or press {{< key "3" >}} again) to see the new entry. The browser drawer reloads
-  when you search or reopen it.
+- An open list follows what you run in the same program: the new entry, or an undo, appears on top. What the
+  other program or another window runs appears when you open the list again (in the terminal {{< key "3" >}}).
 - Entries cannot be edited. The terminal cannot delete a single entry; the browser can.
 - The history follows the connection: when you [rename a connection](../../connections/connection-list/), its history goes along.
 
