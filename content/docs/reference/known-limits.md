@@ -36,7 +36,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 | Shared folders are not merged | A pull only moves forward and a push only adds commits; when both sides changed, manydb stops. | Run the `git` command it names, then go on in manydb. |
 | Shared files are removed or renamed with git | There is no menu entry for it, and after a change by hand a pull or push stops until you commit or discard it. | Use `git rm` / `git mv` and commit, or your synced drive. |
 | A push knows only this machine's publishing | A file published by manydb on another machine, or before `shared.json` was lost, counts as changed by hand. | Commit it with git, or publish it again. |
-| Split down | The second editor's text is not saved with the tab. | Save the second editor's text to a saved query or file. |
+| Split down | `auto_save_tabs` does not save the text of the second editor: it is gone on the next connect. A page reload in the browser keeps it. | Save the second editor's text to a saved query or file. |
 | Rectangular selection (web) | Columns count characters, so tabs and wide characters shift the rectangle. | Avoid block selection over tabs. |
 | Index suggestions | Explain only proposes plain indexes for tables that are read in full, on PostgreSQL and MySQL. Expression, partial, `LIKE` and covering indexes are never proposed, nor one for a single partition or on MariaDB. | Read the plan and write the index yourself. |
 | MySQL routine bodies without `BEGIN` | A `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` whose body is a bare `IF` or loop, with no `BEGIN … END` around it, is cut at its first `;`. | Wrap the body in `BEGIN … END`, or use `DELIMITER`. |
