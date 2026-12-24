@@ -27,6 +27,8 @@ to run with them:
 with `run_default = "all"`. It asks for the parameters of what it runs, and safe mode asks its questions as for
 any other run.
 
+[Explain](../explain/) asks for the values too.
+
 The dialog is called **Variables** in the terminal and **Query parameters** in the browser. It has one
 field for each name, however often the name occurs, also when several statements run together: they share the
 value. A `?` has no name, so [each one has its own field](#several-statements). In the terminal the first field is the format, and
