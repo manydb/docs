@@ -1,0 +1,6 @@
+[
+  {"sku": "LMP-001", "title": "Brass desk lamp", "price": "49.90", "in_stock": true},
+  {"sku": "LMP-002", "title": "Linen lamp shade", "price": "19.50", "in_stock": false},
+  {"sku": "MUG-010", "title": "Stoneware mug", "price": "12.00", "in_stock": true},
+  {"sku": "RUG-200", "title": "Wool runner 70x200", "price": "129.00", "in_stock": true}
+]
