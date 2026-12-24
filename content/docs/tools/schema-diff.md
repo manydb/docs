@@ -30,8 +30,8 @@ InfluxDB, Athena and Elasticsearch `manydb cannot change tables on InfluxDB`.
 | **FROM schema (the SQL runs here)** | **Change schema** | the schema that the statements change; prefilled with the current schema. On an engine without schemas it is the current database. |
 | **TO is in** | **to look like** | `this connection`, or another saved connection of the same SQL family (PostgreSQL / CockroachDB, MySQL / MariaDB, or the same driver). The web leaves the choice out when there is no such connection, and does not list connections that ask for their password. |
 | **TO schema** | **schema** (**to look like** without other connections) | the schema to copy; empty means the schema the other connection opens in |
-| **Include DROP TABLE for tables missing in TO** | **Migration files also drop the tables that only the first schema has** | off by default. Off, the terminal's editor tab has the drops as comments, and migration files leave those tables alone. |
-| **Write** | the buttons **Plan changes** and **Migration files…** | what to make of the diff: an editor tab (terminal) or a plan to send (web), or migration files (both) |
+| **Include DROP TABLE for tables missing in TO** | **Drop the tables that only the first schema has** | off by default. Off, an editor tab has the drops as comments, and migration files leave those tables alone. The web app's **Plan changes** always has them. |
+| **Write** | the buttons **Plan changes**, **Open in editor** and **Migration files…** | what to make of the diff: an editor tab or migration files (both), or a plan to send (web) |
 
 MySQL and MariaDB have no schemas inside a database, so there you compare with another connection, for example
 `Shop (MySQL)` with `Shop (MariaDB)`.
@@ -60,7 +60,7 @@ Tables are matched by name. Enum types on PostgreSQL and CockroachDB are compare
 Views, functions, procedures, sequences, triggers, rules, row security policies, other types and the settings of a table (its
 comment, storage options, engine, row security) are compared, but no statements are made for them: each one that differs is
 [named](#what-cannot-be-planned). When nothing differs, the message says what was not compared at all, such as owners and grants.
-On engines other than PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, DuckDB and [ClickHouse](#clickhouse) these objects are compared by name only,
+On engines other than PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, SQL Server, DuckDB and [ClickHouse](#clickhouse) these objects are compared by name only,
 and `CHECK` constraints and triggers not at all.
 
 Foreign keys in
@@ -97,7 +97,8 @@ new editor tab` for the header above), or says `the schemas are the same`, with 
 
 **Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 10 statements?`
 for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** asks you to type the number of statements when tables are dropped or the plan has more than 100 statements, then runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
-larger view; **Cancel** sends nothing. When nothing differs the dialog says
+larger view; **Cancel** sends nothing. The plan is sent as a whole. To change a statement or leave one out, take **Open in editor** in
+the form instead: it writes the same text to an editor tab as the terminal does. When nothing differs the dialog says
 `No differences: the two schemas have the same structure.` and what was not compared.
 
 {{< callout type="warning" >}}
@@ -180,6 +181,8 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - An identity column, a serial column and a plain one are changed into each other in place: `ADD GENERATED … AS IDENTITY`,
   `SET GENERATED`, `DROP IDENTITY`, or a sequence of its own. The numbers go on after the largest one in the table
   (`SELECT setval(…)`). The sequence of a serial column that is no longer serial is dropped.
+  The name of a sequence that belongs to a column is not compared: it stays the old one when the table is renamed. A column that
+  becomes serial gets `<table>_<column>_seq`, or the same with a number behind it when that name is taken.
 - A stored generated column that becomes a plain one keeps its values (`DROP EXPRESSION`). Migration files leave it out, because
   the down script could not take it back.
 - A generated column with another expression, or a plain column that becomes a generated one, is left out: drop the column and
@@ -228,6 +231,18 @@ are all compared.
 - An index or a projection that is added is only filled for new rows; the comment behind the statement has the `MATERIALIZE` for the others.
 - A dictionary that differs is replaced. Views are named when they differ, and not planned.
 - A password that differs is not seen, because ClickHouse shows none.
+
+### SQL Server
+
+- The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
+  every schema, so it is compared by its columns.
+- `INCLUDE` columns, `DESC`, a fill factor and other settings of an index are compared and named, not planned.
+
+### CockroachDB
+
+Types are written as the server reports them (`INT4`, `STRING(9)`, `GEOMETRY(POINT,4326)`). Compared with a PostgreSQL schema, the
+same type under the other server's name is not a difference, and a plan has the names of the server it runs on. Rules, extended
+statistics, collations, and the settings of tables and sequences are not read there; the answer names them.
 
 ### DuckDB
 
