@@ -59,7 +59,7 @@ The **File** field may itself hold a pattern: `{connection}`, `{database}`, `{ta
 
 | Control | Shown for | What it does |
 |---|---|---|
-| **Format** | always | **CSV**, **JSON**, **SQL INSERTs**, **Excel (xlsx)**, **Parquet**. |
+| **Format** | always | **CSV**, **JSON**, **SQL INSERTs** ([not on every engine](#sql-inserts)), **Excel (xlsx)**, **Parquet**. |
 | **Rows** | a table | **Whole table (filters applied)** or **Current page only**. |
 | warning | CSV | The same delimiter / decimal warning as the terminal. |
 | **Header row** | CSV | On by default. |
@@ -77,7 +77,7 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 
 | Scope | Terminal | Web |
 |---|---|---|
-| Whole table | Every row matching the applied filters, read 1,000 rows at a time in the order of the primary key (of every column when there is none). The grid's sort is not used. | The same, as a background job on the server. |
+| Whole table | Every row matching the applied filters, in the order of the primary key; without one, in most engines, as they are stored. The grid's sort is not used. How the rows are read depends on the engine, see [Details and limits](#details-and-limits). | The same, as a background job on the server. |
 | Current page | The rows loaded in the grid as they are on screen, including pending edits you have not committed; rows marked for deletion are left out. | The page is read again from the database with the grid's filters, sort, page size and offset, so pending edits are **not** in the file. |
 | Filtered rows ({{< key "M-e" >}}) | The filters that were last applied; edits in the bar that you have not applied are ignored. With no filter it is the whole table. | The filters as they stand in the bar, applied or not, over the whole table (not just the page). |
 | Query result | The rows the result tab holds (up to the row limit it ran with). | As many rows as the result tab shows, **Load more** included. An editable result is written from the rows the server holds; for any other the statement is **run again**. Then only one read-only statement can be exported: "only a single read-only statement can be exported", and "the statement returned no rows" for one that returns none. |
@@ -140,6 +140,10 @@ One `INSERT INTO "schema"."table" (columns) VALUES (…);` per row, quoted for t
 
 Values are written the way the engine reads them back: binary data as a binary literal (`'\x00ff'` on PostgreSQL, `X'00ff'` on MySQL and SQLite, `0x00ff` on SQL Server, `HEXTORAW('00ff')` on Oracle), dates and times as `2024-01-02` and `2024-01-02 03:04:05` on MySQL, SQLite and ClickHouse and in ISO form with their offset elsewhere, `NaN` / `Infinity` in quotes. On Cassandra, numbers, UUIDs and durations are written bare and collections, tuples, user types and vectors with `fromJson('…')`. A repeated column name gets a number, as in JSON.
 
+MongoDB, Redis, Elasticsearch and InfluxDB have no `INSERT` statement that could read such a file, so SQL is not offered there: use JSON, which holds whole documents on MongoDB and Elasticsearch, or CSV. The API refuses it with `this engine has no INSERT statement, so nothing could read an SQL file: use JSON or CSV`.
+
+On DynamoDB the file has PartiQL, one `INSERT INTO "table" VALUE {'id': 'u1', 'roles': <<'admin', 'dev'>>, …};` per item with the attributes that item has, and importing it as SQL on DynamoDB gives the same items. PartiQL has no statement that creates or drops a table, so neither is offered. An item with binary data, or one whose statement would be longer than the 8,192 characters DynamoDB takes, stops the export with an error; JSON has neither limit. **Current page only** in the terminal needs the page without unsent edits.
+
 Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Server `rowversion`) are left out, since an `INSERT` cannot set them. The values of an identity column that is always generated are kept: the statements say `OVERRIDING SYSTEM VALUE` on PostgreSQL and turn `IDENTITY_INSERT` on and off around each row on SQL Server.
 
 ### Excel (xlsx)
@@ -181,6 +185,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 
 - A time limit the server sets for statements (`statement_timeout`, `max_execution_time`, `max_statement_time`) does not end an export on PostgreSQL, CockroachDB, MySQL, MariaDB and ClickHouse (there the limits on the size of a result, `max_result_rows` and `max_result_bytes`, do not either; for an account that has such a limit and may not change it, the table is read in pages by `OFFSET`); cancelling the export stops the statement on the server.
 - The file holds the rows in the order of the primary key; without one, in most engines, as they are stored. The grid's sort does not apply to a whole-table export; to have the rows sorted, export a query.
+- A CSV, Excel or Parquet file of a MongoDB, DynamoDB or Elasticsearch table has a column for every field of any document, also for fields the grid does not show because only later documents have them. The rows go through a temporary file until all are read, so the export needs that room as well. If you choose the columns, the file has only those.
 - A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.`
 - The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows, and the dialog says so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
 

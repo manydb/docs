@@ -87,7 +87,7 @@ The structure editor plans one `ALTER TABLE` with every change, plus a separate 
 - Editing a trigger opens a script that drops the trigger and creates it again. MySQL cannot take the drop back: if the server rejects the new body, the trigger is gone until a corrected version runs.
 - After a statement that leaves something on its connection (`SET`, `START TRANSACTION`, `LOCK TABLES`, `CALL`, a user variable) that connection is closed instead of being reused, so `SET foreign_key_checks = 0` never reaches a later grid save. Run it together with the statements that need it, or pin the tab.
 - A number typed into a `BIT` cell is stored as that number. `0x1F`, `b'101'`, `true` and `false` work too.
-- **Pin connection to this tab** keeps one connection for the tab, so `START TRANSACTION`, `SET @x` and temporary tables carry over. If that connection drops, the next statement fails with `the pinned connection was lost (its transaction is gone); close and pin again` instead of quietly running outside your transaction. While a tab is pinned, a structure change is refused (`structure changes are DDL, which MySQL commits implicitly together with your open transaction: release the pin first`). Grid commits on the pin run inside your transaction without a `BEGIN` of their own.
+- **Pin connection to this tab** keeps one connection for the tab, so `START TRANSACTION`, `SET @x` and temporary tables carry over. If that connection is lost, the statement that finds out fails with `… (the connection is lost, and the open transaction with it: it is rolled back)`, and the tab does not go on outside your transaction: see [One connection for a transaction](../../sql-editor/query-tab/#one-connection-for-a-transaction). While a tab is pinned, a structure change is refused (`structure changes are DDL, which MySQL commits implicitly together with your open transaction: release the pin first`). Grid commits on the pin run inside your transaction without a `BEGIN` of their own.
 - {{< key "C-d X" >}} runs `EXPLAIN FORMAT=JSON` and shows the plan as a tree, with [index suggestions](../../sql-editor/explain/#index-suggestions) below it.
 
 ## Safe mode
@@ -96,7 +96,7 @@ The read-only test follows MySQL's lexer. Backslash escapes are honoured, `#` an
 
 ## Tools
 
-- **Process list**: `SHOW FULL PROCESSLIST`. Kill sends `KILL QUERY <id>`, which stops the statement and keeps the connection. Refused on `read_only`.
+- **Process list**: `SHOW FULL PROCESSLIST`. Kill sends `KILL QUERY <id>`, which stops the statement and keeps the connection, or `KILL CONNECTION <id>` for a connection that is asleep, which ends it and rolls its open transaction back. The question says [which of the two](../../tools/process-list/#killing). Refused on `read_only`.
 - **Users**: accounts with host, global privileges, database and table grants (parsed from `SHOW GRANTS`), and the limits `MAX_QUERIES_PER_HOUR`, `MAX_UPDATES_PER_HOUR`, `MAX_CONNECTIONS_PER_HOUR` and `MAX_USER_CONNECTIONS`.
 - **Backup / restore**: `mysqldump` and `mysql`.
 - **Import**: on-conflict `update` and `replace` both become `INSERT … ON DUPLICATE KEY UPDATE` over the mapped columns. MySQL's `REPLACE` would delete the row first, wiping unmapped columns and firing cascades. The rows of a file go into one transaction. A new table is created before the transaction opens, because MySQL commits `CREATE TABLE`: after a failure the error ends with `(rolled back; the new table stays, MySQL commits CREATE TABLE)`.
