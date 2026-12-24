@@ -127,6 +127,10 @@ documents or Redis elements, or has more than 100 statements, applying first ask
 **Cancel**. **Send changes** asks you to type the number of statements in the same cases as the terminal, and then goes through the
 safe-mode gate.
 
+Once it is applied, both say what was done (`data diff: 2 inserted, 1 deleted`) and an open tab of FROM
+[shows the new rows](../../browsing-data/data-grid/#when-something-else-writes-to-the-table). On an engine without transactions a
+diff can stop half way: the message says how many of the changes are saved, and the open tab shows those. Compare again for the rest.
+
 When the tables already hold the same rows: the terminal says `nothing to change: the two sides are the same`, the
 web dialog `The tables hold the same rows.` When nothing can be applied but [masked columns](#masked-columns) were left
 out, both say `No difference that can be applied.` and what was not compared.

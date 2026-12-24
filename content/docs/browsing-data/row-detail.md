@@ -6,6 +6,8 @@ weight: 70
 
 {{< key "C-d Space" >}} (`toggle_row_detail`) opens the row-detail pane: every column of the current row as a label and a value, one per line, which is easier to read than a wide grid for tables with many columns. Moving in the grid updates the pane; {{< key "C-l" >}} (`focus_right`) moves into it and {{< key "C-h" >}} back. The browser shows the same pane on the right.
 
+It works on the result of a query as well: the pane follows the row of the result, and a value can be edited where the result can be (one table, with its whole key). While a chart or the message is shown, the pane has no row.
+
 Inside the pane you can edit a value (an ordinary pending edit), apply a **quick value** (NULL, EMPTY, DEFAULT, now) and open quick look on long values with PRETTY / MINIFY for JSON. With several rows selected in the grid the pane edits all of them: a value you set is applied to every selected row.
 
 What is saved with a tab (split, detail pane) is described in [Panes and focus](../../workspace/panes/).
