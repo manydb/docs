@@ -28,6 +28,10 @@ options = { warehouse = "COMPUTE_WH", role = "ANALYST", schema = "PUBLIC" }
 - The structure editor (add, rename, drop columns; change type and NULL-ability; drop a default; primary key and foreign keys); clone with `CLONE`.
 - `EXPLAIN USING TEXT`.
 
+## Snowflake Scripting
+
+A block is sent as one statement, with or without `$$` around it: `DECLARE … BEGIN … END`, `IF`, `CASE`, `LOOP`, `WHILE`, `REPEAT` and `FOR`, and the body of a procedure, function, task or alert. What it returns is shown as a result. Safe mode treats a block as a write. On a connection with [masked columns](../../safety/audit-and-masking/), every column of its result is masked when the block names a masked column. `BEGIN` alone, `BEGIN TRANSACTION`, `BEGIN WORK` and `BEGIN NAME …` start a transaction.
+
 ## Details and limits
 
 - **Tested against a simulated API only.** There is no Snowflake emulator, so this driver's tests run against a fake server built from Snowflake's documentation. Treat it as new: check a statement in Preview before sending it, and report what differs.
