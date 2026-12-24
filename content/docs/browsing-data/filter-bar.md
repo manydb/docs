@@ -110,6 +110,11 @@ The operator list depends on the engine. PostgreSQL has the longest list:
   stored as text.
 - On a binary column, type the bytes as the cell shows them: `\x` and hex digits, such as `\x00ff`. This works for the
   operators that compare values on PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, libSQL, SQL Server and Oracle.
+- On an array, map, tuple or struct column (ClickHouse, DuckDB) type the value as the cell shows it, as JSON: `["a","b"]`
+  or `{"k":1}`; blanks do not matter. `=`, `<>`, `IN`, `NOT IN` and the text operators compare with that text. The engine's own
+  spelling, such as `['a']`, works too. A composite, `xml` or `point` column of PostgreSQL and a `BIT` column of MySQL and MariaDB are found by the text of the cell as well.
+- `<`, `>` and `BETWEEN` are refused where the values have no order (a map of ClickHouse; `xml`, `point` and composites on PostgreSQL):
+  `x: values of type xml have no order`.
 - `BETWEEN` without the `AND` fails with `BETWEEN needs two values: low AND high`.
 - An empty value is a value: `= ` with nothing typed compares with the empty string. In the browser a
   row with an empty value is left out when you apply.

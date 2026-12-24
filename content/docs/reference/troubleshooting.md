@@ -6,15 +6,14 @@ weight: 70
 
 Each entry starts from what you see, quotes the message manydb prints (verified against the code), and gives the cause and the fix. Messages from the terminal UI appear in an error box or the status line; the web shows the same text in a notification or under the form. Startup errors are printed to standard error as `manydb: <message>` and manydb exits with status 1.
 
-{{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. The address appears twice because the default `ssl_mode = prefer` tries TLS first and then plain text; both attempts were refused. When the two lines differ, read the last one: it is the real cause.{{< /ui >}}
+{{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. Above that text both say in one sentence what to check. With the default `ssl_mode = prefer` a PostgreSQL connection is tried with TLS first and then without; when the two attempts fail in different ways, both are listed and the last one is the real cause.{{< /ui >}}
 
 ## Connecting
 
 ### Connection refused or nothing answering
 
 ```text
-connect Shop: connect to postgres: failed to connect to `user=manydb database=shop`:
-	127.0.0.1:55999 (127.0.0.1): dial error: dial tcp 127.0.0.1:55999: connect: connection refused
+connect Shop: connect to postgres: failed to connect to `user=manydb database=shop`: 127.0.0.1:55999 (127.0.0.1): dial error: dial tcp 127.0.0.1:55999: connect: connection refused
 ```
 
 ```text
