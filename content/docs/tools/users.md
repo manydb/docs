@@ -8,7 +8,7 @@ User management lists the server's accounts with their attributes and grants, an
 planned as SQL, shown to you first, and sent through the normal commit path, so [safe mode](../../safety/),
 read-only connections and the query history apply to it like to any other change.
 
-{{< ui tui="tools-users-mysql" web="tools-users" >}}The accounts of the MySQL demo server: name and host, global privileges, and the per-object grants.{{< /ui >}}
+{{< ui tui="tools-users-mysql" web="tools-users" >}}The accounts of the MySQL demo server: name and host, global privileges, and the per-object grants. The first account has every global privilege, so its row fills the web dialog; the others are below it.{{< /ui >}}
 
 ## How to open it
 
