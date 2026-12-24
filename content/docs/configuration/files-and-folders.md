@@ -79,6 +79,7 @@ The query history: one file per connection, one JSON object per line, oldest fir
 | `orig` | The changed rows of the commit, as JSON, when `[general] log_original_values` is on. |
 | `commit` | An id shared by the statements of one commit whose rows were logged. |
 | `unknown` | `true` when the server did not confirm the commit. |
+| `partial` | `true` when the statement was saved and others of its commit failed. |
 
 Limits:
 
