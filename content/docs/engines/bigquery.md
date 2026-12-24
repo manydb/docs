@@ -47,7 +47,8 @@ Statements end at `;`. These stay together and are sent as one script, so that n
 - **No transactions.** A batch is applied statement by statement; when one fails the error says how many were already applied.
 - Queries cost money: every statement in the editor is a query job. Browsing a table is a `SELECT` with a `LIMIT`, which BigQuery still bills for the columns read.
 - A filter value is typed text. When BigQuery refuses to compare it with a numeric column, manydb retries once with number-looking values sent as numbers.
-- `ARRAY` and `STRUCT` cells are shown as JSON and cannot be edited in the grid. A new row and an [import](../../import-export/import/) take the same JSON.
+- `ARRAY` and `STRUCT` cells are shown as JSON, and are edited as that JSON. A new row and an [import](../../import-export/import/) take the same JSON.
+- A row of a table without a primary key is found by all of its values; `ARRAY`, `STRUCT`, `JSON` and `GEOGRAPHY` are compared through their text. Before an edited or deleted row is sent, manydb counts the rows with that key or those values, which is one more query that BigQuery bills. When none is left or there are several, nothing is sent: change equal rows with a statement in the SQL editor.
 - An [export](../../import-export/export/) reads a table with one query. A JSON file holds `ARRAY`, `STRUCT` and `JSON` values as nested JSON, a SQL file as literals of their type.
 - **Any column** and Search in database leave out `BYTES`, `ARRAY`, `STRUCT`, `GEOGRAPHY` and `JSON` columns.
 - No indexes, triggers, process list or user management; an existing column cannot be made REQUIRED.

@@ -29,5 +29,6 @@ MariaDB runs `IF`, `CASE`, `LOOP`, `WHILE`, `REPEAT`, `FOR` and `BEGIN NOT ATOMI
 
 ## Limits
 
+- An `INVISIBLE` column is in the structure, marked as that, and not in the grid, as with `SELECT *`. An export leaves it out unless you turn **Include INVISIBLE columns** on; a SQL file without them names them in its first line. A duplicated row takes its value along. The rows of a table that has one and no primary key cannot be edited in the grid.
 - A sequence's options (`INCREMENT`, `CACHE`, `CYCLE`) are changed in the SQL editor, starting from its DDL.
 - MariaDB has no schemas and no materialized views. Its `RENAME DATABASE` does not exist, so rename is refused as on MySQL.

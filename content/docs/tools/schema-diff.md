@@ -5,7 +5,7 @@ weight: 60
 ---
 
 Schema diff compares the structure of two schemas and writes the SQL that makes the first (FROM) look like the
-second (TO): new tables, changed columns, indexes and foreign keys, and tables to drop. Use it to bring a staging
+second (TO): new tables, changed columns, indexes, keys and `CHECK` constraints, enum types, and tables to drop. Other objects that differ are named. Use it to bring a staging
 schema in line with production, or to see what a migration would have to do. Nothing is sent until you run or send
 the statements yourself. The same comparison can be saved as [migration files](#migration-files): an up and a down script.
 
@@ -30,8 +30,8 @@ InfluxDB, Athena and Elasticsearch `manydb cannot change tables on InfluxDB`.
 | **FROM schema (the SQL runs here)** | **Change schema** | the schema that the statements change; prefilled with the current schema. On an engine without schemas it is the current database. |
 | **TO is in** | **to look like** | `this connection`, or another saved connection of the same SQL family (PostgreSQL / CockroachDB, MySQL / MariaDB, or the same driver). The web leaves the choice out when there is no such connection, and does not list connections that ask for their password. |
 | **TO schema** | **schema** (**to look like** without other connections) | the schema to copy; empty means the schema the other connection opens in |
-| **Include DROP TABLE for tables missing in TO** | **Migration files also drop the tables that only the first schema has** | off by default. Off, the terminal's editor tab has the drops as comments, and migration files leave those tables alone. |
-| **Write** | the buttons **Plan changes** and **Migration files…** | what to make of the diff: an editor tab (terminal) or a plan to send (web), or migration files (both) |
+| **Include DROP TABLE for tables missing in TO** | **Drop the tables that only the first schema has** | off by default. Off, an editor tab has the drops as comments, and migration files leave those tables alone. The web app's **Plan changes** always has them. |
+| **Write** | the buttons **Plan changes**, **Open in editor** and **Migration files…** | what to make of the diff: an editor tab or migration files (both), or a plan to send (web) |
 
 MySQL and MariaDB have no schemas inside a database, so there you compare with another connection, for example
 `Shop (MySQL)` with `Shop (MariaDB)`.
@@ -48,14 +48,22 @@ Errors you may meet:
 ## What is compared
 
 For each table on both sides the diff reads the columns (name, type, collation, nullability, default, primary key), the
-indexes, the foreign keys and, on PostgreSQL, MySQL and MariaDB, the partitions (on PostgreSQL inheritance too), then plans the change through the same planner the
+indexes, the foreign keys, the `CHECK` constraints and, on PostgreSQL, MySQL and MariaDB, the partitions (on PostgreSQL inheritance too), then plans the change through the same planner the
 [structure editor](../../structure/structure-editor/) uses:
 
 - tables only in TO are created (a table referenced by another is created first);
 - tables in both are altered: added, dropped and changed columns, primary key, indexes, foreign keys;
 - tables only in FROM are dropped (a referencing table is dropped before the table it references).
 
-Tables are matched by name. Views, functions, sequences, triggers and other objects are not compared. Foreign keys in
+Tables are matched by name. Enum types on PostgreSQL and CockroachDB are compared and planned too, before the tables that need them.
+
+Views, functions, procedures, sequences, triggers, rules, row security policies, other types and the settings of a table (its
+comment, storage options, engine, row security) are compared, but no statements are made for them: each one that differs is
+[named](#what-cannot-be-planned). When nothing differs, the message says what was not compared at all, such as owners and grants.
+On engines other than PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, SQL Server, DuckDB and [ClickHouse](#clickhouse) these objects are compared by name only,
+and `CHECK` constraints and triggers not at all.
+
+Foreign keys in
 TO that point into TO's own schema are rewritten to point into FROM, so a created table references FROM's tables;
 keys into a third schema are kept as they are.
 
@@ -85,12 +93,13 @@ where they exist.
 Then the creates and alters, each ending with `;`, then the drops: commented out (`-- DROP TABLE …;`) unless you
 ticked **Include DROP TABLE…**, in which case the header says `plus 2 DROP TABLEs: they DELETE DATA` and the drops are
 live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or pick [migration files](#migration-files) for an up and a down script. The status line counts the drops too, commented or not (`schema diff: 10 statements written to a
-new editor tab` for the header above), or says `the schemas are the same`.
+new editor tab` for the header above), or says `the schemas are the same`, with a window that names what was not compared.
 
 **Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 10 statements?`
-for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
-larger view; **Cancel** sends nothing. When nothing differs the dialog says
-`No differences: the two schemas have the same structure.`
+for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** asks you to type the number of statements when tables are dropped or the plan has more than 100 statements, then runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
+larger view; **Cancel** sends nothing. The plan is sent as a whole. To change a statement or leave one out, take **Open in editor** in
+the form instead: it writes the same text to an editor tab as the terminal does. When nothing differs the dialog says
+`No differences: the two schemas have the same structure.` and what was not compared.
 
 {{< callout type="warning" >}}
 The web plan includes `DROP TABLE` for every table that exists only in the first schema, with its data. Read the plan
@@ -152,12 +161,19 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - The order of columns, the names of primary keys, and whether a unique index belongs to a constraint are not compared.
   After up and down, a column that was dropped sits at the end of its table, and on CockroachDB a unique constraint that
   the up script dropped has become a unique index. A changed primary key keeps its name.
-- Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
-  constraints, grants, comments on tables, table options, statistics targets and other options of single columns.
+- A `CHECK` constraint that says the same under another name is not a difference. A different one is dropped and added again,
+  which the server refuses when a row breaks it.
+- Migration files name at the top what was not compared.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.
 
 ### PostgreSQL
 
+- **Enum types.** A missing type is created, a missing value is added at its place (`ALTER TYPE … ADD VALUE`), and a type that only
+  FROM has is dropped after the tables. PostgreSQL cannot remove a value or change the order: both are named. When a value
+  seems to have a new name only, the reason holds the `RENAME VALUE` statement, and tables that need the new name are left out.
+  A new value can be used only after it is committed, so the web app commits such values before the rest of the plan. In a
+  migration file a `NOTE` marks them: run them first, by themselves. The down script leaves a new value in place.
+- A table that needs a function, a sequence or a domain that FROM does not have is left out, and the reason names it.
 - An exclusion constraint, a unique constraint and a primary key are made as constraints, with `INCLUDE`, `WITH`, `WHERE`,
   `NULLS NOT DISTINCT` and `DEFERRABLE`. A difference in one of them drops the constraint and adds it again, which writes its
   index anew. CockroachDB has no exclusion constraints and no `DEFERRABLE` ones: a table that needs one is named in the answer
@@ -165,6 +181,8 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - An identity column, a serial column and a plain one are changed into each other in place: `ADD GENERATED … AS IDENTITY`,
   `SET GENERATED`, `DROP IDENTITY`, or a sequence of its own. The numbers go on after the largest one in the table
   (`SELECT setval(…)`). The sequence of a serial column that is no longer serial is dropped.
+  The name of a sequence that belongs to a column is not compared: it stays the old one when the table is renamed. A column that
+  becomes serial gets `<table>_<column>_seq`, or the same with a number behind it when that name is taken.
 - A stored generated column that becomes a plain one keeps its values (`DROP EXPRESSION`). Migration files leave it out, because
   the down script could not take it back.
 - A generated column with another expression, or a plain column that becomes a generated one, is left out: drop the column and
@@ -194,13 +212,49 @@ tables. The other connection is opened for the diff and closed when it ends. The
   whole table for it, and refuses when a row belongs in none of the new partitions.
 - The storage engine of a partition is left out; it is the table's.
 
+### ClickHouse
+
+On ClickHouse the diff works from the `CREATE` statement of each table, so the engine with its arguments, the keys, the TTL,
+the settings, skip indexes, projections, constraints, comments, and `MATERIALIZED`, `ALIAS`, `EPHEMERAL`, codec and TTL of a column
+are all compared.
+
+- **A new table** is made as the other one was written. Where its definition names its own database (`Distributed`, `Buffer`,
+  `Merge`, a local dictionary source, `dictGet`, the path of a replicated table), it names the changed one instead. Left out, with the reason: a table with a
+  password in its definition, which ClickHouse does not show, and a replicated table whose path would make it one more replica of the first.
+- **A table on both sides** is changed with `ALTER TABLE`: columns and everything they have, `MODIFY TTL`, `MODIFY SETTING`, indexes, projections,
+  constraints, comments, and a sorting key that gets longer by new columns.
+- **Left out**, because the table would have to be made again: another engine, partition key, primary key, sampling key or sorting key (the reason shows both definitions), another
+  type of a key column, and settings that are fixed when the table is made (`index_granularity`, the storage policy). The rest of the table is
+  still planned. Tables with other engines than the MergeTree family take fewer changes, `Log` only comments.
+- **TTL.** The server deletes rows that are past a TTL as soon as it is set. The plan says how many there are, and leaves the TTL out when it is every row, or when the
+  TTL goes by a column that the plan adds and that has no values yet.
+- An index or a projection that is added is only filled for new rows; the comment behind the statement has the `MATERIALIZE` for the others.
+- A dictionary that differs is replaced. Views are named when they differ, and not planned.
+- A password that differs is not seen, because ClickHouse shows none.
+
+### SQL Server
+
+- The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
+  every schema, so it is compared by its columns.
+- `INCLUDE` columns, `DESC`, a fill factor and other settings of an index are compared and named, not planned.
+
+### CockroachDB
+
+Types are written as the server reports them (`INT4`, `STRING(9)`, `GEOMETRY(POINT,4326)`). Compared with a PostgreSQL schema, the
+same type under the other server's name is not a difference, and a plan has the names of the server it runs on. Rules, extended
+statistics, collations, and the settings of tables and sequences are not read there; the answer names them.
+
+### DuckDB
+
+`ALTER TABLE` there cannot add or drop a `CHECK` constraint. New tables get theirs; a difference in a table that is there is named.
+
 ### SQLite
 
 On SQLite, libSQL and Cloudflare D1 the diff works from the `CREATE` statements that the database keeps, so a new table
 arrives as it was written, with its checks, collations, `STRICT` and `WITHOUT ROWID`.
 
 - `ALTER TABLE` there can only add, rename and drop columns. For any other change of a table (a type, a default, `NOT NULL`,
-  a key, a collation, a dropped `UNIQUE`) the plan makes the table again: `CREATE TABLE "manydb_new_…"`, a copy of the rows, `DROP TABLE`,
+  a key, a collation, a `CHECK`, `STRICT`, a dropped `UNIQUE`) the plan makes the table again: `CREATE TABLE "manydb_new_…"`, a copy of the rows, `DROP TABLE`,
   `ALTER TABLE … RENAME`, then its indexes and triggers. The web sends the plan in one transaction. When filling
   the copy fails in the editor, the statements after it are not run and the empty copy is dropped again, so the same tab can be run
   once the rows are in order. Run a migration file in one transaction, with a tool

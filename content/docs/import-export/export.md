@@ -43,7 +43,7 @@ The dialog is titled **Export *table*** (or **Export result**). Fields that do n
 | **Drop table first** | sql, a table | Write `DROP TABLE IF EXISTS` first. |
 | **Current page only** | a table | Only the rows loaded in the grid, instead of the whole table. |
 | **Include hidden columns** | a table | On by default: columns you hid in the grid are still written. Turn it off to leave them out. |
-| **Include INVISIBLE columns** | an Oracle table that has any | Off by default: `SELECT *` leaves such columns out, and so does the file. The browser has the same checkbox. A SQL file without them names them in its first line. |
+| **Include INVISIBLE columns** | an Oracle, MySQL or MariaDB table that has any | Off by default: `SELECT *` leaves such columns out, and so does the file. The browser has the same checkbox. A SQL file without them names them in its first line. |
 | **Pick several tables (all schemas, one file each)** | a table, engines with schemas | Opens the table checklist instead, see [Several tables](#several-tables). |
 | **All result tabs (one file each: name-1, name-2...)** | a query with more than one result tab | Writes every result tab with rows to its own file. |
 | **File** | always | Where to write. Starts with the [file-name pattern](#file-names) plus the extension, relative to the folder you started `manydb` in. The default name follows the format and gzip until you edit it. |
@@ -63,7 +63,7 @@ The **File** field may itself hold a pattern: `{connection}`, `{database}`, `{ta
 | **Format** | always | **CSV**, **JSON**, **SQL INSERTs** ([not on every engine](#sql-inserts)), **Excel (xlsx)**, **Parquet**. |
 | **Rows** | a table | **Whole table (filters applied)** or **Current page only**. |
 | warning | CSV | The same delimiter / decimal warning as the terminal. |
-| **Header row** | CSV | On by default. |
+| **Header row** | CSV | Starts from `[export] header` (on by default). |
 | **NULL as** | CSV | Empty: the `[csv] null_as` setting (the placeholder shows it). |
 | **Line breaks** | CSV | **As in the settings**, **LF (Unix)**, **CRLF (Windows)**. |
 | **Compress with gzip** | not Excel or Parquet | Same as **Gzip**. |
@@ -89,7 +89,7 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 {{< ui tui="io-export-result" web="io-export-result" >}}Exporting a query result. The table-only fields (structure, drop, page) are not offered; the default name is `result-<date>`.{{< /ui >}}
 
 - **All result tabs** (terminal): one file per result tab with rows, numbered before the extension: `report.csv` becomes `report-1.csv`, `report-2.csv`… (`.csv.gz`, `.json.gz` and `.sql.gz` count as one extension). The status line says "exported *n* files next to *path*".
-- **Export all tabs** (web): one CSV download per result tab without an error, named `result-1.csv`, `result-2.csv`… after the tab's position, with the same rows as the export of one result. No options; the toast says "Exported *n* result tabs".
+- **Export all tabs** (web): one CSV download per result tab without an error, named `result-1.csv`, `result-2.csv`… after the tab's position, with the same rows as the export of one result. No options; the toast says "Exported *n* result tabs". A result that was cut at the row limit goes to `result-2-first-300-rows.csv`, and the toast counts such results.
 - A SQL export of a result writes `INSERT INTO result (…)`, because a result has no table name; edit the name before running the file.
 
 ### The Message view
@@ -100,8 +100,8 @@ A statement without rows (or with PostgreSQL notices) shows the Message view. It
 
 {{< ui tui="io-export-many" web="io-export-many" >}}Picking tables across schemas. The terminal lists every table of every schema as `schema.table`; the browser groups them by schema with an **All tables of *schema*** box.{{< /ui >}}
 
-- **Terminal**: **Pick several tables** (or **Export several tables…** in the sidebar menu) opens **Export which tables? (all schemas)**, with the current table ticked. {{< key "Space" >}} toggles, {{< key "a" >}} checks all, {{< key "A" >}} unchecks all, {{< key "Enter" >}} goes on ("no table picked" when none is). With tables marked in the sidebar, {{< key "C-d E" >}} skips the checklist. The next form, **Export *n* tables: one file each**, has **Format**, **Gzip**, **Include structure** (SQL), **Include INVISIBLE columns, if any** (Oracle) and **Folder** (default `.`, created when missing). Each table goes to `<folder>/<pattern>.<ext>` with `{table}` set to `schema.table`, all in one background job ("exported 2 of 5 tables…"). A name that comes twice, as with a pattern without `{table}`, gets `-2`, `-3`… A run that fails or is stopped says how many of the files were written. There is no header, NULL or drop choice here: the header row is always written.
-- **Web**: **Export tables** lists the schemas (system schemas hidden unless `[sidebar] load_system_schemas` is on; the current one always shows), with the format, **gzip**, **structure** (SQL), **Include INVISIBLE columns, if any** (Oracle), **Header row** (CSV) and a **File name** pattern applied per table. Each table is its own background job and its own download, so the browser may ask to allow several downloads. Without a pattern, tables from more than one schema are named `schema.table.ext`; with one schema the `[export] filename` pattern is used. A pattern for several tables must have `{table}`.
+- **Terminal**: **Pick several tables** (or **Export several tables…** in the sidebar menu) opens **Export which tables? (all schemas)**, with the current table ticked. {{< key "Space" >}} toggles, {{< key "a" >}} checks all, {{< key "A" >}} unchecks all, {{< key "Enter" >}} goes on ("no table picked" when none is). With tables marked in the sidebar, {{< key "C-d E" >}} skips the checklist. The next form, **Export *n* tables: one file each**, has **Format**, **Gzip**, **Include structure** (SQL), **Include INVISIBLE columns, if any** (Oracle, MySQL, MariaDB) and **Folder** (default `.`, created when missing). Each table goes to `<folder>/<pattern>.<ext>` with `{table}` set to `schema.table`, all in one background job ("exported 2 of 5 tables…"). A name that comes twice, as with a pattern without `{table}`, gets `-2`, `-3`… A run that fails or is stopped says how many of the files were written. There is no header, NULL or drop choice here: the header row is always written.
+- **Web**: **Export tables** lists the schemas (system schemas hidden unless `[sidebar] load_system_schemas` is on; the current one always shows), with the format, **gzip**, **structure** (SQL), **Include INVISIBLE columns, if any** (Oracle, MySQL, MariaDB), **Header row** (CSV) and a **File name** pattern applied per table. Each table is its own background job and its own download, so the browser may ask to allow several downloads. Without a pattern, tables from more than one schema are named `schema.table.ext`; with one schema the `[export] filename` pattern is used. A pattern for several tables must have `{table}`.
 
 System schemas (`information_schema`, `pg_*`, `mysql`, `performance_schema`, `sys`, `system`) are left out of both lists unless `[sidebar] load_system_schemas` is on.
 
@@ -187,8 +187,8 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 - A time limit the server sets for statements (`statement_timeout`, `max_execution_time`, `max_statement_time`) does not end an export on PostgreSQL, CockroachDB, MySQL, MariaDB and ClickHouse (there the limits on the size of a result, `max_result_rows` and `max_result_bytes`, do not either; for an account that has such a limit and may not change it, the table is read in pages by `OFFSET`); cancelling the export stops the statement on the server.
 - The file holds the rows in the order of the primary key; without one, in most engines, as they are stored. The grid's sort does not apply to a whole-table export; to have the rows sorted, export a query.
 - A CSV, Excel or Parquet file of a MongoDB, DynamoDB or Elasticsearch table has a column for every field of any document, also for fields the grid does not show because only later documents have them. The rows go through a temporary file until all are read, so the export needs that room as well. If you choose the columns, the file has only those.
-- A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.`
-- The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (in the terminal at most 100,000 rows, and the dialog says so when the query returns more; in the browser at most the connection's row limit). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
+- A failed or cancelled export is always an error and leaves no file. When a query result was cut at the row limit, only its loaded rows are exported, and the dialog says so: `Only the first 500 rows are exported: the query returns more.` The message at the end says it again, and the default name of the file too: `result-2026-10-29-first-500-rows.csv`. A name you type stays as you typed it.
+- The process list has its own CSV export (**Export…** in its menu, {{< key "e" >}} in the terminal: `processes.csv`), and a metrics board **exporter** panel opens this dialog on the panel's query (at most 100,000 rows in both UIs, which say so when the query returns more). See [Process list](../../tools/process-list/) and [Metrics boards](../../tools/metrics-boards/).
 
 ### Copy as versus export
 
@@ -199,7 +199,7 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 | Setting | Default | Effect |
 |---|---|---|
 | `[export] filename` | `{table}-{date}` | the file-name pattern; empty means the default |
-| `[export] header` | `true` | the terminal's **Header row** default, and the header for API calls that do not say. The browser's checkbox always starts ticked. |
+| `[export] header` | `true` | what **Header row** starts from in both UIs, and the header for API calls that do not say |
 | `[csv] delimiter`, `quote`, `quote_mode` | `,`, `"`, `needed` | CSV layout |
 | `[csv] line_break` | `\n` | CSV line break |
 | `[csv] decimal` | `.` | decimal separator of floating-point, `numeric` and `decimal` values |
@@ -210,6 +210,23 @@ See the [settings reference](../../configuration/settings-reference/). The HTTP 
 
 ## Parquet
 
-**Parquet** is offered next to CSV, JSON, SQL and Excel. A Parquet file states each column's type before its first row, so the export types every column from the first 10,000 rows: whole numbers, doubles, booleans, timestamps (microseconds, UTC), binary, else text; every column is nullable and the column order is the result's. A column that mixes types becomes text.
+**Parquet** is offered next to CSV, JSON, SQL and Excel. A column gets the Parquet type that stands for its database type:
 
-Details and limits: a value after the first 10,000 rows that does not fit its column's type (text in a column that looked numeric) stops the export with the column named; export that result as CSV or JSON. Two result columns with the same name need an alias. gzip is not offered: a Parquet file is compressed inside.
+| Column | In the file |
+|---|---|
+| whole numbers | `INT64`; `UINT64` for unsigned ones |
+| floating-point numbers, and every number with a fraction in SQLite | `DOUBLE` |
+| `DECIMAL`, `NUMERIC`, `NUMBER`, `HUGEINT` | `DECIMAL` with the precision and scale of the column; 38 digits and the longest fraction in the column where it has none |
+| booleans | `BOOLEAN` |
+| `DATE` | `DATE` (Oracle's has a time of the day: a timestamp) |
+| `TIME` | `TIME` in microseconds, without a zone |
+| `TIMESTAMP`, `DATETIME`, `DATETIME2` | `TIMESTAMP` that is not adjusted to UTC: the clock as the table shows it |
+| `TIMESTAMP WITH TIME ZONE`, `DATETIMEOFFSET`, ClickHouse `DateTime`, BigQuery and Cassandra `TIMESTAMP`, MongoDB dates | `TIMESTAMP` adjusted to UTC: the same point in time in every zone. The offset it was written with is not kept. |
+| `UUID` | `UUID` |
+| binary | `BYTE_ARRAY` |
+| `JSON`, and the lists, structs and maps of DuckDB, ClickHouse, BigQuery and Snowflake | JSON text, marked as `JSON`. They are not written as nested columns. |
+| everything else (intervals, `TIME WITH TIME ZONE`, PostgreSQL arrays and `MONEY`) | text |
+
+Timestamps are in microseconds, and in nanoseconds when a value has them. Every column is nullable, and the column order is the result's.
+
+Details and limits: when one value does not fit the type, the whole column is written as text, so that nothing is lost. That is so for `NaN` in a `NUMERIC` column, PostgreSQL's `infinity`, MySQL's `0000-00-00`, a MySQL `TIME` below zero or above 24 hours, a year before 1 or after 9999, and a number of more than 38 digits. MySQL's `TIMESTAMP` is written as the session shows it, without a zone. All rows are read before the first one is written; those after the first 10,000 go through a temporary file, next to the export or in the temporary folder. Two result columns with the same name need an alias. gzip is not offered: a Parquet file is compressed inside.

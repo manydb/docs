@@ -68,6 +68,7 @@ Right click a tab (terminal and web), use the **▾** on a tab (web), or pick **
 | The tab has | Terminal asks | Web asks |
 |---|---|---|
 | Pending edits | `Close orders with unsaved changes?` *Pending edits in this tab will be lost.* **Close** | `Discard pending changes in the tab(s) being closed?` **Discard** |
+| Text in the second editor of a [split tab](../panes/#split-a-sql-editor-down) | `Close SQL 2 with unsaved changes?` *The text of its second editor will be lost.* **Close** | `Close Query 2?` with the same line. **Close** |
 | An open transaction | `This tab has an open transaction. Close it and roll back?` **Roll back and close** | the same |
 | A modified `.sql` file | `Save changes to report.sql?` **Save** / **Don't save** / **Cancel** | (files are not written back in the web) |
 
