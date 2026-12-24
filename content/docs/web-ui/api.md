@@ -207,7 +207,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
 | `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
-| `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
+| `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes: `Text`, `Current` + `Offset`, `Vars` and `ParamFormat` as in `/exec`; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
 | `POST /api/sessions/{id}/results/{rid}/whole` | Rows of an editable query result with every column of their table (`Rows`: row numbers of the result, from 0), in the order asked for. `400` when one of them has changed on the server since. |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
 | `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; a pin with no statement running is dropped after ten idle minutes and a transaction in it rolls back. The next `exec` with that `Pin` then answers `400` once with `transactionLost: true`, `inTx: false` and `pinned`, and runs nothing. |

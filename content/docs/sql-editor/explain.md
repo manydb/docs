@@ -18,6 +18,10 @@ to see whether a query scans a whole table or uses an index before you run it on
 
 It explains the selection when there is one, else the statement under the cursor.
 
+When the statement has [query parameters](../parameters/), Explain asks for their values as a run does, with those of
+the last run filled in, and explains the statement with them. With `query_params` off it sends the statement as it is
+first, and asks only when the server refuses it.
+
 ## What the tree shows
 
 Each line is one step of the plan, indented under the step that consumes its rows, with `└` before
