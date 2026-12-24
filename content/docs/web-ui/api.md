@@ -275,7 +275,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/state/table`, `PUT /api/state/table` | A table's saved filters, sort, hidden columns and widths (`?conn=&db=&table=`). |
 | `GET /api/state/shortcuts`, `POST /api/state/pin`, `POST /api/state/touch` | Pinned and recent items of a connection; toggle a pin; record a use. |
 | `GET`, `PUT /api/state/groups` | Sidebar groups of a connection. |
-| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`; with `&session=` a `PUT` goes to the connection of that session, also when it was renamed since). |
+| `GET`, `PUT /api/state/tabs` | The editor tabs saved for `auto_save_tabs` (`?conn=`; with `&session=` a `PUT` goes to the connection of that session, also when it was renamed since). `PUT` takes `{was, tabs}`: `was` is the list this client read or saved last, so that what another client saved meanwhile is kept. A plain list replaces everything. |
 | `GET`, `PUT /api/state/folds` | Folded editor statements. |
 | `GET`, `PUT /api/state/recent-files`, `POST /api/files/open` | The shared recent `.sql` files; read one that is on the list (a `.sql` file up to 8 MB). |
 | `GET`, `PUT /api/state/connection-sort` | The start page's sort order. |
