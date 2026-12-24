@@ -152,8 +152,8 @@ The scripts complete the flags, the values of `-mcp-config` and `-completion`, f
 `-ssh-log`, `-notebook` and `-notebook-out`, and saved connection names for the argument and for
 `-notebook-connection` (by running `manydb -list-connections`).
 
-{{< tabs items="bash,zsh,fish" >}}
-{{< tab >}}
+{{< tabs >}}
+{{< tab name="bash" >}}
 ```sh
 # current shell; put the line in ~/.bashrc for every new one
 eval "$(manydb -completion bash)"
@@ -165,7 +165,7 @@ Terminal and reads `~/.bash_profile`, not `~/.bashrc`.
 
 bash inserts a connection name that contains spaces without quotes; quote it by hand.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="zsh" >}}
 ```sh
 # current shell, or in ~/.zshrc after compinit has run
 source <(manydb -completion zsh)
@@ -173,7 +173,7 @@ source <(manydb -completion zsh)
 manydb -completion zsh > "${fpath[1]}/_manydb"
 ```
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="fish" >}}
 ```sh
 manydb -completion fish > ~/.config/fish/completions/manydb.fish
 ```

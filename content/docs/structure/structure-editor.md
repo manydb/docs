@@ -363,32 +363,32 @@ no transactions; the web's send dialog warns there: `This database applies state
 
 ## Engine differences
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB,ClickHouse,Cassandra,DynamoDB" >}}
-{{< tab >}}
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}
 Everything on this page. Type changes use `USING col::type`. An identity can be added, changed and dropped; a generated
 column cannot get another expression (see [Extra, identity and generated columns](#extra-identity-and-generated-columns)). A column
 whose default is `nextval()` of a sequence it owns is shown with `extra` = `serial`. Greenplum and Vertica use the same
 planner; Redshift too, without indexes.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="MySQL / MariaDB" >}}
 One `ALTER TABLE` per plan, and a second one when a foreign key is changed and keeps its name; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
 moves. Comments, collations, `on update`, generated expressions and, on MariaDB, a column's own `CHECK` are kept. DDL is not transactional (see the warning
 above). SingleStore has no foreign keys.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="ClickHouse" >}}
 Columns can be added, dropped, renamed, retyped, given or relieved of a default, and moved (`FIRST` / `AFTER`).
 Nullable is the `Nullable(T)` wrapper: ticking Null writes `Nullable(String)`, unticking unwraps it (`Array`, `Map`,
 `Tuple` and `LowCardinality` are never wrapped). The sorting key (primary key) cannot change, indexes are not edited
 here, and there are no foreign keys. A table rename is `RENAME TABLE`.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 You can add and drop regular columns (with `STATIC` when `extra` says `static`) and rename primary key columns. A
 column's type, its key role, NOT NULL and static setting cannot change; there are no defaults and no foreign keys; the
 primary key and the table name are fixed. Each refusal names the alternative, for example
 `column total: Cassandra cannot change a column's type (int to bigint): add a new column, copy the data, drop the old one`.
 Indexes are dropped before and created after the column changes, because Cassandra refuses to drop an indexed column.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 A DynamoDB table declares only its key attributes and index keys (types `S`, `N`, `B`). On an existing table you can add
 or drop global secondary indexes, and add an attribute only as the key of a new index. Attributes cannot be renamed,
 retyped or dropped, the primary key cannot change, and the table cannot be renamed; each refusal says why (`types
