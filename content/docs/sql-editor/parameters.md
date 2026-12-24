@@ -53,8 +53,12 @@ the browser `No query parameters in the statement at the cursor`: none of the fo
 | `question` | `?`, filled by position: the first of the run is `1`, the second `2` |
 
 A name starts with a letter or `_`. The colons of the language are not taken for parameters:
-casts such as `total::int` and `'2026-01-31'::date`, slices `a[1:2]`, paths `src:name`, `x := 1`, and `:new.id` in an
-Oracle trigger.
+casts such as `total::int` and `'2026-01-31'::date`, CockroachDB's `0:::INT8`, slices `a[1:2]`, paths `src:name`,
+`x := 1`, and `:new.id` in an Oracle trigger. In `a[:i]` the `:i` is a parameter; for a slice up to the column `i`, write
+`a[: i]` or `a[1:i]`.
+
+With `question`, PostgreSQL's operators `?`, `?|` and `?&` for JSON keys are no parameters when a text, an array, a bracket or
+another `?` follows: `data ? 'city'`, `data ? ?`. In front of a column name (`data ? k`) the `?` is taken for a parameter.
 
 ### Several statements
 
