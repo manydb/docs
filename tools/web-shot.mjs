@@ -77,7 +77,7 @@ const shot = async (file) => {
   await page.screenshot({ path: file, fullPage: flag('full'), clip, animations: 'disabled' })
   console.error('wrote ' + file)
 }
-const helpers = { shot, withToken, base, token }
+const helpers = { shot, withToken, base, token, name: path.basename(out, '.png') }
 
 const run = async (s) => {
   const [k, v] = Object.entries(s)[0]
