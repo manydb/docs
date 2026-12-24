@@ -27,7 +27,8 @@ The terminal names the tabs `SQL 1`, `SQL 2`…, the browser `Query 1`, `Query 2
 | Run the statement under the cursor | {{< key "C-d Enter" >}} (`run_current`) | **Run**, {{< key "C-d Enter" >}}, or Ctrl+Enter (Cmd+Enter on a Mac) |
 | Run every statement in the editor | {{< key "C-d M-Enter" >}} (`run_all`) | **Run all**, {{< key "C-d M-Enter" >}}, or Ctrl+Shift+Enter (Cmd+Shift+Enter) |
 
-With text selected, both run the selection and nothing else. Statements end at `;`. manydb splits them
+With text selected, both run the selection and nothing else. In the terminal the bar under the editor
+names what the key would run now: `run statement at cursor` or `run selection (3 statements)`. Statements end at `;`. manydb splits them
 the way the database does, so a `;` inside a string, a comment or a routine body does not cut a
 statement in two.
 
