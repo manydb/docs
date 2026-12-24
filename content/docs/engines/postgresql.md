@@ -32,7 +32,7 @@ With `iam_auth`, TLS is required: an empty `ssl_mode` becomes `require`, and `di
 
 ## Sidebar and schemas
 
-The sidebar lists one schema at a time. The schema picker hides `pg_toast*`, `pg_temp*`, `information_schema` and `pg_catalog`. Switch schemas with `s` on the schema line in the terminal sidebar, or with the schema drop-down above the web sidebar. Create one with {{< key "C-d M-n" >}}.
+The sidebar lists one schema at a time. The schema picker leaves out `information_schema` and `pg_catalog` unless [`[sidebar] load_system_schemas`](../../workspace/sidebar/#system-schemas) is on, and `pg_toast*` and `pg_temp*` always. Switch schemas with `s` on the schema line in the terminal sidebar, or with the schema drop-down above the web sidebar. Create one with {{< key "C-d M-n" >}}.
 
 | Group | What is listed | Dimmed detail |
 |---|---|---|

@@ -18,7 +18,7 @@ TLS, client certificates, SSH tunnels, `password_cmd` and the keychain work as o
 
 ## Sidebar
 
-`crdb_internal` and `pg_extension` are left out of the schema list. Hidden columns, such as the `rowid` CockroachDB adds to a table without a primary key, are left out of the grid and the structure.
+`crdb_internal`, `information_schema`, `pg_catalog` and `pg_extension` are left out of the schema list unless [`[sidebar] load_system_schemas`](../../workspace/sidebar/#system-schemas) is on. Hidden columns, such as the `rowid` CockroachDB adds to a table without a primary key, are left out of the grid and the structure.
 
 ## Counting
 
@@ -52,4 +52,4 @@ The read-only check knows CockroachDB's `SELECT … FROM [statement]` and `TABLE
 ## Limits
 
 - The unlock and lock of `schema_locked` and the statements above that run by themselves or after the commit are not part of the transaction. The preview marks each one.
-- `crdb_internal` tables need `allow_unsafe_internals`, so manydb does not use them.
+- `crdb_internal` tables need `allow_unsafe_internals`, so manydb does not use them, and opening one shows the server's error.

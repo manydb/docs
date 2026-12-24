@@ -101,9 +101,9 @@ A statement without rows (or with PostgreSQL notices) shows the Message view. It
 {{< ui tui="io-export-many" web="io-export-many" >}}Picking tables across schemas. The terminal lists every table of every schema as `schema.table`; the browser groups them by schema with an **All tables of *schema*** box.{{< /ui >}}
 
 - **Terminal**: **Pick several tables** (or **Export several tables…** in the sidebar menu) opens **Export which tables? (all schemas)**, with the current table ticked. {{< key "Space" >}} toggles, {{< key "a" >}} checks all, {{< key "A" >}} unchecks all, {{< key "Enter" >}} goes on ("no table picked" when none is). With tables marked in the sidebar, {{< key "C-d E" >}} skips the checklist. The next form, **Export *n* tables: one file each**, has **Format**, **Gzip**, **Include structure** (SQL), **Include INVISIBLE columns, if any** (Oracle, MySQL, MariaDB) and **Folder** (default `.`, created when missing). Each table goes to `<folder>/<pattern>.<ext>` with `{table}` set to `schema.table`, all in one background job ("exported 2 of 5 tables…"). A name that comes twice, as with a pattern without `{table}`, gets `-2`, `-3`… A run that fails or is stopped says how many of the files were written. There is no header, NULL or drop choice here: the header row is always written.
-- **Web**: **Export tables** lists the schemas (system schemas hidden unless `[sidebar] load_system_schemas` is on; the current one always shows), with the format, **gzip**, **structure** (SQL), **Include INVISIBLE columns, if any** (Oracle, MySQL, MariaDB), **Header row** (CSV) and a **File name** pattern applied per table. Each table is its own background job and its own download, so the browser may ask to allow several downloads. Without a pattern, tables from more than one schema are named `schema.table.ext`; with one schema the `[export] filename` pattern is used. A pattern for several tables must have `{table}`.
+- **Web**: **Export tables** lists the schemas, with the format, **gzip**, **structure** (SQL), **Include INVISIBLE columns, if any** (Oracle, MySQL, MariaDB), **Header row** (CSV) and a **File name** pattern applied per table. Each table is its own background job and its own download, so the browser may ask to allow several downloads. Without a pattern, tables from more than one schema are named `schema.table.ext`; with one schema the `[export] filename` pattern is used. A pattern for several tables must have `{table}`.
 
-System schemas (`information_schema`, `pg_*`, `mysql`, `performance_schema`, `sys`, `system`) are left out of both lists unless `[sidebar] load_system_schemas` is on.
+[System schemas](../../workspace/sidebar/#system-schemas) are left out of both lists, except the one that is open or that has the table you started from. `[sidebar] load_system_schemas` does not change that.
 
 ## Formats
 
@@ -228,6 +228,5 @@ An empty token takes one neighbouring `-`, `_` or space with it, so `{tag}-{tabl
 | `[csv] line_break` | `\n` | CSV line break |
 | `[csv] decimal` | `.` | decimal separator of floating-point, `numeric` and `decimal` values |
 | `[csv] null_as` | empty | text written for NULL |
-| `[sidebar] load_system_schemas` | `false` | list system schemas in the several-tables picker |
 
 See the [settings reference](../../configuration/settings-reference/). The HTTP endpoint is `POST /api/sessions/{sid}/export` (`mode` `table`, `page` or `query`; `job: true` runs a table export in the background, fetched from `GET …/jobs/{id}/file`); see the [API](../../web-ui/api/).
