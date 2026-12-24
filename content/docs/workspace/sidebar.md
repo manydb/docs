@@ -28,7 +28,7 @@ terminal; the schema picker in the web). Then, in this order:
 | Section | Contents |
 |---|---|
 | **★ Pinned** | Items you pinned, for this connection. |
-| **Recent** | The objects you opened last, newest first (the last 10 per connection; the web shows the first 8). Pinned items are not repeated here. `[sidebar] show_recent = false` hides the section. |
+| **Recent** | The objects you opened last, newest first (the last 10 per connection; the web shows the first 8, and adds what you clicked in the list once the pointer has left the list). Pinned items are not repeated here. `[sidebar] show_recent = false` hides the section. |
 | Your groups (**▣ name · count**) | Custom item groups, see below. |
 | **Tables · N**, **Views**, **Materialized views**, **Functions**, **Procedures**, **Sequences**, **Packages**, **Triggers**, **Types** | Every object of the current schema by kind, sorted by name, with a count. The web calls the tables of MongoDB **Collections**. |
 
