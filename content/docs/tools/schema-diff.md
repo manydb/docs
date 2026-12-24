@@ -96,7 +96,7 @@ live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements)
 new editor tab` for the header above), or says `the schemas are the same`, with a window that names what was not compared.
 
 **Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 10 statements?`
-for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
+for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** asks you to type the number of statements when tables are dropped or the plan has more than 100 statements, then runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
 larger view; **Cancel** sends nothing. When nothing differs the dialog says
 `No differences: the two schemas have the same structure.` and what was not compared.
 
