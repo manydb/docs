@@ -27,7 +27,8 @@ As a URL: `duckdb:///absolute/path.duckdb`. A file that is there also opens by i
 ## Details and limits
 
 - **One process per call.** The file is opened and closed by every statement, so nothing stays locked while manydb is idle, but session state (temporary tables, `SET`, an open `BEGIN`) does not carry from one statement to the next. Changes made through the grid are sent as one transaction in one call.
-- Calls run one at a time: DuckDB lets a single process write a file.
+- **One writer at a time.** DuckDB lets a single process write a file, and nobody else read it meanwhile. The statements of all tabs and connections of one manydb on the same file therefore wait for each other; those of [read-only](../../connections/) connections run side by side.
+- When another program has the file open (the `duckdb` tool, a notebook, a second manydb), a statement tries again for two seconds. Then it fails without having run, and the message names the process. Close the file there; if the other program only reads it, a read-only connection works too.
 - The tool does not report how many rows a statement changed, so `UPDATE` and `DELETE` answer "OK" without a count.
 - Values are bound as literals (the tool has no parameters); they are quoted by manydb.
 - The tool reads a statement line by line: it drops the `\r` of a Windows line break and stops at a NUL character. A text with one of them is therefore sent as `e'…\r…'`, or with `chr(0)`, and arrives as it is. A table or column name with one is refused with a message.
