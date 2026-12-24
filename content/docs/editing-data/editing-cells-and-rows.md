@@ -15,6 +15,8 @@ weight: 20
 
 Typing over a cell replaces its value. Boolean and enum columns offer their values; JSON cells are validated before they become a mark; binary cells open in the hex editor. To set a cell to NULL, an empty string or the column default use [Set Value](../set-value/), so an empty edit is never confused with NULL.
 
+SQLite and ClickHouse take a text that is not UTF-8. Both programs show such a text as `\x` and the hex digits of its bytes, for example `\x61ff62`, and you edit it in that form; what you save is a text again, not binary data. A replace leaves these cells alone. A duplicated row, and one that is copied and pasted in the same program or browser tab, has the same bytes. In another program the pasted cell is the text `\x61ff62`.
+
 A generated column cannot be edited, because the database computes its value from the other columns: its cells open for reading only, {{< key "Tab" >}} passes over them, and a paste or a replace leaves them as they are.
 
 In the browser a click beside the cell editor closes it; when you have typed something it asks **Discard the changes to this cell?** first. {{< key "Esc" >}} and **Cancel** drop the text without a question.
