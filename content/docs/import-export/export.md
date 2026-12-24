@@ -143,6 +143,8 @@ Binary data is a string of `\x` and hex digits, `"\\x00ff"`. JSON holds only Uni
 
 For any other program all of them are the string `\x00ff`. An import with manydb gives a SQLite table each value back as what it was. A program that reads the file and writes it again loses the difference, and then the column decides, as it does for a file without these escapes.
 
+A ClickHouse array, map or tuple, and a nested value of a MongoDB document, can hold such a text too. It has the same form inside the JSON of that cell, `["ok","\u005c\u007861ff62"]`, in the grid and in every export format, and the message at the end of the export names the column. An SQL export has the bytes of a ClickHouse value instead. An import with manydb gives a ClickHouse table the bytes back. MongoDB documents with such a text are exported, but not imported or changed in that field: manydb refuses to write text that is not UTF-8 there.
+
 MongoDB, DynamoDB and Elasticsearch write each document whole, in the form of the Json view, unless you choose columns: extended JSON on MongoDB (`{"$oid": "…"}`, `{"$date": "…"}`), and on DynamoDB `{"$ss": […]}`, `{"$ns": […]}`, `{"$bs": […]}` for sets and `{"$binary": "…"}` for bytes. On Elasticsearch it is the `_id` with the fields as they were sent; the routing of a document is not in the file. A field a document does not have is left out. An int64 is written `{"$numberLong": "5"}`, so it does not come back as an int32. Such a file imports again without loss. The terminal's **Current page only** writes the page's documents too, except while the grid holds unsent edits: those are only in the cells, so the page is then written as cell text.
 
 ### SQL INSERTs
