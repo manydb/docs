@@ -340,7 +340,7 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] show_sequences` | `true` | Show sequences. |
 | `[sidebar] show_types` | `true` | Show types. |
 | `[sidebar] matching` | `fuzzy` | `fuzzy` or `contains`, for the search. |
-| `[sidebar] show_columns` | `false` | Columns under each table. |
+| `[sidebar] show_columns` | `false` | Tables and views unfold to their columns. |
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
 | `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
 | `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
