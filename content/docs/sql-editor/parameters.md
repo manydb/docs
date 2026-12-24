@@ -27,7 +27,9 @@ to run with them:
 with `run_default = "all"`. It asks for the parameters of what it runs, and safe mode asks its questions as for
 any other run.
 
-[Explain](../explain/) asks for the values too.
+It looks for parameters in the format of the settings first, then in the [other formats](#formats).
+
+[Explain](../explain/) asks for the values too. It starts from the format and the values you last ran the statement with.
 
 The dialog is called **Variables** in the terminal and **Query parameters** in the browser. It has one
 field for each name, however often the name occurs, also when several statements run together: they share the
@@ -35,7 +37,7 @@ value. A `?` has no name, so [each one has its own field](#several-statements). 
 {{< key "Enter" >}} runs.
 
 When what would run has none, the terminal says `no parameters in the statement at the cursor (format: colon)` and
-the browser `No query parameters in the statement at the cursor`. Check the format first when you see this.
+the browser `No query parameters in the statement at the cursor`: none of the formats found any.
 
 ## Formats
 
