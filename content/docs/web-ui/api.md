@@ -124,7 +124,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
  "cells": [["1", "8", "paid"], ["2", "15", "shipped"]], "affected": 2, "hasRows": true, "durationMs": 1, "truncated": false, "editable": true}
 ```
 
-`Limit` is clamped to `[general] row_limit` (a missing or zero limit means the row limit, never "everything"); `truncated` is true when that clamp cut the result. `editable` and `resultId` appear for plain tables with a primary key on a connection that is not read only; the id refers to a copy of the rows kept on the server (at most 50 per session, oldest evicted) that edits are planned against.
+`Limit` is clamped to `[general] row_limit` (a missing or zero limit means the row limit, never "everything"); `truncated` is true when that clamp cut the result. `editable` and `resultId` appear for plain tables with a primary key on a connection that is not read only; the id refers to a copy of the rows kept on the server (at most 50 per session, and at most 256 MB together, where one under 1 MB is never dropped for its size; the oldest go first) that edits are planned against.
 
 ## All endpoints
 
@@ -195,7 +195,8 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. `pageSort` is one too: the page is in the asked order only by itself. |
+| `POST /api/sessions/{id}/rows` | One page of a table: `Ref`, `Filters`, `Sort`, `Columns`, `Limit`, `Offset`. `unordered` in the answer is a text for the user: nothing puts the pages in a fixed order. `pageSort` is one too: the page is in the asked order only by itself. On a document store `docs` in the answer has each row as the whole document, as JSON text. `LeaveLargeDocs: true` leaves out more than 1 MB of them, and the answer has `docsLeft: true`; `OnlyDocs: true` answers the documents of the page and nothing else. `CutCells: true` sends a binary value over 8 KB as its first 1 KB and its size (`\x89504e47… (261120 bytes)`), and `cutId` in the answer names the result to read the whole values from. A cut value is refused when it is sent back in an edit. |
+| `POST /api/sessions/{id}/results/{rid}/cells` | Whole values of a kept result: `Cells`, a list of `[row, column]` counted from 0. The answer has one row of one cell for each. |
 | `POST /api/sessions/{id}/count` | Row count of a table with the same filters; `Estimate: true` allows the statistics estimate. Answers `{n, exact}`. |
 | `POST /api/sessions/{id}/filters/sql` | The `WHERE` clause a filter set becomes. |
 | `POST /api/sessions/{id}/builder/tables` | What the query builder shows about its tables: `query` (the model, whose `tables` have `schema`, `name`, `alias`, `join` and `on`) and, to add one, `add` (`Schema`, `Name`, `Kind`). Returns the `query`, the `columns` and the suggested `joins` per alias, and the `kinds`, `aggregates` and `operators` of the engine. |
@@ -212,6 +213,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
 | `POST /api/sessions/{id}/pin/{tab}`, `DELETE …/pin/{tab}` | Pin a query tab to its own connection (so `BEGIN` and temp tables carry over) or release it. At most eight pins; a pin with no statement running is dropped after ten idle minutes and a transaction in it rolls back. The next `exec` with that `Pin` then answers `400` once with `transactionLost: true`, `inTx: false` and `pinned`, and runs nothing. |
 | `POST /api/sessions/{id}/plan` | Plan edits to a cached result (`ResultID`, `Updates`, `Deletes`, `Inserts`); stores the SQL and returns a `planId`, the statements and the `gate`. |
+| `DELETE /api/sessions/{id}/plans/{planId}` | Give a plan back that will not be sent, so that the server does not keep it. The other previews stay: up to 20 per session and 64 MB together. |
 | `POST /api/sessions/{id}/plan/admin` | Plan an administrative operation (drop, truncate, rename, create database and so on) for one or several objects. |
 | `POST /api/sessions/{id}/plan/undo` | Plan the reverse of a commit in the history (`{historyId}`). The answer is a plan like the others plus `warnings`, one line for each row that is no longer as the commit left it. |
 | `POST /api/sessions/{id}/plan/table` | Plan one structure edit of a table (add a foreign key, move a column). |

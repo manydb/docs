@@ -174,8 +174,8 @@ the terminal the user list reopens afterwards with the change in it.
 ## Details and limits
 
 - There is no rename: create the new account, grant what it needs and drop the old one.
-- In the web, an account with a long list of global privileges (`root`, or `manydb` on the demo server) makes the
-  table wider than the dialog: scroll the table sideways to reach the action buttons at the right end of each row.
+- In the web, a long list of global privileges (`root`, or `manydb` on the demo server) wraps inside its column, so
+  that row is tall; its action buttons are at the top right of the row.
 - PostgreSQL roles are listed with their table grants read from `pg_class` / `pg_attribute` ACLs (fast on big
   catalogs); default privileges, sequence and schema grants are not listed.
 - MySQL accounts the current login may not inspect are listed without grants.

@@ -70,7 +70,7 @@ In the **web**, every dialog closes with {{< key "Esc" >}} (an open drop-down in
 - **Quick filter**: the terminal offers seven modes; the web applies `=` (or IS NULL) directly. To filter with another operator in the web, open the filter bar ({{< key "C-d f" >}}).
 - **Set value**: the web adds gen_random_uuid() (PostgreSQL) and a Sequence list; in the terminal, type `nextval('schema.seq'::regclass)` under Advanced…, or pick a sequence default for the column in the structure editor.
 - **Truncate and delete**: the terminal asks everything in one form; the web asks one question at a time.
-- **Settings**: the web cannot change settings that name a path on the server (they stay read-only there), and most changes take effect when the server restarts. Saving from either UI rewrites `config.toml` and drops its comments; both UIs warn when the file had some.
+- **Settings**: the web cannot change settings that name a path on the server (they stay read-only there). Most changes apply at once; after a save the web names the settings that [wait for a restart](../../configuration/config-file/#in-the-browser) of the server. Saving from either UI rewrites `config.toml` and drops its comments; both UIs warn when the file had some.
 
 ## See also
 
