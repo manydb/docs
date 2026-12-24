@@ -93,7 +93,7 @@ The page is headed **Connections**, with these buttons on the right:
 
 The saved connections are on the left. The **New connection** panel is on the right, or below them in a narrow window:
 
-- **Paste a connection URL** and **Continue** (or {{< key "Enter" >}}) parse the URL on the server and open the form filled in. See [Connection URLs](../connection-urls/).
+- **Paste a connection URL** and **Continue** (or {{< key "Enter" >}}) parse the URL, or the path of a SQLite or DuckDB file, on the server and open the form filled in. See [Connection URLs](../connection-urls/).
 - One button per engine (**PostgreSQL**, **MySQL** … **MongoDB**) opens the form for a new connection of that driver.
 
 **N connections** and **Sort by** appear above the list once there are two or more connections.

@@ -32,7 +32,7 @@ Other messages you may meet at this step:
 | `sorry, too many clients already (SQLSTATE 53300)` | the PostgreSQL server reached `max_connections` | close other clients or raise `max_connections` |
 | `password_cmd for "…" failed: …` | the `password_cmd` program failed or timed out (30 seconds) | run the command yourself in a shell |
 | `connection "…" is unusable: …` (at startup) | an entry in `connections.toml` cannot be used, for example a driver that no longer exists | fix or remove that entry; the rest load normally |
-| `no saved connection named "…" (and it is not a URL)` | the name given on the command line matches no saved connection | `manydb -list-connections` prints the names |
+| `no saved connection named "…" (and it is not a URL or the path of a SQLite or DuckDB file)` | the name given on the command line matches no saved connection | `manydb -list-connections` prints the names |
 
 ### SSL / TLS errors
 
