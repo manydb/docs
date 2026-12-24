@@ -92,9 +92,9 @@ On MongoDB and DynamoDB, and with a JSON file on Elasticsearch, a field the tabl
 
 ### CSV files on document engines
 
-On MongoDB, DynamoDB and Elasticsearch an empty CSV cell leaves the field out of that document, because that is what the CSV export writes for a field a document does not have. With **Empty is NULL** the field is stored as null instead. A CSV file cannot tell a missing field from an empty text or a null: use JSON to keep the three apart. A MongoDB row with an empty `_id` gets a new ObjectId.
+On MongoDB, DynamoDB and Elasticsearch an empty CSV cell leaves the field out of that document, because that is what the CSV export writes for a field a document does not have. With **Empty is NULL** the field is stored as null instead. A CSV file cannot tell a missing field from an empty text or a null: use JSON to keep the three apart. In a Parquet file a NULL leaves the field out in the same way, and an empty text stays an empty text; **Empty is NULL** stores both as null. A MongoDB row with an empty `_id` gets a new ObjectId.
 
-A row the engine cannot store stops the import, and the error names its line in the file: `line 3: attribute g is a key of index by_g, which takes no empty value and no NULL: leave the attribute out`. In a JSON file it names the object: `row 3: …`. The batches before it stay.
+A row the engine cannot store stops the import, and the error names its line in the file: `line 3: attribute g is a key of index by_g, which takes no empty value and no NULL: leave the attribute out`. In a JSON or Parquet file it names the row: `row 3: …`. The batches before it stay.
 
 Two file columns may not go to the same table column. The terminal refuses the form ("file columns "a" and "b" both map to "x""), the server refuses the import ("file columns 1 ("a") and 3 ("a") both go to table column "a"; map one to another column or skip it"). A file whose header repeats a name therefore needs one of the two skipped or mapped elsewhere when you import into an existing table.
 
@@ -207,4 +207,4 @@ See the [settings reference](../../configuration/settings-reference/).
 
 A `.parquet` file is imported like CSV or JSON: the preview shows its columns and first rows, and columns are mapped the same way. Text is text, numbers are numbers, dates, times and timestamps arrive as ISO text, decimals as exact decimal text, UUIDs as text, and binary columns stay binary.
 
-Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it.
+Details and limits: only flat files are read; a file with a nested column (a list, struct or map) is refused with the column named. The file is read from its end, so an upload is spooled to a temporary file first. The text-encoding choice does not apply to it. On MongoDB, DynamoDB and Elasticsearch a NULL leaves the field out of the document: see [CSV files on document engines](#csv-files-on-document-engines).
