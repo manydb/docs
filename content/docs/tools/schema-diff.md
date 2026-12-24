@@ -150,16 +150,18 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - A table renamed between the two schemas shows up as one drop and one create.
 - Columns are matched by name, so a renamed column shows up as a drop and an add.
 - The order of columns, the names of primary keys, and whether a unique index belongs to a constraint are not compared.
-  After up and down, a column that was dropped sits at the end of its table, and on PostgreSQL a unique constraint that
-  the up script dropped has become a unique index. One whose columns changed stays a constraint, and a changed primary
-  key keeps its name.
+  After up and down, a column that was dropped sits at the end of its table, and on CockroachDB a unique constraint that
+  the up script dropped has become a unique index. A changed primary key keeps its name.
 - Not in the diff, so not in the files either: views, routines, triggers, sequences, types and enum types, check
-  constraints, grants, comments on tables, table options, statistics targets and other options of single columns, and what a
-  primary key carries with `INCLUDE`.
+  constraints, grants, comments on tables, table options, statistics targets and other options of single columns.
 - MySQL commits each statement by itself, so a script that fails halfway stays half applied.
 
 ### PostgreSQL
 
+- An exclusion constraint, a unique constraint and a primary key are made as constraints, with `INCLUDE`, `WITH`, `WHERE`,
+  `NULLS NOT DISTINCT` and `DEFERRABLE`. A difference in one of them drops the constraint and adds it again, which writes its
+  index anew. CockroachDB has no exclusion constraints and no `DEFERRABLE` ones: a table that needs one is named in the answer
+  and left as it is.
 - An identity column, a serial column and a plain one are changed into each other in place: `ADD GENERATED … AS IDENTITY`,
   `SET GENERATED`, `DROP IDENTITY`, or a sequence of its own. The numbers go on after the largest one in the table
   (`SELECT setval(…)`). The sequence of a serial column that is no longer serial is dropped.
