@@ -45,7 +45,7 @@ After pasting a URL the form opens filled in; nothing is saved until **Save**.
 
 Keyboard: on the start page the prefix keys that make sense there work: {{< key "C-d ?" >}} (key bindings), {{< key "C-d ," >}} (settings), {{< key "C-d O" >}} and {{< key "C-d M-O" >}} (open a file, recent files).
 
-If a connection cannot open, a box above the list says what to check in one sentence (for example "Nothing answered at that address. Check that the database server is running, and that the host and port are right."), with **Edit connection…**, **Try again** and a **Technical details** fold that holds the driver's own text. A connection whose password is set to ask opens a password prompt first.
+If a connection cannot open, a box above the list says what to check in one sentence (for example "Nothing answered at 127.0.0.1:5432. Check that the database server is running, and that the host and port are right."), with **Edit connection…**, **Try again** and a **Technical details** fold that holds the driver's own text. When there is no such sentence for an error, the box shows the driver's text itself. A connection whose password is set to ask opens a password prompt first.
 
 With `[general] reopen_workspaces` (the default), the first time a browser tab visits the start page it reopens the workspaces that were open the last time, each on the database it was showing, and lands on the last one. Their rows say **Reopening…** meanwhile. If you open another connection, go to another page or start filling in a form before they are back, the page stays with you, and they come back as open connections (**Resume**). A workspace that fails to reopen, or whose database cannot be opened, is reported in the same box.
 
@@ -156,7 +156,7 @@ The tray counts the staged changes (`2 staged changes`, and where there is room 
 {{< key "C-d C-c" >}} (`toggle_console`) opens a 200 px pane under the tabs with the statements this server sent to the database for this connection, with timestamps. It refreshes every two seconds, keeps the last 1000 lines and has **Find**, **Errors only**, **Clear** and **✕**. Its own keys, when it has the focus: `/` find, `n` and `N` next and previous line, `y` copy the line, `e` errors only, `m` the line menu. Right-click a line for **Find…**, **Copy line**, **Errors only**, **Clear**.
 
 {{< ui tui="web-ui-console" web="web-ui-console" >}}
-The console log: every statement sent to the database, newest last.
+The console log, newest last. The browser lists the statements you run and send; the terminal also lists the queries behind the tables you browse.
 {{< /ui >}}
 
 ### The status line

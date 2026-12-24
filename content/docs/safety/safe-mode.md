@@ -111,7 +111,8 @@ PostgreSQL (and CockroachDB, Redshift, Greenplum, Vertica), MySQL (and MariaDB, 
 | `SELECT …`, `VALUES …`, `TABLE …`, also inside leading parentheses `(SELECT 1)` | yes, unless it contains `INTO` (`SELECT … INTO new_table`) |
 | `SHOW …`, `DESCRIBE …`, `DESC …`, `EXISTS …` | yes |
 | `WITH … SELECT …` | yes, unless any of `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `ALTER`, `TRUNCATE`, `REPLACE`, `UPSERT`, `INTO`, `GRANT`, `REVOKE`, `COPY`, `EXECUTE`, `CALL`, `DO` appears in it (`replace(` the string function does not count) |
-| DuckDB: `FROM …`, `PIVOT …`, `UNPIVOT …`, `SUMMARIZE …` | yes, unless one of the same words appears in it |
+| DuckDB: `FROM …`, `PIVOT …`, `UNPIVOT …`, `SUMMARIZE …` | yes, unless one of the same words appears in it (the `INTO NAME` of `UNPIVOT` does not count) |
+| SQLite, libSQL, Turso, Cloudflare D1, DuckDB: `PRAGMA …` | only the ones known to read: `PRAGMA table_info(t)`, `index_list(t)`, `foreign_key_check`, `integrity_check`, and a setting without a value, such as `PRAGMA foreign_keys` or `PRAGMA user_version`. With a value (`PRAGMA user_version = 4`, `PRAGMA foreign_keys(0)`) it is a write, and so are `wal_checkpoint`, `optimize` and any name manydb does not know |
 | `EXPLAIN …` | yes |
 | `EXPLAIN ANALYZE …` / `EXPLAIN ANALYSE …` | only when it explains a `SELECT`, `WITH`, `VALUES`, `TABLE`, `FROM` or `SHOW` with none of the words above, because it runs the statement: `EXPLAIN ANALYZE CANCEL QUERY …` and `EXPLAIN ("analyze") DELETE …` are writes |
 | several statements in one text (`SELECT 1; DELETE …`) | no |

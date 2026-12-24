@@ -139,7 +139,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `GET /api/meta` | The configuration and keymap the app starts from (above). |
 | `GET /api/connections` | The saved connections, each with `lastConnected`. The `ETag` header is the version of the connection files. |
 | `PUT /api/connections` | Replace the whole list, as the terminal's editor saves it. `If-Match` with the `ETag` makes a stale write fail with `409`. `password_cmd` and `bootstrap` can only be changed by editing the file. |
-| `POST /api/connections/test` | Open a connection from a body (not saved) and ping it with a 10 s limit; returns `serverInfo`. |
+| `POST /api/connections/test` | Open a connection from a body (not saved) and ping it with a 10 s limit; returns `serverInfo`. When it cannot be opened, here and in `POST /api/sessions`, the `400` has `advice` next to `error`: one sentence about what to check, left out when there is none. |
 | `POST /api/connections/parse` | Turn a connection URL (`{"URL": …}`) into a connection object. |
 | `POST /api/connections/format` | The reverse: a connection object into a URL (including the password). |
 | `POST /api/connections/export` | Download `connections.wtdb`; optional `Passphrase`, `Passwords` (needs a passphrase), `Group`. There is no `GET` form, so a passphrase never lands in an access log. |
