@@ -78,15 +78,15 @@ where they exist.
 **Terminal.** The statements open in a new SQL editor tab, nothing is sent. The first line is a header:
 
 ```sql
--- schema diff: 5 statements; 2 DROP TABLEs are commented out below (tables only in FROM): remove the leading -- to drop them
+-- schema diff: 8 statements; 2 DROP TABLEs are commented out below (tables only in FROM): remove the leading -- to drop them
 ```
 
 Then the creates and alters, each ending with `;`, then the drops: commented out (`-- DROP TABLE …;`) unless you
 ticked **Include DROP TABLE…**, in which case the header says `plus 2 DROP TABLEs: they DELETE DATA` and the drops are
-live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or pick [migration files](#migration-files) for an up and a down script. The status line counts the drops too, commented or not (`schema diff: 7 statements written to a
+live. Run the tab like any other ({{< key "C-d M-Enter" >}} runs all statements), edit it first, or pick [migration files](#migration-files) for an up and a down script. The status line counts the drops too, commented or not (`schema diff: 10 statements written to a
 new editor tab` for the header above), or says `the schemas are the same`.
 
-**Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 7 statements?`
+**Web.** **Plan changes** returns the plan and opens the usual **Send n statements?** dialog (`Send 10 statements?`
 for the same two schemas). The drops are part of the plan, as live statements at the end. **Send changes** runs them against FROM through [safe mode](../../safety/); **Open in window** shows them in a
 larger view; **Cancel** sends nothing. When nothing differs the dialog says
 `No differences: the two schemas have the same structure.`
