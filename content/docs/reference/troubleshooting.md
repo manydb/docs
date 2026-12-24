@@ -71,7 +71,7 @@ A statement still running after `[general] query_timeout_secs` opens **The serve
 
 ### Safe mode asks for a password the connection does not have
 
-At Safe Mode 1 and Safe Mode 2, manydb asks for the database password before it sends a change, and compares it with the connection's stored password. When the connection has no stored password (`password = "ask"`, a `password_cmd` that returned nothing, or a database without one), there is nothing to compare against, so a blank field must not pass. Instead:
+At Safe Mode 1 and Safe Mode 2, manydb asks for the database password before it sends a change, and compares it with the password the connection was opened with; with `password = "ask"` that is the one you typed when you connected. When the connection was opened without a password (none is stored, or a `password_cmd` returned nothing), there is nothing to compare against, so a blank field must not pass. Instead:
 
 - the terminal shows a red confirmation, **Safe Mode 2: this connection has no stored password. Send?**, where only `y` sends;
 - the web asks for a confirmation instead of a password.
