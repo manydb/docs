@@ -47,7 +47,7 @@ ClickHouse changes rows with *mutations*, not `UPDATE` and `DELETE`:
 - Update: ``ALTER TABLE `events` UPDATE `n` = ? WHERE `ts` = ? AND `kind` = ? AND `n` = ?``, matched on every column of the row.
 - Delete: ``ALTER TABLE `events` DELETE WHERE …``, matched the same way.
 
-Every statement runs with `mutations_sync = 1`, so the grid shows the result as soon as the commit returns. Statements run one after another, and the first failure stops the commit. The ones before it stay applied, since ClickHouse has no transactions.
+Every statement runs with `mutations_sync = 1`, so the grid shows the result as soon as the commit returns. Statements run one after another, and the first failure stops the commit. The ones before it stay applied, since ClickHouse has no transactions. New rows of one table that follow each other go in one `INSERT` (up to 10,000), because every `INSERT` writes a data part; when a value of one of them does not fit, none of them is stored and the message names the row.
 
 Before anything is sent, manydb counts the rows each update and delete will match. When a row is not there any more with the values you see, nothing is sent and the commit says so. A mutation that fails on the server would stay there, be tried again and fail every later change of the table, so manydb ends it (`KILL MUTATION`). A mutation goes on when nobody waits for it any more: a save that is cancelled or runs into its timeout says that the change will still be applied.
 
