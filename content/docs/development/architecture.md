@@ -173,7 +173,7 @@ Session.Apply(ctx, stmts)   one transaction when Capabilities.Transactions, deta
      │   error ─► 400 {error, partial, unknown}   (partial: db.MayBePartial, no transactions or DDL that commits by itself;
      │            unknown: db.OutcomeUnknown, no answer to the COMMIT; the history entry is marked, the plan is not kept)
      ▼
-ss.record(sql, "gui", duration, original)  ──► store.History (JSONL) and the console ring
+ss.addCommit ─► commitlog.Entries ─► store.History (JSONL: an entry per statement, one for more than 20), and the console ring
      ▼
 column cache cleared, the result snapshot dropped, the grid reloads
 ```
@@ -195,7 +195,7 @@ Workspace.executeWith(preimage, stmts, then) ─► Workspace.gate(stmts, run)
      ▼
 run: sess.Apply(context.Background(), stmts)       no deadline: a commit is never cut off half way
      ▼
-applyDoneMsg ─► Workspace.recordOrig ─► store.History.Append(..., Source "gui") and the console
+applyDoneMsg ─► commitlog.Entries ─► store.History.Append(..., Source "gui"), and the console
      ▼
 then(err): grid.DiscardPending(), reload the tab, "committed N statement(s)"
 ```
