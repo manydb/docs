@@ -281,8 +281,14 @@ the identity options are compared.
 - The collation of a column is compared and changed with `ALTER COLUMN … TYPE VARCHAR COLLATE …`. Upper and lower case of its name do not count.
 - A new table gets its generated columns. In a table that is there DuckDB can only drop one: a generated column that is new, that has another
   expression, or that becomes an ordinary one or the other way round is named and left as it is.
-- DuckDB refuses a new type or collation for a column that a generated column, a key, a `UNIQUE` or `CHECK` constraint uses, and for every column
-  of a table with an index. Such a change is named too, with the index to drop first.
+- DuckDB changes no column of a table that has an index. The plan drops the table's indexes, makes the change and creates the indexes
+  again; one on a column that goes is not created again. A column with an index on it or behind it is dropped, and one with an index gets another type,
+  only with a new table in between: the old one is renamed to `"manydb_old_…"`, the table is made again with its rows, and the old one is dropped.
+  Run a migration file with such statements in one transaction, with a tool that stops at the first error (`duckdb -bail`). A diff
+  never drops a `manydb_old_…` table while the table it is named after is on one of the two sides.
+- What DuckDB cannot do is named and left as it is: another type or collation for a column that a generated column, a key, or a `UNIQUE`, `CHECK`
+  or foreign key constraint uses; dropping a column of a key or a foreign key, or one that stands before it in the table; and any change of a column while a foreign key of another
+  table references this one or it has a trigger.
 
 ### SQLite
 

@@ -35,7 +35,9 @@ As a URL: `duckdb:///absolute/path.duckdb`. A file that is there also opens by i
 - Values are bound as literals (the tool has no parameters); they are quoted by manydb.
 - The tool reads a statement line by line: it drops the `\r` of a Windows line break and stops at a NUL character. A text with one of them is therefore sent as `e'…\r…'`, or with `chr(0)`, and arrives as it is. A table or column name with one is refused with a message.
 - An in-memory database (`:memory:`) is refused: it could not outlive one statement.
-- DuckDB cannot drop a constraint or alter a table that an index depends on; keys and foreign keys are set at `CREATE TABLE`, and so are generated columns.
+- DuckDB cannot drop a constraint; keys and foreign keys are set at `CREATE TABLE`, and so are generated columns.
+- **A table with an index:** DuckDB drops, renames and retypes no column of it. A structure plan therefore drops the table's indexes and creates them again after the change, in the same transaction. To drop a column with an index on it or behind it, or to give an indexed column another type, it also moves the rows to a new table, which takes a while on a large one and needs the space for a second copy. The preview shows every statement. When one is refused, the table, its rows and its indexes are as before.
+- What DuckDB cannot do at all is refused before anything is sent: dropping a column of a primary key, `UNIQUE` constraint or foreign key, or one that stands before such a column, and changing any column while another table's foreign key references the table or it has a trigger.
 - In the SQL editor a JSON `null` and a missing value both show as NULL; in a table tab they are told apart.
 - Warnings of the DuckDB 2 tool (such as "OFFSET is applied to a query whose row order is not guaranteed") are not shown.
 - Timestamps with time zone are printed in UTC whatever the machine's zone.
