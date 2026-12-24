@@ -133,7 +133,7 @@ manydb marks each place where it takes a simpler route than the full solution wi
 |---|---|---|
 | MongoDB: values deep inside a document | Search in database and the text filters look [12 levels deep](../../engines/mongodb/#filters). | Filter on the field with a query of your own. |
 | Schema diff: changes that are left out | A change without a safe statement is not in the plan, but [named with its reason](../../tools/schema-diff/#what-cannot-be-planned). | Make it by hand. |
-| System schemas are recognised by name | Search skips `pg_catalog` and `information_schema`; the web sidebar treats `information_schema`, `pg_*`, `mysql`, `performance_schema`, `sys` and `system` as system schemas. | |
+| System schemas are recognised by name | Search skips `pg_catalog` and `information_schema`, and on PostgreSQL and CockroachDB the tables of `information_schema`, `crdb_internal` and every `pg_*` schema open read-only, also for a superuser ([more](../../workspace/sidebar/#system-schemas)). | Change them with a statement in the SQL editor. |
 | Assistant chat search | Searching chats reads every chat file of the connection. | |
 | Saved-query rename | Renaming is a copy and a delete; a crash between the two leaves both files. Saved queries track no creation time, so "Sort by created" uses the modified time. | Delete the leftover file. |
 
