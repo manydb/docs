@@ -89,6 +89,9 @@ A commit the server did not confirm (the connection broke before the answer) is 
    | exists again | leaves the row that is there now |
    | already has its old values | leaves the row out |
 
+   When a row of the commit cannot be put back (it no longer exists, or another one has its key now), the first warning says so and
+   counts them: *Only a part of this commit can be undone: 1 of 3 changed rows cannot be put back*. The message after sending repeats it.
+
 3. Send it: {{< key "Enter" >}} in the terminal, **Send changes** in the browser. It passes
    [safe mode](../../safety/safe-mode/) and `read_only` like any commit, and it is logged like one, so an undo can be
    undone too.
