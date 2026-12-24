@@ -162,7 +162,13 @@ For a connection from a connection source, **Edit…** and **Delete…** are ref
 
 {{< ui tui="connections-delete" web="connections-delete" >}}Deleting asks first. In the terminal only {{< key "y" >}} confirms.{{< /ui >}}
 
-The terminal asks **Delete connection *name*?** with the note that only `connections.toml` changes. As in every destructive dialog of the terminal UI, {{< key "Enter" >}} does not confirm: press {{< key "y" >}}; {{< key "Enter" >}}, {{< key "Esc" >}} and {{< key "n" >}} cancel. The web asks **Delete *name*?** with a **Delete** button.
+The terminal asks **Delete connection *name*?** with the note that only `connections.toml` changes. As in every destructive dialog of the terminal UI, {{< key "Enter" >}} does not confirm: press {{< key "y" >}}; {{< key "Enter" >}}, {{< key "Esc" >}} and {{< key "n" >}} cancel. The web asks **Delete *name*?** with a **Delete** button. An open workspace of the connection is closed with it, and the question
+says so; the terminal refuses while that workspace is still sending a change or running a background job.
+
+When you edit a connection so that it leads somewhere else (another server, file, login or database, read only, masked
+columns, bootstrap SQL) while it is open, the terminal keeps the workspace open on the place before, under a name of its
+own such as `shop~20261224-101500.000`. Its history, tabs and safe mode are no longer stored for the edited connection;
+connect again to work on the new place. The SQL that was in its tabs at the time of the edit comes along.
 
 ### Copy as URL
 
