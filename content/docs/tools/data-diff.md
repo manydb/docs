@@ -46,6 +46,23 @@ The terminal labels tables `schema.table`; picking the same table twice says `pi
 - **Duplicates**: two rows of one side with the same key (or two identical rows when every column is the key) would
   collapse into one, so the diff stops: `duplicate rows share a key, so they cannot be compared; choose a unique key`.
 
+### Masked columns
+
+On a connection with [masked columns](../../safety/audit-and-masking/) both sides read as `••••••`, so a masked value
+cannot be compared or copied. The other columns are compared as usual, and the diff says what it left out, above the
+statements or in place of them:
+
+- `Not compared, because masked on this connection: email. The tables may differ there.` It is never reported as "the
+  same". On MongoDB, DynamoDB and Elasticsearch the note names fields inside a document too (`address.email`), on Redis
+  the fields of a hash.
+- `Not in the plan: a difference in email, because masked values cannot be copied.` One side is NULL there, or another
+  part of the same nested document differs. A NULL on the TO side is not masked, so it is copied.
+- `Not in the plan: 2 rows that only customers_import has, because masked values cannot be copied.` Nothing is deleted
+  then either: with another key, a row that FROM would lose may be one of the rows that could not be added.
+
+A masked column cannot be a key: `column email is masked on this connection, so rows cannot be matched by it`. For a
+table without a primary key, name key columns that are not masked. To compare everything, use a connection without the mask.
+
 ### Documents
 
 On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole documents are compared and copied:
@@ -88,7 +105,8 @@ MongoDB and Redis included).
 **Cancel**; sending goes through the safe-mode gate.
 
 When the tables already hold the same rows: the terminal says `nothing to change: the two sides are the same`, the
-web dialog `The tables hold the same rows.`
+web dialog `The tables hold the same rows.` When nothing can be applied but [masked columns](#masked-columns) were left
+out, both say `No difference that can be applied.` and what was not compared.
 
 The changes are not added to a grid's pending changes; to change them before sending, copy the statements from the
 preview into the SQL editor.
