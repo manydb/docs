@@ -90,6 +90,8 @@ The checklist ({{< key "Space" >}} toggles, {{< key "a" >}} / {{< key "A" >}} ch
 
 Data only / schema only are not offered for a restore (a MySQL restore could not filter anyway).
 
+A MongoDB archive names the database it was made from. When that is another one than the open database, its collections go into the open one: the command then has `--nsFrom` and `--nsTo`, and the output starts with "The file holds the database *a*: its collections go into *b*." From an archive of several databases only the one with the name of the open database is restored; without one of that name the restore is refused, with the names that are in the file.
+
 ### Restoring into a new database
 
 The `CREATE DATABASE` runs first, through the same gate, and the restore runs into the new database. If the restore then fails, the new database is still there, empty or half filled:
@@ -100,7 +102,7 @@ The `CREATE DATABASE` runs first, through the same gate, and the restore runs in
 MongoDB needs no statement before the restore: `mongorestore` makes the database, with `--nsFrom` and `--nsTo`, whatever the name of the database in the archive. A name that is taken is refused: "the database *name* is already there: give the name of a new one". An archive of several databases puts the collections of all of them into the new one.
 
 {{< callout type="warning" >}}
-A restore into the current database writes over its data: what happens to existing objects is up to the dump (for example `--clean` drops them first). With PostgreSQL's `psql` and MySQL's `mysql`, statements before a failure stay applied unless you add `--single-transaction` (PostgreSQL); `mysql --force` goes on after errors.
+A restore into the current database writes over its data: what happens to existing objects is up to the dump (for example `--clean` drops them first). With PostgreSQL's `psql` and MySQL's `mysql`, statements before a failure stay applied unless you add `--single-transaction` (PostgreSQL); `mysql --force` goes on after errors, and the restore then ends with the number of statements that failed. `mongorestore` never replaces a document whose `_id` is already there, unless you add `--drop`: the restore then ends with an error that says how many documents failed.
 {{< /callout >}}
 
 ## Gzip
@@ -156,7 +158,7 @@ tools = { pg_dump = "/opt/homebrew/opt/postgresql@16/bin/pg_dump", psql = "/opt/
 
 ## While it runs
 
-- **Terminal**: the **Backup *file*** (or **Restore *file***) window shows `$ command`, every line the tool prints, and finally "✓ done", "✗ *error*" or "-- stopped". After an error or a stop the line says what is left: for a backup "no file was written", for a restore "what it restored before that stays in the database" (or, with `--single-transaction`, that nothing was restored). A restore reloads the sidebar, also when it failed. It keeps the last 2,000 lines; {{< key "↑" >}} {{< key "↓" >}} / {{< key "k" >}} {{< key "j" >}}, {{< key "PgUp" >}} {{< key "PgDn" >}} ({{< key "Space" >}}), {{< key "g" >}} / {{< key "Home" >}} and {{< key "G" >}} / {{< key "End" >}} scroll. {{< key "Esc" >}} or {{< key "C-c" >}} while it runs asks **Cancel the backup?** ("The tool is stopped and no file is written.", for a restore "The tool is stopped. What it restored so far stays in the database."); **Cancel it** stops the tool and its child processes. When it is over, {{< key "r" >}} reveals a finished backup in the file manager and {{< key "Esc" >}} closes. The status line says "Backup finished: *file*".
+- **Terminal**: the **Backup *file*** (or **Restore *file***) window shows `$ command`, every line the tool prints, and finally "✓ done", "✗ *error*" or "-- stopped". After an error or a stop the line says what is left: for a backup "no file was written", for a restore "what it restored before that stays in the database" (or, with `--single-transaction`, that nothing was restored). A tool that reports success although a part failed (`mongorestore`, `mysql --force`) ends with "✗ not everything was restored: …" and the numbers. A restore reloads the sidebar, also when it failed. It keeps the last 2,000 lines; {{< key "↑" >}} {{< key "↓" >}} / {{< key "k" >}} {{< key "j" >}}, {{< key "PgUp" >}} {{< key "PgDn" >}} ({{< key "Space" >}}), {{< key "g" >}} / {{< key "Home" >}} and {{< key "G" >}} / {{< key "End" >}} scroll. {{< key "Esc" >}} or {{< key "C-c" >}} while it runs asks **Cancel the backup?** ("The tool is stopped and no file is written.", for a restore "The tool is stopped. What it restored so far stays in the database."); **Cancel it** stops the tool and its child processes. When it is over, {{< key "r" >}} reveals a finished backup in the file manager and {{< key "Esc" >}} closes. The status line says "Backup finished: *file*".
 - **Web**: the dialog turns into the output log (the last 5,000 lines are kept), with **Cancel** while it runs; it cannot be closed meanwhile. Then "Done." or the error with what is left, and **Close**. A toast (and a desktop notification with `[web] notifications`) says "Backup finished" or "Backup failed: …".
 - Both list the run in the [jobs centre](../../workspace/jobs-and-notifications/), where it can be stopped too. The terminal runs one background job at a time per workspace ("another export, import, backup or search is still running (cancel it first)"); the browser up to four per connection.
 
