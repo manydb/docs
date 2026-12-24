@@ -55,10 +55,19 @@ On engines with SQL, CQL, PartiQL or InfluxQL:
 | You type | It becomes |
 | --- | --- |
 | `42`, `3.5` | the number as it is; a negative one in parentheses, `(-5)` (in CQL without them) |
+| the same on PostgreSQL beside `=`, `<>` or in an `IN` list | in quotes, `'42'`, which PostgreSQL reads as the type of the other side: a number for a number column, a text for a text column |
+| `1.10`, `0.00001` | the number, with the digits you typed. On SQLite, ClickHouse, Oracle and DynamoDB, which would make another text of it (`1.1`, `1.0e-05`), it is text: `'1.10'` |
 | `NULL` | `NULL` |
 | `Portugal` | `'Portugal'` |
 | `O'Brien` | `'O''Brien'`, or with the escape the engine uses |
-| `007`, or a number longer than 15 characters | text, `'007'`, so that no digit is lost |
+| `007`, `+4915112345`, `-0`, or a number longer than 15 characters | text, `'007'`, so that no character is lost |
+| `1e3`, `1,000`, `NaN`, `true`, `2026-01-31` | text, with the characters you typed |
+
+A number column reads such a text as the number it is; engines that never do that (Cassandra, BigQuery) refuse
+it with a message. Right beside `+`, `-`, `*`, `/` or `%` only a number can
+stand, so `price * :rate` gets `1.10` as a number on every engine. In other places you can say it yourself:
+`CAST(:v AS REAL)`. DynamoDB has no such cast and does not compare a text with a number: type `1.1` there, which
+is the same number.
 
 On MongoDB, in a shell statement and in a command document:
 
@@ -66,10 +75,10 @@ On MongoDB, in a shell statement and in a command document:
 | --- | --- |
 | `42`, `-5`, `NULL` | the number, `null` |
 | `ObjectId("65f0c0ffee65f0c0ffee65f0")`, `ISODate("2026-01-31")` | that id, that date |
-| anything else, `O'Brien`, `C:\temp`, `true`, `{a: 1}` | a string with exactly that text |
+| anything else, `O'Brien`, `C:\temp`, `true`, `{a: 1}`, and also `1.10`, `+5` and `007`, which a number does not keep | a string with exactly that text |
 
-For another type, write the constructor in the statement: `NumberLong(:n)`, `NumberDecimal(:price)`,
-`ObjectId(:id)`.
+A string never equals a number in MongoDB, so to find the price 3.50 type `3.5`. For another type, write the
+constructor in the statement: `NumberLong(:n)`, `NumberDecimal(:price)`, `ObjectId(:id)`.
 
 On Redis every value is one argument of the command, with its spaces, quotes and line breaks. Numbers and
 `NULL` are not special there: `SET greeting :text`.
