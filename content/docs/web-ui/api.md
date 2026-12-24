@@ -106,7 +106,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
  "caps": {"Schemas": true, "Transactions": true, "Dialect": "postgres", "Editor": "sql", "...": "..."}}
 ```
 
-`Name` is a saved connection; `Password` is needed for a connection whose password is `ask` (otherwise `422 passwordRequired`). `caps` says what the engine supports (schemas, indexes, transactions, process list, users, document model …) and is what the app uses to hide features. `place` is a mark of the server, account or file the connection leads to, tunnel included: two sessions with the same mark reach the same one.
+`Name` is a saved connection; `Password` is needed for a connection whose password is `ask` (otherwise `422 passwordRequired`). `caps` says what the engine supports (schemas, indexes, transactions, process list, users, document model …) and is what the app uses to hide features. `refused` lists the actions that this connection has no use for, each with the sentence to say instead. `place` is a mark of the server, account or file the connection leads to, tunnel included: two sessions with the same mark reach the same one.
 
 ### Reading data
 

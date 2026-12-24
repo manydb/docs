@@ -93,6 +93,8 @@ An engine's `db.Capabilities` switch features on and off (`Indexes`, `Triggers`,
 - **Terminal** (`internal/ui`): with the capability off, the feature is hidden or refused with a toast. The Index view says it has no Index tab, the sidebar menu loses `Triggers…`, the `+` menu loses `New view…`, `New materialized view…`, `New function / procedure…` and `New schema…`, the Sequences section disappears, `process_list` and `users` answer "not supported", `show_json` answers that it is for document engines, and the structure menu loses `Move up` and `Move down`.
 - **Web** (`internal/web`): the session info (`GET /api/sessions/{id}`) reports each capability as `caps.<Name>`; the gated routes answer `supported: false` (`/processes`, `/users`) or an error (`/users/plan`, `move_column` in `/plan/table`); and `web/src` reads every capability, either as `caps.<Name>` in a component or as a `cap:<Name>` predicate in a shared menu list.
 
+What a connection has no use for is one list, `menus.Refused` (`internal/menus`): the action and the sentence that answers it. The terminal looks an action up there before it opens a form, the browser gets the list with the session (`refused`) and does the same. `TestParityRefused` in both packages runs every such action on the capabilities of each kind of engine, and fails when a menu offers what the list refuses.
+
 ## When `make parity` fails
 
 The messages name both halves. For example:
