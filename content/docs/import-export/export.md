@@ -114,7 +114,7 @@ A statement without rows (or with PostgreSQL notices) shows the Message view. It
 - `[csv] decimal` replaces the decimal point of numbers: floating-point, `numeric` and `decimal` columns. Text that looks like a number and `money` values with a currency sign stay as they are.
 - A query that returns two columns of one name (a join) keeps both, each with its own values and the same header.
 - A row with one empty column is written as `""`, so it is not a blank line that an import would skip.
-- Binary values are written as hex.
+- Binary values are written as `\x` and hex digits, `\x00ff`. On SQLite a binary column can also hold a text that reads the same: such a text gets one more backslash, `\\x00ff`, and the import takes it away again. Other programs see that backslash. In a column that is not binary, texts are written as they are.
 
 #### Formula guard
 
