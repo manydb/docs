@@ -174,7 +174,7 @@ either UI.
 | Hide this column | hides it (see [Columns](../columns/)) |
 | Show all columns | brings back hidden columns (the browser lists it only while a column is hidden) |
 | Copy column name | the name |
-| Copy all column values | every loaded value, one per line |
+| Copy all column values | every loaded value, one per line; the message says how many, and whether the table has more rows |
 | Copy column definition | `name type NOT NULL DEFAULT x PRIMARY KEY` as in a `CREATE TABLE` |
 
 ## Paging
