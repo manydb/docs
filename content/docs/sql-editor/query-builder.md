@@ -79,4 +79,4 @@ In the browser every control is reached with {{< key "Tab" >}} and has a name fo
 - A grouped query can only be sorted by its columns or by a function, and a query with **Distinct** only by its columns. The builder says so in place of the SQL. On PostgreSQL a column of a type without an order (`json`, `xml`, `point` and the like) is [sorted by its text](../../browsing-data/sorting/), and not at all with **Distinct**.
 - Subqueries, `UNION`, window functions and expressions are not built. Open the query in the editor and add them there.
 - The list of tables is the schema you are looking at. Switch the schema in the sidebar to add a table of another one.
-- Reloading the page keeps the web's builder tabs. They are not opened again after a reconnect, and the terminal does not keep them either: open the SQL in the editor and save it.
+- **Reconnect** keeps a builder tab in both UIs, and so does reloading the page in the browser. After you disconnect or quit it is not opened again: open the SQL in the editor and save it.
