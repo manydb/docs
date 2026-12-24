@@ -53,7 +53,7 @@ passcode is in it (see [Secrets and files](../secrets-and-files/)).
 |---|---|---|
 | Start | the app opens on the lock screen | the page opens on the lock screen; nothing loads behind it until the settings are known |
 | `lock` action | {{< key "C-d M-L" >}} | {{< key "C-d M-L" >}} in a workspace |
-| Idle | no key press for `lock_after_mins` minutes (checked every 15 seconds) | no mouse move, click, key, wheel or touch for `lock_after_mins` minutes |
+| Idle | no key press or mouse click for `lock_after_mins` minutes (checked every 15 seconds) | no mouse move, click, key, wheel or touch for `lock_after_mins` minutes |
 | Reload | — | reloading the browser tab locks again |
 
 Without a passcode the `lock` action answers "no passcode is set: run manydb -set-passcode and add the line it

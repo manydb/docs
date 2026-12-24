@@ -49,7 +49,7 @@ The **Shown** column says when an entry appears. The conditions are:
 - "the result is editable": a query result that comes from a plain `SELECT` on one table that includes its primary key;
 - "in a custom group": the object is a member of a sidebar group.
 
-MongoDB collections and Redis keys are shown as tables in the sidebar, so they get the table menu, with the entries their engine cannot do refused when chosen.
+MongoDB collections and Redis keys are shown as tables in the sidebar, so they get the table menu, without the entries their engine cannot do. **New table…** is there and says that these two have no table designer.
 
 ## Sidebar object
 
@@ -59,23 +59,23 @@ The menu on a table, view, materialized view, function, procedure, sequence, pac
 |---|---|---|---|---|
 | 1 | Open | `open` | always | Both |
 | 2 | Open in new tab | `open_new_tab` | always | Both |
-| 3 | New table… | `new_table` | always | Both |
+| 3 | New table… | `new_table` | not on Elasticsearch, InfluxDB and Athena | Both |
 | 4 | Open structure | `show_structure` | only on tables, views and materialized views | Both |
 | 5 | Edit definition | `edit_definition` | only on views, materialized views, functions and procedures | Both |
 | 6 | Triggers… | `triggers` | only on tables; only when the engine has triggers | Both |
 | 7 | Show DDL | `show_ddl` | always | Both |
 | 8 | Copy name | `copy_name` | always | Both |
 | 9 | Copy script: CREATE | `script_create` | always | Both |
-| 10 | Copy script: DROP | `script_drop` | only when the engine can drop the object: not on Oracle packages, triggers and types | Both |
-| 11 | Copy script: TRUNCATE | `script_truncate` | only on tables | Both |
+| 10 | Copy script: DROP | `script_drop` | only when the engine can drop the object: not on InfluxDB and Athena, and not on Oracle packages, triggers and types | Both |
+| 11 | Copy script: TRUNCATE | `script_truncate` | only on tables; not on InfluxDB and Athena | Both |
 | 12 | Copy script: SELECT top 100 | `script_select100` | only on tables | Both |
 | 13 | Export… | `export` | not on packages, triggers and types, which hold no rows | Both |
 | 14 | Export several tables… | `export_many` | only on tables, views and materialized views | Both |
-| 15 | Import into this table… | `import` | only on tables | Both |
-| 16 | Clone… | `clone` | only on tables | Both |
-| 17 | Rename… | `rename` | only on tables | Both |
-| 18 | Truncate… | `truncate` | only on tables | Both |
-| 19 | Delete… | `delete_item` | only when the engine can drop the object: not on Oracle packages, triggers and types | Both |
+| 15 | Import into this table… | `import` | only on tables; not on InfluxDB and Athena | Both |
+| 16 | Clone… | `clone` | only on tables; not on Elasticsearch, InfluxDB and Athena | Both |
+| 17 | Rename… | `rename` | only on tables; not on Elasticsearch, InfluxDB and Athena | Both |
+| 18 | Truncate… | `truncate` | only on tables; not on InfluxDB and Athena | Both |
+| 19 | Delete… | `delete_item` | only when the engine can drop the object: not on InfluxDB and Athena, and not on Oracle packages, triggers and types | Both |
 | 20 | Pin / unpin | `pin` | always | Both |
 | 21 | Mark / unmark | `mark` | not on a kind the engine cannot drop (Oracle packages, triggers and types) | Both |
 | 22 | Add to group… | `group_add` | always | Both |
@@ -146,7 +146,7 @@ The **+** menu of the sidebar (`sidebar_new`). New view…, New materialized vie
 
 | # | Entry | Action | Shown | UI |
 |---|---|---|---|---|
-| 1 | New table… | `new_table` | always | Both |
+| 1 | New table… | `new_table` | not on Elasticsearch, InfluxDB and Athena | Both |
 | 2 | New view… | `new_view` | only when the engine has views | Both |
 | 3 | New materialized view… | `new_matview` | only when the engine has materialized views | Both |
 | 4 | New function / procedure… | `new_function` | only when the engine has functions and procedures | Both |
@@ -176,29 +176,29 @@ The menu on a cell of a table's data tab (`grid`). Row entries act on the select
 | # | Entry | Action | Shown | UI |
 |---|---|---|---|---|
 | 1 | Quick look | `quick_look` | always | Both |
-| 2 | Set value… | `set_value` | always | Both |
-| 3 | Add row | `add_row` | always | Both |
-| 4 | Duplicate rows | `duplicate_rows` | always | Both |
-| 5 | Delete rows | `delete_rows` | always | Both |
+| 2 | Set value… | `set_value` | not on InfluxDB and Athena | Both |
+| 3 | Add row | `add_row` | not on InfluxDB and Athena | Both |
+| 4 | Duplicate rows | `duplicate_rows` | not on InfluxDB and Athena | Both |
+| 5 | Delete rows | `delete_rows` | not on InfluxDB and Athena | Both |
 | 6 | Copy rows | `copy_rows` | always | Both |
 | 7 | Copy rows as… | `copy_rows_as` | always | Both |
 | 8 | Copy selected cells | `copy_cells` | always | Both |
 | 9 | Copy selected cells as… | `copy_cells_as` | always | Both |
 | 10 | Copy all column values | `copy_column` | always | Both |
-| 11 | Paste rows | `paste_rows` | always | Both |
-| 12 | Paste into selected cells | `paste_cells` | always | Both |
+| 11 | Paste rows | `paste_rows` | not on InfluxDB and Athena | Both |
+| 12 | Paste into selected cells | `paste_cells` | not on InfluxDB and Athena | Both |
 | 13 | Quick filter on this cell | `quick_filter` | always | Both |
 | 14 | Open the row a foreign key points to | `follow_fk` | always | Both |
 | 15 | Hide this column | `hide_column` | always | Both |
 | 16 | Show all columns | `show_all_columns` | always | Both |
 | 17 | Sort by several columns… | `sort_columns` | always | Both |
-| 18 | Bulk update… | `bulk_update` | always | Both |
+| 18 | Bulk update… | `bulk_update` | not on Elasticsearch, InfluxDB and Athena | Both |
 | 19 | Row limit and offset… | `page_settings` | always | Both |
 | 20 | Count rows exactly | `count_exact` | always | Both |
 | 21 | Export… | `export` | always | Both |
-| 22 | Import… | `import` | always | Both |
+| 22 | Import… | `import` | not on InfluxDB and Athena | Both |
 
-On a read-only table (a view, a table without a primary key, a read-only connection) the editing entries are refused with "*name* is read-only".
+On a view or a read-only connection the editing entries are refused. On a table without a primary key they are refused in the browser; the terminal lets you edit and [asks at the commit](../../editing-data/pending-changes/#tables-without-a-primary-key).
 
 ## Query result cell
 
@@ -308,8 +308,8 @@ The menu on a row of the structure editor: a column, an index or a foreign key (
 | 1 | Add | `add_row` | always | Both |
 | 2 | Delete | `delete_rows` | always | Both |
 | 3 | Set value / toggle | `set_value` | always | Both |
-| 4 | Move up | `move_up` | only when the engine can reorder columns (MySQL, MariaDB, ClickHouse) | Both |
-| 5 | Move down | `move_down` | only when the engine can reorder columns (MySQL, MariaDB, ClickHouse) | Both |
+| 4 | Move up | `move_up` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | Both |
+| 5 | Move down | `move_down` | only when the engine can reorder columns (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | Both |
 | 6 | Copy as… | `copy_rows_as` | always | Both |
 
 ## Process list

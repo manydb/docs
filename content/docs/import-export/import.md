@@ -84,6 +84,8 @@ The preview applies the same transformations as the import (NULL as, empty is NU
   - **Order**: the first file column goes to the first table column, and so on. The default without **Header row**.
   - **Name, then order**: same name ignoring case first, then the file columns left over take the table columns left over, in order.
 
+  What you choose by hand stays when you change another option, until you change **Match columns by**. A choice that no longer fits is named: `Your choice for mail is not used: the file or people no longer has the column.`
+
   There is no fuzzy matching in either UI: names match exactly, ignoring case. Both list the file columns that no table column is named after ("Skipped, customers has no column of that name: foo, bar"), so a file for another table is noticed before it loads.
 
 On MongoDB and DynamoDB, and with a JSON file on Elasticsearch, a field the table does not show yet is a new field, not a column to skip: every field of the file starts on its own name (names are case-sensitive there) and is imported as it is, and **skip** leaves one out. A field that first appears after the 100 previewed rows is imported under its own name too. The browser has no **Match columns by** there.
@@ -138,9 +140,9 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 
 A failed batch names the rows it covered and the statement that failed, with the database's own message:
 
-{{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, statement 2 is the second row of that batch, and nothing was imported.{{< /ui >}}
+{{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, the statement holds the values of the bad row, and nothing was imported.{{< /ui >}}
 
-`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and `statement 2` is the position inside that batch, so the bad row is row 2 of the file here. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
+`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and the statement after it holds the values of the bad row. PostgreSQL and CockroachDB show it as `Statement: INSERT …` below the message; the other SQL engines put it before the message, with its position in the batch: `rows 1-3: statement 2 (INSERT …): …` is the second row of that batch. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
 
 ## SQL dumps
 
