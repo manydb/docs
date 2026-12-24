@@ -183,7 +183,7 @@ is on screen). One panel failing does not stop the others; its error shows in it
 | | Terminal | Web |
 | --- | --- | --- |
 | Run everything | {{< key "r" >}} | **Refresh** (also reloads drop-down options) |
-| Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants | ↻ in the panel header: it runs, then its dependants |
+| Run one panel | {{< key "Tab" >}} / {{< key "S-Tab" >}} to highlight it (▸), then {{< key "Enter" >}}: it runs with its `refresh_on` dependants. The board scrolls to the highlighted panel, and when you scroll the highlight goes to a panel you see | ↻ in the panel header: it runs, then its dependants |
 | Press a button | {{< key "Enter" >}} on its tile (`[ ↵ ] run Orders`) | its button in the toolbar |
 | Last run | header: `updated 12:43:08 · refresh every 60s` (`running…` while it runs) | `Updated 12:43:08 PM` and `every 60s` in the toolbar |
 | Errors | header: `2 errors (e: list)`; {{< key "e" >}} lists each failed panel with its message | a red `2 errors` button; click it for the list |

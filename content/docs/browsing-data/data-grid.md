@@ -52,7 +52,7 @@ described in [Document views](../document-views/).
 | Alternating rows | every other row shaded | every other row shaded |
 | Current row | the whole row tinted, the cursor cell highlighted | the row highlighted with an accent bar in the gutter, the cursor cell outlined |
 | Sorted column | name in the accent colour with `▲` / `▼` (numbered `▲1 ▼2` for several keys) | the same marks after the name |
-| Long values | cut at the column width | cut with `…`; hover a cell to see up to 200 characters |
+| Long values | cut with `…` at the column width, or where the pane ends | cut with `…`; hover a cell to see up to 200 characters |
 | Line breaks in a value | shown on one line | shown on one line |
 | Characters that turn the text direction around | shown as `<U+202E>` | shown as `<U+202E>` |
 
