@@ -1,0 +1,23 @@
+# Added to the nine docs connections.
+[[connection]]
+name = "Shop reporting (ask)"
+driver = "postgres"
+host = "127.0.0.1"
+port = 5432
+user = "manydb"
+password = "ask"
+database = "shop"
+tag = "qa"
+group = "Shop/Reporting"
+
+[[connection]]
+name = "Shop bootstrap demo"
+driver = "postgres"
+host = "127.0.0.1"
+port = 5432
+user = "manydb"
+password = "manydb"
+database = "shop"
+tag = "testing"
+group = "Shop/Reporting"
+bootstrap = ["SET search_path TO analytics, public", "SET statement_timeout = 'soon'"]
