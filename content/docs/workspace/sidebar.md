@@ -196,8 +196,8 @@ Mark several tables, then delete, truncate, export or group them in one go.
 
 | | Terminal | Web |
 |---|---|---|
-| Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the row that has the focus. |
-| Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): you type the **number** of tables here too, then the statements are shown for review. |
+| Mark / unmark | {{< key "C-d Space" >}} on the row (moves down after), or Mark / unmark in the menu. Only tables, views and materialized views can be marked (`only tables and views can be marked`). | Mark / unmark in the menu, or {{< key "C-d Space" >}} on the row that has the focus. With the focus in the filter box or on a section title, this key, Delete and Truncate do nothing. |
+| Delete / truncate | {{< key "C-d Delete" >}} / {{< key "C-d M-Delete" >}}: one form for all of them, with Cascade, and you type the **number** of tables to confirm (`Type 3`), so a stale selection cannot be confirmed by habit. A single marked table is confirmed by its name, like an unmarked one: a search may hide it. | **Drop…** / **Truncate…** on the bar (truncate takes only the tables): you type the **number** of tables here too, then the statements are shown for review. |
 | Export | {{< key "C-d E" >}} with the sidebar focused: one form, **Export 3 tables: one file each**: *Format* (`csv`, `json`, `sql`, `xlsx`), *Gzip* (not for xlsx), *Include structure* (sql), *Folder* (default `.`). It runs as one background job. | **Export…** on the bar opens the several-tables export with the marked tables. |
 | Group | New item group… in the + menu takes the marked tables. | **Group…** on the bar. |
 | Clear | {{< key "Esc" >}} | **Clear** |

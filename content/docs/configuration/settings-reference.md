@@ -11,7 +11,7 @@ This page lists every key `config.toml` accepts, one table per TOML table, in th
 Types: `bool` is `true`/`false`; `int` a whole number; `string` text; `list` a TOML array of strings (typed comma-separated in the settings editor); `enum` one of the listed values.
 
 {{< callout type="info" >}}
-After a save in the terminal settings editor the theme, the key bindings and most options apply at once; editor options apply to tabs opened afterwards; `[mcp]` and `[web]` need a restart. In the browser only the theme applies at once; restart the server for the rest.
+After a save in the terminal settings editor the theme, the key bindings and most options apply at once; editor options apply to tabs opened afterwards; `[mcp]` and `[web]` need a restart. In the browser most options apply at once too; when one needs a restart of the server, the settings dialog names it (see [In the browser](../config-file/#in-the-browser)). A terminal that is open while you save in the browser, or the other way round, keeps its settings until its own next save or start.
 {{< /callout >}}
 
 ## `[general]`

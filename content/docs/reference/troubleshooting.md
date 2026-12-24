@@ -82,22 +82,21 @@ A typed password that does not match fails with `wrong password`. To stop being 
 
 ### config.toml rejected at startup
 
-manydb refuses to start with a setting it does not understand, so a typo is never silently ignored. The message names the file or the setting:
+manydb refuses to start with a setting it does not understand, so a typo is never silently ignored. The message names the file, the line where it can be told, and the setting:
 
 ```text
-manydb: /home/you/.config/manydb/config.toml: unknown setting "general.row_limt"
+manydb: /home/you/.config/manydb/config.toml: line 2: unknown setting "general.row_limt"
 manydb: /home/you/.config/manydb/config.toml: toml: line 2: expected '.' or ']' to end table name, but got '\n' instead
-manydb: general.row_limit must be > 0
-manydb: general.new_tab_opens: "x" is not one of query|empty
-manydb: general.default_safe_mode: unknown safe mode "paranoid" (want silent|alert1|alert2|safe1|safe2)
-manydb: [keys] unknown action "committ"
-manydb: [keys] commit and filters are both bound to x in grid
-manydb: [keys] commit: esc cancels the prefix and cannot be bound
-manydb: security.passcode must be a bcrypt hash; make one with `manydb -set-passcode`
+manydb: /home/you/.config/manydb/config.toml: line 2: general.new_tab_opens: "x" is not one of query|empty
+manydb: /home/you/.config/manydb/config.toml: line 2: general.default_safe_mode: unknown safe mode "paranoid" (want silent|alert1|alert2|safe1|safe2)
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] unknown action "committ"
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] commit and filters are both bound to x in grid
+manydb: /home/you/.config/manydb/config.toml: line 2: [keys] commit: esc cancels the prefix and cannot be bound
+manydb: /home/you/.config/manydb/config.toml: line 2: security.passcode must be a bcrypt hash; make one with `manydb -set-passcode`
 manydb: /home/you/.config/manydb/config.toml holds secrets and is readable by other users; chmod 600 it (…)
 ```
 
-Fix the line it names. Print-only flags such as `-version`, `-bugreport` and `-man` work even with a broken file. `manydb -keys` shows the keymap the file produces. Settings are listed in the [settings reference](../../configuration/settings-reference/).
+Fix the line it names. A number out of its range does not stop the start: manydb uses the nearest one that works and says which ([The config file](../../configuration/config-file/#what-makes-the-file-invalid)). Print-only flags such as `-version`, `-bugreport` and `-man` work even with a broken file. `manydb -keys` shows the keymap the file produces. Settings are listed in the [settings reference](../../configuration/settings-reference/).
 
 ### connections.toml permissions
 
