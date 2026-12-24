@@ -240,9 +240,8 @@ In the Index view (terminal) or the Indexes section (web):
 - **Add**: {{< key "i" >}} in the terminal adds `orders_idx3` (the table name, `_idx` and the row number), not unique; the
   web's **Add index** adds an empty row. Give it a name and the columns, comma separated.
 - **Unique**: toggle `is_unique` / the Unique checkbox.
-- **Method and condition**: the web's Algorithm (`btree` by default) and Condition (`WHERE …`, a partial index) inputs
-  are editable. In the terminal these two cells are shown but not editable: a new index uses the server's default
-  method, and an existing one keeps its own.
+- **Method and condition**: the `algorithm` cell in the terminal, Algorithm in the web (empty: the server's default,
+  `btree` on PostgreSQL), and the `condition` of a partial index, without the word `WHERE`.
 - **Drop**: mark the row; the plan uses `DROP INDEX`, or `DROP CONSTRAINT` for an index behind a `UNIQUE` or `EXCLUDE`
   constraint.
 - **Change**: a changed index is dropped and created again.
