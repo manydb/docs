@@ -43,6 +43,7 @@ The dialog is titled **Export *table*** (or **Export result**). Fields that do n
 | **Drop table first** | sql, a table | Write `DROP TABLE IF EXISTS` first. |
 | **Current page only** | a table | Only the rows loaded in the grid, instead of the whole table. |
 | **Include hidden columns** | a table | On by default: columns you hid in the grid are still written. Turn it off to leave them out. |
+| **Include INVISIBLE columns** | an Oracle table that has any | Off by default: `SELECT *` leaves such columns out, and so does the file. The browser has the same checkbox. A SQL file without them names them in its first line. |
 | **Pick several tables (all schemas, one file each)** | a table, engines with schemas | Opens the table checklist instead, see [Several tables](#several-tables). |
 | **All result tabs (one file each: name-1, name-2...)** | a query with more than one result tab | Writes every result tab with rows to its own file. |
 | **File** | always | Where to write. Starts with the [file-name pattern](#file-names) plus the extension, relative to the folder you started `manydb` in. The default name follows the format and gzip until you edit it. |
