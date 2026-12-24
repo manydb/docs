@@ -31,7 +31,7 @@ schema. For a tab with a connection of its own it is the database of that connec
 | Drop a user or role | "This cannot be undone. Type the name to confirm." | see [Users and roles](../../tools/users/) |
 | Delete a connection group with its connections | **Type its name**; refused while one of them is still sending a change | prompt "Type *group* to delete this group and its N connections"; refused when the group holds connections from a `[[source]]` file |
 | Delete a metrics board | form "Delete board *name*?", "This removes *path*.", **Type its name** | see [Metrics boards](../../tools/metrics-boards/) |
-| Apply a data diff, bulk update or fake rows batch | when the batch has a `DELETE`, `DROP` or `TRUNCATE`, or more than 100 statements: form "Apply N statements?" with "Type N to confirm" | the server's "Send N statements?" preview |
+| Send a plan that manydb worked out, when it [deletes rows or is large](#plans-that-manydb-works-out) | form "Apply N statements?" with "Type N to confirm" | after **Send changes**, prompt "Send N statements? This deletes 2 rows. This cannot be undone. Type N to confirm" |
 
 What happens when the text does not match:
 
@@ -46,6 +46,23 @@ After a matching name, the web can ask two more questions. On PostgreSQL and its
 truncate "Also reset the sequences of the table (restart identity)?" (**Reset the sequences** / **Keep the sequences**). The terminal
 has the same choices as the Cascade and Restart identity checkboxes in its form. Either way the statements then
 appear in the preview and pass the safe mode gate.
+
+### Plans that manydb works out
+
+These ask for the number of statements, after the preview and before safe mode, in both UIs and on every engine:
+
+| Plan | Asks when |
+|---|---|
+| [Data diff](../../tools/data-diff/) | it deletes rows, documents or Redis elements, or has more than 100 statements |
+| [Undo this commit…](../../sql-editor/history/#undo-a-commit) | the undo deletes rows (the commit had added them), or has more than 100 statements |
+| [Fake data](../../editing-data/bulk-update-and-fake-data/#fake-data) | it has more than 100 statements; it only inserts |
+| [Schema diff](../../tools/schema-diff/), sent from the browser | it drops tables, or has more than 100 statements. The terminal writes a schema diff to an editor tab and sends nothing |
+
+What counts is the kind of each planned change, not the words in its statement, so a deleted document (`deleteOne`) or Redis
+field (`HDEL`) counts like a `DELETE`. A bulk update is one `UPDATE` and does not ask.
+
+A commit of a grid does not ask for a number, also when it deletes rows: you marked each of them yourself, the preview lists them,
+and [safe mode](../safe-mode/) can ask before every commit.
 
 The open database cannot be dropped, in either UI: "the open database cannot be dropped; open another one
 first". Redis is the other way round: only the open db index can be dropped, which deletes everything in it
@@ -191,4 +208,4 @@ connect, without safe mode and without a prompt. They are meant for session sett
 
 - A batch of several marked tables on MySQL runs statement by statement; when one fails, the earlier ones stay
   applied and the sidebar reloads to show what is there now.
-- The data tools' "Type N to confirm" counts `DELETE`, `DROP` and `TRUNCATE` by the first word of each statement.
+- N in "Type N to confirm" is the number of statements in the preview, not of the rows that are deleted.
