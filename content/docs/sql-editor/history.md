@@ -26,7 +26,8 @@ into the editor, save it as a query, or export the whole history.
 | Each entry | the time (`14:05` for today, else `Oct 28`) and the statement on one line | the statement as written, the date and time, and **Run**, **⋯**, **Delete** buttons |
 | Empty | `Nothing run yet` and the key for a new query | an empty list |
 
-Statements that failed are not in the history (they are in the console log). A statement with
+Statements that failed are not in the history (they are in the console log), and neither is what you run from an
+editor that begins with [`-- sensitive`](../../workspace/tabs/#keep-a-tab-out-of-the-files). A statement with
 [query parameters](../parameters/) is logged differently by the two UIs: the terminal writes it as you
 typed it (`… ILIKE :pattern`), the browser writes it with the values filled in.
 

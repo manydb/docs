@@ -98,16 +98,28 @@ part. At either end: `nothing to go back to` / `nothing to go forward to`. Switc
 
 | | Terminal | Web |
 |---|---|---|
-| After a reload of the page | — | Every tab of the session comes back from the browser's session storage: tables with their filters and view, editors with their text, names, panes and the active tab of each. A tab whose first line is `-- sensitive` is never stored, and an editor's stored text is capped at 64 KB. When the session has moved to another database meanwhile, the tables of the old one do not come back, and a notice says so. |
+| After a reload of the page | — | Every tab of the session comes back from the browser's session storage: tables with their filters and view, editors with their text, names, panes and the active tab of each. An editor's stored text is capped at 64 KB. When the session has moved to another database meanwhile, the tables of the old one do not come back, and a notice says so. |
 | On the next connect | `[editor] auto_save_tabs`: `first` (default) restores the first non-empty SQL editor, `all` every non-empty SQL editor, `none` nothing. The text, the tab's name and the saved query it saves into are kept; saved when the workspace closes (also when the terminal window is closed). An editor that came back this way is also saved again with `first`, until you close it. | A new session reads the same list. With `all` the web also stores table tabs (the terminal skips those) and reopens the ones of the database that is open; it saves shortly after each change. |
 | On the next start | `[general] reopen_workspaces` (default on) reopens the connections that were open when you quit, each on the database it showed, unless you start with a connection named on the command line. | The start page reopens the last workspaces once per browser tab. That list lives in the browser's local storage, so another browser or port starts empty. |
+
+A table tab also remembers, per table and database in `state.json`, its filters, sort, hidden columns and column
+widths; see [Browsing data](../../browsing-data/).
+
+### Keep a tab out of the files
+
+An editor whose first line is the comment `-- sensitive` (more text may follow it) is not kept, in both UIs. Its text is
+in neither `state.json` nor the browser's storage, so it does not come back after a reload or on the next connect, and
+the statements you run from it are not added to the query history. They still show in the console log, which is only in memory.
+
+What you ask for yourself is written as always: a query or file you save, and the changes you commit in a result grid. With the
+[audit log](../../safety/audit-and-masking/) turned on, every statement is logged, also from such a tab. Text that
+was stored before you added the line goes with the next save of the tabs; the history keeps what ran before.
+
+### Several programs on one connection
 
 Several terminals and browsers can have the same connection open. Each one saves only its own changes to that list:
 the tabs that another one saved meanwhile stay, and when two changed the same editor, both texts come back, each in a
 tab of its own.
-
-A table tab also remembers, per table and database in `state.json`, its filters, sort, hidden columns and column
-widths; see [Browsing data](../../browsing-data/).
 
 ## Workspaces
 
