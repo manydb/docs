@@ -75,6 +75,7 @@ After a save in the terminal settings editor the theme, the key bindings and mos
 | `auto_pretty_json` | bool | `false` | | Pretty-print JSON cells in the grid and row detail. | both |
 | `decode_spatial` | bool | `true` | | Show geometry cells as WKT instead of hex. | both |
 | `image_preview` | bool | `true` | | Recognise images in quick look: the browser shows the picture, the terminal its type and size. | both |
+| `check_changed` | enum | `"edited"` | `edited`, `row`, `off` | What a save compares with the row as it was loaded, so that it does not write over a change someone else made since: the columns you edited (of a deleted row, every column that was loaded), every loaded column, or nothing (the last one to save wins). See [When someone else changed the row](../../editing-data/commit-preview-discard/#when-someone-else-changed-the-row). | both |
 
 ## `[csv]`
 
@@ -100,7 +101,7 @@ Used by CSV export, CSV import and **Copy as CSV**.
 | `matching` | enum | `"fuzzy"` | `fuzzy`, `contains` | How the sidebar search matches names. | both |
 | `show_columns` | bool | `false` | | Let tables and views in the sidebar unfold to their columns. | both |
 | `sort_columns` | bool | `false` | | Sort columns alphabetically instead of by position. | both |
-| `load_system_schemas` | bool | `false` | | Load `pg_catalog`, `information_schema` and similar. | both |
+| `load_system_schemas` | bool | `false` | | Load `pg_catalog`, `information_schema` and similar into the list of schemas; [which ones on which engine](../../workspace/sidebar/#system-schemas). | both |
 | `lazy_load` | bool | `true` | | Load the objects of the current schema only; `false` loads those of every schema at the start. | terminal (the web loads the objects of one schema at a time by design) |
 
 ## `[theme]`

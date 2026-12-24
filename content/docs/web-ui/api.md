@@ -58,7 +58,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 
 | Status | Used for | Extra fields |
 |---|---|---|
-| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL on an engine that commits it by itself, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `saved` on `/apply`: the places, from 0, of the changes that are saved, out of `changes`, when an engine that takes nothing back failed part of the way. `cancelled` on `/apply`: true when `/apply/cancel` stopped it. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
+| `400` | A bad request, or the database refused it. The text is the reason. | `partial` on `/apply`: true when part of a change may have run (no transactions, DDL on an engine that commits it by itself, or a tab's own connection on MySQL). `unknown` on `/apply`: true when the commit was sent and no answer came (the connection broke or the time ran out), so the change may or may not be saved. With both false nothing was saved. `saved` on `/apply`: the places, from 0, of the changes that are saved, out of `changes`, when an engine that takes nothing back failed part of the way. `stale` on `/plan` and `/apply`: the change that was refused because someone else had changed its row: `change` is its place, from 1, `columns` the changed columns and `message` the sentence for the user. `cancelled` on `/apply`: true when `/apply/cancel` stopped it. `pinned` and `inTx` on `/apply` when the edits ran on a query tab's connection: its state after the error. |
 | `403` | The connection is read only and the statement writes. | |
 | `404` | No such session, job or endpoint. | |
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
@@ -228,7 +228,11 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 
 | Endpoint | What it does |
 |---|---|
+<<<<<<< HEAD
 | `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`, with the `Limit`, `Offset` and `At` it was read with) or a read-only query (`"query"`) as `csv`, `json`, `sql`, `xlsx` or `parquet`. The file is streamed as an attachment. A query takes `Loaded`, the number of rows shown (without it the row limit applies), and `ResultID`, the result to write instead of running the statement again. `Job: true` on a table export runs it in the background instead, and `Invisible: true` adds Oracle's INVISIBLE columns to one. |
+=======
+| `POST /api/sessions/{id}/export` | Download a table (`Mode: "table"`), the loaded page (`"page"`) or a read-only query (`"query"`) as `csv`, `json`, `sql`, `xlsx` or `parquet`. The file is streamed as an attachment. A query takes `Loaded`, the number of rows shown (without it the row limit applies), and `ResultID`, the result to write instead of running the statement again. `Job: true` on a table export runs it in the background instead, and `Invisible: true` adds the INVISIBLE columns (Oracle, MySQL, MariaDB, SQL Server, CockroachDB) to one. The header `X-Manydb-Note`, percent-encoded, says what to know of the file, for example that a Parquet column was written as binary; a job has it as a line, and its file as the header. |
+>>>>>>> origin/dev
 | `POST /api/sessions/{id}/import/preview` | Parse the first rows of an upload and propose a column mapping. |
 | `POST /api/sessions/{id}/import` | Start an import as a job. JSON with `Content`, or `multipart/form-data` with an `options` part and then the `file` part. An upload may take as long as it needs; one that sends nothing for two minutes is dropped. |
 | `POST /api/sessions/{id}/search` | Start a search across tables as a job; `…/search/{job}/pause` and `…/search/{job}/resume` hold it between tables. |

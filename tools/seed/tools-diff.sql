@@ -1,7 +1,5 @@
--- The two schemas and the import table of the pictures tools-schema-diff* and tools-data-diff*. They go into a copy of
--- the demo database, not into shop itself, because the terminal pictures of shop show every schema:
---   CREATE DATABASE shop_tools;  then load postgres-shop.sql and this file into it; DROP DATABASE shop_tools afterwards.
--- The config variant `tools` opens "Shop (Postgres)" on that database.
+-- The two schemas and the import table of the pictures tools-schema-diff* and tools-data-diff*. They go into the database
+-- shop_tools, which env/variants/tools/database.sh makes and drops.
 CREATE SCHEMA docs_tools_v1;
 CREATE SCHEMA docs_tools_v2;
 CREATE TABLE docs_tools_v1.customers (id integer PRIMARY KEY, email text NOT NULL, name text);

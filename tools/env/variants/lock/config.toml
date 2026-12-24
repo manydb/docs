@@ -1,0 +1,10 @@
+# The lock screen (after the sign-in page in the browser). The pictures type a wrong passcode.
+[general]
+auto_update = false  # the pictures show the program they were taken with
+prefix = "C-d"
+
+[web]
+password = "docs-web-password"
+
+[security]
+passcode = "$2a$10$u34oCnk.iKey.Lz8qOVyGunw6Il28UCR9/rvV891tFntYeys05S7."

@@ -262,13 +262,38 @@ a reload. That is so on PostgreSQL and its relatives. On DuckDB, SQL Server, Ora
 sidebar goes to the other schema: the session stays in its own, so name the schema in your SQL.
 The terminal says so when you pick one, and its completion writes the schema before the names of that list.
 
-The server's own schemas are hidden unless `[sidebar] load_system_schemas = true` (the schema you are in always
-shows). The terminal treats `information_schema`, `crdb_internal` and every `pg_*` schema as system schemas;
-the web also hides `mysql`, `performance_schema`, `sys` and `system`.
+The server's own schemas are left out of that list. `[sidebar] load_system_schemas = true` puts them at its end, see
+[System schemas](#system-schemas).
 
 With `[sidebar] lazy_load = false` the terminal loads the objects of every schema at start and shows each item's
 schema after its name; the default (`true`) loads the current schema only. The web always loads one schema at a
 time.
+
+### System schemas
+
+With `[sidebar] load_system_schemas = true` the schema list of both UIs ends with the schemas that belong to the
+server; the terminal marks them `system`:
+
+| Engine | Listed with the setting |
+|---|---|
+| PostgreSQL and its relatives | `information_schema`, `pg_catalog`. `pg_toast` and the temporary schemas (`pg_temp_*`) are never listed. |
+| CockroachDB | `crdb_internal`, `information_schema`, `pg_catalog`, `pg_extension` |
+| DuckDB | `information_schema`, `pg_catalog` |
+| SQL Server | `INFORMATION_SCHEMA`, `sys` |
+| Oracle | the users that Oracle maintains itself, such as `SYS` and `SYSTEM` |
+| Snowflake | `INFORMATION_SCHEMA` |
+| MySQL, MariaDB, ClickHouse | nothing: `mysql`, `sys`, `performance_schema`, `system` and `information_schema` are databases there. The [database picker](../../connections/sessions-and-databases/#change-the-database) always lists them. |
+
+The setting changes that list, and in the terminal's SQL editor completion offers the names in such a schema after
+`pg_catalog.` (the browser's does so without the setting). Search in database, the ER diagram's schema list, schema
+diff, dropping a schema and the list of tables to export leave system schemas out as before. Search, the diagram and
+the export work on one after you switched to it.
+
+What is in a system schema opens read-only: no edits, structure changes, import, clone, rename, truncate or delete,
+on PostgreSQL also for a superuser. Oracle's system users are the exception: there the rights of your user decide. A statement in the SQL editor is still sent. CockroachDB
+refuses to read `crdb_internal` tables unless the session sets `allow_unsafe_internals`.
+
+### Create and drop a schema
 
 **New schema…** asks for a name (`a schema needs a name`) and runs `CREATE SCHEMA` through the safe-mode gate.
 **Drop schema…** in the terminal picks the schema (**Drop which schema?**), then a form with *Cascade (drops
@@ -354,8 +379,8 @@ Saved queries and history are covered in depth in [Saved queries](../../sql-edit
 | `[sidebar] matching` | `fuzzy` | `fuzzy` or `contains`, for the search. |
 | `[sidebar] show_columns` | `false` | Tables and views unfold to their columns. |
 | `[sidebar] sort_columns` | `false` | Those columns alphabetically. |
-| `[sidebar] load_system_schemas` | `false` | List the server's own schemas. |
-| `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start). |
+| `[sidebar] load_system_schemas` | `false` | List the server's own schemas, see [System schemas](#system-schemas). |
+| `[sidebar] lazy_load` | `true` | Terminal only: load one schema's objects at a time (`false` loads every schema at start, except the server's own). |
 | `[queries] shared_dirs` | empty | Extra saved-query folders, read-only except for publishing. |
 
 See the [settings reference](../../configuration/settings-reference/).

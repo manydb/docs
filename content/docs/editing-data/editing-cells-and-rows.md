@@ -15,6 +15,8 @@ weight: 20
 
 Typing over a cell replaces its value. Boolean and enum columns offer their values; JSON cells are validated before they become a mark; binary cells open in the hex editor. To set a cell to NULL, an empty string or the column default use [Set Value](../set-value/), so an empty edit is never confused with NULL.
 
+A generated column cannot be edited, because the database computes its value from the other columns: its cells open for reading only, {{< key "Tab" >}} passes over them, and a paste or a replace leaves them as they are.
+
 In the browser a click beside the cell editor closes it; when you have typed something it asks **Discard the changes to this cell?** first. {{< key "Esc" >}} and **Cancel** drop the text without a question.
 
 ## Rows
@@ -32,6 +34,12 @@ In the browser a click beside the cell editor closes it; when you have typed som
 In the terminal your terminal's own paste key (Cmd+V, Ctrl+Shift+V) works in the grid too: it adds rows, or fills the cells from the top left of the selection on when you have selected a range. Use it when the terminal does not let programs read the clipboard; see [Troubleshooting](../../reference/troubleshooting/#pasting-does-nothing).
 
 Text copied from a grid pastes back cell for cell in the same program or browser tab (as Plain, CSV or a whole column), with its commas, line breaks, empty values and NULLs. Rows go from the terminal to the browser, from the browser to the terminal and between two terminals too: both programs write [the same text](../../browsing-data/copy-as/#the-text-of-copied-rows) and read it in the same way. Text is split at tabs, and every line is a row; a value in double quotes may hold tabs and line breaks. Paste rows reads text without a tab as CSV with the delimiter and the quote of the `[csv]` settings, when the table has more than one column and every line has the same number of fields, two at least. In all other cases, and in Paste into cells, text without a tab is one value per line. The `'` is removed that a copy puts before a leading `=`, `+`, `-` or `@`. In tab-separated text and in Paste into cells the word `NULL` is a real NULL, and `"NULL"` in double quotes is the text. In text that is read as CSV the word of `[csv] null_as` without quotes is a NULL, when it is set; an empty field is an empty text ([why](../../browsing-data/copy-as/#the-text-of-copied-rows)). When you paste more than one line with Paste rows and the first line is the names of the grid's columns, as in a copy as **CSV with Header**, that line is not a row and is left out. A duplicated row leaves a key that the server makes by itself (auto increment, identity, a default such as `gen_random_uuid()`) to the server. Any other key is copied: change it before you commit, or the server refuses the row. Hidden columns are copied too: the page is read again with all of its columns first, and when a row has changed on the server since, nothing is copied and a message says so. On MongoDB and DynamoDB a field that the document does not have stays out of the copy; a field that is null is copied as null. A new row shows the column defaults in place; a column you leave untouched is sent as `DEFAULT`.
+
+### Where a new row stands
+
+A copy stands right under its original, so you can compare the two and change the copy at once. Copies of several rows stand together under the last of them. An added or pasted row stands under the row with the cursor. The cursor goes to the new row, or to the first of several.
+
+This is only the place until you commit. The rows are then read again, and the new row stands where the table's order puts it, which can be another page. The cursor goes there with it when the new row's key is known from what you typed; when the server made the key, or the row is on another page, the cursor goes back to the row that the new one stood under.
 
 ### Mark rows in the browser
 

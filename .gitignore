@@ -7,4 +7,4 @@ tools/env/data/manydb/*
 !tools/env/data/manydb/boards/
 tools/env/data/manydb/queries/**/*.lock
 tools/env/serve.log
-.reshoot-plan
+tools/.reshoot/
