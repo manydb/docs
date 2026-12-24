@@ -32,6 +32,7 @@ Redshift has no indexes and no `pg_stat_activity` the way PostgreSQL has, and it
 - **Process list** is not offered.
 - {{< key "C-d X" >}} runs a plain `EXPLAIN <statement>`. The text plan is shown as a tree by its indentation.
 - A connection that ran your SQL is reset with `RESET ALL` (Redshift has no `DISCARD ALL`) before it goes back to the pool.
+- The structure editor offers Redshift's own types: `super`, `varbyte`, `geometry`, `geography`, `hllsketch`, `timetz`, `varchar(max)`, `interval year to month` and `interval day to second` are in the list; `serial`, `bigserial`, `money`, `uuid`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr` and `xml`, which Redshift refuses, are not. Neither is `text`, because Redshift makes it a `varchar(256)`; you can still type it.
 - Foreign keys stay on: Redshift stores them as informational constraints, so the foreign-key editor and the ER diagram's lines work, but Redshift does not enforce them.
 
 ## Greenplum
@@ -45,6 +46,7 @@ Vertica speaks the PostgreSQL protocol, but its catalogs are `v_catalog` and `v_
 - The sidebar, the table list, a table's columns, its DDL and the database list fail with `Vertica catalog browsing is not implemented; use the SQL editor`.
 - Indexes, triggers and foreign keys come back empty instead of failing, and the schema picker is empty.
 - The structure editor can **create** a table (that statement is built from the definition alone). Changing an existing table needs the catalog and fails with the same message.
+- The type list is Vertica's: `long varchar`, `varbinary(255)`, `long varbinary`, `geometry`, `geography` and `timetz` are in it; `serial`, `bigserial`, `text`, `json`, `jsonb`, `bytea`, `inet`, `cidr`, `macaddr` and `xml` are not, nor `smallint` and `real`, which are other names for its 64-bit types.
 - Of the Copy Script As kinds, the create script is refused. The drop, truncate and select scripts work.
 
 Vertica has no `BEGIN`, so its capabilities say "no transactions": a commit runs its statements one at a time, and the first failure leaves the earlier ones applied. Vertica also has no `DISCARD`. A `SET` you run in the editor stays on that pooled connection and leaks into later statements that happen to use it. **Pin connection to this tab** still works and keeps a session's settings on one connection.
