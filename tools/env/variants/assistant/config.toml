@@ -1,0 +1,13 @@
+# Two named providers beside the default, none with a key.
+[general]
+auto_update = false  # the pictures show the program they were taken with
+prefix = "C-d"
+
+[ai.providers.ollama]
+provider = "openai"
+model = "llama3.2"
+base_url = "http://localhost:11434/v1"
+
+[ai.providers.openai]
+provider = "openai"
+model = "gpt-4.1"
