@@ -38,8 +38,9 @@ The keys act on the view that is showing, in both UIs: row edits staged in the D
 from there. The web has no {{< key "C-d z" >}} for the structure draft; pressed here it says so and changes nothing.
 {{< /callout >}}
 
-**When the table changes under your edits**, because a statement in a query tab, another tab or somebody else altered
-it, the edits stay and are not sent as they are:
+### When the table changes under your edits
+
+When a statement in a query tab, another tab or somebody else alters the table meanwhile, the edits stay and are not sent as they are:
 
 - **Web:** the page says what is different (`The table was changed meanwhile: column zz is new`) as soon as it has read
   the table again, at the latest on **Preview changes**. **Carry my changes over** makes the same edits on the table as
@@ -296,7 +297,8 @@ primary key, indexes, foreign keys). The engine's planner compares it with the t
 statements. In the web the draft is posted to `POST /api/sessions/{id}/structure/plan` as `{old, new}`; the server
 re-reads the table from the catalog instead of trusting the browser's copy of "old", then plans with the same code
 the terminal calls. When a column, an index or a foreign key was added, removed or given another type since the page
-loaded the table, the server refuses the plan and names the difference: press **Reload** and make the change again.
+loaded the table, the server refuses the plan and names the difference, and the page keeps your edits: see
+[When the table changes under your edits](#when-the-table-changes-under-your-edits).
 
 In the web the inputs stay locked until the columns, indexes, keys and triggers have been read. When a part of them could
 not be read, a message names it.
