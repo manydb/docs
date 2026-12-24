@@ -14,7 +14,7 @@ The connection form creates a connection or changes a saved one. Both UIs write 
 |---|---|---|
 | New connection | {{< key "n" >}} (driver from the highlighted engine tile) | **Add connection**, or one of the engine buttons |
 | Edit | {{< key "e" >}}, or {{< key "m" >}} then **Edit…** | **⋯** then **Edit…**, or **Edit connection…** after a failed connect |
-| From a URL | {{< key "i" >}}, paste, {{< key "Enter" >}} | paste into **Paste a connection URL**, **Continue** |
+| From a URL or a database file | {{< key "i" >}}, paste the URL or the path, {{< key "Enter" >}} | paste into **Paste a connection URL**, **Continue** |
 
 The terminal titles the dialog **New connection** or **Edit connection**; the web **New connection** or **Edit *name***.
 

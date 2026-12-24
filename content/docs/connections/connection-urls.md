@@ -97,7 +97,15 @@ manydb 'postgresql://manydb:manydb@127.0.0.1:5432/shop?name=Scratch'
 
 The terminal UI connects straight away. The connection is kept in memory only and is not saved to `connections.toml`. Quote the URL so the shell leaves `&` and `?` alone.
 
-The argument is first looked up as a saved connection name; a URL is recognised by `://`. Anything else fails with `no saved connection named "x" (and it is not a URL)`.
+The argument is first looked up as a saved connection name; a URL is recognised by `://`. Without one it may be the path of a [database file](#open-a-database-file). Anything else fails with `no saved connection named "x" (and it is not a URL or the path of a SQLite or DuckDB file)`.
+
+### Open a database file
+
+```sh
+manydb ./shop.db
+```
+
+The path of a SQLite or DuckDB file that is there opens it, whatever its name: the first bytes of the file say which of the two it is. It works on the command line, in the terminal's import form ({{< key "i" >}}) and in the box for a connection URL on the start page, where the path is one on the machine that runs manydb. A path to nothing is an error and makes no file. To create a database, use a URL: `manydb sqlite:///full/path/new.db`.
 
 **A URL with the name of a saved connection** starts from that connection and lays every part the URL supplies over it: driver, host, port, user, database, SSL mode, tag, driver version, `lazyload`, the SSH tunnel and the table to open replace the saved values, options are merged, and a password in the URL replaces both the saved password and `password_cmd`. Settings the URL does not mention (safe mode, colour, group, read only, bootstrap) stay. The saved entry is not changed. For example, to open the production replica in another database for one session:
 

@@ -9,10 +9,11 @@ connection to open. Flags take one or two dashes (`-keys` and `--keys` are the s
 `=` (`--listen 127.0.0.1:8080`, `--listen=127.0.0.1:8080`).
 
 ```text
-usage: manydb [flags] [connection-name | URL]
+usage: manydb [flags] [connection-name | URL | file]
        manydb --frontend [--listen addr] [--open]
 
   URL: postgresql:// mysql:// mariadb:// redshift:// greenplum:// vertica:// singlestore:// cockroachdb:// clickhouse:// cassandra:// dynamodb:// redis:// mongodb:// sqlite:// duckdb:// sqlserver:// oracle:// snowflake:// bigquery:// libsql:// turso:// d1:// athena:// elasticsearch:// opensearch:// influxdb://
+  file: the path of a SQLite or DuckDB file that exists (a sqlite:// URL also creates one)
 ```
 
 `manydb -help` prints this with the flag list and exits.
@@ -22,6 +23,7 @@ usage: manydb [flags] [connection-name | URL]
 ```console
 $ manydb "Shop (Postgres)"                                   # a saved connection, by name
 $ manydb postgresql://manydb:secret@127.0.0.1:5432/shop   # a URL, kept in memory only
+$ manydb ./shop.db                                        # a SQLite or DuckDB file, the same way
 ```
 
 Flags go before the connection: `manydb demo --config work.toml` is refused, and so is a second name or URL.
@@ -30,7 +32,9 @@ The argument is first looked up as a saved connection name (exact, case-sensitiv
 `://`, it is parsed as a [connection URL](../../connections/connection-urls/): the connection opens without being
 saved. A URL whose name (the `name=` option) matches a saved connection opens that connection with every part
 the URL gives laid over it (host, port, user, password, database, SSL mode, tag, options, SSH…); the saved entry is
-not changed. Anything else fails: `no saved connection named "x" (and it is not a URL)`.
+not changed. The path of a SQLite or DuckDB file that is there [opens that file](../../connections/connection-urls/#open-a-database-file).
+Anything else fails: `no saved connection named "x" (and it is not a URL or the path of a SQLite or DuckDB file)`, or, for a
+path to nothing, `no saved connection named "x.db", and there is no file …` with the URL that would create it.
 
 ## Modes
 
