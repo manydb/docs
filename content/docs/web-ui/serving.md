@@ -6,8 +6,8 @@ weight: 10
 
 `manydb --frontend` serves the browser app and a local HTTP API from the same binary and the same engine as the terminal UI. It is opt-in: without `--frontend` manydb starts the terminal UI and never opens a port.
 
-{{< ui tui="web-ui-serving-start" web="web-ui-start-page" >}}
-The terminal prints one line with the address; the browser opens on the connection list. (Here the server was started with a token.)
+{{< ui web="web-ui-start-page" >}}
+The browser opens on the connection list.
 {{< /ui >}}
 
 ## Start it

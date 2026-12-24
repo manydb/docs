@@ -304,8 +304,8 @@ Before planning, both UIs check the draft:
 On PostgreSQL the statements come in an order that is always valid: changed foreign keys, the primary key and changed
 indexes are dropped first; then columns are dropped, renamed, altered and added; then the primary key, indexes and
 foreign keys are added; the table rename comes last. MySQL and MariaDB get one `ALTER TABLE` with every clause. A changed
-foreign key keeps its name only after a second one: the first `ALTER TABLE` adds it as `<name>_manydb_new` and drops the old
-one, so that a key the server refuses leaves the old one in place. On a system-versioned MariaDB table each statement is prefixed with
+foreign key takes two: the first `ALTER TABLE` adds it as `<name>_manydb_new` and drops the old
+one, the second gives it its own name, so that a key the server refuses leaves the old one in place. On a system-versioned MariaDB table each statement is prefixed with
 `SET STATEMENT system_versioning_alter_history=KEEP FOR`, which MariaDB requires.
 
 ### Preview, safe mode and sending
