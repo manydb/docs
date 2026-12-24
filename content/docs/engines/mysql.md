@@ -89,7 +89,7 @@ INSERT INTO `t` (`id`, `name`) VALUES (0, 'none');
 SET SESSION sql_mode = @manydb_sql_mode, @manydb_sql_mode = NULL;
 ```
 
-The preview shows these lines. They stand around a clone with data, around the row in a [data diff](../../tools/data-diff/) and in the undo of a commit that deleted it, and at the top and the end of a SQL export. A new row still gets the next number for a 0, a duplicated one too.
+The preview shows these lines. They stand around a clone with data, around the row in a [data diff](../../tools/data-diff/) and in the undo of a commit that deleted it, and at the top and the end of a SQL export. An [import](../../import-export/import/#how-values-fit-the-column) runs them around a row of the file with a 0 there. A new row still gets the next number for a 0, a duplicated one too.
 
 ## SQL editor
 
