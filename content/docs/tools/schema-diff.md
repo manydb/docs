@@ -47,7 +47,7 @@ Errors you may meet:
 ## What is compared
 
 For each table on both sides the diff reads the columns (name, type, nullability, default, primary key), the
-indexes, the foreign keys and, on PostgreSQL, MySQL and MariaDB, the partitions, then plans the change through the same planner the
+indexes, the foreign keys and, on PostgreSQL, MySQL and MariaDB, the partitions (on PostgreSQL inheritance too), then plans the change through the same planner the
 [structure editor](../../structure/structure-editor/) uses:
 
 - tables only in TO are created (a table referenced by another is created first);
@@ -174,6 +174,10 @@ tables. The other connection is opened for the diff and closed when it ends. The
   one that has to be attached or detached; for these two the reason holds the statement (`ALTER TABLE … ATTACH PARTITION …`).
 - A partitioned table that only FROM has is not dropped while one of its partitions stays, or while it has partitions in
   another schema: `DROP TABLE` would drop them too.
+- **Inheritance.** A table with `INHERITS` is made with it. Its inherited columns follow the tables they come from, so a change
+  there is planned once; a column, a default, `NOT NULL` or an index of its own is compared. A table that inherits from other
+  tables than in TO is left out, and the reason holds the statement (`ALTER TABLE … INHERIT …` or `NO INHERIT …`). A table that
+  only FROM has is not dropped while a table that stays inherits from it.
 
 ### MySQL and MariaDB
 

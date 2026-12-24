@@ -39,3 +39,5 @@ export async function pendingEdits(page) {
   await page.getByLabel('Column 9 type').fill('text')
   await page.waitForTimeout(300)
 }
+// The prefix, then a key, with the pause that a hand makes.
+export async function prefix(page, key) { await page.keyboard.press('Control+d'); await page.waitForTimeout(200); await page.keyboard.press(key) }
