@@ -201,12 +201,12 @@ The options you used last are remembered per connection and per direction (backu
 
 ## Gates and safe mode
 
-- A `read_only` connection refuses both, because the tools log in on their own: "*connection* is read-only: backup and restore are refused" (terminal), "this connection is read only; backup and restore are refused" (web).
+- A `read_only` connection refuses both, because the tools log in on their own: "*connection* is read-only: backup and restore are refused".
 - **Terminal**: a backup asks for confirmation and, for an existing file, for the overwrite; it does not go through safe mode (on CockroachDB it does). A restore (and the `CREATE DATABASE` before it) passes the safe-mode gate.
 - **Web**: both a backup and a restore pass the safe-mode gate, with the command line as the statement, because one overwrites a file and the other data.
 - Successful runs are written to the query [history](../../sql-editor/history/) in the browser as the command line.
 
-{{< ui tui="io-backup-readonly" web="io-backup-readonly" >}}**Shop prod replica** is `read_only`: the terminal refuses at once in the status line; the browser after **Review command**.{{< /ui >}}
+{{< ui tui="io-backup-readonly" web="io-backup-readonly" >}}**Shop prod replica** is `read_only`: both refuse at once, the terminal in the status line and the browser in a notification.{{< /ui >}}
 
 ## Details and limits
 

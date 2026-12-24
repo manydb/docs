@@ -216,8 +216,22 @@ dragging to select text with your terminal as usual.
 | Click in the console or the row-detail pane | Focuses it and selects the line or the field; a double click on a field opens it. The row-detail pane takes the focus only when the tab has rows to show. |
 | Right click | Opens the menu for what is under the pointer: an object in the sidebar, the console, a tab in the tab bar, a column header (column menu), the filter bar, a grid cell (cell menu), a row of the Structure or Index view (row menu) or a query result (result menu). |
 
-Clicks do nothing while a dialog is open and on the connection list (the wheel still scrolls, since it is sent
-as arrow keys). Two clicks count as a double
+In a dialog and on the [connection list](../../connections/connection-list/):
+
+| Action | What happens |
+|---|---|
+| Click a connection | Moves the cursor to it; a double click connects and a right click opens its menu. |
+| Click an engine tile | Filters the list to that engine, or shows **All** again. |
+| Click an item of a menu or a list | Moves the cursor to it and runs nothing: a double click is {{< key "Enter" >}} on it. This covers menus and pickers, Open Anything, the background jobs, the processes, the users, the metrics boards and the panels of a board, Settings, the themes, the key bindings and the JSON tree in quick look. |
+| Right-click a job or a process | Opens its menu. |
+| Click a field of a form | Moves the cursor to it. A click on `[ ]` ticks the box and one on `‹` or `›` changes a choice. |
+| Click in a checklist | Moves the cursor to the row; a click on `[ ]` ticks it. A double click on a name applies the list, as {{< key "Enter" >}} does. |
+| Click a button of a question | Answers it: a dialog that asks for a name still needs the name typed first. |
+| Click a key in the dialog's frame | {{< key "Esc" >}} closes the dialog; {{< key "Enter" >}} sends a form or applies a checklist. The other keys there are only named. |
+| Click in the cell editor or the trigger editor | Places the cursor. |
+| Click beside a dialog | Nothing: it neither closes the dialog nor reaches the page behind it. |
+
+The lock screen takes no clicks, and the ER diagram has no cursor to move. Two clicks count as a double
 click when they land on the same cell within 450 ms. The web UI is a normal web page: every control is clickable, and right click opens
 the same menus, with related entries of a long menu folded into submenus.
 
