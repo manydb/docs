@@ -100,7 +100,7 @@ Used by CSV export, CSV import and **Copy as CSV**.
 | `matching` | enum | `"fuzzy"` | `fuzzy`, `contains` | How the sidebar search matches names. | both |
 | `show_columns` | bool | `false` | | Let tables and views in the sidebar unfold to their columns. | both |
 | `sort_columns` | bool | `false` | | Sort columns alphabetically instead of by position. | both |
-| `load_system_schemas` | bool | `false` | | Load `pg_catalog`, `information_schema` and similar. | both |
+| `load_system_schemas` | bool | `false` | | Load `pg_catalog`, `information_schema` and similar into the list of schemas; [which ones on which engine](../../workspace/sidebar/#system-schemas). | both |
 | `lazy_load` | bool | `true` | | Load the objects of the current schema only; `false` loads those of every schema at the start. | terminal (the web loads the objects of one schema at a time by design) |
 
 ## `[theme]`

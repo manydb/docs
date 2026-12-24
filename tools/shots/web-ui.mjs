@@ -13,6 +13,9 @@ const phone = async (page, table) => {
   await page.getByRole('treeitem', { name: new RegExp('^' + table) }).first().tap(); await page.waitForTimeout(1800)
 }
 
+// The part of an address that the page keeps when the reader has no token.
+const noToken = async (page, base, path) => { await page.evaluate(() => { sessionStorage.clear(); localStorage.clear() }); await page.goto('about:blank'); await page.goto(base + path, { waitUntil: 'networkidle' }) }
+
 const SHOTS = {
   'web-ui-workspace': (p) => orders(p),
   'web-ui-light': (p) => orders(p),
@@ -34,6 +37,12 @@ const SHOTS = {
   'web-ui-session-ended': async (p, { withToken }) => { await p.goto(withToken('/s/no-such-session'), { waitUntil: 'networkidle' }) },
   'web-ui-mobile-drawer': async (p) => { await phone(p); await p.getByText('Objects', { exact: true }).tap() },
   'web-ui-mobile-table': (p) => phone(p, 'orders'),
+  'web-ui-mobile-editor': (p) => phone(p),
+  'web-ui-mobile-menu': async (p) => { await phone(p); await p.getByRole('button', { name: 'Menu', exact: true }).tap() },
+  'web-ui-login': (p) => p.getByPlaceholder('Password').waitFor(),
+  'web-ui-login-wrong': async (p) => { await p.getByPlaceholder('Password').fill('not-the-password'); await p.keyboard.press('Enter'); await p.getByText('wrong password').waitFor() },
+  'web-ui-token-needed': async (p, { base }) => { await connect(p); await noToken(p, base, new URL(p.url()).pathname + '/t/public/orders') },
+  'web-ui-toolbar-custom': (p) => orders(p),
   'workspace-split-down': async (p) => {
     await connect(p); await button(p, 'New query'); await p.waitForTimeout(600); await p.locator('.cm-content').last().click(); await p.keyboard.insertText('select * from customers limit 5;')
     await button(p, 'Split down'); await p.waitForTimeout(500); await p.locator('.cm-content').last().click(); await p.keyboard.insertText('select count(*) from orders;')

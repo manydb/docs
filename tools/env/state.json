@@ -1,0 +1,9 @@
+{
+ "recent": {
+  "Shop (Postgres)": ["public.orders", "public.customers", "public.audit_log", "public.paid_orders", "public.order_items", "public.no_pk"]
+ },
+ "open_tabs": {
+  "Shop (Postgres)": [{"kind": "sql", "text": "SELECT status, count(*) AS orders, round(avg(total), 2) AS avg_total\nFROM orders\nGROUP BY status\nORDER BY orders DESC;\n"}],
+  "Shop (MySQL)": [{"kind": "sql", "text": "SELECT o.id, c.full_name, o.total\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.total > 100\nORDER BY o.total DESC;\n"}]
+ }
+}
