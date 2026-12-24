@@ -57,8 +57,8 @@ In the web, a read-only connection leaves **New table…** out of the menus.
 
 ## What the CREATE looks like
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB,ClickHouse,Cassandra,DynamoDB,MongoDB and Redis" >}}
-{{< tab >}}
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}
 ```sql
 CREATE TABLE "public"."docs_structure_invoices" (
   "id" serial NOT NULL,
@@ -72,12 +72,12 @@ Columns, then `PRIMARY KEY`, then the foreign keys inside the statement; each in
 A column typed `serial` / `bigserial` gets its own sequence. Greenplum, Redshift and Vertica plan the same way, but
 Redshift and Vertica have no `serial`.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="MySQL / MariaDB" >}}
 One `CREATE TABLE` with the columns (`NULL` / `NOT NULL`, `DEFAULT`, extra such as `AUTO_INCREMENT`), `PRIMARY KEY`, the
 indexes (`UNIQUE INDEX`, `FULLTEXT INDEX`, `SPATIAL INDEX`) and the foreign keys inline. Non-literal defaults are put in
 parentheses.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="ClickHouse" >}}
 ```sql
 CREATE TABLE `analytics`.`docs_structure_events` (
   `id` UInt64,
@@ -89,7 +89,7 @@ when no column is ticked. Change the engine by editing the statement in a query 
 Ticking Null wraps the type in `Nullable(…)`. Indexes and foreign keys are refused
 (`ClickHouse indexes cannot be created here`, `ClickHouse has no foreign keys`).
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 The table goes into the keyspace that is open. It needs a primary key
 (`a Cassandra table needs a primary key: mark the partition key column first, then any clustering columns`). Tick the
 key columns in order. By default the first is the partition key and the rest are clustering columns; to say otherwise
@@ -97,7 +97,7 @@ write `partition key` or `clustering asc` / `clustering desc` in a column's `ext
 A descending clustering column adds `WITH CLUSTERING ORDER BY (…)`. Every index is a `CREATE INDEX` after the table
 (one column each; Algorithm `SAI` for a storage-attached index). There are no defaults and no foreign keys.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 A DynamoDB table declares only its keys. Tick one column (the partition key, `HASH`) or two (partition and sort key,
 `RANGE`), typed `S`, `N` or `B`. Any other column must be the key of an index you add, or the preview stops with
 `column "x" cannot be declared: DynamoDB tables only declare their key attributes (and index keys); other attributes
@@ -105,7 +105,7 @@ exist once an item has them`. Indexes are global (`GSI`, the default) or local (
 projection in Condition (`ALL`, `KEYS_ONLY`, `INCLUDE a, b`). The table is created with on-demand billing
 (`PAY_PER_REQUEST`). The preview shows the request as readable JSON.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="MongoDB and Redis" >}}
 There is no designer. Both UIs say `mongodb has no table designer; use the editor to create keys/collections`. Create a MongoDB collection in a query tab with
 `db.createCollection("name")`, or by inserting a first document; a Redis key exists once you write it (`SET`, `HSET`,
 `LPUSH`…).

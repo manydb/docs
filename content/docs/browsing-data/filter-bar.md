@@ -141,10 +141,10 @@ A raw condition is SQL you write; it is not checked before it runs. A typo shows
 
 ### Engine differences
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB / ClickHouse / SQLite,MongoDB,Redis,DynamoDB,Cassandra,Elasticsearch,InfluxDB" >}}
-{{< tab >}}All operators above, including `ILIKE`. `Contains` and friends are case-insensitive.{{< /tab >}}
-{{< tab >}}Every operator except `ILIKE`. `Contains` and friends use `LIKE`. ClickHouse casts with `toString()`, MySQL with `CAST(… AS CHAR)`.{{< /tab >}}
-{{< tab >}}The same list as MySQL. Filters become a query document:
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}All operators above, including `ILIKE`. `Contains` and friends are case-insensitive.{{< /tab >}}
+{{< tab name="MySQL / MariaDB / ClickHouse / SQLite" >}}Every operator except `ILIKE`. `Contains` and friends use `LIKE`. ClickHouse casts with `toString()`, MySQL with `CAST(… AS CHAR)`.{{< /tab >}}
+{{< tab name="MongoDB" >}}The same list as MySQL. Filters become a query document:
 
 - `=`, `<>`, `<`… compare with the value converted to the field's type (the type is sampled from the
   first 100 documents); a field with mixed types matches the number or the text.
@@ -155,18 +155,18 @@ A raw condition is SQL you write; it is not checked before it runs. A typo shows
   `$function` and `$accumulator` are refused (`$where, $function and $accumulator are not allowed in a
   filter`). A document that does not parse fails with `raw filter: …`.
 - The filter SQL popover is not available (no SQL dialect).{{< /tab >}}
-{{< tab >}}A key's elements are filtered in memory: the key is read whole (up to 100,000 elements) and
+{{< tab name="Redis" >}}A key's elements are filtered in memory: the key is read whole (up to 100,000 elements) and
 each row compared as text, case-sensitively. The list has only `=`, `<>`, `LIKE`, `Contains`, `Not contains`,
 `Has prefix` and `Has suffix`. **Raw SQL** fails with
 `raw filters are not supported for redis`. When the key holds more than 100,000 elements the filtered
 count is marked as an estimate.{{< /tab >}}
-{{< tab >}}PartiQL has no `LIKE`: the list leaves out `LIKE`, `ILIKE` and `Has suffix`. `Contains` and
+{{< tab name="DynamoDB" >}}PartiQL has no `LIKE`: the list leaves out `LIKE`, `ILIKE` and `Has suffix`. `Contains` and
 `Not contains` become `contains(col, ?)`, `Has prefix` becomes `begins_with(col, ?)`.{{< /tab >}}
-{{< tab >}}CQL only offers `=`, `<`, `>`, `<=`, `>=`, `IN` and `LIKE` (`LIKE` needs a SASI index on the
+{{< tab name="Cassandra" >}}CQL only offers `=`, `<`, `>`, `<=`, `>=`, `IN` and `LIKE` (`LIKE` needs a SASI index on the
 column). A raw condition is added without parentheses, since CQL has none.{{< /tab >}}
-{{< tab >}}`=` on a `text` field compares the whole text through its `keyword` sub-field, or looks for the phrase when it has
+{{< tab name="Elasticsearch" >}}`=` on a `text` field compares the whole text through its `keyword` sub-field, or looks for the phrase when it has
 none. `Contains` and friends ignore case. A raw condition is a query string: `status:paid AND total:>100`.{{< /tab >}}
-{{< tab >}}InfluxQL has no `NULL` test and no `LIKE`; `Contains` and friends are regular expressions on tags and text fields, and
+{{< tab name="InfluxDB" >}}InfluxQL has no `NULL` test and no `LIKE`; `Contains` and friends are regular expressions on tags and text fields, and
 a filter on `time` can only be joined with `and`. InfluxDB 3 filters in SQL, with `ILIKE`.{{< /tab >}}
 {{< /tabs >}}
 
