@@ -124,7 +124,8 @@ In the terminal, {{< key "C-d M-]" >}} and {{< key "C-d M-[" >}} move between th
 {{< key "C-d M-\"" >}} again closes the one you are not in. It asks first when that one has text.
 
 {{< callout type="warning" >}}
-In the browser, the text of the second editor is not saved with the tab. Copy what you want to keep.
+The text of the second editor comes back after a reload of the page, but `auto_save_tabs` does not save it for the next
+connect. Closing the tab asks first when it has text.
 {{< /callout >}}
 
 ## Settings

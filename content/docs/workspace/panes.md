@@ -64,8 +64,9 @@ is dropped.*). In the web **Save query** and **Save SQL as** use the editor with
 does not change the query the tab writes to.
 
 {{< callout type="warning" >}}
-The second editor is not saved with the tab: its text is not restored by `auto_save_tabs` or by a page reload,
-and in the terminal a tab opened from a saved query stops saving back to that query once it is split, so the
+The text of the second editor is not saved by `auto_save_tabs`. In the browser it comes back with the tab after a page
+reload. Closing the tab asks first when the second editor has text (*The text of its second editor will be lost.*).
+In the terminal a tab opened from a saved query stops saving back to that query once it is split, so the
 new pane cannot overwrite it. A tab opened from a `.sql` file compares only the focused editor with the file
 when it decides whether there are unsaved changes.
 {{< /callout >}}
@@ -98,7 +99,7 @@ have the keys, the result shortcuts (copy, find, chart…) apply. See [Results](
 | Table tab: filters, sort, hidden columns, column widths | Per table and database, in `state.json` | The same store |
 | SQL editor text and tab name | With `auto_save_tabs`, on the next connect | Page reload; `auto_save_tabs` on the next connect |
 | Split right | Not kept | Page reload |
-| Second editor (split down) | Not kept | Not kept |
+| Second editor (split down) | Not kept | Page reload |
 | Row detail and results shown or hidden | Not kept | Not kept |
 
 See [Tabs that come back](../tabs/#tabs-that-come-back).
