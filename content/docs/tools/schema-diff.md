@@ -252,7 +252,12 @@ statistics, collations, and the settings of tables and sequences are not read th
 
 ### DuckDB
 
-`ALTER TABLE` there cannot add or drop a `CHECK` constraint. New tables get theirs; a difference in a table that is there is named.
+- `ALTER TABLE` there cannot add or drop a `CHECK` constraint. New tables get theirs; a difference in a table that is there is named.
+- The collation of a column is compared and changed with `ALTER COLUMN … TYPE VARCHAR COLLATE …`. Upper and lower case of its name do not count.
+- A new table gets its generated columns. In a table that is there DuckDB can only drop one: a generated column that is new, that has another
+  expression, or that becomes an ordinary one or the other way round is named and left as it is.
+- DuckDB refuses a new type or collation for a column that a generated column, a key, a `UNIQUE` or `CHECK` constraint uses, and for every column
+  of a table with an index. Such a change is named too, with the index to drop first.
 
 ### SQLite
 

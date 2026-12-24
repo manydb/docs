@@ -15,6 +15,8 @@ weight: 20
 
 Typing over a cell replaces its value. Boolean and enum columns offer their values; JSON cells are validated before they become a mark; binary cells open in the hex editor. To set a cell to NULL, an empty string or the column default use [Set Value](../set-value/), so an empty edit is never confused with NULL.
 
+A generated column cannot be edited, because the database computes its value from the other columns: its cells open for reading only, {{< key "Tab" >}} passes over them, and a paste or a replace leaves them as they are.
+
 In the browser a click beside the cell editor closes it; when you have typed something it asks **Discard the changes to this cell?** first. {{< key "Esc" >}} and **Cancel** drop the text without a question.
 
 ## Rows
