@@ -94,6 +94,7 @@ client with the header `Authorization: Bearer <value>`, for example
 | One listener per port | when the port is taken (say the terminal UI already serves it), the terminal's **MCP activity** shows `✗ could not listen: listen tcp 127.0.0.1:51003: bind: address already in use`; the web server prints `manydb: mcp: …` and serves the UI without MCP |
 | Errors after the bind | a certificate that does not load stops the listener just after it binds: the terminal shows `MCP server stopped: …` in the status line and in **MCP activity**; the web server prints `manydb: mcp: …` |
 | Connections | the server sees the connections saved when it started: restart to pick up new ones |
+| A renamed or deleted connection | a rename in either UI changes the name in the `connections` of the tokens too (for a server that runs already: after its restart). A deleted connection stays in the list; when a new connection takes its name, the entry gets `~` and the time added, so the token cannot use the new one until you name it there. For a token written before its connection exists this means: add the connection first |
 
 A config with a token value is chmodded to 0600, like one with a password. Token checks: a duplicate name
 (`mcp.token "x": duplicate name`) and a scope outside the three
