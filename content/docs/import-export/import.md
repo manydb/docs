@@ -118,7 +118,8 @@ On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import t
 
 When the table exists, its column types decide how a cell is read, so a file written by the [export](../export/) goes back in unchanged:
 
-- `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text.
+- `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text. In a CSV file `\\x00ff`, with two backslashes, is the text `\x00ff` in a binary column: the [export](../export/#csv) of a SQLite table writes it so.
+- A CSV file does not say what kind a value has. A number in a SQLite `BLOB` column comes back as the text `5`; the SQL and Parquet exports keep it a number.
 - With `[csv] decimal` set to another character, a number with that character (`1,5`) is read as `1.5` in a numeric column. A number written with a point is accepted too.
 - From a JSON file, a value goes into a JSON column as the file has it: the string `"123"` stays a string, `true` stays a boolean, and an object keeps the order of its keys where the column does. A string that holds a JSON document (`"{\"a\":1}"`, the way some tools write JSON columns) therefore stays a string. On MariaDB, whose JSON is text, such a string is stored as the document. A JSON `null` becomes NULL, because the file does not tell the two apart.
 - `true` and `false` from a JSON file are those words in a text column.
