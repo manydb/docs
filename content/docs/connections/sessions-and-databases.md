@@ -25,9 +25,11 @@ The same saved connection can be open twice in the terminal, for two databases s
 
 Connecting gives up after 30 seconds, not counting the time you take to type a password. In the terminal {{< key "Esc" >}} on the connection list cancels it.
 
+You can go on working in another workspace of the terminal while a connection opens. When it is ready it is shown at once only if you have done nothing since you asked for it; otherwise it waits, and the status line names the key that goes there (`connected to slow: C-d } goes there`).
+
 ### Reopen on start
 
-With `[general] reopen_workspaces = true` (the default) the terminal opens the connections that were open when you quit, each on the database it was showing, with their tabs. A connection given on the command line opens alone. The browser does the same once per browser tab, the first time you open the start page in it.
+With `[general] reopen_workspaces = true` (the default) the terminal opens the connections that were open when you quit, each on the database it was showing, with their tabs. The first one that is ready is shown and stays in front. A connection given on the command line opens alone. The browser does the same once per browser tab, the first time you open the start page in it.
 
 ## Change the database
 
