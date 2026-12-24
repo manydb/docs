@@ -27,7 +27,7 @@ collections and keys of MongoDB and Redis are shown read-only.
 | Add a column (Structure) or index (Index) | {{< key "i" >}} or {{< key "C-d i" >}} (`add_row`) | **Add column**, **Add index**, **Add foreign key**, or {{< key "C-d i" >}} (adds to the section you last clicked in) |
 | Drop a column or index | {{< key "Delete" >}}, {{< key "Backspace" >}} or {{< key "C-d Delete" >}} (`delete_rows`) | **Delete** at the end of the row, or {{< key "C-d Delete" >}}; **Keep** brings it back |
 | Move a column (MySQL, MariaDB, SingleStore, ClickHouse, CockroachDB) | {{< key "M-Up" >}} / {{< key "M-Down" >}} | the ▲ ▼ buttons or drag the ⠿ handle |
-| Row menu | {{< key "m" >}} | right click a row |
+| Row menu | {{< key "m" >}}, or right click a row | right click a row |
 | Preview the statements | {{< key "C-d P" >}} (`preview`) | **Preview changes** or {{< key "C-d P" >}} |
 | Send them | {{< key "C-d s" >}} (`commit`), or {{< key "Enter" >}} in the preview | {{< key "C-d s" >}} opens the preview dialog, **Send changes** there sends them |
 | Throw the edits away | {{< key "C-d Backspace" >}} (`discard`) | **Discard** or {{< key "C-d Backspace" >}} |
@@ -44,10 +44,15 @@ When a statement in a query tab, another tab or somebody else alters the table m
 
 - **Web:** the page says what is different (`The table was changed meanwhile: column zz is new`) as soon as it has read
   the table again, at the latest on **Preview changes**. **Carry my changes over** makes the same edits on the table as
-  it is now. An edit of something that is gone is dropped and named, and where you and the other side changed the same
-  thing your version stays in the draft. **Discard my changes** shows the table as it is now.
-- **Terminal:** {{< key "C-d s" >}} is refused with the difference (`the table was changed since you opened it (column zz
-  is new)`). Reload the tab, which discards the edits, and make them again.
+  it is now. **Discard my changes** shows the table as it is now.
+- **Terminal:** the line below the grid says `table changed meanwhile` after a write from another tab of the workspace.
+  {{< key "C-d s" >}} and {{< key "C-d P" >}} read the table again, so a change made by another program is found too, and
+  open a dialog that says what is different: {{< key "c" >}} carries your changes over, {{< key "d" >}} discards them,
+  {{< key "Esc" >}} leaves the draft as it is.
+
+Carrying over sends nothing. An edit of something that is gone (or has another name now) is dropped and named, and so is
+a new index or foreign key on a column that is gone. Where you and the other side changed the same thing, your version
+stays in the draft and is named.
 
 ## The terminal grid
 
@@ -75,7 +80,7 @@ Keys inside the grid, without the prefix:
 | {{< key "Esc" >}} | Clear the selection. |
 | {{< key "Enter" >}} / {{< key "e" >}} | On `column_name`, `data_type`, `column_default` (Index view: `index_name`, `column_name`): edit the text. On `is_nullable`, `primary_key` (Index view: `is_unique`): toggle `YES` / `NO`. On `foreign_key`: open the foreign key form. |
 | {{< key "Space" >}} | Open the structure-row form for the column. |
-| {{< key "i" >}} | Add a column (or index) at the end, with the cursor on its name. |
+| {{< key "i" >}} | Add a column with the cursor on its name: behind the current one on MySQL, MariaDB, SingleStore and ClickHouse, else at the end. In the Index view, add an index. |
 | {{< key "Delete" >}} / {{< key "Backspace" >}} | Mark the selected rows (or the row under the cursor) for dropping. A row added in this session is removed outright. |
 | {{< key "M-Up" >}} / {{< key "M-Down" >}} | Move the column up or down where the engine can place columns; elsewhere the status line says `postgres cannot reorder columns`. |
 | {{< key "c" >}} | Copy the selected cells as plain text. |
@@ -88,7 +93,9 @@ The `extra` cell is not edited in place: change it in the structure-row form.
 ### Add a column
 
 A new column starts as `new_column`, the engine's first data type (`bigint` on PostgreSQL), nullable, not in the primary
-key, no default. Give it a name and a type at least. On PostgreSQL a new column whose `extra` is `serial` is created as
+key, no default. Give it a name and a type at least. In the terminal it goes behind the column under the cursor on
+MySQL, MariaDB, SingleStore and ClickHouse, and to the end on the others, which add every column there. In the web it
+goes to the end, and you can move it from there. On PostgreSQL a new column whose `extra` is `serial` is created as
 `serial` / `bigserial` / `smallserial`, so it gets its own sequence.
 
 ### Rename a column
@@ -167,8 +174,9 @@ On engines that can place columns (MySQL, MariaDB, SingleStore, ClickHouse, Cock
 {{< key "M-Up" >}} / {{< key "M-Down" >}} or **Move up** / **Move down** in the row menu in the terminal, the ▲ ▼ buttons
 or the ⠿ drag handle in the web. Several moves and other edits are planned together; the plan adds `FIRST` or
 `AFTER col` only to the columns whose position really changed. CockroachDB has no such clause, so there manydb
-[rebuilds the table](../../engines/cockroachdb/) in the transaction. PostgreSQL and the other engines cannot move
-columns, and the arrows are not offered there.
+[rebuilds the table](../../engines/cockroachdb/) in the transaction, and the preview says so. Only moving a column that
+exists does that: a new one is added at the end, also when you move it before you save. PostgreSQL and the other
+engines cannot move columns, and the arrows are not offered there.
 
 ### Drop a column
 
@@ -363,32 +371,32 @@ no transactions; the web's send dialog warns there: `This database applies state
 
 ## Engine differences
 
-{{< tabs items="PostgreSQL,MySQL / MariaDB,ClickHouse,Cassandra,DynamoDB" >}}
-{{< tab >}}
+{{< tabs >}}
+{{< tab name="PostgreSQL" >}}
 Everything on this page. Type changes use `USING col::type`. An identity can be added, changed and dropped; a generated
 column cannot get another expression (see [Extra, identity and generated columns](#extra-identity-and-generated-columns)). A column
 whose default is `nextval()` of a sequence it owns is shown with `extra` = `serial`. Greenplum and Vertica use the same
 planner; Redshift too, without indexes.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="MySQL / MariaDB" >}}
 One `ALTER TABLE` per plan, and a second one when a foreign key is changed and keeps its name; `CHANGE COLUMN` for renames, `MODIFY COLUMN` for other changes, `FIRST` / `AFTER` for
 moves. Comments, collations, `on update`, generated expressions and, on MariaDB, a column's own `CHECK` are kept. DDL is not transactional (see the warning
 above). SingleStore has no foreign keys.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="ClickHouse" >}}
 Columns can be added, dropped, renamed, retyped, given or relieved of a default, and moved (`FIRST` / `AFTER`).
 Nullable is the `Nullable(T)` wrapper: ticking Null writes `Nullable(String)`, unticking unwraps it (`Array`, `Map`,
 `Tuple` and `LowCardinality` are never wrapped). The sorting key (primary key) cannot change, indexes are not edited
 here, and there are no foreign keys. A table rename is `RENAME TABLE`.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="Cassandra" >}}
 You can add and drop regular columns (with `STATIC` when `extra` says `static`) and rename primary key columns. A
 column's type, its key role, NOT NULL and static setting cannot change; there are no defaults and no foreign keys; the
 primary key and the table name are fixed. Each refusal names the alternative, for example
 `column total: Cassandra cannot change a column's type (int to bigint): add a new column, copy the data, drop the old one`.
 Indexes are dropped before and created after the column changes, because Cassandra refuses to drop an indexed column.
 {{< /tab >}}
-{{< tab >}}
+{{< tab name="DynamoDB" >}}
 A DynamoDB table declares only its key attributes and index keys (types `S`, `N`, `B`). On an existing table you can add
 or drop global secondary indexes, and add an attribute only as the key of a new index. Attributes cannot be renamed,
 retyped or dropped, the primary key cannot change, and the table cannot be renamed; each refusal says why (`types
