@@ -49,7 +49,7 @@ ClickHouse changes rows with *mutations*, not `UPDATE` and `DELETE`:
 - Update: ``ALTER TABLE `events` UPDATE `n` = ? WHERE `ts` = ? AND `kind` = ? AND `n` = ?``, matched on every column of the row.
 - Delete: ``ALTER TABLE `events` DELETE WHERE …``, matched the same way.
 
-Every statement runs with `mutations_sync = 1`, so the grid shows the result as soon as the commit returns. Statements run one after another, and the first failure stops the commit. The ones before it stay applied, since ClickHouse has no transactions.
+Every statement runs with `mutations_sync = 1`, so the grid shows the result as soon as the commit returns. Statements run one after another, and the first failure stops the commit. The ones before it stay applied, since ClickHouse has no transactions. New rows of one table that follow each other go in one `INSERT` (up to 10,000), because every `INSERT` writes a data part; when a value of one of them does not fit, none of them is stored and the message names the row.
 
 Before anything is sent, manydb counts the rows each update and delete will match. When a row is not there any more with the values you see, nothing is sent and the commit says so. A mutation that fails on the server would stay there, be tried again and fail every later change of the table, so manydb ends it (`KILL MUTATION`). A mutation goes on when nobody waits for it any more: a save that is cancelled or runs into its timeout says that the change will still be applied.
 
@@ -71,7 +71,9 @@ The structure editor can add, drop, rename and move columns (`ADD COLUMN … AFT
 - editing or creating data-skipping indexes: `ClickHouse indexes cannot be edited here`;
 - foreign keys: `ClickHouse has no foreign keys`.
 
-ClickHouse changes a column's type in the table's definition first and converts the data afterwards. When one value does not fit, such as a `NULL` in a column that becomes `Int32`, the table can no longer be read. So on `MergeTree` tables manydb first tries the conversion on every value of the column. When one fails, nothing is sent, and the message says `nothing was changed` with ClickHouse's reason. When a change fails all the same, because such a value was written in between, manydb gives the column its old type back. An `ALTER TABLE` you type in the SQL editor is not checked.
+ClickHouse changes a column's type in the table's definition first and converts the data afterwards. When one value cannot be converted, such as a `NULL` in a column that becomes `Int32`, the table can no longer be read. Other values are replaced without an error: 5000000000 becomes 705032704 as an `Int32`, and a date moves to one that the new type has. So on `MergeTree` tables manydb first tries the conversion on every value of the column, and changes the type only when each value is the same afterwards. If not, nothing is sent, and the message says `nothing was changed` with ClickHouse's reason or with the number of rows and an example: `2 rows hold a value that Int32 cannot hold, such as 5000000000, which would become 705032704`.
+
+This refuses numbers and dates outside the range of the new type, digits after the point or parts of a time that it has no room for (1.239 as `Decimal(18, 2)`, 10:00 as a `Date`), rows that hold an `Enum` member whose name is not in the new list, and text that would become `NULL` because it is no value of a `Nullable` type. To round, cut off or rename on purpose, run the `ALTER TABLE` in the SQL editor. The example is left out when the column is masked. When a change fails all the same, because such a value was written in between, manydb gives the column its old type back. An `ALTER TABLE` you type in the SQL editor is not checked.
 
 A new table is created as `ENGINE = MergeTree ORDER BY (the key columns)`, or `ORDER BY tuple()` without a key. **DDL** is `SHOW CREATE TABLE`, which works for views and materialized views too.
 

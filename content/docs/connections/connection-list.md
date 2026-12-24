@@ -147,7 +147,7 @@ Both UIs show the same entries in the same order:
 | Connect | open a workspace (web: resume it if it is open) |
 | Edit… | the [connection form](../connection-form/) |
 | Duplicate | a copy named `<name> copy` (`<name> copy2` when that is taken), saved at once. A copy of a source connection is a normal, editable one |
-| Delete… | remove it from `connections.toml` after a confirmation; the database is not touched |
+| Delete… | remove it from `connections.toml` after a confirmation; the database is not touched (web: its open workspace is closed) |
 | Test | connect, report the server version, disconnect |
 | Copy URL | the connection as a URL without the password |
 | Copy URL with password | the same with the password, after a confirmation |
