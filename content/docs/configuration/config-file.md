@@ -98,7 +98,7 @@ The dialog lists every setting as `section.key  value`, grouped under `[section]
 | {{< key "e" >}} | open `config.toml` in `$VISUAL`, else `$EDITOR`, else `vi` (the program is suspended while the editor runs) |
 | {{< key "Esc" >}} or {{< key "q" >}} | close; with unsaved changes it first asks **Discard N unsaved changes?** |
 
-{{< ui tui="configuration-settings-enum" web="configuration-settings-theme" >}}Settings with a fixed set of values open a picker in the terminal and a drop-down in the browser. Here `table.filter_state` (terminal) and `theme.name` (web).{{< /ui >}}
+{{< ui tui="configuration-settings-enum" web="configuration-settings-theme" >}}Settings with a fixed set of values open a picker in the terminal (here `table.filter_state`) and a drop-down in the browser. `theme.name` has a **Browse…** button in the browser, which opens the list of themes.{{< /ui >}}
 
 In a number field the form refuses text that is not a whole number (`general.row_limit: "ten" is not a whole number`). List settings (`general.hints`, `web.toolbar`, `queries.shared_dirs`) are typed comma-separated; spaces around commas and empty entries are dropped.
 

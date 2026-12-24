@@ -102,7 +102,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
 ```json
 {"id": "78b27992b82e537e", "name": "Shop (Postgres)", "driver": "postgres", "serverInfo": "PostgreSQL 16.15",
  "database": "shop", "schema": "public", "level": "silent", "levelLabel": "Silent Mode", "rowLimit": 300,
- "color": "#7aa2f7", "tag": "development", "readOnly": false, "host": "127.0.0.1", "port": 55432,
+ "color": "#7aa2f7", "tag": "development", "readOnly": false, "host": "127.0.0.1", "port": 5432,
  "caps": {"Schemas": true, "Transactions": true, "Dialect": "postgres", "Editor": "sql", "...": "..."}}
 ```
 
