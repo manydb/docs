@@ -13,7 +13,7 @@ the main pane (one bar per pane when it is split). Several connections open at o
 
 | Kind | Terminal | Web |
 |---|---|---|
-| Table | `▦ orders` (a view shows the sidebar's view icon). Views inside: Data, Structure ({{< key "C-d )" >}}), Index ({{< key "C-d M-i" >}}), DDL ({{< key "C-d M-d" >}}), and Json / Tree ({{< key "C-d J" >}}, {{< key "C-d T" >}}) on MongoDB and Redis. | `orders`, with the schema in front when it is not the current one. The same views from the toolbar's view menu. |
+| Table | `▦ orders` (a view shows the sidebar's view icon). Views inside: Data, Structure ({{< key "C-d )" >}}), Index ({{< key "C-d M-i" >}}), DDL ({{< key "C-d M-d" >}}), and Json / Tree ({{< key "C-d J" >}}, {{< key "C-d T" >}}) on MongoDB, Redis, DynamoDB and Elasticsearch. | `orders`, with the schema in front when it is not the current one. The same views from the toolbar's view menu. |
 | SQL editor | `≡ SQL 1`, or the file or saved-query name. `●` when the `.sql` file it came from has unsaved changes, `[pinned]` when the tab has its own pinned connection, `[tx]` while it holds an open transaction. | `Query 1`, or the saved query's name once saved. |
 | AI assistant | One per workspace: `AI assistant` (`· provider` when another provider is picked). | **Assistant**, one per workspace. |
 | ER diagram, metrics boards | Full-screen windows, not tabs. | **Diagram** and **Metrics** tabs, one of each. |
