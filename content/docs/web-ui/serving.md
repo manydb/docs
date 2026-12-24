@@ -216,9 +216,10 @@ The `Dockerfile` in the engine repository puts the web app and the binary into a
 
 ```sh
 docker build -t manydb .
+mkdir -p ~/.config/manydb ~/.local/share/manydb
 docker run --rm -p 127.0.0.1:7788:7788 \
   -e MANYDB_PASSWORD='choose-a-long-one' \
-  --user "$(id -u)" \
+  --user "$(id -u):$(id -g)" \
   -v ~/.config/manydb:/home/nonroot/.config/manydb \
   -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
   manydb
@@ -228,7 +229,7 @@ docker run --rm -p 127.0.0.1:7788:7788 \
 |---|---|
 | `-p 127.0.0.1:7788:7788` | Publish on the host's loopback only. Without `127.0.0.1:` Docker publishes on every host address. Put TLS in front before you publish further. |
 | `-e MANYDB_PASSWORD=…` | The sign-in password. `MANYDB_TOKEN` works too and asks for that token instead. |
-| `--user "$(id -u)"` | The image runs as the `nonroot` user by default and could not read or `chmod` files in your bind-mounted folders, which `manydb` keeps at mode `0600`. Running as your own user fixes that. |
+| `--user "$(id -u):$(id -g)"` | The image runs as the `nonroot` user by default and could not read or `chmod` files in your bind-mounted folders, which `manydb` keeps at mode `0600`. Running as your own user fixes that. |
 | the first `-v` | Your `config.toml` and `connections.toml`, so the container sees your connections. |
 | the second `-v` | History, saved queries and `state.json`. Without it they live in the container and vanish with it. |
 
