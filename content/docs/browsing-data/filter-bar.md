@@ -96,7 +96,7 @@ The operator list depends on the engine. PostgreSQL has the longest list:
 
 - Values are sent as parameters, never pasted into the SQL.
 - `Contains`, `Not contains`, `Has prefix` and `Has suffix` escape `%`, `_` and `\` in what you type, so
-  they match the text literally. They use `ILIKE` (case-insensitive) on PostgreSQL and DuckDB and `LIKE`
+  they match the text literally. They use `ILIKE` (case-insensitive) on the engines that have it, see above, and `LIKE`
   elsewhere (on MySQL and MariaDB case follows the column's collation).
 - On PostgreSQL, ClickHouse and DuckDB the `LIKE` family casts a non-text column to text first, so
   `Contains 12` works on a number column.
@@ -156,9 +156,8 @@ A raw condition is SQL you write; it is not checked before it runs. A typo shows
   filter`). A document that does not parse fails with `raw filter: …`.
 - The filter SQL popover is not available (no SQL dialect).{{< /tab >}}
 {{< tab >}}A key's elements are filtered in memory: the key is read whole (up to 100,000 elements) and
-each row compared as text, case-sensitively. Only `=`, `<>`, `LIKE`, `Contains`, `Not contains`,
-`Has prefix` and `Has suffix` work; the others are listed but fail with
-`filter operator "<" is not supported for redis`. **Raw SQL** fails with
+each row compared as text, case-sensitively. The list has only `=`, `<>`, `LIKE`, `Contains`, `Not contains`,
+`Has prefix` and `Has suffix`. **Raw SQL** fails with
 `raw filters are not supported for redis`. When the key holds more than 100,000 elements the filtered
 count is marked as an estimate.{{< /tab >}}
 {{< tab >}}PartiQL has no `LIKE`: the list leaves out `LIKE`, `ILIKE` and `Has suffix`. `Contains` and
