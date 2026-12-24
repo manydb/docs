@@ -1,5 +1,6 @@
 // The pictures of query tabs, results, charts, history and saved queries: one entry per picture, by its name.
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { connect, prefix } from './lib.mjs'
 const file = (name) => fs.readFileSync(new URL('./files/' + name, import.meta.url), 'utf8').trimEnd()
 const saved = (name) => fs.readFileSync(new URL('../env/data/manydb/queries/' + name, import.meta.url), 'utf8').trimEnd()
@@ -41,6 +42,9 @@ const SHOTS = {
   'results-chart-pie': async (p) => { await query(p, file('status-pie.sql'), true); await button(p, 'Chart') },
   'results-explain': async (p) => { await query(p, saved('top-customers.sql')); await button(p, 'Explain') },
   'results-explain-mysql': async (p) => { await query(p, file('mysql-large-orders.sql')); await button(p, 'Explain') },
+  'results-history': (p) => button(p, 'History'),
+  'results-history-menu': async (p) => { await button(p, 'History'); await p.waitForTimeout(800); await button(p, 'Actions for this statement') },
+  'results-queries-menu': async (p) => { await button(p, 'Saved queries'); await p.waitForTimeout(800); await button(p, 'Actions for Monthly revenue') },
   'results-queries': (p) => button(p, 'Saved queries'),
   'results-queries-sort': async (p) => { await button(p, 'Saved queries'); await p.waitForTimeout(600); await p.getByText('Sort by name').first().click() },
   'results-queries-add': async (p) => {
@@ -51,6 +55,10 @@ const SHOTS = {
 }
 
 export default async (page, { name }) => {
+  if (name === 'results-files-viewer') {  // opened from the list of connections
+    const chosen = page.waitForEvent('filechooser'); await button(page, 'Open file…')
+    await (await chosen).setFiles(fileURLToPath(new URL('./files/orders-report.sql', import.meta.url))); await page.waitForTimeout(1200); return
+  }
   await connect(page, name === 'results-explain-mysql' ? 'Shop (MySQL)' : 'Shop (Postgres)')
   await SHOTS[name](page); await page.waitForTimeout(900)
 }

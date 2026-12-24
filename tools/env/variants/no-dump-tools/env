@@ -1,0 +1,2 @@
+# No mysqldump and no pg_dump: a PATH that holds neither.
+PATH=/usr/bin:/bin
