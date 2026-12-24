@@ -1,0 +1,43 @@
+// The pictures of the workspace in the browser: one entry per picture, by its name.
+import { connect, openTable, prefix } from './lib.mjs'
+const cell = (page, row, col) => page.locator('[role=row]').nth(row).getByRole('gridcell').nth(col)
+const button = (page, name) => page.getByRole('button', { name, exact: true }).first().click()
+const orders = async (page, conn) => { await connect(page, conn); await openTable(page, 'orders') }
+const tab = (page, name) => page.getByRole('tab', { name: new RegExp(name) }).last()
+
+// On a phone the list of objects is behind a button.
+const phone = async (page, table) => {
+  await page.getByText('Shop (Postgres)', { exact: true }).first().tap(); await page.getByText('Objects', { exact: true }).waitFor(); await page.waitForTimeout(1200)
+  if (!table) return
+  await page.getByText('Objects', { exact: true }).tap(); await page.waitForTimeout(700)
+  await page.getByRole('treeitem', { name: new RegExp('^' + table) }).first().tap(); await page.waitForTimeout(1800)
+}
+
+const SHOTS = {
+  'web-ui-workspace': (p) => orders(p),
+  'web-ui-light': (p) => orders(p),
+  'web-ui-production': (p) => orders(p, 'Shop prod replica'),
+  'web-ui-workspace-switcher': async (p) => { await orders(p); await p.locator('button:has-text("Shop (Postgres)")').first().click() },
+  'web-ui-tab-menu': async (p) => { await orders(p); await tab(p, 'orders').click({ button: 'right' }) },
+  'web-ui-copy-link': async (p) => { await SHOTS['web-ui-tab-menu'](p); await p.getByRole('menuitem', { name: 'Copy link' }).hover() },
+  'web-ui-grid-menu': async (p) => { await orders(p); await cell(p, 3, 2).click({ button: 'right' }) },
+  'web-ui-help': async (p) => { await orders(p); await cell(p, 3, 2).click(); await prefix(p, '?') },
+  'web-ui-reconnect': async (p) => { await orders(p); await prefix(p, 'Shift+R') },
+  'web-ui-changeset-tray': async (p) => {
+    await orders(p); await cell(p, 1, 2).dblclick(); await p.waitForTimeout(500); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('shipped'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(400)
+    await cell(p, 3, 2).click(); await prefix(p, 'Delete')
+  },
+  'web-ui-session-ended': async (p, { withToken }) => { await p.goto(withToken('/s/no-such-session'), { waitUntil: 'networkidle' }) },
+  'web-ui-mobile-drawer': async (p) => { await phone(p); await p.getByText('Objects', { exact: true }).tap() },
+  'web-ui-mobile-table': (p) => phone(p, 'orders'),
+  'workspace-split-down': async (p) => {
+    await connect(p); await button(p, 'New query'); await p.waitForTimeout(600); await p.locator('.cm-content').last().click(); await p.keyboard.insertText('select * from customers limit 5;')
+    await button(p, 'Split down'); await p.waitForTimeout(500); await p.locator('.cm-content').last().click(); await p.keyboard.insertText('select count(*) from orders;')
+  },
+  'workspace-tab-close': async (p) => {
+    await orders(p); await cell(p, 1, 2).dblclick(); await p.waitForTimeout(500); await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('shipped'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(400)
+    await prefix(p, 'w')
+  },
+}
+
+export default async (page, helpers) => { await SHOTS[helpers.name](page, helpers); await page.waitForTimeout(800) }
