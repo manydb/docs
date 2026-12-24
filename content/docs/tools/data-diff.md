@@ -118,13 +118,14 @@ MongoDB and Redis included).
 {{< ui tui="tools-data-diff-preview" web="tools-data-diff-preview" >}}One insert, three updates and one delete to make `customers` match `customers_import`.{{< /ui >}}
 
 **Terminal.** A preview titled `Data diff: customers -> customers_import (5 statements)` lists the statements.
-{{< key "Enter" >}} (or {{< key "a" >}}) applies, {{< key "Esc" >}} closes without sending. When the batch holds a
-`DELETE` (or more than 100 statements), applying first asks you to type the number of statements
-(`1 statement delete rows or tables. This cannot be undone.`). The statements then go through
+{{< key "Enter" >}} (or {{< key "a" >}}) applies, {{< key "Esc" >}} closes without sending. When the diff deletes rows,
+documents or Redis elements, or has more than 100 statements, applying first asks you to type the number of statements
+(`This deletes 1 row. This cannot be undone.`). The statements then go through
 [safe mode](../../safety/) and run like a commit; the console and the history record them.
 
 **Web.** **Plan changes** opens the usual **Send n statements?** dialog with **Send changes**, **Open in window** and
-**Cancel**; sending goes through the safe-mode gate.
+**Cancel**. **Send changes** asks you to type the number of statements in the same cases as the terminal, and then goes through the
+safe-mode gate.
 
 When the tables already hold the same rows: the terminal says `nothing to change: the two sides are the same`, the
 web dialog `The tables hold the same rows.` When nothing can be applied but [masked columns](#masked-columns) were left
