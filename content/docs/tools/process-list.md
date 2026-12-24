@@ -8,7 +8,7 @@ The process list shows what the database server is doing right now: every sessio
 user, database, state, how long it has been running and its query text. You can kill a runaway query from it.
 It opens on a connection of its own, so it works while your workspace is busy with a long query.
 
-{{< ui tui="tools-processes" web="tools-processes" >}}The process list on the MySQL demo database. The web shot shows two rows ticked and the right-click menu.{{< /ui >}}
+{{< ui tui="tools-processes" web="tools-processes" >}}The process list on the MySQL demo database, opened by a user who may see only its own sessions. The web shot shows two rows ticked and the right-click menu.{{< /ui >}}
 
 ## How to open it
 
