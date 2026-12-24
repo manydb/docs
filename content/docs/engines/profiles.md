@@ -64,7 +64,7 @@ Everything else, including implicit DDL commits, `DELIMITER`, pinned sessions, u
 
 ## What profiles do not have
 
-- **Backup and restore** know the dump tools of PostgreSQL, MySQL, MariaDB, ClickHouse, MongoDB and Redis only. On a profile driver they answer `backup is not supported for redshift`.
+- **Backup and restore** are not available, except on [CockroachDB](../cockroachdb/#tools), whose server has a `BACKUP` of its own. The others answer `backup is not supported for redshift`.
 - **Import on conflict**: `update` and `replace` need `ON CONFLICT`, which Redshift, Greenplum and Vertica lack even though they report the PostgreSQL dialect. On them the import answers `on conflict "update": not supported for postgres`. SingleStore uses MySQL's `ON DUPLICATE KEY UPDATE` and supports it.
 - `iam_auth` is hidden in the connection form for the profiles; RDS IAM tokens are an RDS feature.
 - `driver_version` is stored with the connection for TablePlus URLs and is not used by any driver.

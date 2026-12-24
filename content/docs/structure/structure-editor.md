@@ -337,7 +337,8 @@ says `A part of the changes may have been saved`. When the server refuses the fi
 both say that instead. Oracle and Snowflake commit DDL by themselves too.
 
 A foreign key, a primary key or an index that a plan replaces is not lost when the server refuses the new one. On MySQL and
-MariaDB one statement does both. On Oracle and CockroachDB manydb runs statements that put the old one back, and
+MariaDB one statement takes the old one away and adds the new one; a foreign key that keeps its name takes
+[two statements](#from-edits-to-a-plan). On Oracle and CockroachDB manydb runs statements that put the old one back, and
 the error says so: `(what was done before it is taken back: nothing was changed)`. When it cannot put something back, or
 does not know what the server did (no answer came), the error lists the statements to run, on Snowflake always.
 

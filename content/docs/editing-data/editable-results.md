@@ -4,7 +4,7 @@ description: A query result can be edited like a table when it selects from one 
 weight: 50
 ---
 
-A result tab is editable when the statement is a plain `SELECT … FROM table` over a single table and the select list contains every primary-key column. `db.EditableSelect` decides: joins, aggregates, `DISTINCT`, set operations, subqueries in the select list and expressions in place of key columns make a result read-only. The strict fallback rule is a `SELECT *` or an explicit column list straight from one table.
+A result tab is editable when the statement is a `SELECT` from one table and its select list is `*` or plain columns that include every primary-key column. An expression or a renamed column anywhere in the list (`upper(name)`, `name AS n`) makes the result read-only; so do a join, `WITH`, `GROUP BY`, `HAVING`, `DISTINCT`, a set operation, `FOR UPDATE` and a subquery in `FROM`. What stands in `WHERE`, `ORDER BY` and `LIMIT` does not matter: `SELECT id, name FROM customers WHERE id IN (1, 2)` is editable, with a function or a subquery there as well.
 
 When a result is editable the same keys apply as in a table tab: edit a cell, {{< key "C-d i" >}} to add a row, {{< key "C-d Delete" >}} (`delete_rows`) to delete, {{< key "C-d M-Enter" >}} for Set Value, and {{< key "C-d s" >}} / {{< key "C-d P" >}} / {{< key "C-d Backspace" >}} to commit, preview and discard. The statements are built against the underlying table, not the query, so they are the same `UPDATE … WHERE pk = …` a table tab would send.
 
