@@ -243,10 +243,10 @@ write and waits for you in the UI that runs the server, before anything of the c
 | Title | **⚠ MCP wants to run a statement** | **MCP client wants to run a statement** |
 | Shows | `Token: <name>`, `Connection: <name>`, the statement | `Token <name> on connection <name>`, the statement |
 | Approve | {{< key "y" >}} (**Approve**) | **Approve** |
-| Deny | {{< key "Enter" >}}, {{< key "Esc" >}} or {{< key "n" >}} (**Cancel**) | **Deny** (has the focus), **✕** or {{< key "Esc" >}} |
-| Stray keys | keys in the first 700 ms are ignored | clicks and keys on **Approve** in the first 700 ms are ignored |
+| Deny | {{< key "Enter" >}}, {{< key "Esc" >}} or {{< key "n" >}} (**Cancel**) | **Deny**, **✕**, {{< key "Esc" >}} or a click outside the sheet |
+| Stray keys | keys in the first 700 ms are ignored | clicks and keys are ignored until the sheet has been open for 700 ms and no key was pressed for as long; no button has the focus, so {{< key "Enter" >}} and {{< key "Space" >}} answer nothing until you {{< key "Tab" >}} to one |
 | Waits | until you answer; when the client has gone the sheet stays, but an answer does nothing | until you answer or the client gives up, at most 5 minutes; then `approval timed out after 5 minutes` |
-| Several waiting | one sheet at a time | one sheet at a time, oldest first; every open browser tab of the server shows it and any of them can answer |
+| Several waiting | one sheet at a time | one sheet at a time, oldest first; every open browser tab of the server shows it, on the connections page too, and any of them can answer |
 
 Denying returns `denied by the user: "<first 60 characters>"` to the client and runs nothing of that call. A
 statement you approve runs as sent. In a multi-statement call each unsafe statement gets its own sheet.

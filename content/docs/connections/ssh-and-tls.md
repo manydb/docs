@@ -47,7 +47,7 @@ With none of them it stops with `ssh: no key, password or running ssh-agent to a
 
 **Encrypted keys.** When the key file has a passphrase, the terminal asks for it in an **SSH key passphrase** dialog, once per connect (a ProxyJump chain that uses the same key asks once). The web cannot prompt for it and fails with `ssh key ~/.ssh/id_ed25519 is encrypted (add it to ssh-agent)`: load the key into ssh-agent (`ssh-add`) and leave **SSH key file** empty, which works in both UIs.
 
-**Host keys** are checked against `~/.ssh/known_hosts`. An unknown host is never trusted silently: the connect fails with `ssh: bastion.example.com is not in ~/.ssh/known_hosts; run ssh me@bastion.example.com once to trust it`. When the server has several host keys, the ones `known_hosts` lists for it are asked for first. A changed host key fails with the SSH library's mismatch error. A missing `known_hosts` file is an error too (`ssh: cannot read ~/.ssh/known_hosts`).
+**Host keys** are checked against `~/.ssh/known_hosts`. An unknown host is never trusted silently: the connect fails with `ssh: bastion.example.com is not in ~/.ssh/known_hosts; run ssh me@bastion.example.com once to trust it`. The command has `-p` and the host is written `[bastion.example.com]:2222` when the port is not 22, and it has `-J` for a jump host set in the connection. When the server has several host keys, the ones `known_hosts` lists for it are asked for first. A changed host key fails with the SSH library's mismatch error. A missing `known_hosts` file is an error too (`ssh: cannot read ~/.ssh/known_hosts`).
 
 The TCP connection to the SSH host times out after 15 seconds and the SSH handshake after 20; the whole connect, password prompts included, after 2 minutes.
 
