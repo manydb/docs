@@ -242,7 +242,7 @@ To change a key, see [Key bindings](../../configuration/key-bindings/). Rebindin
 | `sort_columns` | {{< key "C-d M-o" >}} | grid | Sort by several columns | Both | [Browsing data](../../browsing-data/) |
 | `sort_desc` | (menu only) | menu: column header | Sort by this column, descending | Both | [Browsing data](../../browsing-data/) |
 | `sort_none` | (menu only) | menu: column header | Remove the sort on this column | Both | [Browsing data](../../browsing-data/) |
-| `split_down` | {{< key `C-d M-"` >}} | global | Split pane down | Both. In the web the second editor's text is not saved with the tab. | [Workspace](../../workspace/) |
+| `split_down` | {{< key `C-d M-"` >}} | global | Split pane down | Both. The second editor's text is not saved by `auto_save_tabs`. | [Workspace](../../workspace/) |
 | `split_right` | {{< key `C-d "` >}} | global | Split pane right | Both | [Workspace](../../workspace/) |
 | `ssh_log` | (Open anything) | Open anything | Turn the SSH tunnel debug log on or off (writes ssh.log in the data folder) | Terminal. The web entry "Enable SSH log" only explains that the server needs --ssh-log. | [Connections](../../connections/) |
 | `switch_session` | {{< key "C-d l" >}} | global | Switch session | Both | [Workspace](../../workspace/) |
