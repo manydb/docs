@@ -15,4 +15,20 @@ The *as…* picker offers the formats both UIs implement: **Plain Text** (tab-se
 
 In **Plain Text**, **CSV** and **CSV with Header**, both UIs put a `'` in front of a value (or column name) that a spreadsheet would run as a formula: one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. Numbers such as `-42` stay as they are. Pasting into a manydb grid takes the `'` off again, so a copy and paste there does not change a value. SQL output quotes identifiers and literals for the engine, which is why the same copy on MySQL and PostgreSQL differs.
 
+### The text of copied rows
+
+**Copy rows**, **Copy selected cells** and **Plain Text** give this text in both programs, and both read it when you paste. Excel and Google Sheets write and read it in the same way.
+
+| Part | Text |
+|---|---|
+| Between two cells, two rows | a tab, a line break (`\n`) |
+| A value with a tab, a line break or a carriage return in it, or one that starts with `"` | in double quotes, each `"` in it doubled |
+| NULL | `NULL` |
+| The text `NULL` | `"NULL"` |
+| An empty text | nothing |
+| Binary | its text as the grid shows it, such as `\x00ff` |
+| One value alone | as it is, without quotes |
+
+A `\r\n` inside a value stays one. Only when every line break of the text is `\r\n`, as some programs on Windows make them, the paste reads them all as `\n`. A copied row that holds a `\r\n` therefore ends with a line break.
+
 The terminal copies with the tool of the system (`pbcopy`, `wl-copy`, `xclip`, `clip`). Over SSH, with `MANYDB_OSC52=1`, or when there is no such tool, it uses OSC 52, which your own terminal turns into a clipboard write; see [Copying does not reach my clipboard](../../reference/troubleshooting/#copying-does-not-reach-my-clipboard). The browser uses the clipboard API, which needs a secure context or `localhost`.
