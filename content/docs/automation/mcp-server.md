@@ -276,7 +276,7 @@ matters.
 
 ## MCP activity and clients
 
-{{< ui tui="automation-mcp-activity" web="automation-mcp-activity" >}}The activity of two tokens: reads, refusals by scope and by the side-effect check, and (in the browser) the denied UPDATE at the top.{{< /ui >}}
+{{< ui tui="automation-mcp-activity" web="automation-mcp-activity" >}}The activity of two tokens: reads, refusals by scope and by the side-effect check, and (in the browser) the denied UPDATE at the top. This server was told to listen on port 7906.{{< /ui >}}
 
 | | Terminal | Web |
 | --- | --- | --- |
