@@ -28,7 +28,7 @@ The buttons at the top right come first, then the saved connections on the left 
 | **Sort by** | **Name**, **Tag**, **Driver** or **Recent** (last connected first). It shows only when there is more than one connection. The choice is saved on the server, so the terminal UI uses it too; `[general] connection_sort` sets the default. |
 | Group headers | Connections with the same `group` are listed under a header with a count. **Rename** renames the group; **Delete** asks you to type the group's name and then deletes it with every connection in it. Drag a connection onto a header to move it there, or onto the strip that appears above the list (**Drop here to take it out of its group**) to remove its group. |
 | A connection row | A colour bar, the engine mark, the name, the tag, a **read only** chip when the connection refuses writes, its safe mode when the connection sets one, a **source** chip for connections that come from a `[[source]]` file (edit that file to change them), **● open** when a workspace for it is already open in this browser tab, the engine and address, and **connected 4 minutes ago**. |
-| **Connect** or **Resume** | Opens a session and the workspace. A connection that is already open in this browser tab shows **Resume** and returns to it. If the connection was edited since and leads somewhere else now, or opens with other rules (another file, host, login or database, read only, masked columns), **Resume** says which place the workspace is still on and offers to connect to the new one instead. Deleting a connection closes its open workspace; the question says so. The row itself is a button: click anywhere on it, or focus it with {{< key "Tab" >}} and press {{< key "Enter" >}}. |
+| **Connect** or **Resume** | Opens a session and the workspace. One connection opens at a time: the button says **Connecting…**, and the others wait until it is open or has failed. A connection that is already open in this browser tab shows **Resume** and returns to it. If the connection was edited since and leads somewhere else now, or opens with other rules (another file, host, login or database, read only, masked columns), **Resume** says which place the workspace is still on and offers to connect to the new one instead. Deleting a connection closes its open workspace; the question says so. The row itself is a button: click anywhere on it, or focus it with {{< key "Tab" >}} and press {{< key "Enter" >}}. |
 | **⋯** or right-click | The row menu: **Connect**, **Edit…**, **Duplicate**, **Delete…**, **Test**, **Copy** (**Copy URL**, **Copy URL with password**), **Export & import** (**Import URL…**, **Export connections…**, **Import connections…**) and **Sort by…**. The keyboard menu key or {{< key "S-F10" >}} opens it on a focused row. |
 
 {{< ui web="web-ui-start-row-menu" >}}
@@ -174,6 +174,10 @@ The question before a reconnect.
 
 {{< key "C-d M-0" >}} (`toggle_panels`) is zen mode: it hides the sidebar, the console and the status line, the top bar takes the sidebar's place, and a toast says which key brings them back.
 
+### When a part of the page fails
+
+When a part of a workspace (a tab, its grid, a dialog, a side panel) cannot be drawn, a message such as `The grid could not be shown.` takes its place, with the error below it. **Try again** draws the part anew; **Close** takes it away. The rest of the page and its staged changes stay. A query tab that fails as a whole comes back with its text, but without its results and the changes made in them. A failure of the frame around the tabs replaces the whole page, and unsent changes are lost.
+
 ## Keyboard shortcuts in a browser
 
 The web UI runs the same tmux-style state machine as the terminal (`web/src/utils/keys.ts`, mirroring `internal/keymap`). The bindings and the prefix come from `GET /api/meta`, so your `[general] prefix` and `[keys]` overrides apply to both front ends. Press the prefix (default {{< key "C-d" >}}), then a key. The full list is in [Shortcuts](../../reference/shortcuts/).
@@ -186,7 +190,8 @@ How the state machine treats keys:
 4. **The prefix twice** sends the prefix itself to the page, like tmux. In a browser that is the key's own meaning: {{< key "C-d C-d" >}} bookmarks the page in most browsers.
 5. **Typing is never intercepted.** In a text field (an input, a textarea, the editor) a plain printable key is text, not a shortcut. The prefix itself still arms in a text field, so {{< key "C-d s" >}} commits while you are typing in the filter bar. Keys that need no prefix (the pane focus keys {{< key "C-h" >}}, {{< key "C-j" >}}, {{< key "C-k" >}}, {{< key "C-l" >}}, the filter bar's {{< key "M-n" >}}, {{< key "M-c" >}}, {{< key "M-e" >}} and the console's keys) keep their no-prefix meaning.
 6. **Tab-level actions** are answered by the page that is showing. If nothing claims an action, a toast says `<description>: nothing to do here`.
-7. A locked page (see `lock`) ignores every shortcut.
+7. **While a dialog, the palette or a menu is open**, no shortcut reaches the page behind it, and a prefix pressed before it opened is forgotten. The dialog's own keys work.
+8. A locked page (see `lock`) ignores every shortcut.
 
 Every action the web UI implements is in its `SUPPORTED` list, and every action in the default keymap is on it, so no binding is greyed out today. The help dialog still shows a binding the web UI does not implement in a dimmer colour, titled "Not in the web UI", and a plugin shortcut (`plugin:<name>`) always counts as supported; if a future action is terminal-only, that is how you will see it. Pressing it shows `Not in the web UI: <description>`.
 
@@ -247,7 +252,7 @@ Every floating menu (this one, the connection switcher, **Select** drop-downs, t
 
 ## Looks
 
-**Theme.** `[theme] name` picks the palette: `dark` (the default) and `light` are fixed; `auto` follows the browser's `prefers-color-scheme`; the named themes `silver-dark`, `jade-dark`, `polaris-dark`, `sunset-dark` and `sunset-light` pick dark or light by their suffix and apply a small palette of their own (accent, error, ok, warn, dim, border, selection). An installed theme (`manydb -theme-install`) is accepted as a name, but the browser takes only dark from it; point `[theme] file` at its `theme.toml` to get its colours. `[theme] file` and `[theme.colors]` override individual colours: `accent`, `error`, `ok`, `warn`, `dim`, `border`, `selection`, `keyword`, `string`, `number`, `comment`, and the surfaces `editor_bg`, `window_bg`, `sidebar_bg`, `tabs_bg`, `tab_active_bg`, `notification_bg`, `grid_line`, `cell_selection`.
+**Theme.** `[theme] name` picks the palette: `dark` (the default) and `light` are fixed; `auto` follows the browser's `prefers-color-scheme`; the named themes `silver-dark`, `jade-dark`, `polaris-dark`, `sunset-dark` and `sunset-light` pick dark or light by their suffix and apply a small palette of their own (accent, error, ok, warn, dim, border, selection). An installed theme (`manydb -theme-install`) is accepted as a name, but the browser takes only dark from it; point `[theme] file` at its `theme.toml` to get its colours. A [Ghostty theme](../../configuration/themes/#ghostty-themes) works by its name, with all its colours. `[theme] file` and `[theme.colors]` override individual colours, `accent` and `accent_text` (the accent as the colour of text) among them; the keys that the browser uses are the ones with an entry under **Web** in [Colour overrides](../../configuration/themes/#colour-overrides).
 
 {{< ui web="web-ui-light" >}}
 `[theme] name = "light"`.

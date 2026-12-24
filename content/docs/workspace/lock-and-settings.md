@@ -89,11 +89,14 @@ comma separated), each with its description. **Save N** writes the changed ones;
 its field and nothing is written. **Copy config path** copies the file's path.
 
 - The settings that name files or folders on the server (`general.migrations_dir`, `queries.shared_dirs`, `theme.file`,
-  `web.tls_cert`, `web.tls_key`) are shown read only: *Set in the config file; the web UI does not write paths.*
+  `web.tls_cert`, `web.tls_key`) and the ones of the audit log (`security.audit`, `security.audit_file`) are shown read only:
+  *Set in the config file; the web UI does not write paths or the audit log settings*.
 - Saving does not ask about comments; afterwards it says `comments in config.toml were not kept` when there
   were some.
-- A change to `[theme]` applies to the page at once; for anything else the dialog says `Saved. Restart manydb
-  for these to apply.`
+- Most changes apply at once, on the page and in the server, and the page says `Settings saved`. The server reads a few
+  settings only when it starts. When you change one of those, the dialog names it:
+  `Saved. Restart manydb for this to apply: general.keep_alive`. They are listed in
+  [The config file](../../configuration/config-file/#in-the-browser).
 
 **Keymap** lists every action with its description, its name and one box holding all its keys, separated by
 spaces, in the `[keys]` spelling (`alt+q`, `ctrl+d`, `P`, and `-n` before a key that needs no prefix).

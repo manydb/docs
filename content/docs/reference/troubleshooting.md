@@ -4,7 +4,7 @@ description: Symptoms, causes and fixes for connection, TLS, SSH, configuration,
 weight: 70
 ---
 
-Each entry starts from what you see, quotes the message manydb prints (verified against the code), and gives the cause and the fix. Messages from the terminal UI appear in an error box or the status line; the web shows the same text in a notification or under the form. Startup errors are printed to standard error as `manydb: <message>` and manydb exits with status 1.
+Each entry starts from what you see, quotes the message manydb prints (verified against the code), and gives the cause and the fix. Messages from the terminal UI appear in an error box or the status line; the web shows the same text in a notification or under the form. Startup errors are printed to standard error as `manydb: <message>` and manydb exits with status 1, or 2 when the command line is not valid ([Exit codes](../files/#exit-codes)).
 
 {{< ui tui="reference-troubleshooting-connect-failed" web="reference-troubleshooting-connect-failed" >}}A PostgreSQL URL pointing at a port where nothing listens (`127.0.0.1:55999`). The terminal shows the driver's full message in a "✗ Connection failed" box; the web shows it in red under the connection form after **Test**. Above that text both say in one sentence what to check. With the default `ssl_mode = prefer` a PostgreSQL connection is tried with TLS first and then without; when the two attempts fail in different ways, both are listed and the last one is the real cause.{{< /ui >}}
 
@@ -127,6 +127,10 @@ The status line shows **server stopped**. The `manydb --frontend` process has en
 
 After a restart the status line shows **closed**, because the server has forgotten the connection. Click the text beside the dot to reconnect; tabs and unsent changes in tables stay. The same happens after a laptop has slept for more than an hour. If you have reloaded the page already, use **Connect to … again**: the tabs and their SQL come back, unsent changes do not.
 
+### A part of the page "could not be shown"
+
+A message such as `The grid could not be shown.` stands in the place of one part of a workspace, with the error below it. **Try again** draws the part anew, **Close** takes it away; the rest of the page and its staged changes stay. See [When a part of the page fails](../../web-ui/browser-app/#when-a-part-of-the-page-fails).
+
 ### The page says "This link needs the access token"
 
 {{< ui web="reference-troubleshooting-no-token" >}}A web UI address opened without the access token.{{< /ui >}}
@@ -220,7 +224,7 @@ When manydb crashes it prints
 manydb: crashed; details were written to /…/.local/share/manydb/crash.log (nothing was sent anywhere)
 ```
 
-and exits with status 2 after restoring the terminal. `crash.log` holds the time, the panic, the stack and the last 20 console lines; it rolls over to `crash.log.1` past 2 MB. In the web server, a panic in one request fails only that request with `internal error: … (see …/crash.log)`; the server keeps running. A panic inside a background command of the terminal UI ends the process without writing the log.
+and exits with status 2 after restoring the terminal. `crash.log` holds the time, the panic, the stack and the last 20 console lines; it rolls over to `crash.log.1` past 2 MB. In the web server, a panic in one request fails only that request with `internal error: … (see …/crash.log)`; the server keeps running. In the terminal UI the same message is the answer to a statement or the writing of a file that panics, and the program goes on. An export, an import or a search ends as a failed job, without an entry in the log. A panic in any other background command of the terminal UI ends the process without writing the log.
 
 `manydb -bugreport` prints what an issue needs: version, OS and architecture, Go version, `$TERM`, the drivers your connections use, and your `config.toml` with secrets masked. It works even when the config does not load.
 

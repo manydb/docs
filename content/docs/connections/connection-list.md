@@ -100,7 +100,7 @@ The saved connections are on the left. The **New connection** panel is on the ri
 
 Each connection row shows a colour bar (the connection's colour, else its tag's), the engine logo, the name, chips for **● open** (a workspace for it is open in this browser tab), the tag, **read only**, the safe mode when the connection sets one and **source**, and on the second line the engine, `host:port/database` and **connected 5 minutes ago**. On the right are the **⋯** menu button and **Connect**, which reads **Resume** when the workspace is already open and **Connecting…** while it opens.
 
-Clicking anywhere on a row connects, as does {{< key "Enter" >}} on a focused row. Right-click, the {{< key "ContextMenu" >}} key or {{< key "S-F10" >}} open the row menu.
+Clicking anywhere on a row connects, as does {{< key "Enter" >}} on a focused row. One connection opens at a time: the other **Connect** buttons wait until it is open or has failed. Right-click, the {{< key "ContextMenu" >}} key or {{< key "S-F10" >}} open the row menu.
 
 ### Moving a connection to another group
 
@@ -153,7 +153,7 @@ Both UIs show the same entries in the same order:
 | Connect | open a workspace (web: resume it if it is open) |
 | Edit… | the [connection form](../connection-form/) |
 | Duplicate | a copy named `<name> copy` (`<name> copy2` when that is taken), saved at once. A copy of a source connection is a normal, editable one |
-| Delete… | remove it from `connections.toml` after a confirmation; the database is not touched (web: its open workspace is closed) |
+| Delete… | remove it from `connections.toml` after a confirmation; the database is not touched, and its open workspace is [closed with it](#delete) |
 | Test | connect, report the server version, disconnect |
 | Copy URL | the connection as a URL without the password |
 | Copy URL with password | the same with the password, after a confirmation |
