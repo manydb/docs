@@ -35,8 +35,11 @@ node docs/tools/web-shot.mjs --out docs/static/img/web/example.png --steps '[{"c
   from its file, in the usual font folders or in `MANYDB_FONT_DIR`, because Chromium does not find every installed font.
 
 It does not check the databases: the compose ones must be up, seeded and forwarded as above. `DOCKER=podman` (or another tool
-with the same commands) is used in place of `docker`. Cassandra is needed for `engines-cassandra` only, a local `redis-cli` for the
+with the same commands) is used in place of `docker`. Cassandra is needed for `engines-cassandra` only (`engine/` must be cloned next to `docs/` for its seed), a local `redis-cli` for the
 Redis backup pictures, and port 51003 must be free for `automation-mcp-*`.
+
+The server must hold no other databases or tables for `workspace-database-picker` and `engines-dynamodb*`, which list them, and
+the rows with the same count in `results-*` may come in another order after `seed.sh`: `changed` can be just that.
 
 Every picture gets a home folder of its own, with copies of `env/config` and `env/data` and the state in `env/state.json` (the tables
 opened last, an open query tab), so your own `~/.config/manydb` is never read or written. The docs config turns `auto_update` off.
