@@ -11,7 +11,7 @@ weight: 100
 | Copy rows as… (results pane) | {{< key "C-d M-c" >}} | `copy_rows_as` |
 | Copy a whole column | {{< key "C-d M-y" >}} | `copy_column` |
 
-The *as…* picker offers the formats both UIs implement: **Plain Text** (tab-separated, which spreadsheets paste into cells; quotes and NULL are [below](#the-text-of-copied-rows)), **JSON** (an array of objects), **HTML** (a table), **Markdown Table**, **CSV**, **CSV with Header** and **INSERT Statement** (for the current dialect). CSV follows the `[csv]` settings (`delimiter`, `quote`, `line_break`, `decimal`, `null_as`, `quote_mode`), and a delimiter or decimal mark that would be ambiguous for a spreadsheet is pointed out once.
+The *as…* picker offers the formats both UIs implement: **Plain Text** (tab-separated, which spreadsheets paste into cells; quotes and NULL are [below](#the-text-of-copied-rows)), **JSON** (an array of objects), **HTML** (a table), **Markdown Table**, **CSV**, **CSV with Header** and **INSERT Statement** (for the current dialect, without computed columns, which an `INSERT` cannot set). CSV follows the `[csv]` settings (`delimiter`, `quote`, `line_break`, `decimal`, `null_as`, `quote_mode`), and a delimiter or decimal mark that would be ambiguous for a spreadsheet is pointed out once.
 
 In **Plain Text**, **CSV** and **CSV with Header**, both UIs put a `'` in front of a value (or column name) that a spreadsheet would run as a formula: one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return. Numbers such as `-42` stay as they are. Pasting into a manydb grid takes the `'` off again, so a copy and paste there does not change a value. SQL output quotes identifiers and literals for the engine, which is why the same copy on MySQL and PostgreSQL differs.
 
