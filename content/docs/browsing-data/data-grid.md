@@ -191,6 +191,13 @@ The grid loads one page of rows. The page size is `[general] row_limit` (300 by 
 
 - **Next page** does nothing when the page came back shorter than the limit (there is nothing after it);
   **Previous page** does nothing at offset 0.
+- In a table in the order of its primary key (no sort, or a sort by the columns of that key, in either direction, with any
+  filter), **Next page** and **Previous page** go on from the key of the last or first row. They are as fast far down a large
+  table as at its start, and rows that were added or deleted meanwhile make no row appear twice or go missing. A reload and an
+  export of the current page then find the same place again. The row numbers go on from the page you came from and are not
+  counted anew. This works on PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite and DuckDB with keys of whole numbers, text, UUIDs
+  or dates, and on MongoDB when you sort by `_id`. SQLite needs `NOT NULL` on the key columns, except for an
+  `INTEGER PRIMARY KEY`. Everywhere else, and when you set an offset, the server reads and skips the rows before the page.
 - The limit must be a whole number of 1 or more and the offset 0 or more. The terminal form says
   `limit must be 1 or more, offset 0 or more`; the browser disables **Apply**, and the **Rows per page**
   box says `Rows per page must be a whole number of 1 or more.`
