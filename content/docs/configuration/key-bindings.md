@@ -115,8 +115,8 @@ prefix: C-d   (every action below is: prefix, then the key; "-n" bindings need n
   open_anything              p          open anything
   ...
 [editor]
-  run_all                    M-Enter    run all statements
-  run_all                    -n F5      run all statements
+  run_all                    M-Enter    run all statements/selection
+  run_all                    -n F5      run all statements/selection
 ```
 
 Groups follow the context order above; inside a group, the order is the keymap table's, the same order both help screens ({{< key "C-d ?" >}}) use. A `[keys]` warning and skipped plugin shortcuts go to stderr first. `-keys` honours `--config`, so `manydb --config new.toml -keys` checks a file before you use it.

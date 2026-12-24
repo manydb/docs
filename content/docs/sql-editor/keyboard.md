@@ -13,7 +13,7 @@ results pane and are fixed.
 | Key | Action | Does |
 | --- | --- | --- |
 | {{< key "C-d Enter" >}} | `run_current` | run the selection or the statement under the cursor |
-| {{< key "C-d M-Enter" >}} | `run_all` | run every statement |
+| {{< key "C-d M-Enter" >}} | `run_all` | run every statement, or the selection |
 | {{< key "C-d ." >}} | `cancel_query` | cancel the run |
 | {{< key "C-d X" >}} | `explain` | show the [plan](../explain/) |
 | {{< key "C-d L" >}} | `set_limit` | set the row limit |
