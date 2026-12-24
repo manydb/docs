@@ -128,7 +128,7 @@ moves one column. There is no "go to row number" command; page with the keys bel
 | Right-click the filter bar | filter bar menu | — (the bar's buttons) |
 | Click a row number | — | selects the row |
 | Click the box before a row number | — | marks the row; a shift-click marks every row from the last one marked, the box in the header the whole page (editable tables) |
-| Double-click below the last row | — | adds a row (editable tables) |
+| Double-click below the last row | — | adds a row at the end (editable tables) |
 | Double-click beside the last header | — | adds a column in the structure editor (SQL tables) |
 
 {{< ui web="browsing-grid-cell-menu" >}}Right-click on a cell in the browser opens the cell menu; the terminal opens the same menu on a right-click.{{< /ui >}}
