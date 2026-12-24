@@ -34,15 +34,29 @@ make web build
 
 ## Docker
 
-The image serves the web UI on port 7788 and reads your normal configuration folder when you mount it:
+The image serves the web UI on port 7788 and uses your own connections, settings and history when you mount their folders. Build it in a clone of the engine repository:
 
 ```bash
 docker build -t manydb .
-docker run -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD='choose-one' --user $(id -u) \
-  -v ~/.config/manydb:/home/nonroot/.config/manydb manydb
+mkdir -p ~/.config/manydb ~/.local/share/manydb
+docker run --rm -p 127.0.0.1:7788:7788 -e MANYDB_PASSWORD='choose-one' --user "$(id -u):$(id -g)" \
+  -v ~/.config/manydb:/home/nonroot/.config/manydb \
+  -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
+  manydb
 ```
 
-Inside the container manydb listens on `0.0.0.0` over plain HTTP, so it refuses to start unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (`MANYDB_INSECURE=1` accepts an open server explicitly). `--user` lets it read and chmod your bind-mounted files. Publish on `127.0.0.1` and put TLS in front of anything beyond that. See [Serving the web UI](../../web-ui/serving/) for every flag and variable.
+For the terminal UI, replace the program the image starts:
+
+```bash
+docker run --rm -it --user "$(id -u):$(id -g)" --entrypoint /manydb \
+  -v ~/.config/manydb:/home/nonroot/.config/manydb \
+  -v ~/.local/share/manydb:/home/nonroot/.local/share/manydb \
+  manydb
+```
+
+The home folder inside the image is `/home/nonroot` for every user, so manydb looks for its two folders there: `.config/manydb` holds connections and settings, `.local/share/manydb` holds history, saved queries and `state.json`. Without the second mount those disappear with the container. `mkdir -p` matters on Linux, where Docker creates a missing folder as root and manydb then cannot write to it.
+
+Inside the container manydb listens on `0.0.0.0` over plain HTTP, so it refuses to start unless `MANYDB_PASSWORD` or `MANYDB_TOKEN` is set (`MANYDB_INSECURE=1` accepts an open server explicitly). `--user` lets it read and chmod your bind-mounted files, and what it writes stays yours. In the container `127.0.0.1` is the container itself: for a database on your machine use `host.docker.internal` (Docker Desktop) or the host's address. Publish on `127.0.0.1` and put TLS in front of anything beyond that. See [Serving the web UI](../../web-ui/serving/) for every flag and variable.
 
 ## Completions and man page
 
