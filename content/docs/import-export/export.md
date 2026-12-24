@@ -155,7 +155,7 @@ MongoDB, Redis, Elasticsearch and InfluxDB have no `INSERT` statement that could
 
 On DynamoDB the file has PartiQL, one `INSERT INTO "table" VALUE {'id': 'u1', 'roles': <<'admin', 'dev'>>, …};` per item with the attributes that item has, and importing it as SQL on DynamoDB gives the same items. PartiQL has no statement that creates or drops a table, so neither is offered. An item with binary data, or one whose statement would be longer than the 8,192 characters DynamoDB takes, stops the export with an error; JSON has neither limit. **Current page only** in the terminal needs the page without unsent edits.
 
-Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Server `rowversion`, the period of a temporal table) are left out, since an `INSERT` cannot set them. The values of an identity column that is always generated are kept: the statements say `OVERRIDING SYSTEM VALUE` on PostgreSQL and turn `IDENTITY_INSERT` on and off around each row on SQL Server.
+Columns the server computes (`GENERATED ALWAYS AS (…)`, `AS (…)`, a SQL Server `rowversion`, the period of a temporal table) are left out, since an `INSERT` cannot set them. The values of an identity column that is always generated are kept: the statements say `OVERRIDING SYSTEM VALUE` on PostgreSQL and turn `IDENTITY_INSERT` on and off around each row on SQL Server. On MySQL and MariaDB the file of a table with an `AUTO_INCREMENT` column begins and ends with a `SET` line, so that a [row with the number 0](../../engines/mysql/#a-0-in-an-auto_increment-column) keeps it.
 
 ### Excel (xlsx)
 

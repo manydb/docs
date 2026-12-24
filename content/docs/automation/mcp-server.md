@@ -246,7 +246,7 @@ connection's [safe mode](../../safety/safe-mode/); the token scope, the approval
 With `approval_for_unsafe = true` (the default), an HTTP client's `execute_query` stops at each statement that may
 write and waits for you in the UI that runs the server, before anything of the call is written.
 
-{{< ui tui="automation-mcp-approval" web="automation-mcp-approval" >}}A client asks to run an UPDATE. Terminal: token `agent` on "Shop (MySQL)"; browser: token `claude-code` on "Shop (Postgres)". Both were denied.{{< /ui >}}
+{{< ui tui="automation-mcp-approval" web="automation-mcp-approval" >}}The client with the token `claude-code` asks to run an UPDATE on "Shop (Postgres)".{{< /ui >}}
 
 | | Terminal | Web |
 | --- | --- | --- |
@@ -285,7 +285,7 @@ matters.
 
 ## MCP activity and clients
 
-{{< ui tui="automation-mcp-activity" web="automation-mcp-activity" >}}The activity of two tokens: reads, refusals by scope and by the side-effect check, and (in the browser) the denied UPDATE at the top. This server was told to listen on port 7906.{{< /ui >}}
+{{< ui tui="automation-mcp-activity" web="automation-mcp-activity" >}}The activity of two tokens: reads, an UPDATE that the user denied (at the top), a connection that the token `agent` may not use, and a statement that the side-effect check refused.{{< /ui >}}
 
 | | Terminal | Web |
 | --- | --- | --- |
