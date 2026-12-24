@@ -62,6 +62,8 @@ When a ping fails, the terminal's status dot turns red and the status line says 
 
 When the connection was edited meanwhile and goes to another server, the browser asks before it moves there, and unsent changes do not come along. Another SSH host, proxy, database file or cloud account counts as another server. The terminal reconnects to the server it was on; disconnect and connect again to use the new settings. The same holds for the safe mode and the read-only mark: an open workspace keeps the ones it was opened with.
 
+A workspace that is still open on the old place, or whose connection was deleted, goes on under a name of its own. Its history, safe mode, pins and saved tabs are no longer stored for the connection.
+
 ## Slow queries
 
 After `[general] query_timeout_secs` (300 by default) a statement in the SQL editor is not stopped; manydb asks whether to keep waiting or cancel. See [Query tab](../../sql-editor/query-tab/#slow-queries). Other work, such as loading a table, ends at that limit.
