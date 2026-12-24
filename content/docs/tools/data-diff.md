@@ -20,6 +20,8 @@ Data diff has no default key binding.
 | Open it | {{< key "C-d p" >}} → **Data diff** | {{< key "C-d p" >}} → **Data diff** |
 | Bind a key | `data_diff = "…"` under `[keys]` in `config.toml` ([key bindings](../../configuration/key-bindings/)) | the same binding applies |
 
+InfluxDB and Athena change no rows from here: both UIs say `manydb cannot change rows on InfluxDB` there.
+
 Both tables come from the schema shown in the sidebar; switch the sidebar's schema first to diff tables of another
 schema. The terminal needs at least two tables there (`data diff needs two tables in the sidebar`).
 

@@ -20,7 +20,8 @@ Schema diff has no default key binding.
 | Open it | {{< key "C-d p" >}} → **Schema diff** | {{< key "C-d p" >}} → **Schema diff** |
 | Bind a key | add `schema_diff = "…"` under `[keys]` in `config.toml` ([key bindings](../../configuration/key-bindings/)) | the same binding applies |
 
-It is for SQL engines; elsewhere the terminal says `schema diff is for SQL engines`.
+It is for SQL engines; on MongoDB and Redis both UIs say `schema diff is for SQL engines`, on
+InfluxDB, Athena and Elasticsearch `manydb cannot change tables on InfluxDB`.
 
 ## The form
 

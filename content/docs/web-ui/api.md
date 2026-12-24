@@ -64,7 +64,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
 | `410` | An open session whose saved connection was edited or deleted since; see [Session](#session). | `changed`, `on` |
 | `415` | Wrong `Content-Type`. | |
-| `422` | More input needed. | `passwordRequired` (the connection asks for its password); `params` (the statements have query parameters: send `Vars`). |
+| `422` | More input needed. | `passwordRequired` (the connection asks for its password); `params` (the statements have query parameters: send `Vars` with a value for each name; the names of `?` are `1`, `2` and so on through all the statements, and `byStatement` says which statement each belongs to). |
 | `423` | A [passcode](../../safety/passcode-lock/) is set and the server is locked: `locked: enter the passcode`. Only `GET /api/meta`, `POST /api/passcode/check` and `POST /api/passcode/lock` answer until the passcode is entered. | `locked`: true |
 | `500` | A server fault; the text names the crash log. | |
 | `507` | The session's temporary disk budget (1 GB for import spools and kept exports) is used up. | |
@@ -106,7 +106,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
  "caps": {"Schemas": true, "Transactions": true, "Dialect": "postgres", "Editor": "sql", "...": "..."}}
 ```
 
-`Name` is a saved connection; `Password` is needed for a connection whose password is `ask` (otherwise `422 passwordRequired`). `caps` says what the engine supports (schemas, indexes, transactions, process list, users, document model …) and is what the app uses to hide features. `place` is a mark of the server, account or file the connection leads to, tunnel included: two sessions with the same mark reach the same one.
+`Name` is a saved connection; `Password` is needed for a connection whose password is `ask` (otherwise `422 passwordRequired`). `caps` says what the engine supports (schemas, indexes, transactions, process list, users, document model …) and is what the app uses to hide features. `refused` lists the actions that this connection has no use for, each with the sentence to say instead. `place` is a mark of the server, account or file the connection leads to, tunnel included: two sessions with the same mark reach the same one.
 
 ### Reading data
 
@@ -207,7 +207,7 @@ Methods and paths exactly as the server registers them. `{id}` is a session id.
 | `POST /api/sessions/{id}/notebook` | Run editor text as a [notebook](../../automation/schedules-and-notebooks/) (`Text`, `Title`, `Format` `html` or `markdown`); answers the report as `name`, `content` and `cells`. |
 | `DELETE /api/sessions/{id}/cursors/{tab}` | Close the results a query tab has open. |
 | `GET /api/sessions/{id}/notices/{rid}` | The server notices (PostgreSQL `RAISE NOTICE`) of a result, by its `noticeId`. |
-| `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
+| `POST /api/sessions/{id}/explain` | `EXPLAIN` one statement as a tree of nodes: `Text`, `Current` + `Offset`, `Vars` and `ParamFormat` as in `/exec`; on PostgreSQL and MySQL also `suggestions` (`table`, `columns`, `sql`, `reason`). |
 | `POST /api/sessions/{id}/results/{rid}/whole` | Rows of an editable query result with every column of their table (`Rows`: row numbers of the result, from 0), in the order asked for. `400` when one of them has changed on the server since. |
 | `DELETE /api/sessions/{id}/results/{rid}` | Forget a cached result. |
 | `POST /api/sessions/{id}/results/{rid}/cells` | Whole values of a cached result: `{cells: [[row, column], …]}` answers `cells` with one row of one value for each. |
@@ -286,7 +286,7 @@ The history, the console and what is under `/api/state/` for a connection take i
 | `GET`, `PUT /api/state/connection-sort` | The start page's sort order. |
 | `GET`, `PUT /api/state/backup-options` | The backup dialog's last options. |
 | `GET /api/console`, `DELETE /api/console` | The server's console log (`?conn=`); clear it. |
-| `POST /api/split`, `/api/format`, `/api/params` | Split SQL into statements (UTF-16 offsets for CodeMirror); beautify or uglify it; list its query parameters. |
+| `POST /api/split`, `/api/format`, `/api/params` | Split SQL into statements (UTF-16 offsets for CodeMirror); beautify or uglify it; list its query parameters (`Text`, `Current` + `Offset` as in `/exec`, `ParamFormat`, `Session`). |
 
 ## Event streams
 
