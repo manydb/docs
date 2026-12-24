@@ -135,6 +135,7 @@ In `[editor]` (see the [settings reference](../../configuration/settings-referen
 | --- | --- |
 | `autocomplete`, `complete_key`, `complete_tables`, `complete_functions`, `complete_keywords` | when the list opens, what accepts, what it offers |
 | `prefix_schema`, `add_space` | insert `schema.table`; add a space after a table name |
-| `uppercase_keywords`, `close_braces` | what happens as you type |
+| `uppercase_keywords` | keywords from completion and beautify in upper case |
+| `close_braces` | closing brackets and quotes as you type |
 | `indent`, `indent_width`, `indent_type` | indenting and beautify |
 | `wrap`, `highlight_current` | how the text is shown |

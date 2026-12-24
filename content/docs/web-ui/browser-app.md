@@ -241,7 +241,7 @@ Every floating menu (this one, the connection switcher, **Select** drop-downs, t
 
 | Drag | Drop on | Result |
 |---|---|---|
-| A `.csv`, `.tsv`, `.json` or `.sql` file | a table in the sidebar, or a table tab | Opens the import wizard on that table with the file loaded. |
+| A `.csv`, `.tsv`, `.txt`, `.json`, `.sql`, `.parquet` or `.pq` file, or one of these with `.gz` at the end | a table in the sidebar, or a table tab | Opens the import wizard on that table with the file loaded. |
 | A `.sql` file | anywhere in a workspace except a table (an editor, a view, a page) | Opens it in a new query editor tab. |
 | Any other file | a table tab or sidebar table | A toast says what you can drop. |
 | A connection row | a group header, or the strip above the list | Moves it to that group (not for connections from a source file). |
