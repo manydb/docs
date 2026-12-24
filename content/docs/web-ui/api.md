@@ -64,7 +64,7 @@ An error is a JSON object with a message, and sometimes extra fields the client 
 | `409` | A safe mode gate; a name that exists; a stale version. | `gate` `{confirm, password}`, `level`, `statements` for safe mode; `exists` for a saved name; `stamp` for the connection list. |
 | `410` | An open session whose saved connection was edited or deleted since; see [Session](#session). | `changed`, `on` |
 | `415` | Wrong `Content-Type`. | |
-| `422` | More input needed. | `passwordRequired` (the connection asks for its password); `params` (the statements have query parameters: send `Vars`). |
+| `422` | More input needed. | `passwordRequired` (the connection asks for its password); `params` (the statements have query parameters: send `Vars` with a value for each name; the names of `?` are `1`, `2` and so on through all the statements, and `byStatement` says which statement each belongs to). |
 | `423` | A [passcode](../../safety/passcode-lock/) is set and the server is locked: `locked: enter the passcode`. Only `GET /api/meta`, `POST /api/passcode/check` and `POST /api/passcode/lock` answer until the passcode is entered. | `locked`: true |
 | `500` | A server fault; the text names the crash log. | |
 | `507` | The session's temporary disk budget (1 GB for import spools and kept exports) is used up. | |
@@ -286,7 +286,7 @@ The history, the console and what is under `/api/state/` for a connection take i
 | `GET`, `PUT /api/state/connection-sort` | The start page's sort order. |
 | `GET`, `PUT /api/state/backup-options` | The backup dialog's last options. |
 | `GET /api/console`, `DELETE /api/console` | The server's console log (`?conn=`); clear it. |
-| `POST /api/split`, `/api/format`, `/api/params` | Split SQL into statements (UTF-16 offsets for CodeMirror); beautify or uglify it; list its query parameters. |
+| `POST /api/split`, `/api/format`, `/api/params` | Split SQL into statements (UTF-16 offsets for CodeMirror); beautify or uglify it; list its query parameters (`Text`, `Current` + `Offset` as in `/exec`, `ParamFormat`, `Session`). |
 
 ## Event streams
 

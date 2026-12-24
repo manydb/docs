@@ -28,7 +28,8 @@ with `run_default = "all"`. It asks for the parameters of what it runs, and safe
 any other run.
 
 The dialog is called **Variables** in the terminal and **Query parameters** in the browser. It has one
-field for each name, however often the name occurs. In the terminal the first field is the format, and
+field for each name, however often the name occurs, also when several statements run together: they share the
+value. A `?` has no name, so [each one has its own field](#several-statements). In the terminal the first field is the format, and
 {{< key "Enter" >}} runs.
 
 When what would run has none, the terminal says `no parameters in the statement at the cursor (format: colon)` and
@@ -45,11 +46,22 @@ the browser `No query parameters in the statement at the cursor`. Check the form
 | `at` | `@name` |
 | `brace` | `${name}` |
 | `mustache` | `{{name}}` |
-| `question` | `?`, filled by position: the first is `1`, the second `2` |
+| `question` | `?`, filled by position: the first of the run is `1`, the second `2` |
 
 A name starts with a letter or `_`. The colons of the language are not taken for parameters:
 casts such as `total::int` and `'2026-01-31'::date`, slices `a[1:2]`, paths `src:name`, `x := 1`, and `:new.id` in an
 Oracle trigger.
+
+### Several statements
+
+When several statements run together, a name is one parameter for all of them and a `?` belongs to its statement:
+
+| In the editor | The dialog asks for | Runs with |
+| --- | --- | --- |
+| `INSERT INTO a VALUES (:n); INSERT INTO b VALUES (:n);` | `n` | the same value in both |
+| `INSERT INTO a VALUES (?); INSERT INTO b VALUES (?);` | `1` under the first statement, `2` under the second | a value of its own in each |
+
+When you run one statement of these alone, its first `?` is `1`.
 
 ## What is sent
 
