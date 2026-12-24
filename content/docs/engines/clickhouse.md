@@ -55,7 +55,7 @@ Before anything is sent, manydb counts the rows each update and delete will matc
 
 ClickHouse stores a number that is too big for its column as another number (300 in a `UInt8` becomes 44) and moves a date to the nearest one the type has, without an error. manydb refuses such a value before anything is sent and names the column and its range: `column "u8": 300 is out of range for UInt8 (0 to 255)`. This covers cells, new rows, file imports and bulk updates. A value typed as an expression goes to the server as it is, and so does a decimal with more digits after the point than the column has: the server cuts them off.
 
-`Array` and `Map` cells take JSON, the way the grid shows them, or ClickHouse's own spelling (`['a', 'b']`).
+`Array` and `Map` cells take JSON, the way the grid shows them, or ClickHouse's own spelling (`['a', 'b']`). A `Tuple` whose fields have names takes a JSON object with all of them.
 
 {{< callout type="warning" >}}
 A ClickHouse primary key is a sorting key, not a uniqueness constraint, so manydb matches a row on **every column value**. Two rows that are the same in every column cannot be told apart: an edit or delete changes both. The key marks, and the note in **Preview** ({{< key "C-d P" >}}), are there to remind you. Show every column before you edit: with one hidden, the row cannot be addressed and the edit is refused.
