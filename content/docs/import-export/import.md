@@ -118,11 +118,13 @@ On PostgreSQL, SQLite and SQL Server the `CREATE TABLE` runs inside the import t
 
 When the table exists, its column types decide how a cell is read, so a file written by the [export](../export/) goes back in unchanged:
 
-- `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text.
+- `\x` followed by hex digits becomes binary data in a binary column (`BLOB`, `VARBINARY`, `BYTEA`…). In a text column it stays text. In a CSV file `\\x00ff`, with two backslashes, is the text `\x00ff` in a binary column: the [export](../export/#csv) of a SQLite table writes it so.
+- A CSV file does not say what kind a value has. A number in a SQLite `BLOB` column comes back as the text `5`; the SQL and Parquet exports keep it a number.
 - With `[csv] decimal` set to another character, a number with that character (`1,5`) is read as `1.5` in a numeric column. A number written with a point is accepted too.
 - From a JSON file, a value goes into a JSON column as the file has it: the string `"123"` stays a string, `true` stays a boolean, and an object keeps the order of its keys where the column does. A string that holds a JSON document (`"{\"a\":1}"`, the way some tools write JSON columns) therefore stays a string. On MariaDB, whose JSON is text, such a string is stored as the document. A JSON `null` becomes NULL, because the file does not tell the two apart.
 - `true` and `false` from a JSON file are those words in a text column.
 - Columns the server computes itself (generated columns, a SQL Server `rowversion`) are skipped when the file has them. The values of an identity column that is always generated are kept.
+- On MySQL and MariaDB a `0` for an `AUTO_INCREMENT` column is stored as 0, and the import says so when it is done: `0 in column id is kept as 0`. A cell that is NULL (see **NULL as** and **Empty is NULL**) gets the next number.
 
 The preview shows the cells before these steps, because it does not know the table.
 
@@ -149,7 +151,7 @@ A failed batch names the rows it covered and the statement that failed, with the
 
 {{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, the statement holds the values of the bad row, and nothing was imported.{{< /ui >}}
 
-`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and the statement after it holds the values of the bad row. PostgreSQL and CockroachDB show it as `Statement: INSERT …` below the message; the other SQL engines put it before the message, with its position in the batch: `rows 1-3: statement 2 (INSERT …): …` is the second row of that batch. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
+`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and the statement after it holds the values of the bad row. PostgreSQL and CockroachDB show it as `Statement: INSERT …` below the message; the other SQL engines put it before the message, with its position in the batch: `rows 1-3: statement 2 (INSERT …): …` is the second row of that batch. After a [`0` in an `AUTO_INCREMENT` column](#how-values-fit-the-column) the message starts with the one row instead: `row 2: …`. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
 
 ## SQL dumps
 
