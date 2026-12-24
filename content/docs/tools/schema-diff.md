@@ -262,10 +262,12 @@ are all compared.
 ### SQL Server
 
 - The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
-  every schema, so it is compared by its columns.
+  every schema, so it is compared by its columns, and a primary key as the primary key of its table.
 - `INCLUDE` columns, `DESC`, the fill factor, `PAD_INDEX` and `IGNORE_DUP_KEY` of an index are compared; an index that differs in one is dropped and made again.
 - `PERSISTED` of a computed column is added or dropped in place.
-- `CLUSTERED`, a disabled index, and the options of a primary key or a unique constraint are compared and named, not planned.
+- `CLUSTERED`, a disabled index, and the options of a primary key or a unique constraint are compared and named, not planned:
+  foreign keys that point at a key keep it from being dropped, and a table has room for one clustered index. A new `UNIQUE CLUSTERED` constraint is
+  made `NONCLUSTERED`, and named, when the table keeps the clustered index it has.
 
 ### CockroachDB
 

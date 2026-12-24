@@ -114,7 +114,7 @@ A statement without rows (or with PostgreSQL notices) shows the Message view. It
 - `[csv] decimal` replaces the decimal point of numbers: floating-point, `numeric` and `decimal` columns. Text that looks like a number and `money` values with a currency sign stay as they are.
 - A query that returns two columns of one name (a join) keeps both, each with its own values and the same header.
 - A row with one empty column is written as `""`, so it is not a blank line that an import would skip.
-- Binary values are written as hex.
+- Binary values are written as `\x` and hex digits, `\x00ff`. On SQLite a binary column can also hold a text that reads the same: such a text gets one more backslash, `\\x00ff`, and the import takes it away again. Other programs see that backslash. In a column that is not binary, texts are written as they are.
 
 #### Formula guard
 
@@ -142,6 +142,8 @@ Binary data is a string of `\x` and hex digits, `"\\x00ff"`. JSON holds only Uni
 | `"\\\u007800ff"` | a text that reads `\x00ff` itself |
 
 For any other program all of them are the string `\x00ff`. An import with manydb gives a SQLite table each value back as what it was. A program that reads the file and writes it again loses the difference, and then the column decides, as it does for a file without these escapes.
+
+A ClickHouse array, map or tuple, and a nested value of a MongoDB document, can hold such a text too. It has the same form inside the JSON of that cell, `["ok","\u005c\u007861ff62"]`, in the grid and in every export format, and the message at the end of the export names the column. An SQL export has the bytes of a ClickHouse value instead. An import with manydb gives a ClickHouse table the bytes back. MongoDB documents with such a text are exported, but not imported or changed in that field: manydb refuses to write text that is not UTF-8 there.
 
 MongoDB, DynamoDB and Elasticsearch write each document whole, in the form of the Json view, unless you choose columns: extended JSON on MongoDB (`{"$oid": "…"}`, `{"$date": "…"}`), and on DynamoDB `{"$ss": […]}`, `{"$ns": […]}`, `{"$bs": […]}` for sets and `{"$binary": "…"}` for bytes. On Elasticsearch it is the `_id` with the fields as they were sent; the routing of a document is not in the file. A field a document does not have is left out. An int64 is written `{"$numberLong": "5"}`, so it does not come back as an int32. Such a file imports again without loss. The terminal's **Current page only** writes the page's documents too, except while the grid holds unsent edits: those are only in the cells, so the page is then written as cell text.
 
