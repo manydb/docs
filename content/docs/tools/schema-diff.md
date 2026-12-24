@@ -57,9 +57,9 @@ indexes, the foreign keys, the `CHECK` constraints and, on PostgreSQL, MySQL and
 
 Tables are matched by name. Enum types on PostgreSQL and CockroachDB are compared and planned too, before the tables that need them.
 
-Views, functions, procedures, sequences, triggers, rules, row security policies, other types and the settings of a table (its
-comment, storage options, engine, row security) are compared, but no statements are made for them: each one that differs is
-[named](#what-cannot-be-planned). When nothing differs, the message says what was not compared at all, such as owners and grants.
+The settings of a table (its comment, storage options, engine, compression, row security) are compared and changed in place where the engine
+has a safe statement for it, and so are sequences, domains and other types on PostgreSQL. Views, functions, procedures, triggers and rules are compared,
+but no statements are made for them. What differs and is not planned is [named](#what-cannot-be-planned). When nothing differs, the message says what was not compared at all, such as owners and grants.
 On engines other than PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, SQL Server, DuckDB and [ClickHouse](#clickhouse) these objects are compared by name only,
 and `CHECK` constraints and triggers not at all.
 
@@ -73,6 +73,26 @@ A change that the engine has no safe statement for is left out, and the rest of 
 named with its reason: in the terminal as a comment above the statements (`-- NOT PLANNED, still to do by hand: orders: …`),
 in the web app above the plan (`Not in this plan: orders: …`), in migration files at the top of both. When there is nothing
 else to do, the reasons are shown as a message and nothing is planned. A table with a foreign key that needs such a change is left out too.
+
+These are compared and named, and never planned:
+
+| Engine | What | Why |
+|---|---|---|
+| PostgreSQL | `UNLOGGED` and the access method of a partitioned table | the partitions hold the rows, and each has its own |
+| PostgreSQL | the replica identity of a partition, when it uses an index | the server chooses the names of a partition's indexes |
+| PostgreSQL | a range or composite type that differs, a domain on another type, a new rule for a domain that an array, a composite type or a range is made of | the server does not change it while a column uses it |
+| PostgreSQL | a new range type with a `CANONICAL` function | the function needs the type first |
+| PostgreSQL, CockroachDB | sequences, domains and types that only FROM has | something outside of the schema can use them |
+| CockroachDB | row security and policies | the server changes them only outside of a transaction, so a plan that stopped halfway could show rows to everybody |
+| CockroachDB | the parameters of a row-level TTL | the server deletes rows as soon as it is set |
+| MySQL, MariaDB | another storage engine than InnoDB, MyISAM or Aria on a table that is there | rows or keys can be lost |
+| MySQL, MariaDB | encryption | its keys are set up on the server |
+| MariaDB | a `KEY_BLOCK_SIZE` that is taken back or changed | the server leaves the old one in every index |
+| SQL Server | `CLUSTERED` and `IGNORE_DUP_KEY` of a primary key or a `UNIQUE` constraint that is there, `DESC` of a primary key, and a disabled one | the key would have to be dropped, and with it the foreign keys of other tables |
+| SQL Server | system-versioned and memory-optimized tables, filegroups, column store, XML and spatial indexes, disabled or unchecked constraints | each needs decisions about rows or files |
+| DuckDB | `CHECK` constraints and generated columns of a table that is there, `USING COMPRESSION` | `ALTER TABLE` has no statement for it |
+| ClickHouse | the engine and the keys of a table that is there, `index_granularity`, the storage policy | the table would have to be made again |
+| all | views, routines and triggers | they are named only |
 
 {{< callout type="info" >}}
 Engines that lack index or foreign-key metadata skip them on both sides rather than planning a drop for every one:
@@ -173,9 +193,10 @@ tables. The other connection is opened for the diff and closed when it ends. The
   seems to have a new name only, the reason holds the `RENAME VALUE` statement, and tables that need the new name are left out.
   A new value can be used only after it is committed, so the web app commits such values before the rest of the plan. In a
   migration file a `NOTE` marks them: run them first, by themselves. The down script leaves a new value in place.
-- **Sequences, domains and composite types** that only TO has are made before the tables that need them, with all their options, and the down script drops
-  them again. Tables whose defaults call the same sequence go on sharing it.
-  One that differs, or that only FROM has, is named. So is a range type, and one that needs a function that FROM does not have.
+- **Sequences, domains, composite types and range types** that only TO has are made before the tables that need them, with all their options, and the
+  down script drops them again. Tables whose defaults call the same sequence go on sharing it. One that needs a function that FROM does not have is named.
+- A sequence without an owner that differs is changed with `ALTER SEQUENCE`; the number it is at stays. A domain that differs in its default, `NOT NULL`
+  or `CHECK` constraints is changed with `ALTER DOMAIN`, which the server refuses while a column holds a value that breaks the new rule.
 - A table that needs a function, a range type or a collation that FROM does not have is left out, and the reason names it.
 - An exclusion constraint, a unique constraint and a primary key are made as constraints, with `INCLUDE`, `WITH`, `WHERE`,
   `NULLS NOT DISTINCT` and `DEFERRABLE`. A difference in one of them drops the constraint and adds it again, which writes its
@@ -196,15 +217,14 @@ tables. The other connection is opened for the diff and closed when it ends. The
   created by the diff, so create it first. A column of the partition key cannot get another collation; its table is left out.
 - On CockroachDB a table with such a change of a column is left out, and partitions are not compared. Of the column properties only the
   collation is read: a new table gets it, and a table with another collation in a column is left out.
-- **Table settings** are compared and changed in place: `UNLOGGED`, storage parameters (`fillfactor`, `autovacuum_…`, `toast.…`), the comment, `REPLICA IDENTITY`
-  `FULL` and `NOTHING`, the statistics target and `n_distinct` of a column, extended statistics, and the options of the sequence behind an
+- **Table settings** are compared and changed in place: `UNLOGGED`, storage parameters (`fillfactor`, `autovacuum_…`, `toast.…`), the comment, `REPLICA IDENTITY`,
+  the access method (`SET ACCESS METHOD`, from PostgreSQL 15 on), the statistics target and `n_distinct` of a column, extended statistics, and the options of the sequence behind an
   identity or serial column (`INCREMENT BY`, `START WITH`, limits, `CACHE`, `CYCLE`). The number a sequence is at stays; a new limit that it
   is outside of is refused by the server.
-- `SET UNLOGGED` and `SET LOGGED` write the whole table anew, and nobody can read it meanwhile: a comment behind the statement says so. A logged table cannot reference
-  an unlogged one, so the tables are changed in the order that allows it. Two tables that reference each other are left as they are and named.
+- `SET UNLOGGED`, `SET LOGGED` and `SET ACCESS METHOD` write the whole table anew, and nobody can read it meanwhile: a comment behind the statement says so. A logged table cannot reference
+  an unlogged one, so the tables are changed in the order that allows it. Between two tables that reference each other, one foreign key is dropped before and added again after it.
 - **Row security.** `ENABLE` and `FORCE ROW LEVEL SECURITY` and the policies are compared. Policies that go or change are dropped before all
   other changes and the new ones made after them, so run the plan in one transaction, as the web app does. The roles that a policy names must exist.
-- Named, not planned: a replica identity that uses an index, another access method, and `UNLOGGED` on a partitioned table.
 - **Partitions.** A partitioned table is made with its `PARTITION BY`, and each partition with `PARTITION OF` and its bounds, also
   a new partition of a table that is already there. Columns, keys and indexes of a partition follow its table, so a change of
   the table is planned once. What a partition has for itself is compared: a default, `NOT NULL`, an index, a foreign key.
@@ -223,13 +243,12 @@ tables. The other connection is opened for the diff and closed when it ends. The
 - Partitions are changed in place, with `ALTER TABLE … PARTITION BY …` or `REMOVE PARTITIONING`. The rows stay. The server copies the
   whole table for it, and refuses when a row belongs in none of the new partitions.
 - The storage engine of a partition is left out; it is the table's.
-- **Table settings.** The comment, the default collation, `ROW_FORMAT`, `KEY_BLOCK_SIZE`, `MAX_ROWS`, `STATS_PERSISTENT` and the like are changed in place, and so is the
+- **Table settings.** The comment, the default collation, `ROW_FORMAT`, `KEY_BLOCK_SIZE`, compressed pages (`COMPRESSION`, `PAGE_COMPRESSED`), `MAX_ROWS`, `STATS_PERSISTENT` and the like are changed in place, and so is the
   storage engine between InnoDB, MyISAM and Aria. A new engine or row format writes the whole table anew; a comment behind the change says so.
   A table with another engine (`MEMORY`, `CSV`, …) is made with it, but one that is there is not changed to or from it, because rows or keys could be lost.
 - Another default collation is planned with the columns that follow it: a default alone would change none of them. A table that has the
   collation of its database gets that of the changed database. Between MySQL and MariaDB the default collations are named, not planned.
-- Named, not planned: encryption, page compression and other options; on MariaDB also a `KEY_BLOCK_SIZE` that is taken back or changed, which the
-  server would leave in every index. The next `AUTO_INCREMENT` number is not compared.
+- The next `AUTO_INCREMENT` number is not compared: it follows the rows.
 - A column that gets `AUTO_INCREMENT` keeps [a 0 it holds](../../engines/mysql/#a-0-in-an-auto_increment-column): two `SET` lines stand around its `ALTER TABLE`,
   in the migration files too.
 - Indexes keep their kind (`SPATIAL`, `FULLTEXT` with its parser, `USING HASH`), the length and direction of each part, also in the primary key,
@@ -263,11 +282,15 @@ are all compared.
 
 - The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
   every schema, so it is compared by its columns, and a primary key as the primary key of its table.
-- `INCLUDE` columns, `DESC`, the fill factor, `PAD_INDEX` and `IGNORE_DUP_KEY` of an index are compared; an index that differs in one is dropped and made again.
+- `CLUSTERED`, `INCLUDE` columns, `DESC`, the fill factor, `PAD_INDEX`, `IGNORE_DUP_KEY` and the compression of an index are compared; an index that differs in one is dropped and made again.
+  A new clustered index, or the end of one, writes the whole table anew.
+- The fill factor, `PAD_INDEX` and compression of the index behind a primary key or a `UNIQUE` constraint are changed with `ALTER INDEX … REBUILD`, and an index
+  is disabled or filled again with `ALTER INDEX … DISABLE` and `REBUILD`.
+- Row and page compression of a table (`ALTER TABLE … REBUILD`) and the descriptions (`MS_Description`) of tables and columns are changed in place.
 - `PERSISTED` of a computed column is added or dropped in place.
-- `CLUSTERED`, a disabled index, and the options of a primary key or a unique constraint are compared and named, not planned:
-  foreign keys that point at a key keep it from being dropped, and a table has room for one clustered index. A new `UNIQUE CLUSTERED` constraint is
-  made `NONCLUSTERED`, and named, when the table keeps the clustered index it has.
+- A new table, or a new primary key, is made with everything the key has: `NONCLUSTERED`, `DESC` and its options.
+- A primary key or a `UNIQUE` constraint that is there keeps its kind: foreign keys that point at it keep it from being dropped, and a table has room for one
+  clustered index. A new `CLUSTERED` one is made `NONCLUSTERED`, and named, when the table keeps the clustered index it has.
 
 ### CockroachDB
 
@@ -275,12 +298,13 @@ Types are written as the server reports them (`INT4`, `STRING(9)`, `GEOMETRY(POI
 same type under the other server's name is not a difference, and a plan has the names of the server it runs on. Rules, extended
 statistics and collations are not read there; the answer names them.
 
-The comment of a table and the options of an identity column (`START`, `INCREMENT`, limits, `CACHE`) are changed in place. Storage parameters such as
-those of a row-level TTL, row security and policies are compared and named, not planned. Against a PostgreSQL schema only the comment and
+The comment of a table, its storage parameters except those of a row-level TTL, the options of an identity column (`START`, `INCREMENT`, limits, `CACHE`) and
+those of a sequence without an owner are changed in place. Against a PostgreSQL schema only the comment and
 the identity options are compared.
 
 ### DuckDB
 
+- The comments of tables and columns are compared and changed with `COMMENT ON`.
 - `ALTER TABLE` there cannot add or drop a `CHECK` constraint. New tables get theirs; a difference in a table that is there is named.
 - The collation of a column is compared and changed with `ALTER COLUMN … TYPE VARCHAR COLLATE …`. Upper and lower case of its name do not count.
 - A new table gets its generated columns. In a table that is there DuckDB can only drop one: a generated column that is new, that has another
