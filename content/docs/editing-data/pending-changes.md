@@ -30,7 +30,11 @@ Marks belong to the rows that are loaded. Sorting, going to another page, changi
 
 ## Tables without a primary key
 
-A table such as `no_pk` has nothing to address a row by. The terminal still lets you update or delete after a confirmation and matches the row by all of its column values; the web refuses with "this table has no primary key". Edits against a primary key you have hidden from view are still keyed correctly.
+A table such as `no_pk` has nothing to address a row by. The terminal still lets you update or delete after a confirmation and matches the row by all of its column values; the web refuses with "this table has no primary key".
+
+## Hidden key columns
+
+The rows can be changed only while every key column is shown. When one is hidden, an editing key in the terminal says so (`the key column id is hidden: show it (C-d M-f) to edit the rows`), and the browser makes the rows read only and names the column. A table without a key is matched on every column, so in the terminal none of its columns may be hidden: `no_pk has no key, so its rows are matched on every column: show the hidden ones (C-d M-f) to edit`.
 
 ## How a commit is built
 

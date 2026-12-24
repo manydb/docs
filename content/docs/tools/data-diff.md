@@ -73,7 +73,11 @@ On MongoDB, DynamoDB and Elasticsearch a field is part of its document, so whole
   in a document does not count; the order inside a nested MongoDB document does.
 - A copied value keeps its type and everything nested in it.
 - A key field that you name has to be in every document: `a document has no field "email", so it cannot be compared`.
-  The statements find a document by its primary key (`_id` on MongoDB), whatever key matched it.
+  The statements find a document by its primary key (`_id` on MongoDB and Elasticsearch), whatever key matched it.
+- The primary key of a document never changes. With another key, such as `email`, a matched document of FROM keeps its own
+  `_id`, and a different `_id` alone is no difference. A new document brings its `_id` along. When a document of FROM that
+  goes away has that `_id`, it becomes the new document in place; when one that stays has it, the diff stops before
+  anything is planned: `the document with email "new@x" cannot be added: its _id 1 belongs to the document with email "ann@x", which stays`.
 
 The result is a list of changes on FROM:
 
@@ -83,7 +87,10 @@ The result is a list of changes on FROM:
 | update | the key is in both and a value differs | `UPDATE … SET` only the changed columns `WHERE` the key |
 | delete | the key is only in FROM | `DELETE … WHERE` the key |
 
-Deletes run first, so a new row can take over a unique value of a row that goes away.
+Deletes run first, so a new row can take over a unique value of a row that goes away. On MongoDB, DynamoDB and
+Elasticsearch they run last: MongoDB and Elasticsearch take nothing back, so when the server refuses a new document, no
+document is gone. A new document that needs a unique value of one that goes away is refused there; name the unique field as
+the key column instead, and that document is updated in place.
 
 Columns the server computes (generated columns, a SQL Server `rowversion`) are left out of the statements. An `INSERT`
 keeps the value of an identity column that is always generated; an `UPDATE` cannot change one and leaves it out.

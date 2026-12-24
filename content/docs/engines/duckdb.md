@@ -30,6 +30,7 @@ As a URL: `duckdb:///absolute/path.duckdb`. A file that is there also opens by i
 - Calls run one at a time: DuckDB lets a single process write a file.
 - The tool does not report how many rows a statement changed, so `UPDATE` and `DELETE` answer "OK" without a count.
 - Values are bound as literals (the tool has no parameters); they are quoted by manydb.
+- The tool reads a statement line by line: it drops the `\r` of a Windows line break and stops at a NUL character. A text with one of them is therefore sent as `e'…\r…'`, or with `chr(0)`, and arrives as it is. A table or column name with one is refused with a message.
 - An in-memory database (`:memory:`) is refused: it could not outlive one statement.
 - DuckDB cannot drop a constraint or alter a table that an index depends on; keys and foreign keys are set at `CREATE TABLE`.
 - In the SQL editor a JSON `null` and a missing value both show as NULL; in a table tab they are told apart.
