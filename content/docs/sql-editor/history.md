@@ -181,7 +181,7 @@ literals and row values. See [AI and automation](../../automation/).
   sidebar tab and back (or press {{< key "3" >}} again) to see the new entry. The browser drawer reloads
   when you search or reopen it.
 - Entries cannot be edited. The terminal cannot delete a single entry; the browser can.
-- The history follows the connection name: renaming a connection starts a new file.
+- The history follows the connection: when you [rename a connection](../../connections/connection-list/), its history goes along.
 
 ## Settings
 

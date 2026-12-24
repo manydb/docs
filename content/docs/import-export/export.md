@@ -77,7 +77,7 @@ There is no "All result tabs" checkbox in the browser; the result toolbar has an
 
 | Scope | Terminal | Web |
 |---|---|---|
-| Whole table | Every row matching the applied filters, read 1,000 rows at a time in the order of the primary key (of every column when there is none). The grid's sort is not used. | The same, as a background job on the server. |
+| Whole table | Every row matching the applied filters, in the order of the primary key; without one, in most engines, as they are stored. The grid's sort is not used. How the rows are read depends on the engine, see [Details and limits](#details-and-limits). | The same, as a background job on the server. |
 | Current page | The rows loaded in the grid as they are on screen, including pending edits you have not committed; rows marked for deletion are left out. | The page is read again from the database with the grid's filters, sort, page size and offset, so pending edits are **not** in the file. |
 | Filtered rows ({{< key "M-e" >}}) | The filters that were last applied; edits in the bar that you have not applied are ignored. With no filter it is the whole table. | The filters as they stand in the bar, applied or not, over the whole table (not just the page). |
 | Query result | The rows the result tab holds (up to the row limit it ran with). | As many rows as the result tab shows, **Load more** included. An editable result is written from the rows the server holds; for any other the statement is **run again**. Then only one read-only statement can be exported: "only a single read-only statement can be exported", and "the statement returned no rows" for one that returns none. |

@@ -138,9 +138,9 @@ Importing writes, so it passes the connection's [safe mode](../../safety/safe-mo
 
 A failed batch names the rows it covered and the statement that failed, with the database's own message:
 
-{{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, statement 2 is the second row of that batch, and nothing was imported.{{< /ui >}}
+{{< ui tui="io-import-error" web="io-import-error" >}}A rating of `excellent` in a numeric column. The browser dialog shows the whole message: rows 1-3 of the file were in the batch, the statement holds the values of the bad row, and nothing was imported.{{< /ui >}}
 
-`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and `statement 2` is the position inside that batch, so the bad row is row 2 of the file here. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
+`rows 1-3` is the range of file rows in the failing batch (counting data rows, not lines), and the statement after it holds the values of the bad row. PostgreSQL and CockroachDB show it as `Statement: INSERT …` below the message; the other SQL engines put it before the message, with its position in the batch: `rows 1-3: statement 2 (INSERT …): …` is the second row of that batch. The terminal shows the message in the status line and in the jobs centre; the browser shows it in the dialog under **Stopped:**.
 
 ## SQL dumps
 
