@@ -53,7 +53,7 @@ passcode is in it (see [Secrets and files](../secrets-and-files/)).
 |---|---|---|
 | Start | the app opens on the lock screen | the page opens on the lock screen; nothing loads behind it until the settings are known |
 | `lock` action | {{< key "C-d M-L" >}} | {{< key "C-d M-L" >}} in a workspace |
-| Idle | no key press, mouse click, wheel or paste for `lock_after_mins` minutes, and no return to the terminal window (checked every 15 seconds) | no mouse move, click, key, wheel, touch or paste for `lock_after_mins` minutes, and no return to the browser window |
+| Idle | no key press, mouse click, wheel or paste for `lock_after_mins` minutes, and no return to the terminal window (checked every 15 seconds; the first input after that time, for example after a sleep of the computer, locks too) | no mouse move, click, key, wheel, touch or paste for `lock_after_mins` minutes, and no return to the browser window |
 | Reload | — | reloading the browser tab locks again |
 
 Without a passcode the `lock` action answers "no passcode is set: run manydb -set-passcode and add the line it
@@ -93,7 +93,7 @@ answered; a right answer resets the count, and an address that stays quiet for 1
 | Setting | Default | Meaning |
 |---|---|---|
 | `[security] passcode` | unset | bcrypt hash from `manydb -set-passcode`; unset means no lock |
-| `[security] lock_after_mins` | `0` | idle minutes before the lock screen; `0` never locks on idle. A negative value stops `config.toml` with `security.lock_after_mins must be >= 0 (0 = never)` |
+| `[security] lock_after_mins` | `0` | idle minutes before the lock screen; `0` never locks on idle. A value out of range (0 to 35791) does not stop manydb: it says `security.lock_after_mins = -3 is out of range (0 to 35791, 0 = never): using 0` and uses the nearest one |
 
 Rebind the `lock` action under `[keys]`; see the [configuration reference](../../configuration/).
 

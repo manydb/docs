@@ -90,7 +90,7 @@ The operator list depends on the engine. PostgreSQL has the longest list:
 | `IS NULL`, `IS NOT NULL` | none | `"shipped_at" IS NULL` |
 | `BETWEEN`, `NOT BETWEEN` | `low AND high` (the `and` in any case) | `"total" BETWEEN $1 AND $2` |
 | `LIKE` | a pattern you write, with `%` and `_` | `"email" LIKE $1` |
-| `ILIKE` | a pattern, case-insensitive (PostgreSQL only) | `"email" ILIKE $1` |
+| `ILIKE` | a pattern, case-insensitive (PostgreSQL and its relatives, DuckDB, Snowflake and InfluxDB 3) | `"email" ILIKE $1` |
 | `Contains`, `Not contains` | plain text | `CAST("email" AS TEXT) ILIKE '%text%'` |
 | `Has prefix`, `Has suffix` | plain text | `… ILIKE 'text%'`, `… ILIKE '%text'` |
 
