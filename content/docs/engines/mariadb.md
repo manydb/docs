@@ -13,7 +13,7 @@ MariaDB (`driver = "mariadb"`) speaks the MySQL protocol and dialect, so it runs
 | Feature | Behaviour |
 |---|---|
 | Sequences | Listed in their own sidebar group; the row count is not shown, because a sequence is a one-row table. **DDL** is `SHOW CREATE SEQUENCE`, rename is `RENAME TABLE`. |
-| Column types | The structure editor and **Set Value** offer MariaDB 11's types: `tinyint` … `bigint`, `decimal(10,2)`, `float`, `double`, `bit(1)`, `boolean`, `char(36)`, `varchar(255)`, the text and blob sizes, `binary(16)`, `varbinary(255)`, `enum('a','b')`, `set('a','b')`, `date`, `time`, `datetime`, `timestamp`, `year`, `json`, `uuid`, `inet4`, `inet6`, `point`, `linestring`, `polygon`, `geometry`. |
+| Column types | The structure editor and **Set Value** offer MariaDB 11's types: `bigint` … `tinyint`, `decimal(10,2)`, `float`, `double`, `bit(1)`, `boolean`, `char(36)`, `varchar(255)`, the text and blob sizes, `binary(16)`, `varbinary(255)`, `enum('a','b')`, `set('a','b')`, `date`, `time`, `datetime`, `timestamp`, `year`, `json`, `uuid`, `inet4`, `inet6`, `point`, `linestring`, `polygon`, `geometry`. |
 | JSON columns | MariaDB stores `JSON` as `LONGTEXT COLLATE utf8mb4_bin` plus a `CHECK (json_valid(col))`. Such columns are reported as `json`, so a `MODIFY` never spells them `longtext` and drops the check. |
 | System-versioned tables | Recognised from `TABLE_TYPE = 'SYSTEM VERSIONED'`. MariaDB refuses `TRUNCATE` on them (error 4137), so truncate runs `DELETE FROM t` and then `DELETE HISTORY FROM t`. Every `ALTER` gets the prefix `SET STATEMENT system_versioning_alter_history=KEEP FOR`, because MariaDB refuses to alter them otherwise (error 4119). |
 | Process list | MariaDB's extra `Progress` column is read and ignored. |
