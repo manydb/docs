@@ -308,6 +308,10 @@ statistics and collations are not read there; the answer names them.
 The comment of a table, its storage parameters except those of a row-level TTL, the options of an identity column (`START`, `INCREMENT`, limits, `CACHE`) and
 those of a sequence without an owner are changed in place. Against a PostgreSQL schema only the comment and
 the identity options are compared.
+When the step changes and the sequence has not reached its `START` yet, CockroachDB goes on at the `START`: numbers are left out, none comes twice.
+
+The cache of a sequence is compared with its kind, `PER NODE CACHE` or `PER SESSION CACHE`. PostgreSQL has one kind only, so against a
+PostgreSQL schema only the number counts. Of a sequence that you have no privilege on only the number is read, because the server does not show the kind.
 
 ### DuckDB
 
