@@ -286,7 +286,8 @@ are all compared.
 ### SQL Server
 
 - The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
-  every schema, so it is compared by its columns, and a primary key as the primary key of its table.
+  every schema, so it is compared by its columns, a foreign key by its columns, the key it references and its `ON DELETE` and `ON UPDATE`,
+  and a primary key as the primary key of its table.
 - `CLUSTERED`, `INCLUDE` columns, `DESC`, the fill factor, `PAD_INDEX`, `IGNORE_DUP_KEY` and the compression of an index are compared; an index that differs in one is dropped and made again.
   A new clustered index, or the end of one, writes the whole table anew.
 - The fill factor, `PAD_INDEX` and compression of the index behind a primary key or a `UNIQUE` constraint are changed with `ALTER INDEX … REBUILD`, and an index
