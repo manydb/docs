@@ -110,6 +110,8 @@ The operator list depends on the engine. PostgreSQL has the longest list:
   stored as text.
 - On a binary column, type the bytes as the cell shows them: `\x` and hex digits, such as `\x00ff`. This works for the
   operators that compare values on PostgreSQL, CockroachDB, MySQL, MariaDB, SQLite, libSQL, SQL Server and Oracle.
+- A text that is not UTF-8, which SQLite and ClickHouse take, is found the same way with `=`, `<>`, `IN` and `NOT IN`: `\x61ff62`
+  stands for the text of these bytes and for the text `\x61ff62` itself. On SQLite it also stands for binary data of these bytes.
 - On an array, map, tuple or struct column (ClickHouse, DuckDB) type the value as the cell shows it, as JSON: `["a","b"]`
   or `{"k":1}`; blanks do not matter. `=`, `<>`, `IN`, `NOT IN` and the text operators compare with that text. The engine's own
   spelling, such as `['a']`, works too. A composite, `xml` or `point` column of PostgreSQL and a `BIT` column of MySQL and MariaDB are found by the text of the cell as well.
