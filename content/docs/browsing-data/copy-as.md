@@ -27,7 +27,8 @@ In **Plain Text**, **CSV** and **CSV with Header**, both UIs put a `'` in front 
 | The text `NULL` | `"NULL"` |
 | An empty text | nothing |
 | Binary | its text as the grid shows it, such as `\x00ff` |
-| One value alone | as it is, without quotes |
+| The text `\x00ff` in a `BLOB` column of SQLite | `\\x00ff`, with one more backslash. A paste into such a column of manydb takes it away again, and the [CSV export](../../import-export/export/#csv) writes the same |
+| One value alone | as it is, without quotes or that backslash |
 
 A `\r\n` inside a value stays one. Only when every line break of the text is `\r\n`, as some programs on Windows make them, the paste reads them all as `\n`. A copied row that holds a `\r\n` therefore ends with a line break.
 
