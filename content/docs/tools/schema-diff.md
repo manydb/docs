@@ -255,7 +255,7 @@ tables. The other connection is opened for the diff and closed when it ends. The
   collation of its database gets that of the changed database. Between MySQL and MariaDB the default collations are named, not planned.
 - The next `AUTO_INCREMENT` number is not compared: it follows the rows.
 - A column that gets `AUTO_INCREMENT` keeps [a 0 it holds](../../engines/mysql/#a-0-in-an-auto_increment-column): two `SET` lines stand around its `ALTER TABLE`,
-  in the migration files too.
+  in the migration files too. Under a foreign key MySQL gets [two more](../../engines/mysql/#auto_increment-and-foreign-keys), and the key stays in place.
 - Indexes keep their kind (`SPATIAL`, `FULLTEXT` with its parser, `USING HASH`), the length and direction of each part, also in the primary key,
   expressions, comments, and `INVISIBLE` or `IGNORED`.
 - A generated column that goes from `STORED` to `VIRTUAL` or back is dropped and added in one `ALTER TABLE`, with its indexes; the server computes
