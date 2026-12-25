@@ -95,7 +95,7 @@ A `serial` column copied into another table (schema diff, the table designer) is
 | Create database (encoding, collation) | `CREATE DATABASE "d" ENCODING 'UTF8' LC_COLLATE 'x' LC_CTYPE 'x' TEMPLATE template0` (the template only when you set an encoding or collation) |
 | Rename / drop database | `ALTER DATABASE "d" RENAME TO "e"` / `DROP DATABASE "d"` |
 | Create / drop schema | `CREATE SCHEMA "s"` / `DROP SCHEMA "s" [CASCADE]` |
-| Truncate | `TRUNCATE TABLE t [RESTART IDENTITY] [CASCADE]` |
+| Truncate | `TRUNCATE TABLE t [RESTART IDENTITY] [CASCADE]`. With *Cascade* the server also empties the tables that inherit from this one, those that refer to it, and those that refer to them: a comment behind the statement names each with its number of rows (from the table statistics, with `about`, when they say more than 100,000). A partition is not named when the table it is part of is |
 | Clone | `CREATE TABLE copy (LIKE t INCLUDING ALL)`, then for each sequence that belongs to a column of the table (a serial column, `OWNED BY`) a `CREATE SEQUENCE` with the same options, which the copy uses instead. A default that calls a sequence of its own right, which no column owns, goes on calling that one |
 | Clone with data | the same, then `INSERT INTO copy OVERRIDING SYSTEM VALUE SELECT * FROM t` and a `setval` that moves each identity and serial sequence past the copied rows. Without data they begin at their start value |
 | Rename / drop any object | `ALTER <kind> … RENAME TO …` / `DROP <kind> … [CASCADE]` |

@@ -95,6 +95,21 @@ The same lines stand around an `ALTER TABLE` that gives a column `AUTO_INCREMENT
 
 Rows with `NULL` in the column get a number. MariaDB can do that only without the mode. If the column has rows with `NULL` and rows with 0, the change is refused there (`column "id" does not become AUTO_INCREMENT: it has rows with NULL and rows with 0 …`): give the rows with `NULL` a number first.
 
+### AUTO_INCREMENT and foreign keys
+
+MySQL refuses to give a column `AUTO_INCREMENT`, or to take it away, while a foreign key uses the column on either side (errors 1832 and 1833). The structure editor and the [schema diff](../../tools/schema-diff/#mysql-and-mariadb) then make this change in an `ALTER TABLE` of its own, with the key checks of the session off around it:
+
+```sql
+SET @manydb_key_checks = @@SESSION.foreign_key_checks, SESSION foreign_key_checks = 0;
+ALTER TABLE `t`
+  MODIFY COLUMN `id` int NOT NULL auto_increment;
+SET SESSION foreign_key_checks = @manydb_key_checks, @manydb_key_checks = NULL;
+```
+
+The foreign key is not dropped, and it holds as before. Nothing else is in that `ALTER TABLE`; other changes of the table follow in the next one, with the checks on. If the server refuses that one, manydb takes the first change back.
+
+MariaDB takes the change as it is. A new name for the column needs a statement of its own on both servers, so `AUTO_INCREMENT` goes first and the name second. MySQL needs an index that begins with the column before the change: without one it is refused with `no index begins with the column yet`.
+
 ## SQL editor
 
 - `USE db` switches the whole session (it reopens the pool on that database) and answers `Database changed`. Comments before `USE` are fine.

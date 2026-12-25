@@ -255,7 +255,7 @@ tables. The other connection is opened for the diff and closed when it ends. The
   collation of its database gets that of the changed database. Between MySQL and MariaDB the default collations are named, not planned.
 - The next `AUTO_INCREMENT` number is not compared: it follows the rows.
 - A column that gets `AUTO_INCREMENT` keeps [a 0 it holds](../../engines/mysql/#a-0-in-an-auto_increment-column): two `SET` lines stand around its `ALTER TABLE`,
-  in the migration files too.
+  in the migration files too. Under a foreign key MySQL gets [two more](../../engines/mysql/#auto_increment-and-foreign-keys), and the key stays in place.
 - Indexes keep their kind (`SPATIAL`, `FULLTEXT` with its parser, `USING HASH`), the length and direction of each part, also in the primary key,
   expressions, comments, and `INVISIBLE` or `IGNORED`.
 - A generated column that goes from `STORED` to `VIRTUAL` or back is dropped and added in one `ALTER TABLE`, with its indexes; the server computes
@@ -286,14 +286,16 @@ are all compared.
 ### SQL Server
 
 - The index of a `UNIQUE` constraint is made and dropped as a constraint. A constraint without a name of its own gets another one in
-  every schema, so it is compared by its columns, and a primary key as the primary key of its table.
+  every schema, so it is compared by its columns, a foreign key by its columns, the key it references and its `ON DELETE` and `ON UPDATE`,
+  and a primary key as the primary key of its table.
 - `CLUSTERED`, `INCLUDE` columns, `DESC`, the fill factor, `PAD_INDEX`, `IGNORE_DUP_KEY` and the compression of an index are compared; an index that differs in one is dropped and made again.
   A new clustered index, or the end of one, writes the whole table anew.
 - The fill factor, `PAD_INDEX` and compression of the index behind a primary key or a `UNIQUE` constraint are changed with `ALTER INDEX … REBUILD`, and an index
   is disabled or filled again with `ALTER INDEX … DISABLE` and `REBUILD`.
 - Row and page compression of a table (`ALTER TABLE … REBUILD`) and the descriptions (`MS_Description`) of tables and columns are changed in place.
 - `PERSISTED` of a computed column is added or dropped in place.
-- A new table, or a new primary key, is made with everything the key has: `NONCLUSTERED`, `DESC` and its options.
+- A new table, or a new primary key, is made with everything the key has: its name, `NONCLUSTERED`, `DESC` and its options.
+  When another table has that name while the script runs, the key is named `PK_<table>` instead.
 - A primary key or a `UNIQUE` constraint that is there keeps its kind: foreign keys that point at it keep it from being dropped, and a table has room for one
   clustered index. A new `CLUSTERED` one is made `NONCLUSTERED`, and named, when the table keeps the clustered index it has.
 
