@@ -17,6 +17,8 @@ Typing over a cell replaces its value. Boolean and enum columns offer their valu
 
 SQLite and ClickHouse take a text that is not UTF-8. Both programs show such a text as `\x` and the hex digits of its bytes, for example `\x61ff62`, and you edit it in that form; what you save is a text again, not binary data. A replace leaves these cells alone. A duplicated row, and one that is copied and pasted in the same program or browser tab, has the same bytes. In another program the pasted cell is the text `\x61ff62`.
 
+In SQLite a `BLOB` column can also hold the text `\x00ff`, which looks like the two bytes `00 ff`, and a `TEXT` column can hold bytes. A duplicated row, and one that is copied and pasted in the same program or browser tab, has what the original has: text stays text and bytes stay bytes. Between two programs that is so for `BLOB` columns when you copy more than one cell; bytes from a column of another type arrive there as the text `\x00ff`. `\x` and hex digits that you type into a `BLOB` column are always bytes, unless the cell shows them already.
+
 Inside a ClickHouse array, map or tuple, which a cell shows as JSON, such a text is written `"\u005c\u007861ff62"`. Leave it as it is while you edit the rest of the value, and its bytes stay the same; type other hex digits to change them. Without these escapes, as `"\\x61ff62"`, it is the text `\x61ff62`.
 
 A generated column cannot be edited, because the database computes its value from the other columns: its cells open for reading only, {{< key "Tab" >}} passes over them, and a paste or a replace leaves them as they are.
