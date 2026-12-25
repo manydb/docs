@@ -293,7 +293,8 @@ are all compared.
   is disabled or filled again with `ALTER INDEX … DISABLE` and `REBUILD`.
 - Row and page compression of a table (`ALTER TABLE … REBUILD`) and the descriptions (`MS_Description`) of tables and columns are changed in place.
 - `PERSISTED` of a computed column is added or dropped in place.
-- A new table, or a new primary key, is made with everything the key has: `NONCLUSTERED`, `DESC` and its options.
+- A new table, or a new primary key, is made with everything the key has: its name, `NONCLUSTERED`, `DESC` and its options.
+  When another table has that name while the script runs, the key is named `PK_<table>` instead.
 - A primary key or a `UNIQUE` constraint that is there keeps its kind: foreign keys that point at it keep it from being dropped, and a table has room for one
   clustered index. A new `CLUSTERED` one is made `NONCLUSTERED`, and named, when the table keeps the clustered index it has.
 
